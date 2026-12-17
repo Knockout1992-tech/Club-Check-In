@@ -2949,6 +2949,8 @@ select {
 
 
 /* Shared charcoal treatment for page-title headers */
+.coach-app-header,
+.admin-dashboard-header,
 .attendance-insights-heading,
 .sp-event-editor-page > .sp-editor-page-heading,
 .retention-admin > .retention-heading,
@@ -2969,6 +2971,8 @@ select {
     color: #fff;
     box-shadow: 0 8px 20px rgba(0,0,0,.12);
 }
+.coach-app-header::after,
+.admin-dashboard-header::after,
 .attendance-insights-heading::after,
 .sp-event-editor-page > .sp-editor-page-heading::after,
 .retention-admin > .retention-heading::after,
@@ -2985,6 +2989,8 @@ select {
     box-shadow: 0 0 0 22px rgba(255,255,255,.025), 0 0 0 48px rgba(255,255,255,.018);
     pointer-events: none;
 }
+.coach-app-header > *,
+.admin-dashboard-header > *,
 .attendance-insights-heading > *,
 .sp-event-editor-page > .sp-editor-page-heading > *,
 .retention-admin > .retention-heading > *,
@@ -2992,16 +2998,22 @@ select {
     position: relative;
     z-index: 1;
 }
+.coach-app-header .coach-dashboard-title,
+.admin-dashboard-header .admin-dashboard-heading h2,
 .attendance-insights-heading h2,
 .sp-event-editor-page > .sp-editor-page-heading h2,
 .retention-admin > .retention-heading h2,
 .system-admin-home > .retention-heading h2 {
     color: #fff;
 }
+.coach-app-header .coach-app-kicker,
+.admin-dashboard-header .admin-dashboard-eyebrow,
 .attendance-insights-eyebrow,
 .sp-event-editor-page > .sp-editor-page-heading .sp-eyebrow {
     color: #aaa;
 }
+.coach-app-header .coach-app-subtitle,
+.admin-dashboard-header .admin-dashboard-season,
 .attendance-insights-heading .subtitle,
 .sp-event-editor-page > .sp-editor-page-heading p,
 .retention-admin > .retention-heading .subtitle,
@@ -3009,6 +3021,8 @@ select {
     color: #c5c5c5;
 }
 @media (max-width: 600px) {
+    .coach-app-header,
+    .admin-dashboard-header,
     .attendance-insights-heading,
     .sp-event-editor-page > .sp-editor-page-heading,
     .retention-admin > .retention-heading,

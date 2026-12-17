@@ -2811,3 +2811,78 @@ select {
         align-self: flex-start;
     }
 }
+
+
+/* Attendance History — single compact header with inline attendance score */
+.session-history-hero {
+    padding: 19px 21px;
+}
+
+.session-history-hero-top {
+    align-items: center;
+}
+
+.session-history-hero-copy {
+    min-width: 0;
+}
+
+.session-history-hero h2 {
+    margin: 7px 0 6px;
+    line-height: 1.08;
+}
+
+.session-history-overall {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 88px;
+    min-height: 78px;
+    padding: 10px 12px;
+    border: 1px solid #4a4a4a;
+    border-radius: 14px;
+    background: #303030;
+    text-align: center;
+}
+
+.session-history-overall strong {
+    color: #fff;
+    font-size: 27px;
+    line-height: 1;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+}
+
+.session-history-overall span {
+    max-width: 82px;
+    margin-top: 6px;
+    color: #c7c7c7;
+    font-size: 8px;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: .55px;
+    text-transform: uppercase;
+}
+
+@media (max-width: 420px) {
+    .session-history-hero {
+        padding: 16px;
+    }
+
+    .session-history-overall {
+        min-width: 76px;
+        min-height: 70px;
+        padding: 8px;
+    }
+
+    .session-history-overall strong {
+        font-size: 24px;
+    }
+
+    .session-history-hero h2 {
+        font-size: 23px;
+    }
+}

@@ -1792,11 +1792,8 @@ async function showSessionHistory() {
             }
         );
 
-    if (error) {
-        console.error(
-            "Supabase session history load failed:",
-            error
-        );
+    if (error || !Array.isArray(registers)) {
+        console.error("Session history load failed:", error);
         await appAlert(
             "Unable to load session history. Please try again.",
             "History unavailable",
@@ -1805,25 +1802,109 @@ async function showSessionHistory() {
         return;
     }
 
-    if (!Array.isArray(registers)) {
-        console.error("Session history RPC returned invalid data.");
+    // Use the same protected Coach Season Planner feed to identify
+    // genuine training and match dates. Social/other events are excluded.
+    const { data: plannerData, error: plannerError } =
+        await supabaseClient.rpc(
+            "get_coach_season_planner",
+            {
+                supplied_code: currentAccessPIN,
+                requested_age_groups: groups
+            }
+        );
+
+    if (plannerError || !plannerData) {
+        console.error("Attendance history event classification failed:", plannerError);
         await appAlert(
-            "Unable to load session history. Please try again.",
-            "History unavailable",
-            "danger"
+            "Unable to verify which dates are training or match days. Please try again.",
+            "Schedule unavailable",
+            "warning"
         );
         return;
     }
 
-    const totalSessions = registers.length;
-    const closedSessions = registers.filter(register =>
-        register.closed_automatically || register.submitted
-    ).length;
+    const ageGroupById = new Map(
+        (plannerData.age_groups || []).map(group => [
+            String(group.id),
+            group.age_group || group.display_name
+        ])
+    );
+
+    const eventTypesByGroupDate = new Map();
+
+    (plannerData.events || []).forEach(event => {
+        const ageGroup = ageGroupById.get(String(event.age_group_id));
+        if (!ageGroup || !groups.includes(ageGroup)) return;
+
+        const key = ageGroup + "|" + event.event_date;
+        if (!eventTypesByGroupDate.has(key)) {
+            eventTypesByGroupDate.set(key, new Set());
+        }
+        eventTypesByGroupDate.get(key).add(event.event_type);
+    });
+
+    const isRugbyEvent = types =>
+        types && (types.has("training") || types.has("match"));
+
+    // Keep registers for training/matches. Older or ad-hoc registers with
+    // no planner entry remain valid; explicitly scheduled social/other
+    // events (e.g. Carol singing) are excluded.
+    const eligibleRegisters = registers.filter(register => {
+        const key = register.age_group + "|" + register.register_date;
+        const types = eventTypesByGroupDate.get(key);
+        return !types || isRugbyEvent(types);
+    });
+
+    // Expected age-group registers are derived from scheduled rugby events.
+    // Legacy register dates without a planner entry are included as well.
+    const expectedGroupsByDate = new Map();
+
+    const addExpectedGroup = (date, ageGroup) => {
+        if (!expectedGroupsByDate.has(date)) {
+            expectedGroupsByDate.set(date, new Set());
+        }
+        expectedGroupsByDate.get(date).add(ageGroup);
+    };
+
+    (plannerData.events || []).forEach(event => {
+        if (!["training", "match"].includes(event.event_type)) return;
+        const ageGroup = ageGroupById.get(String(event.age_group_id));
+        if (!ageGroup || !groups.includes(ageGroup)) return;
+        addExpectedGroup(event.event_date, ageGroup);
+    });
+
+    eligibleRegisters.forEach(register => {
+        const key = register.age_group + "|" + register.register_date;
+        if (!eventTypesByGroupDate.has(key)) {
+            addExpectedGroup(register.register_date, register.age_group);
+        }
+    });
+
+    const registerByGroupDate = new Map(
+        eligibleRegisters.map(register => [
+            register.age_group + "|" + register.register_date,
+            register
+        ])
+    );
+
+    const plannedDays = expectedGroupsByDate.size;
+
+    let completedDays = 0;
+    expectedGroupsByDate.forEach((expectedGroups, date) => {
+        const allClosed = [...expectedGroups].every(ageGroup => {
+            const register = registerByGroupDate.get(ageGroup + "|" + date);
+            return !!register && !!(
+                register.submitted ||
+                register.closed_automatically
+            );
+        });
+        if (allClosed) completedDays++;
+    });
 
     let overallPresent = 0;
     let overallPossible = 0;
 
-    registers.forEach(register => {
+    eligibleRegisters.forEach(register => {
         const activePlayers = getActivePlayers(register.age_group);
         const activeIDs = new Set(
             activePlayers.map(player => String(player.id))
@@ -1851,22 +1932,22 @@ async function showSessionHistory() {
                     <div>
                         <span class="session-history-kicker">COACH TOOLKIT</span>
                         <h2>Attendance<br>History</h2>
-                        <p>${groups.map(escapeHTML).join(" + ")} · Your past sessions</p>
+                        <p>${groups.map(escapeHTML).join(" + ")} · Combined section overview</p>
                     </div>
-                    </div>
+                </div>
 
                 <div class="session-history-summary">
                     <div class="session-history-summary-stat">
-                        <strong>${totalSessions}</strong>
-                        <span>Sessions</span>
+                        <strong>${plannedDays}</strong>
+                        <span>Planned Days</span>
                     </div>
                     <div class="session-history-summary-stat">
-                        <strong>${closedSessions}</strong>
-                        <span>Completed</span>
+                        <strong>${completedDays}</strong>
+                        <span>Completed Days</span>
                     </div>
                     <div class="session-history-summary-stat">
                         <strong>${overallRate}%</strong>
-                        <span>Attendance</span>
+                        <span>Overall Attendance</span>
                     </div>
                 </div>
             </section>
@@ -1874,7 +1955,7 @@ async function showSessionHistory() {
             <div class="session-history-groups">
                 ${
                     groups.map(ageGroup => {
-                        const groupRegisters = registers
+                        const groupRegisters = eligibleRegisters
                             .filter(register => register.age_group === ageGroup)
                             .sort((a, b) =>
                                 String(b.register_date || "")
@@ -1929,7 +2010,6 @@ async function showSessionHistory() {
                                             const date = new Date(register.register_date + "T00:00:00");
                                             const day = date.toLocaleDateString("en-GB", { day: "2-digit" });
                                             const month = date.toLocaleDateString("en-GB", { month: "short" });
-                                            const year = date.toLocaleDateString("en-GB", { year: "numeric" });
                                             const fullDate = date.toLocaleDateString("en-GB", {
                                                 weekday: "long",
                                                 day: "numeric",

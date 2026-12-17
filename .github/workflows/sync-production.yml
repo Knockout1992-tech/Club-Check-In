@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   sync:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-latest
 
     steps:
@@ -36,17 +36,45 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 1
           path: canonical
 
-      - name: Check out Parent Portal repository
+      - name: Check out production repository
         uses: actions/checkout@v4
         with:
           repository: Knockout1992-tech/Club-Match-Availability
           ref: main
           token: ${{ secrets.CLUB_CHECK_IN_SYNC_TOKEN }}
-          path: parent-portal
+          fetch-depth: 1
+          path: production
 
-      - name: Sync only the PWA runtime files
+      - name: Reject an older canonical application
+        working-directory: canonical
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          source = Path("js/config.js").read_text(encoding="utf-8")
+          target = Path("../production/club-check-in/js/config.js").read_text(encoding="utf-8")
+          pattern = r'const\s+APP_VERSION\s*=\s*["\']V(\d+)\.(\d+)\.(\d+)["\']'
+          source_match = re.search(pattern, source)
+          target_match = re.search(pattern, target)
+          if not source_match:
+              raise SystemExit("ERROR: Canonical APP_VERSION could not be read.")
+          if not target_match:
+              raise SystemExit("ERROR: Production APP_VERSION could not be read; refusing an unverified sync.")
+
+          source_version = tuple(map(int, source_match.groups()))
+          target_version = tuple(map(int, target_match.groups()))
+          print(f"Canonical version: {source_version}")
+          print(f"Production version: {target_version}")
+          if source_version < target_version:
+              raise SystemExit("ERROR: Canonical version is older than production. Sync blocked to prevent rollback.")
+          PY
+
+      - name: Stage canonical runtime and verify exact match
         run: |
           set -euo pipefail
           mkdir -p staging
@@ -56,11 +84,17 @@ jobs:
             cp -a canonical/RHRFC.jpg staging/
           fi
 
-          mkdir -p parent-portal/club-check-in
-          rsync -a --delete staging/ parent-portal/club-check-in/
+          mkdir -p production/club-check-in
+          rsync -a --delete staging/ production/club-check-in/
+          diff -qr staging/ production/club-check-in/
 
-      - name: Commit and push production PWA mirror
-        working-directory: parent-portal
+          echo "Canonical source commit: $(git -C canonical rev-parse HEAD)"
+          echo "Runtime files match canonical source exactly."
+
+      - name: Commit and push production mirror
+        working-directory: production
+        env:
+          CANONICAL_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -72,5 +106,8 @@ jobs:
           fi
 
           git add club-check-in
-          git commit -m "chore: sync Club Check-In from canonical [version-managed]"
+          git commit -m "chore: sync Club Check-In from canonical [version-managed] source=${CANONICAL_SHA}"
           git push origin HEAD:main
+
+          git diff --exit-code HEAD -- club-check-in
+          echo "Production mirror committed and verified."

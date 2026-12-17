@@ -117,12 +117,12 @@ function renderFirstAiderManagement() {
         return { status, statusClass, last, next };
     };
     const equipmentCards = equipmentBags.map(bag => {
-        const ageGroupNames = (bag.age_groups || []).map(firstAiderGroupLabel);
+        const ageGroupNames = ((bag.issued ? bag.age_groups : (bag.planned_age_groups || bag.age_groups)) || []).map(firstAiderGroupLabel);
         const generatedBagName = ageGroupNames.length ? ageGroupNames.join(" / ") + " First Aid Bag" : "Unallocated First Aid Bag";
         const readiness = bagReadiness(bag);
         const dateLabel = value => value ? new Date(value + "T00:00:00").toLocaleDateString("en-GB") : "—";
         return '<article class="fa-equipment-card"><div class="fa-equipment-card-head"><div><h4>' + firstAiderEscape(generatedBagName) +
-          '</h4><p>' + (ageGroupNames.length ? firstAiderEscape(ageGroupNames.join(", ")) : 'No age groups allocated') + '</p></div><span class="fa-equipment-pill ' +
+          '</h4><p>' + (ageGroupNames.length ? firstAiderEscape((bag.issued ? 'Covers: ' : 'Planned for: ') + ageGroupNames.join(", ")) : (bag.issued ? 'No age groups allocated' : 'No planned age groups')) + '</p></div><span class="fa-equipment-pill ' +
           (bag.issued ? 'fa-equipment-issued' : 'fa-equipment-not-issued') + '">' + (bag.issued ? 'Issued' : 'Not issued') + '</span></div>' +
           '<div class="fa-equipment-meta"><div><span>Bag contact</span><strong>' + firstAiderEscape(bag.bag_contact_name || 'Not assigned') +
           '</strong></div><div><span>Last checked</span><strong>' + (readiness.last ? dateLabel(readiness.last.slice(0,10)) : 'Not checked') +
@@ -227,7 +227,7 @@ function showFirstAidBagForm(bagId) {
     const bag = bagId == null ? null : (firstAiderAdminData.equipment_bags || []).find(item => Number(item.id) === Number(bagId));
     if (bagId != null && !bag) return;
     const groups = (firstAiderAdminData.age_groups || []).filter(group => group.active);
-    const selected = new Set((bag?.age_groups || []).map(group => Number(group.id)));
+    const selected = new Set(((bag?.issued ? bag?.age_groups : (bag?.planned_age_groups || bag?.age_groups)) || []).map(group => Number(group.id)));
     const rows = groups.map(group => '<label class="fa-additional-row"><input type="checkbox" class="fa-bag-group" value="' + Number(group.id) + '" ' +
         (selected.has(Number(group.id)) ? 'checked' : '') + '><span>' + firstAiderEscape(firstAiderGroupLabel(group)) + '</span></label>').join("");
     const contacts = ['<option value="">Not assigned</option>'].concat((firstAiderAdminData.bag_contacts || []).map(contact =>
@@ -237,7 +237,7 @@ function showFirstAidBagForm(bagId) {
         '<div class="sp-editor-page-heading"><div><h2>' + (bag ? 'Manage equipment bag' : 'Add equipment bag') + '</h2><p>Issue status, allocation and bag contact.</p></div></div>' +
         '<section class="sp-form-panel"><div class="form-group"><label for="fa-bag-issued">Issue status</label><select id="fa-bag-issued"><option value="true" ' + (bag?.issued !== false ? 'selected' : '') + '>Issued</option><option value="false" ' + (bag?.issued === false ? 'selected' : '') + '>Not issued</option></select></div>' +
         '<div class="form-group"><label for="fa-bag-contact">Bag contact</label><select id="fa-bag-contact">' + contacts + '</select><p class="sp-field-hint">Point of contact only, not a first-aider or equipment checker.</p></div>' +
-        '<div class="form-group"><label>Age groups covered</label><p class="sp-field-hint">Bag names are generated from these allocations. Each age group can belong to one issued bag; assigning it here moves it from its previous bag.</p><div class="fa-additional-list">' + rows + '</div></div>' +
+        '<div class="form-group"><label>Age groups covered</label><p class="sp-field-hint">Select the age groups this bag is intended for. If the bag is Not issued, this is a planned allocation only and the current issued bag keeps its coverage. Coverage transfers only when this bag is marked Issued.</p><div class="fa-additional-list">' + rows + '</div></div>' +
         '<p class="sp-field-hint">Check dates will be calculated automatically from completed bag checks and item expiry requirements. They cannot be entered here.</p>' +
         '<div class="sp-editor-actions"><button class="primary-button" onclick="saveFirstAidBag(' + (bag ? Number(bag.id) : 'null') + ')">Save bag</button><button class="secondary-button" onclick="setFirstAiderPanel(\'equipment\')">Cancel</button></div></section></div>');
 }
@@ -246,11 +246,10 @@ async function saveFirstAidBag(id) {
     const issued = document.getElementById("fa-bag-issued")?.value === "true";
     const contact = document.getElementById("fa-bag-contact")?.value || null;
     const selected = Array.from(document.querySelectorAll(".fa-bag-group:checked"));
-    if (!issued && selected.length && !await appConfirm("Marking this bag Not issued will remove its age-group allocations. Continue?", "Not issued", "Save")) return;
     const { data, error } = await supabaseClient.rpc("save_first_aid_bag", {
         system_admin_pin: currentSystemAdminPIN, requested_id: id == null ? null : Number(id),
         requested_issued: issued, requested_contact_person_id: contact,
-        requested_age_group_ids: issued ? selected.map(input => Number(input.value)) : []
+        requested_age_group_ids: selected.map(input => Number(input.value))
     });
     if (error || !data || data.success !== true) {
         console.error("Equipment bag save failed:", error || data);

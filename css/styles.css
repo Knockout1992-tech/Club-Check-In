@@ -1874,3 +1874,8 @@ select {
 .coach-app-dashboard .coach-notification-control{margin-top:0}
 .coach-app-dashboard .coach-notification-toggle{border-radius:10px}
 @media(max-width:520px){.coach-app-dashboard{padding:16px;border-radius:16px}.coach-app-heading .coach-dashboard-title{font-size:25px}.coach-app-attendance{padding:16px}.coach-app-stat{padding:9px 8px}.coach-app-stat strong{font-size:23px}.coach-app-actions{gap:8px}.coach-app-action{min-height:72px;padding:10px 8px;gap:8px}.coach-app-action-icon{flex-basis:30px;width:30px;height:30px}.coach-app-action strong{font-size:11px}.coach-app-action small{font-size:9px}}
+
+/* Consistent feature icons for coach and admin dashboards */
+.coach-app-action-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.admin-dashboard-season-grid button>.admin-dashboard-season-icon{position:absolute;top:10px;left:11px;display:flex;width:26px;height:26px;align-items:center;justify-content:center;font-size:initial;line-height:1}
+.admin-dashboard-season-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

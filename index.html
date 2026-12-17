@@ -1972,10 +1972,12 @@ async function showSessionHistory() {
                                                             <div class="session-history-date-copy">
                                                                 <strong>${fullDate}</strong>
                                                             </div>
-                                                            <span class="session-history-status">
-                                                                <i></i>
-                                                                ${isClosed ? "Closed" : "In Progress"}
-                                                            </span>
+                                                            ${!isClosed ? `
+                                                                <span class="session-history-status">
+                                                                    <i></i>
+                                                                    In Progress
+                                                                </span>
+                                                            ` : ""}
                                                         </div>
 
                                                         <div class="session-history-attendance-line">

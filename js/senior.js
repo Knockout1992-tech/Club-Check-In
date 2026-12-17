@@ -2354,7 +2354,37 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
     `;
 }
 
-async function showAttendanceInsights() {
+
+async function loadAdminAttendanceSnapshot() {
+    const percentHost = document.getElementById("adminAttendancePercent");
+    const detailHost = document.getElementById("adminAttendanceDetail");
+    if (!percentHost || !detailHost || currentRole !== "senior" || !currentSeniorPIN) return;
+
+    try {
+        const { data, error } = await supabaseClient.rpc("get_attendance_insights", {
+            supplied_code: currentSeniorPIN,
+            from_date: "2026-11-01"
+        });
+        if (error) throw error;
+
+        const rows = Array.isArray(data) ? data : [];
+        const totalPotential = rows.reduce((sum, row) => sum + Math.max(0, Number(row.total_players) || 0), 0);
+        const totalPresent = rows.reduce((sum, row) => sum + Math.max(0, Number(row.present_count) || 0), 0);
+        const totalRegisters = rows.length;
+        const percent = totalPotential ? Math.round(totalPresent / totalPotential * 100) : 0;
+
+        percentHost.textContent = totalPotential ? percent + "%" : "—%";
+        detailHost.textContent = totalPotential
+            ? totalPresent.toLocaleString("en-GB") + " present · " + totalPotential.toLocaleString("en-GB") + " player places · " + totalRegisters.toLocaleString("en-GB") + " registers"
+            : "No saved attendance yet";
+    } catch (error) {
+        console.error("Admin attendance snapshot load failed:", error);
+        percentHost.textContent = "—%";
+        detailHost.textContent = "Attendance snapshot unavailable";
+    }
+}
+
+async function showAttendanceInsights(initialPeriod = "this-month") {
     if (currentRole !== "senior" || !currentSeniorPIN) {
         await appAlert("Admin access is required to view attendance insights.", "Access denied", "warning");
         return;
@@ -2392,7 +2422,7 @@ async function showAttendanceInsights() {
             host.innerHTML = '<div class="info-box">There is no saved attendance history from November 2026 onwards yet.</div>';
             return;
         }
-        attendanceInsightsPeriod = "this-month";
+        attendanceInsightsPeriod = ["all-time", "this-month"].includes(initialPeriod) ? initialPeriod : "this-month";
         renderAttendanceInsights();
     } catch (error) {
         console.error("Attendance insights load failed:", error);

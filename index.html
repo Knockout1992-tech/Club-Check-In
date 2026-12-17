@@ -1950,113 +1950,170 @@ function getArchiveReviewCount() {
 
 function showSeniorDashboard() {
 
-    const active = getAllActivePlayers();
-    const gms = active.filter(player => player.gms).length;
-    const archiveReviewCount = getArchiveReviewCount();
+    const active =
+        getAllActivePlayers();
+
+    const gms =
+        active.filter(
+            player => player.gms
+        ).length;
+
+    const archiveReviewCount =
+        getArchiveReviewCount();
 
     renderShell(`
 
-        <div class="card admin-dashboard-card">
+        <div class="card">
 
-            <div class="admin-dashboard-heading">
-                <div>
-                    <h2>Admin Dashboard</h2>
-                    <div class="subtitle">Season ${currentSeason}</div>
-                </div>
-                <div class="admin-dashboard-heading-mark">CLUB ADMIN</div>
+            <h2>
+                Admin Dashboard
+            </h2>
+
+            <div class="subtitle">
+                Season ${currentSeason}
             </div>
-
             ${currentPersonID && currentUserRoles.includes("coach") ? `
-                <button class="secondary-button admin-coach-link" onclick="showCoachAreaFromAdmin()">
-                    <span><strong>Coach Area</strong><small>Switch to your coaching dashboard</small></span>
-                    <span class="admin-nav-arrow">›</span>
-                </button>
+                <button class="secondary-button" style="width:100%;margin-bottom:14px" onclick="showCoachAreaFromAdmin()">Coach Area</button>
             ` : ""}
 
-            <div class="admin-dashboard-stats">
+            <div class="stats">
+
                 <div class="stat">
-                    <div class="stat-number">${active.length}</div>
-                    <div class="stat-label">Active Players</div>
+
+                    <div class="stat-number">
+                        ${active.length}
+                    </div>
+
+                    <div class="stat-label">
+                        Active Players
+                    </div>
+
                 </div>
+
                 <div class="stat">
-                    <div class="stat-number">${gms}</div>
-                    <div class="stat-label">GMS Confirmed</div>
+
+                    <div class="stat-number">
+                        ${gms}
+                    </div>
+
+                    <div class="stat-label">
+                        GMS Registration Confirmed
+                    </div>
+
                 </div>
+
                 <div class="stat">
-                    <div class="stat-number">${active.length - gms}</div>
-                    <div class="stat-label">GMS Outstanding</div>
+
+                    <div class="stat-number">
+                        ${active.length - gms}
+                    </div>
+
+                    <div class="stat-label">
+                        GMS Registration Outstanding
+                    </div>
+
                 </div>
+
             </div>
 
             <div id="seniorUpcomingSummary" class="coach-upcoming-summary">
                 <div class="coach-upcoming-loading">Loading upcoming events…</div>
             </div>
 
-            ${archiveReviewCount > 0 ? `
-                <div class="info-box archive-due">
-                    <strong>${archiveReviewCount}</strong>
-                    player${archiveReviewCount === 1 ? "" : "s"} need an activity review because they have not attended for 12 weeks or more.
-                </div>
-            ` : ""}
+            ${
+                archiveReviewCount > 0
+                ? `
+                    <div class="
+                        info-box
+                        archive-due
+                    ">
 
-            <button class="attendance-insights-entry admin-attendance-entry" onclick="showAttendanceInsights()">
-                <span><strong>Attendance Insights</strong><small>Club and age-group attendance since November</small></span>
-                <span class="attendance-entry-arrow">›</span>
-            </button>
+                        <strong>
+                            ${archiveReviewCount}
+                        </strong>
 
-            <section class="admin-dashboard-section">
-                <div class="admin-dashboard-section-heading">
-                    <h3>Club management</h3>
-                    <p>Players, age groups and club records</p>
-                </div>
-                <div class="admin-dashboard-nav-grid">
-                    <button class="menu-button admin-nav-card" onclick="showSeniorAgeGroups()">
-                        <strong>Age Groups</strong><small>Manage club age groups</small><span class="admin-nav-arrow">›</span>
-                    </button>
-                    <button class="menu-button admin-nav-card" onclick="showPlayerManagement()">
-                        <strong>Player Management</strong><small>View and manage players</small><span class="admin-nav-arrow">›</span>
-                    </button>
-                    <button class="menu-button admin-nav-card" onclick="showArchiveReview()">
-                        <strong>Inactive Player Review</strong><small>${archiveReviewCount > 0 ? `${archiveReviewCount} awaiting review` : "Review attendance activity"}</small><span class="admin-nav-arrow">›</span>
-                    </button>
-                    <button class="menu-button admin-nav-card" onclick="showArchiveList()">
-                        <strong>Archived Players</strong><small>View archived player records</small><span class="admin-nav-arrow">›</span>
-                    </button>
-                </div>
-            </section>
+                        player${
+                            archiveReviewCount === 1
+                            ? ""
+                            : "s"
+                        }
 
-            <section class="admin-dashboard-section">
-                <div class="admin-dashboard-section-heading">
-                    <h3>People &amp; access</h3>
-                    <p>Manage app users and their access</p>
-                </div>
-                <div class="admin-dashboard-nav-grid">
-                    <button class="menu-button admin-nav-card" onclick="showUserManagement()">
-                        <strong>User Management</strong><small>Manage user accounts and roles</small><span class="admin-nav-arrow">›</span>
-                    </button>
-                    <button class="menu-button admin-nav-card" onclick="showPINManagement()">
-                        <strong>Manage PINs</strong><small>Manage shared access PINs</small><span class="admin-nav-arrow">›</span>
-                    </button>
-                </div>
-            </section>
+                        need an activity review because they have not attended for 12 weeks or more.
 
-            <section class="admin-dashboard-section admin-season-section">
-                <div class="admin-dashboard-section-heading">
-                    <h3>Season management</h3>
-                    <p>Plan and prepare the next club season</p>
-                </div>
-                <div class="admin-dashboard-nav-grid">
-                    <button class="menu-button blue admin-nav-card" onclick="showNewSeason()">
-                        <strong>Start New Season</strong><small>Run the season rollover process</small><span class="admin-nav-arrow">›</span>
-                    </button>
-                    <button class="menu-button blue admin-nav-card" onclick="showSeasonPlanner()">
-                        <strong>Season Planner</strong><small>Manage fixtures and season events</small><span class="admin-nav-arrow">›</span>
-                    </button>
-                </div>
-            </section>
+                    </div>
+                `
+                : ""
+            }
+
+            <button class="attendance-insights-entry" onclick="showAttendanceInsights()"><span><strong>Attendance Insights</strong><small>Club and age-group attendance since November</small></span><span class="attendance-entry-arrow">›</span></button>
+
+            <div class="menu-grid">
+
+                <button
+                    class="menu-button"
+                    onclick="showSeniorAgeGroups()">
+                    Age<br>Groups
+                </button>
+
+                <button
+                    class="menu-button"
+                    onclick="showPlayerManagement()">
+                    Player<br>Management
+                </button>
+
+                <button
+                    class="menu-button"
+                    onclick="showArchiveReview()">
+                    Inactive Player<br>Review
+                    ${
+                        archiveReviewCount > 0
+                        ? `<br>(${archiveReviewCount})`
+                        : ""
+                    }
+                </button>
+
+                <button
+                    class="menu-button"
+                    onclick="showArchiveList()">
+                    Archived<br>Players
+                </button>
+
+                <button
+                    class="menu-button"
+                    onclick="showUserManagement()">
+                    User<br>Management
+                </button>
+
+
+
+                <button
+                    class="menu-button"
+                    onclick="showPINManagement()">
+                    Manage<br>PINs
+                </button>
+
+
+
+                <button
+                    class="menu-button blue"
+                    onclick="showNewSeason()">
+                    Start New<br>Season
+                </button>
+
+                <button
+                    class="menu-button blue"
+                    onclick="showSeasonPlanner()">
+                    Season<br>Planner
+                </button>
+
+                
+ 
+            </div>
 
             <div class="system-admin-footer">
-                <button class="system-admin-small-button" onclick="showSystemAdminLogin()">System Admin</button>
+                <button class="system-admin-small-button" onclick="showSystemAdminLogin()">
+                    System Admin
+                </button>
             </div>
 
         </div>

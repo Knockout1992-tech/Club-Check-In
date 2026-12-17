@@ -60,7 +60,8 @@ function renderFirstAiderManagement() {
             firstAiderEscape(firstAiderGroupLabel(item.group)) + '</div>' +
             '<span class="fa-status ' + (covered ? 'fa-status-covered' : 'fa-status-gap') + '">' +
             (covered ? 'Covered' : 'Gap') + '</span></div>' +
-            '<div class="fa-cover-names">' + (covered ? item.main.map(firstAiderEscape).join(', ') : 'No coverage') + '</div>' +
+            '<div class="fa-shared-line"><span>Main</span><strong>' +
+            (covered ? item.main.map(firstAiderEscape).join(', ') : 'No coverage') + '</strong></div>' +
             (item.shared.length ? '<div class="fa-shared-line"><span>Shared</span><strong>' +
             item.shared.map(firstAiderEscape).join(', ') + '</strong></div>' : '') +
             '</article>';

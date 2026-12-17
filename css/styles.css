@@ -2145,3 +2145,28 @@ select {
     border: 1px solid #ffe69c;
     color: #664d03;
 }
+
+
+/* Preserve the original age-selection palette as well as GMS warnings. */
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-button:not(.gms-needs-confirmation) {
+    background: #111;
+    border-color: #111;
+    color: #fff;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-button.selected-age {
+    background: #198754;
+    border-color: #198754;
+    color: #fff;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-button.gms-needs-confirmation {
+    background: #d6a900;
+    border-color: #d6a900;
+    color: #111;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-section-title.archive-age-title {
+    background: #555;
+    color: #fff;
+}

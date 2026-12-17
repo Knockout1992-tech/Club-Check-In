@@ -1828,3 +1828,49 @@ select {
  .admin-dashboard-feature strong{font-size:14px}
  .admin-dashboard-season-tools{padding:12px}
 }
+
+
+/* Coach Dashboard — app-style home, scoped to Coach only */
+.coach-app-dashboard{padding:22px;border-radius:20px;background:#fff}
+.coach-app-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 20px}
+.coach-app-heading{min-width:0}
+.coach-app-kicker,.coach-app-section-label{display:block;color:#777;font-size:9px;font-weight:800;letter-spacing:1.35px}
+.coach-app-heading .coach-dashboard-title{margin:5px 0 3px;font-size:28px;line-height:1.12;letter-spacing:-.6px}
+.coach-app-subtitle{margin:0;color:#777;font-size:12px}
+.coach-app-header .coach-dashboard-admin-button{flex:0 0 auto}
+.coach-app-attendance{padding:19px;border-radius:17px;background:#202020;color:#fff;box-shadow:0 7px 18px rgba(0,0,0,.12)}
+.coach-app-attendance-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.coach-app-section-label{color:#aaa}
+.coach-app-attendance-status{display:block;margin-top:5px;font-size:17px;letter-spacing:-.2px}
+.coach-app-live-mark{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid #555;border-radius:20px;color:#ddd;font-size:9px;font-weight:800;letter-spacing:.8px}
+.coach-app-live-mark i{width:6px;height:6px;border-radius:50%;background:#58a878}
+.coach-app-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 13px}
+.coach-app-stat{display:flex;flex-direction:column;gap:3px;padding:10px 11px;border:1px solid #414141;border-radius:11px;background:rgba(255,255,255,.055)}
+.coach-app-stat strong{font-size:25px;line-height:1.1;color:#fff}
+.coach-app-stat span{color:#c3c3c3;font-size:10px}
+.coach-app-progress{height:7px;overflow:hidden;border-radius:10px;background:#494949}
+.coach-app-progress span{display:block;height:100%;border-radius:10px;background:#58a878;transition:width .2s ease}
+.coach-app-progress-caption,.coach-app-attendance-note{margin-top:7px;color:#c7c7c7;font-size:10px}
+.coach-app-primary-action{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:47px;margin-top:16px;padding:11px 14px;border:0;border-radius:10px;background:#fff;color:#171717;font-size:14px;font-weight:800;text-align:left}
+.coach-app-primary-action span:last-child{font-size:21px;line-height:1}
+.coach-app-section,.coach-app-upcoming-section{margin-top:24px}
+.coach-app-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.coach-app-section-heading h3{margin:4px 0 0;color:#171717;font-size:18px;letter-spacing:-.3px}
+.coach-app-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.coach-app-action{display:flex;align-items:center;gap:10px;min-width:0;min-height:76px;padding:12px;border:1px solid #e5e5e5;border-radius:13px;background:#fafafa;color:#171717;text-align:left}
+.coach-app-action-players{background:#f2f2f2}
+.coach-app-action-fixtures{border-color:#d9e5f6;background:#f2f6fc}
+.coach-app-action-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#e8e8e8;color:#222;font-size:19px}
+.coach-app-action-fixtures .coach-app-action-icon{background:#dfeafa;color:#245a9a}
+.coach-app-action>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px;min-width:0}
+.coach-app-action strong{font-size:12px;line-height:1.2}
+.coach-app-action small{color:#777;font-size:10px;line-height:1.25}
+.coach-app-action-arrow{color:#888;font-size:23px}
+.coach-app-text-link{width:auto;padding:6px 0;border:0;background:transparent;color:#555;font-size:11px;font-weight:700}
+.coach-app-upcoming-section .coach-upcoming-summary{margin:0}
+.coach-app-footer{margin-top:22px;padding-top:14px;border-top:1px solid #eee}
+.coach-app-footer-actions{display:flex;justify-content:flex-end;margin-top:9px}
+.coach-app-back{width:auto;padding:7px 0;border:0;background:transparent;color:#777;font-size:11px;font-weight:650}
+.coach-app-dashboard .coach-notification-control{margin-top:0}
+.coach-app-dashboard .coach-notification-toggle{border-radius:10px}
+@media(max-width:520px){.coach-app-dashboard{padding:16px;border-radius:16px}.coach-app-heading .coach-dashboard-title{font-size:25px}.coach-app-attendance{padding:16px}.coach-app-stat{padding:9px 8px}.coach-app-stat strong{font-size:23px}.coach-app-actions{gap:8px}.coach-app-action{min-height:72px;padding:10px 8px;gap:8px}.coach-app-action-icon{flex-basis:30px;width:30px;height:30px}.coach-app-action strong{font-size:11px}.coach-app-action small{font-size:9px}}

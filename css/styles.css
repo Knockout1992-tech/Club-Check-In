@@ -2588,6 +2588,73 @@ select {
     box-shadow: 0 3px 10px rgba(0,0,0,.035);
 }
 
+
+/* Dark scorecards to match the Attendance History hero */
+.session-history-session {
+    border-color: #353535;
+    background: #202020;
+    box-shadow: 0 4px 12px rgba(0,0,0,.12);
+}
+
+.session-history-date-tile {
+    background: #383838;
+}
+
+.session-history-date-tile span {
+    color: #c9c9c9;
+}
+
+.session-history-date-copy strong,
+.session-history-attendance-line > strong {
+    color: #fff;
+}
+
+.session-history-date-copy > span,
+.session-history-attendance-line > span,
+.session-history-attendance-line > strong span {
+    color: #b8b8b8;
+}
+
+.session-history-attendance-line > b {
+    color: #e2e2e2;
+}
+
+.session-history-progress {
+    background: #454545;
+}
+
+.session-history-session.is-open {
+    border-color: #806719;
+    background: #24221b;
+}
+
+.session-history-session.is-open .session-history-date-tile {
+    background: #d6a900;
+    color: #171717;
+}
+
+.session-history-session.is-open .session-history-date-tile span {
+    color: #403400;
+}
+
+.session-history-session.is-open .session-history-status {
+    background: #4a3b12;
+    color: #f2d77b;
+}
+
+.session-history-session.is-open .session-history-status i {
+    background: #d6a900;
+}
+
+.session-history-session.is-open .session-history-attendance-line > strong {
+    color: #fff;
+}
+
+.session-history-session.is-open .session-history-attendance-line > b {
+    color: #f2d77b;
+}
+
+
 .session-history-date-tile {
     display: flex;
     flex: 0 0 54px;

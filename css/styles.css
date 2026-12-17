@@ -2178,3 +2178,229 @@ select {
     border: 1px solid #171717;
     color: #fff;
 }
+
+
+/* Coach Attendance History — focused session cards */
+.session-history-page {
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.session-history-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 4px 0 24px;
+}
+
+.session-history-heading h2 {
+    margin: 0 0 5px;
+}
+
+.session-history-eyebrow {
+    color: #888;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    margin-bottom: 5px;
+}
+
+.session-history-heading .subtitle {
+    margin: 0;
+}
+
+.session-history-total {
+    flex: 0 0 auto;
+    min-width: 76px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #171717;
+    color: #fff;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.session-history-total strong {
+    font-size: 24px;
+    line-height: 1.1;
+}
+
+.session-history-total span {
+    color: #ddd;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.session-history-group {
+    margin-top: 22px;
+}
+
+.session-history-group-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.session-history-group-heading h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.session-history-group-heading > span {
+    color: #777;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.session-history-list {
+    display: grid;
+    gap: 9px;
+}
+
+.session-history-session {
+    padding: 13px 14px 11px;
+    border: 1px solid #e6e6e6;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.session-history-session-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.session-history-session-date {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+}
+
+.session-history-session-date > strong {
+    color: #171717;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.session-history-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #666;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.session-history-status i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #888;
+}
+
+.session-history-session.is-open {
+    border-color: #f0d98b;
+    background: #fffdf6;
+}
+
+.session-history-session.is-open .session-history-status {
+    color: #805b00;
+}
+
+.session-history-session.is-open .session-history-status i {
+    background: #d6a900;
+}
+
+.session-history-session.is-closed .session-history-status i {
+    background: #198754;
+}
+
+.session-history-attendance {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+}
+
+.session-history-attendance > strong {
+    color: #171717;
+    font-size: 21px;
+    line-height: 1.1;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.session-history-attendance > strong small {
+    color: #777;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.session-history-attendance > span {
+    color: #777;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+}
+
+.session-history-progress {
+    height: 6px;
+    margin-top: 12px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #ededed;
+}
+
+.session-history-progress > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #198754;
+}
+
+.session-history-progress-label {
+    margin-top: 5px;
+    color: #777;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: right;
+}
+
+.session-history-empty {
+    padding: 18px;
+    border: 1px dashed #ccc;
+    border-radius: 10px;
+    background: #fafafa;
+    color: #777;
+    font-size: 13px;
+    text-align: center;
+}
+
+@media (max-width: 520px) {
+    .session-history-heading {
+        align-items: flex-start;
+    }
+
+    .session-history-total {
+        min-width: 66px;
+        padding: 10px 11px;
+    }
+
+    .session-history-session {
+        padding: 12px;
+    }
+}

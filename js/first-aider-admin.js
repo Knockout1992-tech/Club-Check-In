@@ -122,7 +122,7 @@ function renderFirstAiderManagement() {
         '.fa-admin .fa-volunteer-table-head{background:#242424;color:#fff;font-size:9px;font-weight:850;letter-spacing:.7px;text-transform:uppercase}' +
         '.fa-admin .fa-volunteer-row{border-top:1px solid #ededed;color:#333;font-size:11px;min-height:57px}' +
         '.fa-admin .fa-volunteer-name{display:flex;align-items:center;gap:9px;min-width:0}.fa-admin .fa-volunteer-name>div{min-width:0}.fa-admin .fa-volunteer-name strong{font-size:12px;color:#191919;overflow-wrap:anywhere}' +
-        '.fa-admin .fa-volunteer-cell{min-width:0;overflow-wrap:anywhere}.fa-admin .fa-shared-cell{color:#555}.fa-admin .fa-volunteer-state{font-weight:750;color:#176b37}.fa-admin .fa-unassigned{color:#b42318;font-weight:700}.fa-admin .fa-volunteer-row.is-inactive{background:#f7f7f7}.fa-admin .fa-volunteer-row.is-inactive .fa-volunteer-state{color:#777}'
+        '.fa-admin .fa-volunteer-cell{min-width:0;overflow-wrap:anywhere}.fa-admin .fa-shared-cell{color:#555}.fa-admin .fa-volunteer-state{font-weight:750;color:#176b37}.fa-admin .fa-unassigned{color:#b42318;font-weight:700}.fa-admin .fa-volunteer-row.is-inactive{background:#f7f7f7}.fa-admin .fa-volunteer-row.is-inactive .fa-volunteer-state{color:#777}' +
         
         
         

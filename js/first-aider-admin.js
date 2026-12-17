@@ -108,8 +108,11 @@ function renderFirstAiderManagement() {
     const activeCards = activeVolunteers.map(volunteerCard).join('');
     const inactiveCards = inactiveVolunteers.map(volunteerCard).join('');
     const equipmentBags = firstAiderAdminData.equipment_bags || [];
-    const todayKey = new Date().toISOString().slice(0, 10);
-    const soonKey = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+    const dateKey = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+    const todayDate = new Date();
+    const todayKey = dateKey(todayDate);
+    const soonDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + 30);
+    const soonKey = dateKey(soonDate);
     const bagReadiness = bag => {
         const items = bag.contents || [];
         const expired = items.some(item => item.expiry_date && item.expiry_date < todayKey);
@@ -166,7 +169,8 @@ function renderFirstAiderManagement() {
     const filterBags = firstAiderEquipmentFilter === "attention" ? attentionBags :
         firstAiderEquipmentFilter === "due" ? dueSoonBags : sortedIssuedBags;
     const equipmentCards = filterBags.map(bagCard).join("");
-    const unissuedCards = unissuedBags.map(bagCard).join("");
+    const unissuedCards = firstAiderEquipmentFilter === "all" ? unissuedBags.map(bagCard).join("") : "";
+    const showUnissuedBags = firstAiderEquipmentFilter === "all";
 
 
     const expiredBags = issuedBags.filter(b => (b.contents || []).some(item => item.expiry_date && item.expiry_date < todayKey));
@@ -184,14 +188,9 @@ function renderFirstAiderManagement() {
     const upcomingExpiryBags = issuedBags.filter(b =>
         (b.contents || []).some(item => item.expiry_date && item.expiry_date >= todayKey && item.expiry_date <= soonKey)
     );
-    // Count each issued bag once if either its scheduled check or any item expiry
-    // falls within the rolling 30-day review window.
-    const upcomingReviewBags = issuedBags.filter(b =>
-        (b.next_check_due_date && b.next_check_due_date >= todayKey && b.next_check_due_date <= soonKey) ||
-        (b.contents || []).some(item =>
-            item.expiry_date && item.expiry_date >= todayKey && item.expiry_date <= soonKey
-        )
-    );
+    // Due soon uses the same exclusive category as the equipment filter.
+    // Bags already needing attention remain in that higher-priority category.
+    const upcomingReviewBags = dueSoonBags;
     const attentionRow = (symbol, title, detail, count, tone, panel) =>
         '<button type="button" class="fa-overview-alert ' + tone + '" onclick="setFirstAiderPanel(\'' + panel + '\')">' +
         '<span class="fa-overview-alert-icon">' + symbol + '</span><span class="fa-overview-alert-copy"><strong>' + title +
@@ -206,10 +205,10 @@ function renderFirstAiderManagement() {
           '<button type="button" class="fa-overview-card is-people" onclick="setFirstAiderPanel(\'volunteers\')"><div class="fa-overview-card-top"><span class="fa-overview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5A4.5 4.5 0 0 1 7 14h4a4.5 4.5 0 0 1 4.5 4.5V20M16 5a3.5 3.5 0 0 1 0 6.5M17 14h.5a4 4 0 0 1 4 4v2"/></svg></span><span class="fa-overview-label">FIRST AIDERS</span></div>' +
             '<strong class="' + (unassignedFirstAiders.length ? 'has-issues' : 'is-clear') + '">' + (unassignedFirstAiders.length || '✓') + '</strong><p>' + (unassignedFirstAiders.length ? 'Active first aiders without assignment' : 'All active first aiders assigned') + '</p>' +
             '<span class="fa-overview-foot ' + (unassignedFirstAiders.length ? 'is-warning' : 'is-good') + '">' + (unassignedFirstAiders.length ? 'Needs attention' : 'Assignments look good') + '</span></button>' +
-          '<button type="button" class="fa-overview-card is-equipment" onclick="setFirstAiderPanel(\'equipment\')"><div class="fa-overview-card-top"><span class="fa-overview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v6M9 14h6"/></svg></span><span class="fa-overview-label">EQUIPMENT</span></div>' +
+          '<button type="button" class="fa-overview-card is-equipment" onclick="setFirstAiderEquipmentFilter(\'attention\')"><div class="fa-overview-card-top"><span class="fa-overview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v6M9 14h6"/></svg></span><span class="fa-overview-label">EQUIPMENT</span></div>' +
             '<strong class="' + (equipmentIssueCount ? 'has-issues' : 'is-clear') + '">' + (equipmentIssueCount || '✓') + '</strong><p>' + (equipmentIssueCount ? 'Issued bags needing attention' : 'No current bag readiness issues') + '</p>' +
             '<span class="fa-overview-foot ' + (equipmentIssueCount ? 'is-warning' : 'is-good') + '">' + (equipmentIssueCount ? 'Check bag readiness' : 'Current checks look good') + '</span></button>' +
-          '<button type="button" class="fa-overview-card is-reviews" onclick="setFirstAiderPanel(\'equipment\')"><div class="fa-overview-card-top"><span class="fa-overview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18M8 14h3M8 17h7"/></svg></span><span class="fa-overview-label">REVIEWS COMING UP</span></div>' +
+          '<button type="button" class="fa-overview-card is-reviews" onclick="setFirstAiderEquipmentFilter(\'due\')"><div class="fa-overview-card-top"><span class="fa-overview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18M8 14h3M8 17h7"/></svg></span><span class="fa-overview-label">REVIEWS COMING UP</span></div>' +
             '<strong class="' + (upcomingReviewBags.length ? 'has-issues' : 'is-clear') + '">' + (upcomingReviewBags.length || '✓') + '</strong><p>' + (upcomingReviewBags.length ? 'Issued bags with a check or item expiry due in 30 days' : 'No checks or item expiries due in the next 30 days') + '</p>' +
             '<span class="fa-overview-foot ' + (upcomingReviewBags.length ? 'is-warning' : 'is-good') + '">' + (upcomingReviewBags.length ? 'Plan upcoming reviews' : 'Upcoming schedule looks clear') + '</span></button>' +
         '</section>';
@@ -308,10 +307,10 @@ function renderFirstAiderManagement() {
         '<header class="system-admin-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB OPERATIONS</span><h2>First-Aider Management</h2><p>Manage first aiders and age-group cover.</p></div></header>' +
         (firstAiderActivePanel === "overview" ? "" : '<div class="fa-summary">' +
         (["equipment","master"].includes(firstAiderActivePanel) ?
-            '<div class="fa-summary-card"><strong>' + equipmentBags.length + '</strong><span>Total bags</span></div>' +
-            '<div class="fa-summary-card"><strong>' + issuedBags.length + '</strong><span>Issued</span></div>' +
+            '<button type="button" class="fa-summary-card fa-summary-filter ' + (firstAiderEquipmentFilter === "all" ? 'is-selected' : '') + '" onclick="setFirstAiderEquipmentFilter(\'all\')"><strong>' + equipmentBags.length + '</strong><span>Total bags</span></button>' +
+            '<button type="button" class="fa-summary-card fa-summary-filter ' + (firstAiderEquipmentFilter === "issued" ? 'is-selected' : '') + '" onclick="setFirstAiderEquipmentFilter(\'issued\')"><strong>' + issuedBags.length + '</strong><span>Issued</span></button>' +
             '<button type="button" class="fa-summary-card fa-summary-filter ' + (firstAiderEquipmentFilter === "attention" ? 'is-selected is-gap' : (attentionBags.length ? 'is-gap' : '')) + '" onclick="setFirstAiderEquipmentFilter(\'attention\')"><strong>' + attentionBags.length + '</strong><span>Needs attention</span></button>' +
-            '<button type="button" class="fa-summary-card fa-summary-filter ' + (firstAiderEquipmentFilter === "due" ? 'is-selected is-gap' : (dueSoonBags.length ? 'is-gap' : '')) + '" onclick="setFirstAiderEquipmentFilter(\'due\')"><strong>' + upcomingReviewBags.length + '</strong><span>Due soon</span></button>' :
+            '<button type="button" class="fa-summary-card fa-summary-filter ' + (firstAiderEquipmentFilter === "due" ? 'is-selected' : (dueSoonBags.length ? 'is-gap' : '')) + '" onclick="setFirstAiderEquipmentFilter(\'due\')"><strong>' + dueSoonBags.length + '</strong><span>Due soon</span></button>' :
             '<div class="fa-summary-card"><strong>' + activeVolunteers.length + '</strong><span>Active first aiders</span></div>' +
             '<div class="fa-summary-card"><strong>' + coveredCount + '<small style="font-size:14px;color:#bdbdbd"> / ' + groups.length + '</small></strong><span>Groups covered</span></div>' +
             '<div class="fa-summary-card ' + (gapCount ? 'is-gap' : '') + '"><strong>' + gapCount + '</strong><span>Gaps</span></div>') +
@@ -327,14 +326,14 @@ function renderFirstAiderManagement() {
             '<div class="fa-volunteer-table-head"><span>First aider</span><span>Main group</span><span>Shared groups</span><span>Status</span><span style="text-align:right">Actions</span></div>' + inactiveCards + '</div>' : '') + '</section>' :
             '<section class="fa-section"><div class="fa-section-heading"><div><h3>Equipment register</h3><p>Issued bags, age-group allocations and check dates.</p></div><button class="primary-button" onclick="showFirstAidBagForm()">＋ Add bag</button></div>' +
             '<div class="fa-equipment-list">' + (equipmentCards || '<div class="fa-empty">No bags match this filter.</div>') + '</div>' +
-            (unissuedBags.length ? '<div class="fa-unissued-heading"><strong>Not issued</strong><span>' + unissuedBags.length + ' planned bags</span></div><div class="fa-equipment-list fa-unissued-list">' + unissuedCards + '</div>' : '') +
+            (showUnissuedBags && unissuedBags.length ? '<div class="fa-unissued-heading"><strong>Not issued</strong><span>' + unissuedBags.length + ' planned bags</span></div><div class="fa-equipment-list fa-unissued-list">' + unissuedCards + '</div>' : '') +
             '</section>')) +
         window.renderFirstAiderNavigation(firstAiderActivePanel) + '</div>'
     );
 }
 
 function setFirstAiderEquipmentFilter(filter) {
-    if (!["all", "attention", "due"].includes(filter)) return;
+    if (!["all", "issued", "attention", "due"].includes(filter)) return;
     firstAiderEquipmentFilter = filter;
     firstAiderActivePanel = "equipment";
     renderFirstAiderManagement();

@@ -1879,3 +1879,9 @@ select {
 .coach-app-action-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .admin-dashboard-season-grid button>.admin-dashboard-season-icon{position:absolute;top:10px;left:11px;display:flex;width:26px;height:26px;align-items:center;justify-content:center;font-size:initial;line-height:1}
 .admin-dashboard-season-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* Coach dashboard role switch and age-group control */
+.coach-app-header .coach-dashboard-admin-button{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:8px 12px;border:1px solid #414141;border-radius:11px;background:#292929;color:#fff;font-size:11px;font-weight:750;white-space:nowrap}
+.coach-app-header .coach-dashboard-admin-button span:last-child{font-size:16px;line-height:1;color:#bdbdbd}
+.coach-app-change-groups{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:5px 9px;border:1px solid #e2e2e2;border-radius:8px;background:#f7f7f7;color:#555;font-size:10px;font-weight:700}
+.coach-app-change-groups svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}

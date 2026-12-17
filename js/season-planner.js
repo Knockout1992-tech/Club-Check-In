@@ -4,6 +4,7 @@
    ========================================================= */
 
 let seasonPlannerData = null;
+let seasonPlannerSeasons = [];
 let seasonPlannerAgeFilter = "all";
 let seasonPlannerShowPast = false;
 let seasonPlannerShowCancelled = false;
@@ -136,6 +137,23 @@ async function showSeasonPlanner() {
 // Explicitly expose the entry point used by the Senior Dashboard's inline button.
 window.showSeasonPlanner = showSeasonPlanner;
 
+async function spLoadSeasonOptions() {
+    try {
+        const { data, error } = await supabaseClient
+            .from("seasons")
+            .select("id,season_name,is_current,start_date")
+            .order("start_date", { ascending: false });
+        if (error) throw error;
+        seasonPlannerSeasons = Array.isArray(data) ? data : [];
+    } catch (error) {
+        console.warn("Unable to load season choices:", error);
+    }
+}
+async function spSwitchSeason(seasonId) {
+    const id = Number(seasonId);
+    if (!Number.isInteger(id) || id <= 0) return;
+    await loadSeasonPlanner(id, true);
+}
 async function loadSeasonPlanner(requestedSeasonId = null, skipBackgroundSync = false) {
     if (!spSenior()) return;
     const root = document.getElementById("seasonPlannerContent");
@@ -145,6 +163,7 @@ async function loadSeasonPlanner(requestedSeasonId = null, skipBackgroundSync = 
         seasonPlannerData = await spRPC("get_season_planner",{
             supplied_code:currentSeniorPIN, requested_season_id:requestedSeasonId
         });
+        await spLoadSeasonOptions();
         if (!seasonPlannerData || !seasonPlannerData.season) throw new Error("Unable to load the current season. Check Admin access and the current season setting.");
         seasonPlannerAvailabilityByEvent = new Map();
         (seasonPlannerData.events || []).forEach(event => {
@@ -219,10 +238,13 @@ function spRenderHome() {
     const upcomingGroups=spGetCalendarGroups({upcomingOnly:true});
     const nextDate=upcomingGroups.length?upcomingGroups[0].event.event_date:null;
     const next=nextDate?upcomingGroups.filter(g=>g.event.event_date===nextDate):[];
-    let html='<section class="sp-season-summary"><div class="sp-eyebrow">CURRENT SEASON</div>'+
+    const selectedSeason=seasonPlannerSeasons.find(x=>Number(x.id)===Number(s.id));
+    const seasonStatus=selectedSeason?.is_current===true?'CURRENT SEASON':'PLANNED SEASON';
+    let html='<section class="sp-season-summary"><div class="sp-eyebrow">'+seasonStatus+'</div>'+
         '<div class="sp-season-name">'+spEsc(s.season_name)+'</div><div class="sp-season-dates">'+
         (s.start_date&&s.end_date?spDate(s.start_date)+' – '+spDate(s.end_date):'Season dates not set')+
         '</div></section>';
+    if(seasonPlannerSeasons.length>1) html+='<section class="sp-season-switcher"><label for="spSeasonSelect">Viewing season</label><select id="spSeasonSelect" onchange="spSwitchSeason(this.value)">'+seasonPlannerSeasons.map(x=>'<option value="'+Number(x.id)+'" '+(Number(x.id)===Number(s.id)?'selected':'')+'>'+spEsc(x.season_name)+(x.is_current?' · Current':' · Planned')+'</option>').join('')+'</select></section>';
     html+='<section class="sp-section sp-next-section"><div class="sp-section-heading"><h3>Up Next</h3>'+
         (nextDate?'<span class="sp-date-chip">'+spDate(nextDate)+'</span>':'')+'</div>';
     if(next.length) {
@@ -469,6 +491,7 @@ async function createSeasonPlannerSeason() {
         const id=await spRPC("create_season_planner_season",{supplied_code:currentSeniorPIN,requested_season_name:name,requested_start_date:start,requested_end_date:end});
         if (!id) throw new Error("That season could not be created. Check the name and dates.");
         seasonPlannerPage="home";
+        await spLoadSeasonOptions();
         await loadSeasonPlanner(id);
         await appAlert("The planned season has been created. Players have not been moved and the current season is unchanged.","Season planned","success");
     } catch(e) { await appAlert(e.message||"Unable to create planned season.","Season creation failed","danger"); }
@@ -484,7 +507,7 @@ async function saveSeasonPlannerPeriod() {
             requested_start_date:start,requested_end_date:end
         });
         if (ok!==true) throw new Error("Dates could not be saved. Check that existing schedules fit inside the new season dates.");
-        await loadSeasonPlanner();
+        await loadSeasonPlanner(seasonPlannerData.season.id, true);
         await appAlert("Season dates saved.","Season updated","success");
     } catch(e) { await appAlert(e.message || "Unable to save season dates.","Save failed","danger"); }
 }

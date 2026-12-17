@@ -13,10 +13,14 @@
         if (editId != null && !edit) return;
         const rows = items.map(item => `
             <div class="fa-catalogue-row">
-              <div><strong>${firstAiderEscape(item.item_name)}</strong><span>${item.expiry_required ? "Expiry date required" : "No expiry date required"}${item.active ? "" : " · Archived"}</span></div>
+              <div class="fa-catalogue-copy">
+                <strong>${firstAiderEscape(item.item_name)}</strong>
+                <span class="fa-catalogue-expiry ${item.expiry_required ? "is-required" : ""}">${item.expiry_required ? "Expiry required" : "No expiry required"}${item.active ? "" : " · Archived"}</span>
+              </div>
               <div class="fa-catalogue-actions">
                 <button class="secondary-button small-button" onclick="showFirstAidMasterContents(${Number(item.id)})">Edit</button>
                 ${item.active ? `<button class="secondary-button small-button" onclick="archiveFirstAidMasterContent(${Number(item.id)})">Archive</button>` : ""}
+                <button class="red-button small-button" onclick="deleteFirstAidMasterContent(${Number(item.id)})">Delete</button>
               </div>
             </div>`).join("");
         renderShell(`
@@ -25,8 +29,12 @@
             <div class="sp-editor-page-heading"><div><h2>Master contents</h2><p>Reusable equipment items. Expiry and check details are recorded separately for each bag.</p></div></div>
             <section class="sp-form-panel"><h3>${edit ? "Edit catalogue item" : "Add catalogue item"}</h3>
               <div class="form-group"><label for="fa-master-name">Item name</label><input id="fa-master-name" class="text-input" maxlength="100" value="${firstAiderEscape(edit?.item_name || "")}" placeholder="e.g. Sterile dressing"></div>
-              <label class="fa-expiry-toggle"><input id="fa-master-expiry" type="checkbox" ${edit?.expiry_required ? "checked" : ""}>
-                <span><strong>Expiry date required</strong><small>A missing or expired date flags any bag containing this item for review.</small></span></label>
+              <div class="fa-expiry-setting">
+                <label class="fa-expiry-toggle" for="fa-master-expiry">
+                  <input id="fa-master-expiry" type="checkbox" ${edit?.expiry_required ? "checked" : ""}>
+                  <span><strong>Expiry date required</strong><small>Missing or expired dates flag affected bags for review.</small></span>
+                </label>
+              </div>
               <div class="sp-editor-actions"><button class="primary-button" onclick="saveFirstAidMasterContent(${edit ? Number(edit.id) : "null"})">Save item</button></div>
             </section>
             <section class="sp-form-panel"><h3>Catalogue items</h3><div class="fa-catalogue-list">${rows || '<div class="fa-empty">No master contents have been added yet.</div>'}</div></section>
@@ -56,6 +64,26 @@
             requested_name: item.item_name, requested_expiry_required: item.expiry_required, requested_active: false
         });
         if (error || !data?.success) { await appAlert(data?.message || error?.message || "The item could not be archived.", "Archive failed", "danger"); return; }
+        if (!await loadFirstAiderAdminData()) return;
+        showFirstAidMasterContents();
+    };
+
+    window.deleteFirstAidMasterContent = async function (id) {
+        if (!requireSystemAdminSession()) return;
+        const item = catalogue().find(i => Number(i.id) === Number(id));
+        if (!item) return;
+        if (!await appConfirm(
+            'Permanently delete "' + item.item_name + '" from the master catalogue? Items already recorded in bags must be removed first. Archive is safer if you may need the item again.',
+            "Delete catalogue item",
+            "Delete"
+        )) return;
+        const { data, error } = await supabaseClient.rpc("delete_first_aid_master_content", {
+            system_admin_pin: currentSystemAdminPIN, requested_id: Number(id)
+        });
+        if (error || !data?.success) {
+            await appAlert(data?.message || error?.message || "The item could not be deleted.", "Delete failed", "danger");
+            return;
+        }
         if (!await loadFirstAiderAdminData()) return;
         showFirstAidMasterContents();
     };

@@ -1797,7 +1797,6 @@ async function showSessionHistory() {
             "Supabase session history load failed:",
             error
         );
-
         await appAlert(
             "Unable to load session history. Please try again.",
             "History unavailable",
@@ -1807,10 +1806,7 @@ async function showSessionHistory() {
     }
 
     if (!Array.isArray(registers)) {
-        console.error(
-            "Session history RPC returned invalid data."
-        );
-
+        console.error("Session history RPC returned invalid data.");
         await appAlert(
             "Unable to load session history. Please try again.",
             "History unavailable",
@@ -1819,51 +1815,84 @@ async function showSessionHistory() {
         return;
     }
 
+    const totalSessions = registers.length;
+    const closedSessions = registers.filter(register =>
+        register.closed_automatically || register.submitted
+    ).length;
+
+    let overallPresent = 0;
+    let overallPossible = 0;
+
+    registers.forEach(register => {
+        const activePlayers = getActivePlayers(register.age_group);
+        const activeIDs = new Set(
+            activePlayers.map(player => String(player.id))
+        );
+        const records = (register.attendance || []).filter(record =>
+            activeIDs.has(String(record.player_id))
+        );
+        overallPresent += records.filter(record => record.present === true).length;
+        overallPossible += activePlayers.length;
+    });
+
+    const overallRate = overallPossible
+        ? Math.round((overallPresent / overallPossible) * 100)
+        : 0;
+
     renderShell(`
         <div class="card session-history-page">
 
-            <button
-                class="back-button"
-                onclick="showCoachDashboard()">
-                ← Back
+            <button class="back-button" onclick="showCoachDashboard()">
+                ← Back to dashboard
             </button>
 
-            <div class="session-history-heading">
-                <div>
-                    <div class="session-history-eyebrow">COACH AREA</div>
-                    <h2>Attendance History</h2>
-                    <div class="subtitle">
-                        ${groups.map(escapeHTML).join(" + ")}
+            <section class="session-history-hero">
+                <div class="session-history-hero-top">
+                    <div>
+                        <span class="session-history-kicker">COACH TOOLKIT</span>
+                        <h2>Attendance<br>History</h2>
+                        <p>${groups.map(escapeHTML).join(" + ")} · Your past sessions</p>
+                    </div>
+                    <div class="session-history-hero-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="17" rx="2.5"/><path d="M8 2.8v3.5M16 2.8v3.5M3.5 9.5h17M7.5 13h3M7.5 17h6"/></svg>
                     </div>
                 </div>
-                <div class="session-history-total">
-                    <strong>${registers.length}</strong>
-                    <span>Sessions</span>
+
+                <div class="session-history-summary">
+                    <div class="session-history-summary-stat">
+                        <strong>${totalSessions}</strong>
+                        <span>Sessions</span>
+                    </div>
+                    <div class="session-history-summary-stat">
+                        <strong>${closedSessions}</strong>
+                        <span>Completed</span>
+                    </div>
+                    <div class="session-history-summary-stat">
+                        <strong>${overallRate}%</strong>
+                        <span>Attendance</span>
+                    </div>
                 </div>
-            </div>
+            </section>
 
             <div class="session-history-groups">
                 ${
                     groups.map(ageGroup => {
-                        const groupRegisters =
-                            registers
-                                .filter(register =>
-                                    register.age_group === ageGroup
-                                )
-                                .sort((a, b) =>
-                                    String(b.register_date || "")
-                                        .localeCompare(String(a.register_date || ""))
-                                );
+                        const groupRegisters = registers
+                            .filter(register => register.age_group === ageGroup)
+                            .sort((a, b) =>
+                                String(b.register_date || "")
+                                    .localeCompare(String(a.register_date || ""))
+                            );
 
-                        if (groupRegisters.length === 0) {
+                        if (!groupRegisters.length) {
                             return `
                                 <section class="session-history-group">
                                     <div class="session-history-group-heading">
                                         <h3>${escapeHTML(ageGroup)}</h3>
-                                        <span>0 sessions</span>
+                                        <span>NO SESSIONS</span>
                                     </div>
                                     <div class="session-history-empty">
-                                        No session history available.
+                                        No session history available yet.
                                     </div>
                                 </section>
                             `;
@@ -1872,89 +1901,73 @@ async function showSessionHistory() {
                         return `
                             <section class="session-history-group">
                                 <div class="session-history-group-heading">
-                                    <h3>${escapeHTML(ageGroup)}</h3>
-                                    <span>${groupRegisters.length}
-                                        ${groupRegisters.length === 1 ? "session" : "sessions"}
-                                    </span>
+                                    <div>
+                                        <span class="session-history-group-kicker">TEAM HISTORY</span>
+                                        <h3>${escapeHTML(ageGroup)}</h3>
+                                    </div>
+                                    <span class="session-history-count">${groupRegisters.length} ${groupRegisters.length === 1 ? "SESSION" : "SESSIONS"}</span>
                                 </div>
 
                                 <div class="session-history-list">
                                     ${
                                         groupRegisters.map(register => {
-                                            const activePlayers =
-                                                getActivePlayers(register.age_group);
-
-                                            const activePlayerIDs =
-                                                new Set(
-                                                    activePlayers.map(player =>
-                                                        String(player.id)
-                                                    )
-                                                );
-
-                                            const records =
-                                                register.attendance || [];
-
-                                            const activeRecords =
-                                                records.filter(record =>
-                                                    activePlayerIDs.has(
-                                                        String(record.player_id)
-                                                    )
-                                                );
-
-                                            const presentCount =
-                                                activeRecords.filter(record =>
-                                                    record.present === true
-                                                ).length;
-
-                                            const totalCount =
-                                                activePlayers.length;
-
-                                            const percentage =
-                                                totalCount > 0
-                                                    ? Math.round((presentCount / totalCount) * 100)
-                                                    : 0;
-
-                                            const isClosed =
-                                                !!(
-                                                    register.closed_automatically ||
-                                                    register.submitted
-                                                );
-
-                                            const status =
-                                                isClosed ? "Closed" : "In Progress";
-
-                                            const date =
-                                                new Date(
-                                                    register.register_date + "T00:00:00"
-                                                ).toLocaleDateString("en-GB", {
-                                                    day: "2-digit",
-                                                    month: "short",
-                                                    year: "numeric"
-                                                });
+                                            const activePlayers = getActivePlayers(register.age_group);
+                                            const activeIDs = new Set(
+                                                activePlayers.map(player => String(player.id))
+                                            );
+                                            const activeRecords = (register.attendance || []).filter(record =>
+                                                activeIDs.has(String(record.player_id))
+                                            );
+                                            const presentCount = activeRecords.filter(record =>
+                                                record.present === true
+                                            ).length;
+                                            const totalCount = activePlayers.length;
+                                            const percentage = totalCount
+                                                ? Math.round((presentCount / totalCount) * 100)
+                                                : 0;
+                                            const isClosed = !!(
+                                                register.closed_automatically ||
+                                                register.submitted
+                                            );
+                                            const date = new Date(register.register_date + "T00:00:00");
+                                            const day = date.toLocaleDateString("en-GB", { day: "2-digit" });
+                                            const month = date.toLocaleDateString("en-GB", { month: "short" });
+                                            const year = date.toLocaleDateString("en-GB", { year: "numeric" });
+                                            const fullDate = date.toLocaleDateString("en-GB", {
+                                                weekday: "long",
+                                                day: "numeric",
+                                                month: "long",
+                                                year: "numeric"
+                                            });
 
                                             return `
                                                 <article class="session-history-session ${isClosed ? "is-closed" : "is-open"}">
-                                                    <div class="session-history-session-top">
-                                                        <div class="session-history-session-date">
-                                                            <strong>${date}</strong>
+                                                    <div class="session-history-date-tile">
+                                                        <strong>${day}</strong>
+                                                        <span>${month}</span>
+                                                    </div>
+
+                                                    <div class="session-history-session-main">
+                                                        <div class="session-history-session-heading">
+                                                            <div class="session-history-date-copy">
+                                                                <strong>${fullDate}</strong>
+                                                                <span>${year}</span>
+                                                            </div>
                                                             <span class="session-history-status">
                                                                 <i></i>
-                                                                ${status}
+                                                                ${isClosed ? "Closed" : "In Progress"}
                                                             </span>
                                                         </div>
 
-                                                        <div class="session-history-attendance">
-                                                            <strong>${presentCount}<small> / ${totalCount}</small></strong>
-                                                            <span>Present</span>
+                                                        <div class="session-history-attendance-line">
+                                                            <strong>${presentCount}<span> / ${totalCount}</span></strong>
+                                                            <span>players present</span>
+                                                            <b>${percentage}%</b>
                                                         </div>
-                                                    </div>
 
-                                                    <div class="session-history-progress">
-                                                        <span style="width:${percentage}%"></span>
-                                                    </div>
-
-                                                    <div class="session-history-progress-label">
-                                                        ${percentage}% attendance
+                                                        <div class="session-history-progress">
+                                                            <span style="width:${percentage}%"></span>
+                                                        </div>
                                                     </div>
                                                 </article>
                                             `;

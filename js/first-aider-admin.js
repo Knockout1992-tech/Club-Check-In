@@ -60,7 +60,6 @@ function renderFirstAiderManagement() {
             firstAiderEscape(firstAiderGroupLabel(item.group)) + '</div>' +
             '<span class="fa-status ' + (covered ? 'fa-status-covered' : 'fa-status-gap') + '">' +
             (covered ? 'Covered' : 'Gap') + '</span></div>' +
-            '<div class="fa-cover-label">COVERAGE</div>' +
             '<div class="fa-cover-names">' + (covered ? item.main.map(firstAiderEscape).join(', ') : 'No coverage') + '</div>' +
             (item.shared.length ? '<div class="fa-shared-line"><span>Shared</span><strong>' +
             item.shared.map(firstAiderEscape).join(', ') + '</strong></div>' : '') +
@@ -141,10 +140,9 @@ function renderFirstAiderManagement() {
         '<div class="fa-summary">' +
         '<div class="fa-summary-card"><strong>' + activeVolunteers.length + '</strong><span>Active volunteers</span></div>' +
         '<div class="fa-summary-card"><strong>' + coveredCount + '<small style="font-size:14px;color:#bdbdbd"> / ' + groups.length + '</small></strong><span>Groups covered</span></div>' +
-        '<div class="fa-summary-card ' + (gapCount ? 'is-gap' : '') + '"><strong>' + gapCount + '</strong><span>Coverage gaps</span></div>' +
+        '<div class="fa-summary-card ' + (gapCount ? 'is-gap' : '') + '"><strong>' + gapCount + '</strong><span>Gaps</span></div>' +
         '</div>' +
-        '<section class="fa-section"><div class="fa-section-heading"><div><h3>Age-group coverage</h3>' +
-        '<p>First-aider cover by active age group.</p></div></div>' +
+        '<section class="fa-section"><div class="fa-section-heading"><div><h3>Age groups</h3></div></div>' +
         '<div class="fa-coverage-grid">' + (coverageCards || '<div class="fa-empty">No active age groups found.</div>') + '</div></section>' +
         '<section class="fa-section"><div class="fa-section-heading"><div><h3>Volunteer directory</h3>' +
         '<p>' + activeVolunteers.length + ' active volunteer' + (activeVolunteers.length === 1 ? '' : 's') + '</p></div>' +

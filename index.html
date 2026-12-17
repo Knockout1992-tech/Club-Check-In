@@ -1996,38 +1996,27 @@ function showSeniorDashboard() {
             </div>
 
             <div class="admin-dashboard-snapshot-grid">
-                <section class="admin-dashboard-hero">
-                    <div class="admin-dashboard-hero-top">
-                        <div>
-                            <span class="admin-dashboard-hero-label">ACTIVE PLAYERS</span>
-                            <div class="admin-dashboard-player-count">${active.length}</div>
-                            <span class="admin-dashboard-hero-caption">Club registrations</span>
-                        </div>
-                        <div class="admin-dashboard-hero-mark" aria-hidden="true">
-                            <svg viewBox="0 0 48 48"><path d="M24 5 39 11v11c0 10-6 16-15 21C15 38 9 32 9 22V11L24 5Z"/><path d="m17 24 5 5 10-11"/></svg>
-                        </div>
+                <button type="button" class="admin-dashboard-snapshot-card admin-dashboard-player-snapshot" onclick="showSeniorAgeGroups()" aria-label="View active players and age groups">
+                    <div class="admin-dashboard-snapshot-card-top">
+                        <span>ACTIVE PLAYERS</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     </div>
-                    <div class="admin-dashboard-gms">
-                        <div class="admin-dashboard-gms-heading">
-                            <span>GMS REGISTRATION</span>
-                            <strong>${gmsPercent}%</strong>
-                        </div>
-                        <div class="admin-dashboard-progress"><span style="width:${gmsPercent}%"></span></div>
-                        <div class="admin-dashboard-gms-foot">
-                            <span><b>${gms}</b> confirmed</span>
-                            <span><b>${outstanding}</b> outstanding</span>
-                        </div>
+                    <strong class="admin-dashboard-snapshot-value">${active.length}</strong>
+                    <span class="admin-dashboard-snapshot-caption">Registered players</span>
+                    <div class="admin-dashboard-snapshot-extra">
+                        <div class="admin-dashboard-snapshot-extra-top"><span>GMS registration</span><b>${gmsPercent}%</b></div>
+                        <div class="admin-dashboard-snapshot-progress"><span style="width:${gmsPercent}%"></span></div>
+                        <div class="admin-dashboard-snapshot-extra-foot"><span>${gms} confirmed</span><span>${outstanding} outstanding</span></div>
                     </div>
-                </section>
+                </button>
 
-                <button type="button" class="admin-dashboard-attendance-snapshot" onclick="showAttendanceInsights('all-time')" aria-label="View all-time attendance insights">
-                    <div class="admin-dashboard-attendance-top">
+                <button type="button" class="admin-dashboard-snapshot-card admin-dashboard-attendance-snapshot" onclick="showAttendanceInsights('all-time')" aria-label="View all-time attendance insights">
+                    <div class="admin-dashboard-snapshot-card-top">
                         <span>ALL-TIME ATTENDANCE</span>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V5"/></svg>
                     </div>
-                    <strong id="adminAttendancePercent">—%</strong>
-                    <span id="adminAttendanceDetail" class="admin-dashboard-attendance-detail">Loading attendance…</span>
-                    <span class="admin-dashboard-attendance-foot"><span>Since 1 Nov 2026</span><b>View insights ↗</b></span>
+                    <strong id="adminAttendancePercent" class="admin-dashboard-snapshot-value">—%</strong>
+                    <span id="adminAttendanceDetail" class="admin-dashboard-snapshot-caption">Loading attendance…</span>
                 </button>
             </div>
 

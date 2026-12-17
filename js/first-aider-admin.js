@@ -98,20 +98,20 @@ function renderFirstAiderManagement() {
     const inactiveCards = inactiveVolunteers.map(volunteerCard).join('');
 
     renderShell(
-        '<div class="card system-admin-home fa-admin"><style>' +
+        '<div class="card system-admin-home fa-admin">' + systemAdminDashboardStyles + '<style>' +
         '.fa-admin{max-width:960px;margin:0 auto;padding:clamp(14px,3vw,26px)}' +
         '.fa-admin .fa-hero{position:relative;overflow:hidden;padding:22px;border-radius:17px;background:linear-gradient(135deg,#171717,#303030);color:#fff;margin:4px 0 18px}' +
         '.fa-admin .fa-hero:after{content:"";position:absolute;right:-45px;top:-85px;width:190px;height:190px;border:1px solid rgba(255,255,255,.1);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025);pointer-events:none}' +
         '.fa-admin .fa-hero-kicker{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#bdbdbd;text-transform:uppercase}' +
         '.fa-admin .fa-hero h2{position:relative;z-index:1;color:#fff;margin:7px 0 5px;font-size:25px}' +
         '.fa-admin .fa-hero p{position:relative;z-index:1;color:#d0d0d0;margin:0;font-size:13px;line-height:1.45}' +
-        '.fa-admin .fa-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 22px}' +
+        '.fa-admin .fa-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}' +
         '.fa-admin .fa-summary-card{padding:14px 12px;border:1px solid #303030;border-radius:13px;background:#222;color:#fff;min-width:0}' +
         '.fa-admin .fa-summary-card strong{display:block;font-size:27px;line-height:1.05;font-weight:850;font-variant-numeric:tabular-nums}' +
         '.fa-admin .fa-summary-card span{display:block;margin-top:6px;color:#c3c3c3;font-size:10px;font-weight:800;letter-spacing:.55px;text-transform:uppercase}' +
         '.fa-admin .fa-summary-card.is-gap{background:#fff7f7;border-color:#f1caca;color:#b42318}.fa-admin .fa-summary-card.is-gap span{color:#9b3b3b}' +
-        '.fa-admin .fa-section{margin:22px 0 0}.fa-admin .fa-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}' +
-        '.fa-admin .fa-section-heading h3{margin:0;font-size:18px;color:#171717}.fa-admin .fa-section-heading p{margin:4px 0 0;color:#777;font-size:12px;line-height:1.4}' +
+        '.fa-admin .fa-section{margin:18px 0 0;padding:18px;border:1px solid #e1e1e1;border-radius:16px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}.fa-admin .fa-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}' +
+        '.fa-admin .fa-section-heading h3{margin:5px 0 3px;font-size:17px;color:#222}.fa-admin .fa-section-heading p{margin:0;color:#888;font-size:11px;line-height:1.45}' +
         '.fa-admin .fa-section-heading .primary-button{width:auto;white-space:nowrap;padding:11px 14px;font-size:13px;border-radius:10px}' +
         '.fa-admin .fa-coverage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}' +
         '.fa-admin .fa-coverage-card{min-width:0;padding:12px;border:1px solid #e5e5e5;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}' +
@@ -126,7 +126,7 @@ function renderFirstAiderManagement() {
         '.fa-admin .fa-shared-line{display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid #ededed;color:#777;font-size:10px}' +
         '.fa-admin .fa-shared-line strong{color:#444;font-size:11px;font-weight:650;text-align:right;overflow-wrap:anywhere}' +
         '.fa-admin .fa-volunteer-list{display:block;border:1px solid #e5e5e5;border-radius:13px;overflow:hidden;background:#fff}' +
-        '.fa-admin .fa-admin-nav{margin-top:22px}' +
+        '.fa-admin .fa-admin-nav{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}' +
         '.fa-admin .fa-volunteer-table-head,.fa-admin .fa-volunteer-row{display:grid;grid-template-columns:minmax(160px,1.25fr) minmax(90px,.7fr) minmax(110px,1fr) 72px 150px;align-items:center;gap:12px;padding:11px 13px}' +
         '.fa-admin .fa-volunteer-table-head{background:#242424;color:#fff;font-size:9px;font-weight:850;letter-spacing:.7px;text-transform:uppercase}' +
         '.fa-admin .fa-volunteer-row{border-top:1px solid #ededed;color:#333;font-size:11px;min-height:57px}' +
@@ -148,8 +148,7 @@ function renderFirstAiderManagement() {
         '@media(max-width:760px){.fa-admin .fa-volunteer-table-head{display:none}.fa-admin .fa-volunteer-row{grid-template-columns:minmax(0,1fr) minmax(90px,.8fr);gap:7px 10px;padding:12px}.fa-admin .fa-volunteer-name{grid-column:1/-1}.fa-admin .fa-volunteer-actions{grid-column:1/-1;justify-content:flex-start}.fa-admin .fa-volunteer-state{text-align:right}.fa-admin .fa-volunteer-row .fa-volunteer-cell:before{display:block;margin-bottom:3px;color:#888;font-size:8px;font-weight:850;letter-spacing:.5px;text-transform:uppercase}.fa-admin .fa-volunteer-row .fa-volunteer-cell:nth-child(2):before{content:"Main group"}.fa-admin .fa-volunteer-row .fa-volunteer-cell:nth-child(3):before{content:"Shared groups"}.fa-admin .fa-volunteer-row .fa-volunteer-state:before{content:"Status"}}' +
         '@media(max-width:480px){.fa-admin .fa-volunteer-list{grid-template-columns:1fr}.fa-admin{padding:12px}.fa-admin .fa-hero{padding:18px}.fa-admin .fa-summary{gap:7px}.fa-admin .fa-summary-card{padding:12px 9px}.fa-admin .fa-summary-card strong{font-size:23px}.fa-admin .fa-summary-card span{font-size:8px}.fa-admin .fa-coverage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fa-admin .fa-coverage-card{padding:10px}.fa-admin .fa-group-name{font-size:14px}.fa-admin .fa-status{padding:4px 6px;font-size:8px}.fa-admin .fa-section-heading{align-items:flex-start}.fa-admin .fa-section-heading .primary-button{padding:10px;font-size:12px}}' +
         '</style><button class="back-button" onclick="showRetentionAdmin()">← System Admin</button>' +
-        '<div class="fa-hero"><div class="fa-hero-kicker">Club operations</div><h2>First-Aider Management</h2>' +
-        '<p>Manage volunteer assignments and check first-aider cover across every active age group.</p></div>' +
+        '<header class="system-admin-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB OPERATIONS</span><h2>First-Aider Management</h2><p>Manage volunteers and age-group cover.</p></div></header>' +
         '<div class="fa-summary">' +
         '<div class="fa-summary-card"><strong>' + activeVolunteers.length + '</strong><span>Active volunteers</span></div>' +
         '<div class="fa-summary-card"><strong>' + coveredCount + '<small style="font-size:14px;color:#bdbdbd"> / ' + groups.length + '</small></strong><span>Groups covered</span></div>' +

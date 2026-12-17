@@ -423,103 +423,115 @@ async function showCoachDashboard() {
 
     renderShell(`
 
-        <div class="card coach-dashboard-card">
+        <div class="card coach-dashboard-card coach-app-dashboard">
 
-            <div class="coach-dashboard-top-actions">
-                <button class="back-button" onclick="showCoachAgeGroups()">← Back</button>
-                ${showAdminDashboardButton ? `
-                    <button class="coach-dashboard-admin-button" onclick="showAdminDashboardFromCoach()">Admin Dashboard</button>
-                ` : ""}
-            </div>
-
-            <h2 class="coach-dashboard-title">
-                ${
-                    groups.length === 1
-                    ? groups[0]
-                    : "Multiple Age Groups"
-                }
-            </h2>
-
-            <div class="subtitle">
-
-                ${groups.join(" + ")}
-
-                <br>
-
-                Coach Dashboard
-
-            </div>
-            <div class="stats coach-dashboard-stats">
-
-                <div class="stat">
-                    <div class="stat-number">${activeCount}</div>
-                    <div class="stat-label">Players</div>
+            <header class="coach-app-header">
+                <div class="coach-app-heading">
+                    <span class="coach-app-kicker">COACH HOME</span>
+                    <h2 class="coach-dashboard-title">
+                        ${groups.length === 1 ? groups[0] : "Your teams"}
+                    </h2>
+                    <p class="coach-app-subtitle">${groups.join(" · ")}</p>
                 </div>
-
-                ${hasOpenRegister ? `
-                    <div class="stat">
-                        <div class="stat-number">${presentCount}</div>
-                        <div class="stat-label">Present</div>
-                    </div>
-
-                    <div class="stat">
-                        <div class="stat-number">${absentCount}</div>
-                        <div class="stat-label">Absent</div>
-                    </div>
+                ${showAdminDashboardButton ? `
+                    <button class="coach-dashboard-admin-button" onclick="showAdminDashboardFromCoach()" aria-label="Open Admin Dashboard">Admin</button>
                 ` : ""}
+            </header>
 
-            </div>
-
-            <div id="coachUpcomingSummary" class="coach-upcoming-summary">
-                <div class="coach-upcoming-loading">Loading upcoming events…</div>
-            </div>
-
-            <div class="menu-grid coach-dashboard-menu">
-
-                <button
-                    class="menu-button"
-                    onclick="showRegister()">
-                    Take<br>Attendance
+            <section class="coach-app-attendance" aria-label="Attendance overview">
+                <div class="coach-app-attendance-top">
+                    <div>
+                        <span class="coach-app-section-label">ATTENDANCE TODAY</span>
+                        <strong class="coach-app-attendance-status">${hasOpenRegister ? "Register in progress" : "Ready when you are"}</strong>
+                    </div>
+                    <span class="coach-app-live-mark"><i></i>${hasOpenRegister ? "LIVE" : "TODAY"}</span>
+                </div>
+                <div class="coach-app-stats">
+                    <div class="coach-app-stat">
+                        <strong>${activeCount}</strong>
+                        <span>Players</span>
+                    </div>
+                    <div class="coach-app-stat">
+                        <strong>${hasOpenRegister ? presentCount : "—"}</strong>
+                        <span>Present</span>
+                    </div>
+                    <div class="coach-app-stat">
+                        <strong>${hasOpenRegister ? absentCount : "—"}</strong>
+                        <span>To check</span>
+                    </div>
+                </div>
+                ${hasOpenRegister ? `
+                    <div class="coach-app-progress" role="img" aria-label="${presentCount} of ${attendancePlayerCount} players marked present">
+                        <span style="width:${attendancePlayerCount ? Math.round((presentCount / attendancePlayerCount) * 100) : 0}%"></span>
+                    </div>
+                    <div class="coach-app-progress-caption">${presentCount} of ${attendancePlayerCount} marked present</div>
+                ` : `
+                    <div class="coach-app-attendance-note">Take the register to record who's here.</div>
+                `}
+                <button class="coach-app-primary-action" onclick="showRegister()">
+                    <span>Take attendance</span><span aria-hidden="true">→</span>
                 </button>
+            </section>
 
-                <button
-                    class="menu-button"
-                    onclick="showRoster()">
-                    Players
-                </button>
+            <section class="coach-app-section">
+                <div class="coach-app-section-heading">
+                    <div>
+                        <span class="coach-app-section-label">YOUR TOOLKIT</span>
+                        <h3>Quick access</h3>
+                    </div>
+                </div>
+                <div class="coach-app-actions">
+                    <button class="coach-app-action coach-app-action-players" onclick="showRoster()">
+                        <span class="coach-app-action-icon" aria-hidden="true">♟</span>
+                        <span><strong>Players</strong><small>View your squad</small></span>
+                        <span class="coach-app-action-arrow" aria-hidden="true">›</span>
+                    </button>
+                    <button class="coach-app-action" onclick="showSessionHistory()">
+                        <span class="coach-app-action-icon" aria-hidden="true">▤</span>
+                        <span><strong>Attendance history</strong><small>Past registers</small></span>
+                        <span class="coach-app-action-arrow" aria-hidden="true">›</span>
+                    </button>
+                    <button class="coach-app-action coach-app-action-fixtures" onclick="showCoachSeasonPlanner()">
+                        <span class="coach-app-action-icon" aria-hidden="true">▦</span>
+                        <span><strong>Fixtures &amp; events</strong><small>What's coming up</small></span>
+                        <span class="coach-app-action-arrow" aria-hidden="true">›</span>
+                    </button>
+                </div>
+            </section>
 
-                <button
-                    class="menu-button"
-                    onclick="showSessionHistory()">
-                    Attendance<br>History
-                </button>
+            <section class="coach-app-upcoming-section">
+                <div class="coach-app-section-heading">
+                    <div>
+                        <span class="coach-app-section-label">PLAN AHEAD</span>
+                        <h3>Coming up</h3>
+                    </div>
+                    <button class="coach-app-text-link" onclick="showCoachSeasonPlanner()">View calendar</button>
+                </div>
+                <div id="coachUpcomingSummary" class="coach-upcoming-summary">
+                    <div class="coach-upcoming-loading">Loading upcoming events…</div>
+                </div>
+            </section>
 
-                <button
-    class="menu-button blue"
-    onclick="showCoachSeasonPlanner()">
-    Fixtures<br>&amp; Events
-</button>
-
-
-
-                
-
-            </div>
-
-            <div class="coach-notification-control">
-                <button id="coachNotificationToggle" type="button" class="coach-notification-toggle" data-state="off" onclick="showCoachNotificationSettings()">
-                    <span class="coach-notification-dot" aria-hidden="true"></span>
-                    <span>Notifications</span>
-                    <strong data-notification-state>OFF</strong>
-                </button>
-            </div>
+            <footer class="coach-app-footer">
+                <div class="coach-notification-control">
+                    <button id="coachNotificationToggle" type="button" class="coach-notification-toggle" data-state="off" onclick="showCoachNotificationSettings()">
+                        <span class="coach-notification-dot" aria-hidden="true"></span>
+                        <span>Notifications</span>
+                        <strong data-notification-state>OFF</strong>
+                    </button>
+                </div>
+                <div class="coach-app-footer-actions">
+                    <button class="coach-app-back" onclick="showCoachAgeGroups()">Change teams</button>
+                    ${showAdminDashboardButton ? "" : ""}
+                </div>
+            </footer>
 
         </div>
 
     `);
 
     refreshCoachNotificationButton();
-    loadDashboardUpcoming("coachUpcomingSummary", "coach", groups);
+        loadDashboardUpcoming("coachUpcomingSummary", "coach", groups);
 
 }
 

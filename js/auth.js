@@ -413,7 +413,13 @@ async function completePersonalLogin(data, authMethod = "pin") {
     startAppSessionTimeout();
     currentAccessPIN = data.session_token;
     currentSeniorPIN = currentUserRoles.includes("admin") ? data.session_token : null;
-    currentRole = currentUserRoles.includes("coach") ? "coach" : "senior";
+    currentRole = currentUserRoles.includes("coach") ? "coach" : currentUserRoles.includes("admin") ? "senior" : currentUserRoles.includes("first_aider") ? "first_aider" : "senior";
+
+    if (currentRole === "first_aider") {
+        if (authMethod === "pin") await offerPasskeyRegistration();
+        await showFirstAiderManagement();
+        return;
+    }
 
     if (currentRole === "coach") {
         const assigned = getAssignedCoachAgeGroups();

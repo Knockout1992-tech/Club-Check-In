@@ -59,15 +59,15 @@
 <script src="js/attendance.js"></script>
 <script src="js/senior.js"></script>
 
-<script src="js/retention-admin.js?v=system-admin-retention-4"></script>
-<script src="js/first-aider-admin.js?v=first-aider-management-3"></script>
-<script src="js/first-aid-contents.js?v=first-aid-contents-1"></script>
+<script src="js/retention-admin.js?v=system-admin-retention-5"></script>
+<script src="js/first-aider-admin.js?v=return-context-2"></script>
+<script src="js/first-aid-contents.js?v=first-aid-contents-4"></script>
 <script src="js/dummy-data-admin.js?v=dummy-data-admin-1"></script>
 <script src="js/personal-data-admin.js?v=personal-data-retention-4"></script>
 <script src="js/season-planner.js?v=coach-calendar-12-separate-holidays"></script>
 <script src="js/seasons.js"></script>
 <script src="js/shell.js"></script>
-<script src="js/navigation.js"></script>
+<script src="js/navigation.js?v=return-context-2"></script>
 <script src="js/pin.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/notifications.js?v=coach-push-3"></script>
@@ -438,9 +438,14 @@ async function showCoachDashboard() {
                         <span>Change age group</span>
                     </button>
                 </div>
-                ${showAdminDashboardButton ? `
-                    <button class="coach-dashboard-admin-button" onclick="showAdminDashboardFromCoach()" aria-label="Open Admin area"><span>Admin area</span><span aria-hidden="true">↗</span></button>
-                ` : ""}
+                <div class="coach-dashboard-actions">
+                    ${showAdminDashboardButton ? `
+                        <button class="coach-dashboard-admin-button" onclick="showAdminDashboardFromCoach()" aria-label="Open Admin area"><span>Admin area</span><span aria-hidden="true">↗</span></button>
+                    ` : ""}
+                    ${currentUserRoles.includes("first_aider") ? `
+                        <button class="coach-dashboard-admin-button" onclick="openFirstAiderManagement()" aria-label="Open First Aider Management"><span>First aid</span><span aria-hidden="true">↗</span></button>
+                    ` : ""}
+                </div>
             </header>
 
             <section class="coach-app-attendance" aria-label="Attendance overview">
@@ -2036,11 +2041,18 @@ function showSeniorDashboard() {
                     <h2>Club overview</h2>
                     <span class="admin-dashboard-season">Season ${currentSeason}</span>
                 </div>
-                ${currentPersonID && currentUserRoles.includes("coach") ? `
-                    <button class="admin-dashboard-coach" onclick="showCoachAreaFromAdmin()">
-                        <span>Coach area</span><span aria-hidden="true">↗</span>
-                    </button>
-                ` : ""}
+                <div class="admin-dashboard-actions">
+                    ${currentPersonID && currentUserRoles.includes("coach") ? `
+                        <button class="admin-dashboard-coach" onclick="showCoachAreaFromAdmin()">
+                            <span>Coach area</span><span aria-hidden="true">↗</span>
+                        </button>
+                    ` : ""}
+                    ${currentPersonID && currentUserRoles.includes("first_aider") ? `
+                        <button class="admin-dashboard-coach" onclick="openFirstAiderManagement()">
+                            <span>First aid</span><span aria-hidden="true">↗</span>
+                        </button>
+                    ` : ""}
+                </div>
             </div>
 
             <div class="admin-dashboard-snapshot-grid">

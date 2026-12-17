@@ -24,6 +24,20 @@ function requireSystemAdminSession() {
     return true;
 }
 
+function getFirstAiderManagementCredential() {
+    return currentRole === "first_aider" ? currentAuthSessionToken : currentSystemAdminPIN;
+}
+
+function requireFirstAiderManagementSession() {
+    if (currentRole === "first_aider") {
+        if (currentAuthSessionToken && currentUserRoles.includes("first_aider")) return true;
+        appAlert("Your First Aider session has expired. Please sign in again.", "Session expired", "warning");
+        showWelcome();
+        return false;
+    }
+    return requireSystemAdminSession();
+}
+
 function closeSystemAdmin() {
     currentSystemAdminPIN = null;
     systemAdminExpiresAt = 0;

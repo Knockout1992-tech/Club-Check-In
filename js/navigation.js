@@ -71,6 +71,12 @@ function getInstallButtonHTML() {
 
 function goHome() {
 
+    if (currentRole === "first_aider") {
+        showFirstAiderManagement();
+        return;
+    }
+
+
     if (
         currentRole === "coach"
     ) {
@@ -96,6 +102,74 @@ function goHome() {
 
     showWelcome();
 
+}
+
+// Remember the exact dashboard context used to open First-Aider Management.
+let firstAiderReturnContext = null;
+
+function openFirstAiderManagement() {
+    if (!Array.isArray(currentUserRoles) || !currentUserRoles.includes("first_aider")) return;
+
+    if (currentRole !== "first_aider") {
+        firstAiderReturnContext = {
+            role: currentRole,
+            ageGroup: currentAgeGroup ?? null,
+            selectedAgeGroups: Array.isArray(selectedAgeGroups) ? [...selectedAgeGroups] : []
+        };
+    }
+
+    currentRole = "first_aider";
+    showFirstAiderManagement();
+}
+
+function firstAiderReturnLabel() {
+    if (firstAiderReturnContext?.role === "coach") return "← Coach dashboard";
+    if (firstAiderReturnContext?.role === "senior") return "← Admin dashboard";
+    if (currentUserRoles?.includes("coach")) return "← Coach dashboard";
+    if (currentUserRoles?.includes("admin")) return "← Admin dashboard";
+    return "← Dashboard";
+}
+
+function returnToPrimaryRole() {
+    if (!Array.isArray(currentUserRoles) || !currentUserRoles.includes("first_aider")) return;
+
+    const destination = firstAiderReturnContext;
+    firstAiderReturnContext = null;
+
+    if (destination?.role === "coach" && currentUserRoles.includes("coach")) {
+        currentRole = "coach";
+        currentAgeGroup = destination.ageGroup;
+        selectedAgeGroups = Array.isArray(destination.selectedAgeGroups)
+            ? [...destination.selectedAgeGroups]
+            : [];
+
+        // Return to the active Coach dashboard, not the age-group selection screen.
+        showCoachDashboard();
+        return;
+    }
+
+    if (destination?.role === "senior" && currentUserRoles.includes("admin")) {
+        currentRole = "senior";
+        showSeniorDashboard();
+        return;
+    }
+
+    if (currentUserRoles.includes("coach")) {
+        currentRole = "coach";
+        selectedAgeGroups = getAssignedCoachAgeGroups();
+        currentAgeGroup = selectedAgeGroups[0] || null;
+        showCoachDashboard();
+        return;
+    }
+
+    if (currentUserRoles.includes("admin")) {
+        currentRole = "senior";
+        showSeniorDashboard();
+        return;
+    }
+
+    currentRole = "first_aider";
+    showFirstAiderManagement();
 }
 
 // Logout ==========================================

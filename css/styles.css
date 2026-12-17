@@ -3121,3 +3121,44 @@ select {
         justify-content: flex-start;
     }
 }
+
+
+/* Role destinations sit together as a single dashboard navigation group. */
+.admin-dashboard-actions,
+.coach-dashboard-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 100%;
+}
+.admin-dashboard-actions .admin-dashboard-coach,
+.coach-dashboard-actions .coach-dashboard-admin-button {
+    flex: 0 0 auto;
+    margin: 0;
+    white-space: nowrap;
+}
+.fa-back-dashboard {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    padding: 10px 13px;
+    border: 1px solid #555;
+    border-radius: 10px;
+    background: #333;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+.fa-back-dashboard:hover { background: #414141; }
+@media (max-width: 520px) {
+    .admin-dashboard-actions,
+    .coach-dashboard-actions { flex-direction: column; align-items: flex-end; gap: 6px; }
+    .admin-dashboard-actions .admin-dashboard-coach,
+    .coach-dashboard-actions .coach-dashboard-admin-button { min-height: 36px; padding: 7px 10px; font-size: 11px; }
+    .system-admin-hero:has(.fa-back-dashboard) { align-items: flex-start; padding: 18px; }
+    .fa-back-dashboard { padding: 8px 10px; font-size: 10px; }
+}

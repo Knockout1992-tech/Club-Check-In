@@ -35,23 +35,12 @@ function renderShell(
             ${
                 showHome
                 ? `
-
                     <div class="header-actions">
-
-                        <button
-                            class="header-button"
-                            onclick="logout()">
-
-                            Logout
-
-                        </button>
-
+                        <button class="header-button" onclick="logout()">Logout</button>
                     </div>
-
                 `
                 : ""
             }
-
         </div>
 
         <main class="page">

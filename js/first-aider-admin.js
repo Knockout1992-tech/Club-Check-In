@@ -59,7 +59,7 @@ function renderFirstAiderManagement() {
             '<div class="fa-coverage-card-top"><div class="fa-group-name">' +
             firstAiderEscape(firstAiderGroupLabel(item.group)) + '</div>' +
             '<span class="fa-status ' + (covered ? 'fa-status-covered' : 'fa-status-gap') + '">' +
-            (covered ? 'Covered' : 'Coverage gap') + '</span></div>' +
+            (covered ? 'Covered' : 'Gap') + '</span></div>' +
             '<div class="fa-cover-label">COVERAGE</div>' +
             '<div class="fa-cover-names">' + (covered ? item.main.map(firstAiderEscape).join(', ') : 'No coverage') + '</div>' +
             (item.shared.length ? '<div class="fa-shared-line"><span>Shared</span><strong>' +

@@ -97,15 +97,38 @@ function renderFirstAiderManagement() {
     const activeCards = activeVolunteers.map(volunteerCard).join('');
     const inactiveCards = inactiveVolunteers.map(volunteerCard).join('');
     const equipmentBags = firstAiderAdminData.equipment_bags || [];
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const soonKey = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+    const bagReadiness = bag => {
+        const items = bag.contents || [];
+        const expired = items.some(item => item.expiry_date && item.expiry_date < todayKey);
+        const missingExpiry = items.some(item => item.expiry_required && !item.expiry_date);
+        const damaged = items.some(item => item.condition_status === "damaged" || item.condition_status === "missing");
+        const unchecked = items.some(item => !item.checked_at);
+        const approaching = items.some(item => item.expiry_date && item.expiry_date >= todayKey && item.expiry_date <= soonKey);
+        const last = items.map(item => item.checked_at).filter(Boolean).sort().pop() || null;
+        const next = items.map(item => item.expiry_date).filter(date => date && date >= todayKey).sort()[0] || null;
+        let status = items.length ? "Ready" : "Contents not set";
+        let statusClass = "fa-equipment-ready";
+        if (!items.length || expired || missingExpiry || damaged || unchecked) {
+            status = expired ? "Expired — review" : missingExpiry ? "Expiry missing — review" : damaged ? "Item issue — review" : unchecked ? "Checks required" : "Contents not set";
+            statusClass = expired || missingExpiry || damaged ? "fa-equipment-danger" : "fa-equipment-warning";
+        } else if (approaching) { status = "Expiry approaching"; statusClass = "fa-equipment-warning"; }
+        return { status, statusClass, last, next };
+    };
     const equipmentCards = equipmentBags.map(bag => {
         const ageGroupNames = (bag.age_groups || []).map(firstAiderGroupLabel);
         const generatedBagName = ageGroupNames.length ? ageGroupNames.join(" / ") + " First Aid Bag" : "Unallocated First Aid Bag";
+        const readiness = bagReadiness(bag);
+        const dateLabel = value => value ? new Date(value + "T00:00:00").toLocaleDateString("en-GB") : "—";
         return '<article class="fa-equipment-card"><div class="fa-equipment-card-head"><div><h4>' + firstAiderEscape(generatedBagName) +
           '</h4><p>' + (ageGroupNames.length ? firstAiderEscape(ageGroupNames.join(", ")) : 'No age groups allocated') + '</p></div><span class="fa-equipment-pill ' +
           (bag.issued ? 'fa-equipment-issued' : 'fa-equipment-not-issued') + '">' + (bag.issued ? 'Issued' : 'Not issued') + '</span></div>' +
           '<div class="fa-equipment-meta"><div><span>Bag contact</span><strong>' + firstAiderEscape(bag.bag_contact_name || 'Not assigned') +
-          '</strong></div><div><span>Last checked</span><strong>From completed item checks</strong></div><div><span>Next check</span><strong>Calculated from item checks</strong></div></div>' +
-          '<div class="fa-equipment-footer"><span class="fa-equipment-state fa-equipment-warning">Contents to configure</span>' +
+          '</strong></div><div><span>Last checked</span><strong>' + (readiness.last ? dateLabel(readiness.last.slice(0,10)) : 'Not checked') +
+          '</strong></div><div><span>Next expiry</span><strong>' + dateLabel(readiness.next) + '</strong></div></div>' +
+          '<div class="fa-equipment-footer"><span class="fa-equipment-state ' + readiness.statusClass + '">' + firstAiderEscape(readiness.status) + '</span>' +
+          '<button class="secondary-button small-button" onclick="showFirstAidBagContents(' + Number(bag.id) + ')">Contents</button> ' +
           '<button class="secondary-button small-button" onclick="showFirstAidBagForm(' + Number(bag.id) + ')">Manage bag</button></div></article>';
     }).join("");
 
@@ -160,6 +183,8 @@ function renderFirstAiderManagement() {
         '@media(max-width:480px){.fa-admin .fa-volunteer-list{grid-template-columns:1fr}.fa-admin{padding:12px}.fa-admin .fa-hero{padding:18px}.fa-admin .fa-summary{gap:7px}.fa-admin .fa-summary-card{padding:12px 9px}.fa-admin .fa-summary-card strong{font-size:23px}.fa-admin .fa-summary-card span{font-size:8px}.fa-admin .fa-coverage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fa-admin .fa-coverage-card{padding:10px}.fa-admin .fa-group-name{font-size:14px}.fa-admin .fa-status{padding:4px 6px;font-size:8px}.fa-admin .fa-section-heading{align-items:flex-start}.fa-admin .fa-section-heading .primary-button{padding:10px;font-size:12px}}' +
         '.fa-equipment-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:8px 0 14px}.fa-equipment-summary>div{padding:12px;border-radius:11px;background:#242424;color:#fff}.fa-equipment-summary strong{display:block;font-size:23px}.fa-equipment-summary span{display:block;color:#c8c8c8;font-size:9px;font-weight:800;text-transform:uppercase}' +
         '.fa-equipment-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fa-equipment-card{border:1px solid #e2e2e2;border-radius:13px;padding:13px}.fa-equipment-card-head{display:flex;justify-content:space-between;gap:8px}.fa-equipment-card h4{margin:0;color:#222;font-size:14px}.fa-equipment-card p{margin:4px 0;color:#777;font-size:11px}.fa-equipment-pill{padding:5px 8px;border-radius:20px;font-size:9px;font-weight:850}.fa-equipment-issued{background:#e6f4eb;color:#176b37}.fa-equipment-not-issued{background:#eee;color:#555}' +
+        '.fa-catalogue-action{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;margin:0 0 14px;border:1px solid #e2e2e2;border-radius:12px;background:#f8f8f8}.fa-catalogue-action strong,.fa-catalogue-action span{display:block}.fa-catalogue-action strong{font-size:12px;color:#222}.fa-catalogue-action span{font-size:10px;color:#777;margin-top:3px}' +
+        '.fa-catalogue-list,.fa-bag-items{display:grid;gap:9px}.fa-catalogue-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #e5e5e5;border-radius:11px}.fa-catalogue-row>div:first-child{min-width:0}.fa-catalogue-row strong,.fa-catalogue-row span{display:block}.fa-catalogue-row strong{font-size:12px;color:#222}.fa-catalogue-row span{font-size:10px;color:#777;margin-top:4px}.fa-catalogue-actions{display:flex;gap:6px;flex-shrink:0}.fa-expiry-toggle{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #ddd;border-radius:10px;margin:12px 0}.fa-expiry-toggle input{margin-top:3px}.fa-expiry-toggle strong,.fa-expiry-toggle small{display:block}.fa-expiry-toggle strong{font-size:12px}.fa-expiry-toggle small{font-size:10px;color:#777;margin-top:3px}.fa-bag-item{padding:13px;border:1px solid #e3e3e3;border-radius:12px}.fa-bag-item-head,.fa-bag-item-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}.fa-bag-item-head strong{font-size:13px;color:#222}.fa-item-alert,.fa-item-ok{font-size:9px;font-weight:850;padding:4px 7px;border-radius:20px;background:#fde8e8;color:#b42318}.fa-item-ok{background:#e6f4eb;color:#176b37}.fa-bag-item-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.fa-bag-item-fields label{font-size:10px;font-weight:750;color:#666}.fa-bag-item-fields input,.fa-bag-item-fields select{display:block;width:100%;margin-top:5px;min-height:38px;padding:7px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#222}.fa-bag-item-foot{padding-top:10px;border-top:1px solid #eee;font-size:10px;color:#777}.fa-bag-item-foot>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}.fa-checked-label{display:flex;align-items:center;gap:4px;font-size:10px}.fa-checked-label input{margin:0}.fa-equipment-danger{color:#b42318}' +
         '.fa-equipment-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.fa-equipment-meta span{display:block;color:#888;font-size:9px;font-weight:800;text-transform:uppercase}.fa-equipment-meta strong{display:block;color:#333;font-size:11px}.fa-equipment-footer{display:flex;justify-content:space-between;align-items:center;margin-top:13px;padding-top:10px;border-top:1px solid #eee}.fa-equipment-state{font-size:10px;font-weight:850}.fa-equipment-ready{color:#176b37}.fa-equipment-warning{color:#946200}.fa-equipment-danger{color:#b42318}' +
         '@media(max-width:480px){.fa-equipment-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fa-equipment-card{padding:10px}}' +
         '</style><button class="back-button" onclick="showRetentionAdmin()">← System Admin</button>' +
@@ -178,7 +203,8 @@ function renderFirstAiderManagement() {
             (inactiveVolunteers.length ? '<button class="fa-inactive-toggle" type="button" onclick="toggleFirstAiderInactiveList()"><span>Inactive volunteers</span><span>' + inactiveVolunteers.length + ' · Show / hide</span></button><div id="fa-inactive-list" class="fa-volunteer-list" style="display:none;margin-top:10px">' +
             '<div class="fa-volunteer-table-head"><span>Volunteer</span><span>Main group</span><span>Shared groups</span><span>Status</span><span style="text-align:right">Actions</span></div>' + inactiveCards + '</div>' : '') + '</section>' :
             '<section class="fa-section"><div class="fa-section-heading"><div><h3>Equipment register</h3><p>Issued bags, age-group allocations and check dates.</p></div><button class="primary-button" onclick="showFirstAidBagForm()">＋ Add bag</button></div>' +
-            '<div class="fa-equipment-summary"><div><strong>' + equipmentBags.length + '</strong><span>Total bags</span></div><div><strong>' + equipmentBags.filter(b => b.issued).length + '</strong><span>Issued</span></div><div><strong>' + equipmentBags.length + '</strong><span>Contents to configure</span></div></div>' +
+            '<div class="fa-equipment-summary"><div><strong>' + equipmentBags.length + '</strong><span>Total bags</span></div><div><strong>' + equipmentBags.filter(b => b.issued).length + '</strong><span>Issued</span></div><div><strong>' + (firstAiderAdminData.master_contents || []).filter(item => item.active).length + '</strong><span>Master items</span></div></div>' +
+            '<div class="fa-catalogue-action"><div><strong>Master contents</strong><span>Maintain the reusable list of equipment items.</span></div><button class="secondary-button small-button" onclick="showFirstAidMasterContents()">Manage list</button></div>' +
             '<div class="fa-equipment-list">' + (equipmentCards || '<div class="fa-empty">No equipment bags have been added.</div>') + '</div></section>') +
         '<nav class="system-admin-nav fa-admin-nav" aria-label="First-aider sections">' +
         '<button type="button" class="' + (firstAiderActivePanel === "coverage" ? "is-active" : "") + '" onclick="setFirstAiderPanel(\'coverage\')">' +

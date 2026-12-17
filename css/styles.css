@@ -1885,3 +1885,19 @@ select {
 .coach-app-header .coach-dashboard-admin-button span:last-child{font-size:16px;line-height:1;color:#bdbdbd}
 .coach-app-change-groups{display:inline-flex;align-items:center;gap:6px;margin-top:9px;padding:5px 9px;border:1px solid #e2e2e2;border-radius:8px;background:#f7f7f7;color:#555;font-size:10px;font-weight:700}
 .coach-app-change-groups svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* Admin dashboard paired player and attendance snapshots */
+.admin-dashboard-snapshot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 21px;align-items:stretch}
+.admin-dashboard-snapshot-grid .admin-dashboard-hero{min-width:0;margin:0;padding:14px;border-radius:16px}
+.admin-dashboard-snapshot-grid .admin-dashboard-player-count{font-size:39px}
+.admin-dashboard-snapshot-grid .admin-dashboard-hero-mark{width:43px;height:43px;border-radius:13px}
+.admin-dashboard-snapshot-grid .admin-dashboard-hero-mark svg{width:26px;height:26px}
+.admin-dashboard-snapshot-grid .admin-dashboard-gms{margin-top:14px;padding-top:11px}
+.admin-dashboard-attendance-snapshot{display:flex;min-width:0;min-height:100%;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:9px;padding:14px;border:1px solid #dedede;border-radius:16px;background:linear-gradient(145deg,#fafafa,#f0f0f0);color:#171717;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.055)}
+.admin-dashboard-attendance-top{display:flex;width:100%;align-items:center;justify-content:space-between;gap:5px;font-size:8px;font-weight:850;letter-spacing:1px;color:#666}
+.admin-dashboard-attendance-top svg{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:#333;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.admin-dashboard-attendance-snapshot>strong{font-size:39px;line-height:1;font-weight:850;letter-spacing:-1.5px;color:#171717}
+.admin-dashboard-attendance-detail{font-size:9px;line-height:1.45;color:#666}
+.admin-dashboard-attendance-foot{display:flex;width:100%;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;padding-top:8px;border-top:1px solid #dedede;font-size:8px;color:#888}
+.admin-dashboard-attendance-foot b{font-size:9px;color:#222}
+@media(max-width:360px){.admin-dashboard-snapshot-grid{gap:7px}.admin-dashboard-snapshot-grid .admin-dashboard-hero,.admin-dashboard-attendance-snapshot{padding:11px}.admin-dashboard-snapshot-grid .admin-dashboard-player-count,.admin-dashboard-attendance-snapshot>strong{font-size:33px}.admin-dashboard-hero-label,.admin-dashboard-attendance-top{font-size:7px}}

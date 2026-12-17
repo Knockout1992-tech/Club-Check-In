@@ -1923,3 +1923,10 @@ select {
 .admin-dashboard-snapshot-progress span{display:block;height:100%;border-radius:20px;background:#55a77c}
 .admin-dashboard-snapshot-extra-foot{font-size:9px;color:#c8c8c8}
 @media(max-width:360px){.admin-dashboard-snapshot-grid{gap:8px}.admin-dashboard-snapshot-card{min-height:184px;padding:12px}.admin-dashboard-snapshot-value{font-size:35px}.admin-dashboard-snapshot-card-top{font-size:7px;letter-spacing:.7px}}
+
+
+/* Season planner season switcher */
+.sp-season-switcher{display:flex;align-items:center;gap:12px;margin:-10px 0 22px;padding:13px 15px;background:#f7f7f7;border:1px solid #e5e5e5;border-radius:12px}
+.sp-season-switcher label{flex:0 0 auto;font-size:12px;font-weight:750;color:#555}
+.sp-season-switcher select{flex:1;min-width:0;max-width:100%;padding:10px 34px 10px 12px;border:1px solid #d7d7d7;border-radius:9px;background:#fff;color:#171717;font:inherit;font-size:13px;font-weight:700}
+@media(max-width:420px){.sp-season-switcher{align-items:stretch;flex-direction:column;gap:7px}}

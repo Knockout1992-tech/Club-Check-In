@@ -40,14 +40,6 @@ function renderShell(
 
                         <button
                             class="header-button"
-                            onclick="goHome()">
-
-                            Home
-
-                        </button>
-
-                        <button
-                            class="header-button"
                             onclick="logout()">
 
                             Logout

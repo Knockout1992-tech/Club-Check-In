@@ -1952,120 +1952,151 @@ function showSeniorDashboard() {
 
     const active = getAllActivePlayers();
     const gms = active.filter(player => player.gms).length;
+    const outstanding = Math.max(0, active.length - gms);
+    const gmsPercent = active.length ? Math.round((gms / active.length) * 100) : 0;
     const archiveReviewCount = getArchiveReviewCount();
 
     renderShell(`
+        <div class="card admin-dashboard">
 
-        <div class="card admin-app-dashboard">
-
-            <div class="admin-app-heading">
-                <div>
-                    <h2>Admin Dashboard</h2>
-                    <div class="subtitle">Season ${currentSeason}</div>
+            <div class="admin-dashboard-header">
+                <div class="admin-dashboard-heading">
+                    <span class="admin-dashboard-eyebrow">CLUB MANAGEMENT</span>
+                    <h2>Club overview</h2>
+                    <span class="admin-dashboard-season">Season ${currentSeason}</span>
                 </div>
                 ${currentPersonID && currentUserRoles.includes("coach") ? `
-                    <button class="admin-app-coach-switch" onclick="showCoachAreaFromAdmin()">
-                        Coach Area <span aria-hidden="true">›</span>
+                    <button class="admin-dashboard-coach" onclick="showCoachAreaFromAdmin()">
+                        <span>Coach area</span><span aria-hidden="true">↗</span>
                     </button>
                 ` : ""}
             </div>
 
-            <div class="admin-app-stats">
-                <div class="admin-app-stat">
-                    <strong>${active.length}</strong>
-                    <span>Players</span>
+            <section class="admin-dashboard-hero">
+                <div class="admin-dashboard-hero-top">
+                    <div>
+                        <span class="admin-dashboard-hero-label">ACTIVE PLAYERS</span>
+                        <div class="admin-dashboard-player-count">${active.length}</div>
+                        <span class="admin-dashboard-hero-caption">Club registrations</span>
+                    </div>
+                    <div class="admin-dashboard-hero-mark" aria-hidden="true">
+                        <svg viewBox="0 0 48 48"><path d="M24 5 39 11v11c0 10-6 16-15 21C15 38 9 32 9 22V11L24 5Z"/><path d="m17 24 5 5 10-11"/></svg>
+                    </div>
                 </div>
-                <div class="admin-app-stat">
-                    <strong>${gms}</strong>
-                    <span>GMS confirmed</span>
+                <div class="admin-dashboard-gms">
+                    <div class="admin-dashboard-gms-heading">
+                        <span>GMS REGISTRATION</span>
+                        <strong>${gmsPercent}%</strong>
+                    </div>
+                    <div class="admin-dashboard-progress"><span style="width:${gmsPercent}%"></span></div>
+                    <div class="admin-dashboard-gms-foot">
+                        <span><b>${gms}</b> confirmed</span>
+                        <span><b>${outstanding}</b> outstanding</span>
+                    </div>
                 </div>
-                <div class="admin-app-stat">
-                    <strong>${active.length - gms}</strong>
-                    <span>GMS outstanding</span>
-                </div>
-            </div>
+            </section>
 
-            <div id="seniorUpcomingSummary" class="coach-upcoming-summary admin-app-upcoming">
-                <div class="coach-upcoming-loading">Loading upcoming events…</div>
-            </div>
+            <section class="admin-dashboard-up-next">
+                <div class="admin-dashboard-section-topline">
+                    <h3>Coming up</h3>
+                    <span class="admin-dashboard-section-kicker">CLUB CALENDAR</span>
+                </div>
+                <div id="seniorUpcomingSummary" class="coach-upcoming-summary">
+                    <div class="coach-upcoming-loading">Loading upcoming events…</div>
+                </div>
+            </section>
 
             ${archiveReviewCount > 0 ? `
-                <div class="info-box archive-due admin-app-archive-alert">
-                    <strong>${archiveReviewCount}</strong>
-                    player${archiveReviewCount === 1 ? "" : "s"} need an activity review
-                </div>
+                <button class="admin-dashboard-review-alert" onclick="showArchiveReview()">
+                    <span class="admin-dashboard-alert-icon" aria-hidden="true">!</span>
+                    <span><strong>${archiveReviewCount} player${archiveReviewCount === 1 ? "" : "s"} to review</strong><small>Inactive player activity needs attention</small></span>
+                    <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
+                </button>
             ` : ""}
 
-            <button class="attendance-insights-entry admin-app-insights" onclick="showAttendanceInsights()">
-                <span><strong>Attendance Insights</strong><small>Club and age-group attendance</small></span>
-                <span class="attendance-entry-arrow" aria-hidden="true">›</span>
+            <section class="admin-dashboard-section">
+                <div class="admin-dashboard-section-topline">
+                    <h3>Quick access</h3>
+                    <span class="admin-dashboard-section-kicker">MOST USED</span>
+                </div>
+                <div class="admin-dashboard-feature-grid">
+                    <button class="admin-dashboard-feature" onclick="showPlayerManagement()">
+                        <span class="admin-dashboard-feature-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.8 20v-1.2a6.2 6.2 0 0 1 12.4 0V20M16 5.5a3.5 3.5 0 0 1 0 6.8M18 14.5a5.3 5.3 0 0 1 3.2 4.8V20"/></svg>
+                        </span>
+                        <strong>Players</strong>
+                        <small>Manage your club members</small>
+                        <span class="admin-dashboard-feature-arrow" aria-hidden="true">↗</span>
+                    </button>
+                    <button class="admin-dashboard-feature" onclick="showSeniorAgeGroups()">
+                        <span class="admin-dashboard-feature-icon">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+                        </span>
+                        <strong>Age groups</strong>
+                        <small>Squads and team setup</small>
+                        <span class="admin-dashboard-feature-arrow" aria-hidden="true">↗</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="admin-dashboard-section">
+                <div class="admin-dashboard-section-topline">
+                    <h3>Club records</h3>
+                </div>
+                <div class="admin-dashboard-list">
+                    <button class="admin-dashboard-row" onclick="showArchiveReview()">
+                        <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v4H4zM6 9v10h12V9M9 13h6"/></svg></span>
+                        <span class="admin-dashboard-row-copy"><strong>Inactive player review</strong><small>Review attendance and activity</small></span>
+                        ${archiveReviewCount > 0 ? `<span class="admin-dashboard-row-count">${archiveReviewCount}</span>` : ""}
+                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
+                    </button>
+                    <button class="admin-dashboard-row" onclick="showArchiveList()">
+                        <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3zM3 7V5h7l2 2"/></svg></span>
+                        <span class="admin-dashboard-row-copy"><strong>Archived players</strong><small>View former club members</small></span>
+                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="admin-dashboard-section">
+                <div class="admin-dashboard-section-topline">
+                    <h3>People &amp; access</h3>
+                </div>
+                <div class="admin-dashboard-list">
+                    <button class="admin-dashboard-row" onclick="showUserManagement()">
+                        <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M17 8h4M19 6v4M17 15h4"/></svg></span>
+                        <span class="admin-dashboard-row-copy"><strong>User management</strong><small>Manage staff and permissions</small></span>
+                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
+                    </button>
+                    <button class="admin-dashboard-row" onclick="showPINManagement()">
+                        <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
+                        <span class="admin-dashboard-row-copy"><strong>Manage PINs</strong><small>Control account access</small></span>
+                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="admin-dashboard-season-tools">
+                <div class="admin-dashboard-section-topline">
+                    <h3>Season tools</h3>
+                    <span class="admin-dashboard-section-kicker">PLAN AHEAD</span>
+                </div>
+                <div class="admin-dashboard-season-grid">
+                    <button onclick="showSeasonPlanner()"><span aria-hidden="true">▦</span><strong>Season planner</strong><small>Plan fixtures and events</small><b aria-hidden="true">›</b></button>
+                    <button onclick="showNewSeason()"><span aria-hidden="true">＋</span><strong>Start new season</strong><small>Set up the next season</small><b aria-hidden="true">›</b></button>
+                </div>
+            </section>
+
+            <button class="admin-dashboard-insights" onclick="showAttendanceInsights()">
+                <span class="admin-dashboard-insights-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V5"/></svg></span>
+                <span><strong>Attendance insights</strong><small>Explore club and age-group trends</small></span>
+                <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
             </button>
 
-            <section class="admin-app-section">
-                <div class="admin-app-section-heading">
-                    <h3>Club management</h3>
-                    <span>Players and club records</span>
-                </div>
-                <div class="admin-app-grid">
-                    <button class="admin-app-tile" onclick="showSeniorAgeGroups()">
-                        <span class="admin-app-tile-icon" aria-hidden="true">▦</span>
-                        <span class="admin-app-tile-label">Age Groups</span>
-                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
-                    </button>
-                    <button class="admin-app-tile" onclick="showPlayerManagement()">
-                        <span class="admin-app-tile-icon" aria-hidden="true">♙</span>
-                        <span class="admin-app-tile-label">Player Management</span>
-                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
-                    </button>
-                    <button class="admin-app-tile" onclick="showArchiveReview()">
-                        <span class="admin-app-tile-icon" aria-hidden="true">◷</span>
-                        <span class="admin-app-tile-label">Inactive Player Review</span>
-                        ${archiveReviewCount > 0 ? `<span class="admin-app-count">${archiveReviewCount}</span>` : ""}
-                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
-                    </button>
-                    <button class="admin-app-tile" onclick="showArchiveList()">
-                        <span class="admin-app-tile-icon" aria-hidden="true">▤</span>
-                        <span class="admin-app-tile-label">Archived Players</span>
-                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
-                    </button>
-                </div>
-            </section>
-
-            <section class="admin-app-section">
-                <div class="admin-app-section-heading">
-                    <h3>People &amp; season</h3>
-                    <span>Access and planning</span>
-                </div>
-                <div class="admin-app-grid">
-                    <button class="admin-app-tile" onclick="showUserManagement()">
-                        <span class="admin-app-tile-icon" aria-hidden="true">♧</span>
-                        <span class="admin-app-tile-label">User Management</span>
-                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
-                    </button>
-                    <button class="admin-app-tile" onclick="showPINManagement()">
-                        <span class="admin-app-tile-icon" aria-hidden="true">⌑</span>
-                        <span class="admin-app-tile-label">Manage PINs</span>
-                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
-                    </button>
-                    <button class="admin-app-tile admin-app-tile-season" onclick="showNewSeason()">
-                        <span class="admin-app-tile-icon" aria-hidden="true">＋</span>
-                        <span class="admin-app-tile-label">Start New Season</span>
-                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
-                    </button>
-                    <button class="admin-app-tile admin-app-tile-season" onclick="showSeasonPlanner()">
-                        <span class="admin-app-tile-icon" aria-hidden="true">▣</span>
-                        <span class="admin-app-tile-label">Season Planner</span>
-                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
-                    </button>
-                </div>
-            </section>
-
-            <div class="system-admin-footer admin-app-system-footer">
-                <button class="system-admin-small-button" onclick="showSystemAdminLogin()">System Admin</button>
+            <div class="admin-dashboard-footer">
+                <button class="system-admin-small-button" onclick="showSystemAdminLogin()">System administration</button>
             </div>
-
         </div>
-
     `);
 
     loadDashboardUpcoming("seniorUpcomingSummary", "senior", []);

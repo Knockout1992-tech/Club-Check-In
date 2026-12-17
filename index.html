@@ -1950,170 +1950,118 @@ function getArchiveReviewCount() {
 
 function showSeniorDashboard() {
 
-    const active =
-        getAllActivePlayers();
-
-    const gms =
-        active.filter(
-            player => player.gms
-        ).length;
-
-    const archiveReviewCount =
-        getArchiveReviewCount();
+    const active = getAllActivePlayers();
+    const gms = active.filter(player => player.gms).length;
+    const archiveReviewCount = getArchiveReviewCount();
 
     renderShell(`
 
-        <div class="card">
+        <div class="card admin-app-dashboard">
 
-            <h2>
-                Admin Dashboard
-            </h2>
-
-            <div class="subtitle">
-                Season ${currentSeason}
-            </div>
-            ${currentPersonID && currentUserRoles.includes("coach") ? `
-                <button class="secondary-button" style="width:100%;margin-bottom:14px" onclick="showCoachAreaFromAdmin()">Coach Area</button>
-            ` : ""}
-
-            <div class="stats">
-
-                <div class="stat">
-
-                    <div class="stat-number">
-                        ${active.length}
-                    </div>
-
-                    <div class="stat-label">
-                        Active Players
-                    </div>
-
+            <div class="admin-app-heading">
+                <div>
+                    <h2>Admin Dashboard</h2>
+                    <div class="subtitle">Season ${currentSeason}</div>
                 </div>
-
-                <div class="stat">
-
-                    <div class="stat-number">
-                        ${gms}
-                    </div>
-
-                    <div class="stat-label">
-                        GMS Registration Confirmed
-                    </div>
-
-                </div>
-
-                <div class="stat">
-
-                    <div class="stat-number">
-                        ${active.length - gms}
-                    </div>
-
-                    <div class="stat-label">
-                        GMS Registration Outstanding
-                    </div>
-
-                </div>
-
+                ${currentPersonID && currentUserRoles.includes("coach") ? `
+                    <button class="admin-app-coach-switch" onclick="showCoachAreaFromAdmin()">
+                        Coach Area <span aria-hidden="true">›</span>
+                    </button>
+                ` : ""}
             </div>
 
-            <div id="seniorUpcomingSummary" class="coach-upcoming-summary">
+            <div class="admin-app-stats">
+                <div class="admin-app-stat">
+                    <strong>${active.length}</strong>
+                    <span>Players</span>
+                </div>
+                <div class="admin-app-stat">
+                    <strong>${gms}</strong>
+                    <span>GMS confirmed</span>
+                </div>
+                <div class="admin-app-stat">
+                    <strong>${active.length - gms}</strong>
+                    <span>GMS outstanding</span>
+                </div>
+            </div>
+
+            <div id="seniorUpcomingSummary" class="coach-upcoming-summary admin-app-upcoming">
                 <div class="coach-upcoming-loading">Loading upcoming events…</div>
             </div>
 
-            ${
-                archiveReviewCount > 0
-                ? `
-                    <div class="
-                        info-box
-                        archive-due
-                    ">
+            ${archiveReviewCount > 0 ? `
+                <div class="info-box archive-due admin-app-archive-alert">
+                    <strong>${archiveReviewCount}</strong>
+                    player${archiveReviewCount === 1 ? "" : "s"} need an activity review
+                </div>
+            ` : ""}
 
-                        <strong>
-                            ${archiveReviewCount}
-                        </strong>
+            <button class="attendance-insights-entry admin-app-insights" onclick="showAttendanceInsights()">
+                <span><strong>Attendance Insights</strong><small>Club and age-group attendance</small></span>
+                <span class="attendance-entry-arrow" aria-hidden="true">›</span>
+            </button>
 
-                        player${
-                            archiveReviewCount === 1
-                            ? ""
-                            : "s"
-                        }
+            <section class="admin-app-section">
+                <div class="admin-app-section-heading">
+                    <h3>Club management</h3>
+                    <span>Players and club records</span>
+                </div>
+                <div class="admin-app-grid">
+                    <button class="admin-app-tile" onclick="showSeniorAgeGroups()">
+                        <span class="admin-app-tile-icon" aria-hidden="true">▦</span>
+                        <span class="admin-app-tile-label">Age Groups</span>
+                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
+                    </button>
+                    <button class="admin-app-tile" onclick="showPlayerManagement()">
+                        <span class="admin-app-tile-icon" aria-hidden="true">♙</span>
+                        <span class="admin-app-tile-label">Player Management</span>
+                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
+                    </button>
+                    <button class="admin-app-tile" onclick="showArchiveReview()">
+                        <span class="admin-app-tile-icon" aria-hidden="true">◷</span>
+                        <span class="admin-app-tile-label">Inactive Player Review</span>
+                        ${archiveReviewCount > 0 ? `<span class="admin-app-count">${archiveReviewCount}</span>` : ""}
+                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
+                    </button>
+                    <button class="admin-app-tile" onclick="showArchiveList()">
+                        <span class="admin-app-tile-icon" aria-hidden="true">▤</span>
+                        <span class="admin-app-tile-label">Archived Players</span>
+                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
+                    </button>
+                </div>
+            </section>
 
-                        need an activity review because they have not attended for 12 weeks or more.
+            <section class="admin-app-section">
+                <div class="admin-app-section-heading">
+                    <h3>People &amp; season</h3>
+                    <span>Access and planning</span>
+                </div>
+                <div class="admin-app-grid">
+                    <button class="admin-app-tile" onclick="showUserManagement()">
+                        <span class="admin-app-tile-icon" aria-hidden="true">♧</span>
+                        <span class="admin-app-tile-label">User Management</span>
+                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
+                    </button>
+                    <button class="admin-app-tile" onclick="showPINManagement()">
+                        <span class="admin-app-tile-icon" aria-hidden="true">⌑</span>
+                        <span class="admin-app-tile-label">Manage PINs</span>
+                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
+                    </button>
+                    <button class="admin-app-tile admin-app-tile-season" onclick="showNewSeason()">
+                        <span class="admin-app-tile-icon" aria-hidden="true">＋</span>
+                        <span class="admin-app-tile-label">Start New Season</span>
+                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
+                    </button>
+                    <button class="admin-app-tile admin-app-tile-season" onclick="showSeasonPlanner()">
+                        <span class="admin-app-tile-icon" aria-hidden="true">▣</span>
+                        <span class="admin-app-tile-label">Season Planner</span>
+                        <span class="admin-app-tile-arrow" aria-hidden="true">›</span>
+                    </button>
+                </div>
+            </section>
 
-                    </div>
-                `
-                : ""
-            }
-
-            <button class="attendance-insights-entry" onclick="showAttendanceInsights()"><span><strong>Attendance Insights</strong><small>Club and age-group attendance since November</small></span><span class="attendance-entry-arrow">›</span></button>
-
-            <div class="menu-grid">
-
-                <button
-                    class="menu-button"
-                    onclick="showSeniorAgeGroups()">
-                    Age<br>Groups
-                </button>
-
-                <button
-                    class="menu-button"
-                    onclick="showPlayerManagement()">
-                    Player<br>Management
-                </button>
-
-                <button
-                    class="menu-button"
-                    onclick="showArchiveReview()">
-                    Inactive Player<br>Review
-                    ${
-                        archiveReviewCount > 0
-                        ? `<br>(${archiveReviewCount})`
-                        : ""
-                    }
-                </button>
-
-                <button
-                    class="menu-button"
-                    onclick="showArchiveList()">
-                    Archived<br>Players
-                </button>
-
-                <button
-                    class="menu-button"
-                    onclick="showUserManagement()">
-                    User<br>Management
-                </button>
-
-
-
-                <button
-                    class="menu-button"
-                    onclick="showPINManagement()">
-                    Manage<br>PINs
-                </button>
-
-
-
-                <button
-                    class="menu-button blue"
-                    onclick="showNewSeason()">
-                    Start New<br>Season
-                </button>
-
-                <button
-                    class="menu-button blue"
-                    onclick="showSeasonPlanner()">
-                    Season<br>Planner
-                </button>
-
-                
- 
-            </div>
-
-            <div class="system-admin-footer">
-                <button class="system-admin-small-button" onclick="showSystemAdminLogin()">
-                    System Admin
-                </button>
+            <div class="system-admin-footer admin-app-system-footer">
+                <button class="system-admin-small-button" onclick="showSystemAdminLogin()">System Admin</button>
             </div>
 
         </div>

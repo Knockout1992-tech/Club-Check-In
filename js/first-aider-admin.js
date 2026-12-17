@@ -258,7 +258,7 @@ function renderFirstAiderManagement() {
         '.fa-admin .fa-summary-card{display:block;box-sizing:border-box;padding:14px 12px;border:1px solid #303030;border-radius:13px;background:#222;color:#fff;min-width:0;text-align:left}' +
         '.fa-admin .fa-summary-card strong{display:block;font-size:27px;line-height:1.05;font-weight:850;font-variant-numeric:tabular-nums}' +
         '.fa-admin .fa-summary-card span{display:block;margin-top:6px;color:#c3c3c3;font-size:10px;font-weight:800;letter-spacing:.55px;text-transform:uppercase}' +
-        '.fa-admin .fa-summary-card.is-gap{background:#fff7f7;border-color:#f1caca;color:#b42318}.fa-admin .fa-summary-card.is-gap span{color:#9b3b3b}' +
+        '.fa-admin .fa-summary-card.is-gap{background:#222;border-color:#303030;color:#fff}.fa-admin .fa-summary-card.is-gap span{color:#c3c3c3}' +
         '.fa-admin .fa-section{margin:18px 0 0;padding:18px;border:1px solid #e1e1e1;border-radius:16px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}.fa-admin .fa-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}' +
         '.fa-admin .fa-section-heading h3{margin:5px 0 3px;font-size:17px;color:#222}.fa-admin .fa-section-heading p{margin:0;color:#888;font-size:11px;line-height:1.45}' +
         '.fa-admin .fa-section-heading .primary-button{width:auto;white-space:nowrap;padding:11px 14px;font-size:13px;border-radius:10px}' +
@@ -309,8 +309,8 @@ function renderFirstAiderManagement() {
         (["equipment","master"].includes(firstAiderActivePanel) ?
             '<button type="button" class="fa-summary-card fa-summary-filter ' + (firstAiderEquipmentFilter === "all" ? 'is-selected' : '') + '" onclick="setFirstAiderEquipmentFilter(\'all\')"><strong>' + equipmentBags.length + '</strong><span>Total bags</span></button>' +
             '<button type="button" class="fa-summary-card fa-summary-filter ' + (firstAiderEquipmentFilter === "issued" ? 'is-selected' : '') + '" onclick="setFirstAiderEquipmentFilter(\'issued\')"><strong>' + issuedBags.length + '</strong><span>Issued</span></button>' +
-            '<button type="button" class="fa-summary-card fa-summary-filter ' + (firstAiderEquipmentFilter === "attention" ? 'is-selected is-gap' : (attentionBags.length ? 'is-gap' : '')) + '" onclick="setFirstAiderEquipmentFilter(\'attention\')"><strong>' + attentionBags.length + '</strong><span>Needs attention</span></button>' +
-            '<button type="button" class="fa-summary-card fa-summary-filter ' + (firstAiderEquipmentFilter === "due" ? 'is-selected' : (dueSoonBags.length ? 'is-gap' : '')) + '" onclick="setFirstAiderEquipmentFilter(\'due\')"><strong>' + dueSoonBags.length + '</strong><span>Due soon</span></button>' :
+            '<button type="button" class="fa-summary-card fa-summary-filter ' + (firstAiderEquipmentFilter === "attention" ? 'is-selected' : '') + '" onclick="setFirstAiderEquipmentFilter(\'attention\')"><strong>' + attentionBags.length + '</strong><span>Needs attention</span></button>' +
+            '<button type="button" class="fa-summary-card fa-summary-filter ' + (firstAiderEquipmentFilter === "due" ? 'is-selected' : '') + '" onclick="setFirstAiderEquipmentFilter(\'due\')"><strong>' + dueSoonBags.length + '</strong><span>Due soon</span></button>' :
             '<div class="fa-summary-card"><strong>' + activeVolunteers.length + '</strong><span>Active first aiders</span></div>' +
             '<div class="fa-summary-card"><strong>' + coveredCount + '<small style="font-size:14px;color:#bdbdbd"> / ' + groups.length + '</small></strong><span>Groups covered</span></div>' +
             '<div class="fa-summary-card ' + (gapCount ? 'is-gap' : '') + '"><strong>' + gapCount + '</strong><span>Gaps</span></div>') +

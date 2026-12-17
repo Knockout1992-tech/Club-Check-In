@@ -2946,3 +2946,75 @@ select {
         font-size: 23px;
     }
 }
+
+
+/* Shared charcoal treatment for page-title headers */
+.attendance-insights-heading,
+.sp-event-editor-page > .sp-editor-page-heading,
+.retention-admin > .retention-heading,
+.system-admin-home > .retention-heading {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 112px;
+    margin: 8px 0 20px;
+    padding: 20px;
+    border: 0;
+    border-radius: 18px;
+    background: #202020;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,.12);
+}
+.attendance-insights-heading::after,
+.sp-event-editor-page > .sp-editor-page-heading::after,
+.retention-admin > .retention-heading::after,
+.system-admin-home > .retention-heading::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -70px;
+    right: -44px;
+    width: 190px;
+    height: 190px;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 50%;
+    box-shadow: 0 0 0 22px rgba(255,255,255,.025), 0 0 0 48px rgba(255,255,255,.018);
+    pointer-events: none;
+}
+.attendance-insights-heading > *,
+.sp-event-editor-page > .sp-editor-page-heading > *,
+.retention-admin > .retention-heading > *,
+.system-admin-home > .retention-heading > * {
+    position: relative;
+    z-index: 1;
+}
+.attendance-insights-heading h2,
+.sp-event-editor-page > .sp-editor-page-heading h2,
+.retention-admin > .retention-heading h2,
+.system-admin-home > .retention-heading h2 {
+    color: #fff;
+}
+.attendance-insights-eyebrow,
+.sp-event-editor-page > .sp-editor-page-heading .sp-eyebrow {
+    color: #aaa;
+}
+.attendance-insights-heading .subtitle,
+.sp-event-editor-page > .sp-editor-page-heading p,
+.retention-admin > .retention-heading .subtitle,
+.system-admin-home > .retention-heading .subtitle {
+    color: #c5c5c5;
+}
+@media (max-width: 600px) {
+    .attendance-insights-heading,
+    .sp-event-editor-page > .sp-editor-page-heading,
+    .retention-admin > .retention-heading,
+    .system-admin-home > .retention-heading {
+        min-height: 104px;
+        padding: 17px;
+        border-radius: 15px;
+    }
+}

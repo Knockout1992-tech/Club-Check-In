@@ -2589,13 +2589,6 @@ select {
 }
 
 
-/* Dark scorecards to match the Attendance History hero */
-.session-history-session {
-    border-color: #353535;
-    background: #202020;
-    box-shadow: 0 4px 12px rgba(0,0,0,.12);
-}
-
 .session-history-date-tile {
     background: #383838;
 }

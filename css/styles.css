@@ -2100,3 +2100,48 @@ select {
         padding: 10px;
     }
 }
+
+
+/* =========================================================
+   RESTORE SEMANTIC STATUS COLOURS
+   Keep operational warning/success states visible on shared pages.
+   Dashboards remain excluded from these page-level overrides.
+   ========================================================= */
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-section-title.age-section-warning {
+    background: #d6a900;
+    color: #111;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-button.gms-needs-confirmation {
+    background: #d6a900;
+    border-color: #b58f00;
+    color: #111;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .info-box.warning-box,
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .warning-box {
+    background: #fff3cd;
+    border: 1px solid #ffe69c;
+    color: #664d03;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .info-box.danger-box,
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .danger-box {
+    background: #f8d7da;
+    border: 1px solid #f1aeb5;
+    color: #842029;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .info-box.success-box,
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .success-box {
+    background: #d1e7dd;
+    border: 1px solid #a3cfbb;
+    color: #0f5132;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .archive-due {
+    background: #fff3cd;
+    border: 1px solid #ffe69c;
+    color: #664d03;
+}

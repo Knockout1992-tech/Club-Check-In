@@ -1995,29 +1995,41 @@ function showSeniorDashboard() {
                 ` : ""}
             </div>
 
-            <section class="admin-dashboard-hero">
-                <div class="admin-dashboard-hero-top">
-                    <div>
-                        <span class="admin-dashboard-hero-label">ACTIVE PLAYERS</span>
-                        <div class="admin-dashboard-player-count">${active.length}</div>
-                        <span class="admin-dashboard-hero-caption">Club registrations</span>
+            <div class="admin-dashboard-snapshot-grid">
+                <section class="admin-dashboard-hero">
+                    <div class="admin-dashboard-hero-top">
+                        <div>
+                            <span class="admin-dashboard-hero-label">ACTIVE PLAYERS</span>
+                            <div class="admin-dashboard-player-count">${active.length}</div>
+                            <span class="admin-dashboard-hero-caption">Club registrations</span>
+                        </div>
+                        <div class="admin-dashboard-hero-mark" aria-hidden="true">
+                            <svg viewBox="0 0 48 48"><path d="M24 5 39 11v11c0 10-6 16-15 21C15 38 9 32 9 22V11L24 5Z"/><path d="m17 24 5 5 10-11"/></svg>
+                        </div>
                     </div>
-                    <div class="admin-dashboard-hero-mark" aria-hidden="true">
-                        <svg viewBox="0 0 48 48"><path d="M24 5 39 11v11c0 10-6 16-15 21C15 38 9 32 9 22V11L24 5Z"/><path d="m17 24 5 5 10-11"/></svg>
+                    <div class="admin-dashboard-gms">
+                        <div class="admin-dashboard-gms-heading">
+                            <span>GMS REGISTRATION</span>
+                            <strong>${gmsPercent}%</strong>
+                        </div>
+                        <div class="admin-dashboard-progress"><span style="width:${gmsPercent}%"></span></div>
+                        <div class="admin-dashboard-gms-foot">
+                            <span><b>${gms}</b> confirmed</span>
+                            <span><b>${outstanding}</b> outstanding</span>
+                        </div>
                     </div>
-                </div>
-                <div class="admin-dashboard-gms">
-                    <div class="admin-dashboard-gms-heading">
-                        <span>GMS REGISTRATION</span>
-                        <strong>${gmsPercent}%</strong>
+                </section>
+
+                <button type="button" class="admin-dashboard-attendance-snapshot" onclick="showAttendanceInsights('all-time')" aria-label="View all-time attendance insights">
+                    <div class="admin-dashboard-attendance-top">
+                        <span>ALL-TIME ATTENDANCE</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V5"/></svg>
                     </div>
-                    <div class="admin-dashboard-progress"><span style="width:${gmsPercent}%"></span></div>
-                    <div class="admin-dashboard-gms-foot">
-                        <span><b>${gms}</b> confirmed</span>
-                        <span><b>${outstanding}</b> outstanding</span>
-                    </div>
-                </div>
-            </section>
+                    <strong id="adminAttendancePercent">—%</strong>
+                    <span id="adminAttendanceDetail" class="admin-dashboard-attendance-detail">Loading attendance…</span>
+                    <span class="admin-dashboard-attendance-foot"><span>Since 1 Nov 2026</span><b>View insights ↗</b></span>
+                </button>
+            </div>
 
             <section class="admin-dashboard-up-next">
                 <div class="admin-dashboard-section-topline">

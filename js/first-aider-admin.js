@@ -193,7 +193,7 @@ function renderFirstAiderManagement() {
         '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"></rect><rect x="13" y="4" width="8" height="7" rx="1"></rect><rect x="3" y="13" width="8" height="7" rx="1"></rect><rect x="13" y="13" width="8" height="7" rx="1"></rect></svg><span>Coverage</span></button>' +
         '<button type="button" class="' + (firstAiderActivePanel === "volunteers" ? "is-active" : "") + '" onclick="setFirstAiderPanel(\'volunteers\')">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20v-1a6 6 0 0 1 12 0v1"></path><path d="M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"></path></svg><span>Volunteers</span></button>' +
-        '<button type="button" class="' + (firstAiderActivePanel === "equipment" ? "is-active" : "") + '" onclick="setFirstAiderPanel(\\'equipment\\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"></path><path d="M4 7.5 12 12l8-4.5M12 12v9"></path></svg><span>Equipment</span></button>' +
+        '<button type="button" class="' + (firstAiderActivePanel === "equipment" ? "is-active" : "") + '" onclick="setFirstAiderPanel(\'equipment\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"></path><path d="M4 7.5 12 12l8-4.5M12 12v9"></path></svg><span>Equipment</span></button>' +
         '</nav></div>'
     );
 }
@@ -215,7 +215,7 @@ function showFirstAidBagForm(bagId) {
     const contacts = ['<option value="">Not assigned</option>'].concat((firstAiderAdminData.bag_contacts || []).map(contact =>
         '<option value="' + firstAiderEscape(contact.person_id) + '" ' + (contact.person_id === bag?.bag_contact_person_id ? 'selected' : '') + '>' +
         firstAiderEscape(contact.name) + '</option>')).join("");
-    renderShell('<div class="card season-planner-shell sp-event-editor-page fa-editor-page"><button class="back-button" onclick="setFirstAiderPanel(\\'equipment\\')">← Equipment register</button>' +
+    renderShell('<div class="card season-planner-shell sp-event-editor-page fa-editor-page"><button class="back-button" onclick="setFirstAiderPanel(\'equipment\')">← Equipment register</button>' +
         '<div class="sp-editor-page-heading"><div><h2>' + (bag ? 'Manage equipment bag' : 'Add equipment bag') + '</h2><p>Issue status, allocation and bag contact.</p></div></div>' +
         '<section class="sp-form-panel"><div class="form-group"><label for="fa-bag-name">Bag name</label><input id="fa-bag-name" maxlength="80" value="' + firstAiderEscape(bag?.bag_name || '') + '" placeholder="e.g. U8 First Aid Bag"></div>' +
         '<div class="form-group"><label for="fa-bag-issued">Issue status</label><select id="fa-bag-issued"><option value="true" ' + (bag?.issued !== false ? 'selected' : '') + '>Issued</option><option value="false" ' + (bag?.issued === false ? 'selected' : '') + '>Not issued</option></select></div>' +
@@ -223,7 +223,7 @@ function showFirstAidBagForm(bagId) {
         '<div class="form-group"><label>Age groups covered</label><p class="sp-field-hint">One active bag per age group. Selecting a group here moves it from its previous bag.</p><div class="fa-additional-list">' + rows + '</div></div>' +
         '<div class="form-group"><label for="fa-bag-last">Last checked</label><input id="fa-bag-last" type="date" value="' + firstAiderEscape(bag?.last_checked_on || '') + '"></div>' +
         '<div class="form-group"><label for="fa-bag-next">Next check due</label><input id="fa-bag-next" type="date" value="' + firstAiderEscape(bag?.next_check_due_on || '') + '"><p class="sp-field-hint">Head First Aider controls checks. Item expiry tracking follows with the contents checklist.</p></div>' +
-        '<div class="sp-editor-actions"><button class="primary-button" onclick="saveFirstAidBag(' + (bag ? Number(bag.id) : 'null') + ')">Save bag</button><button class="secondary-button" onclick="setFirstAiderPanel(\\'equipment\\')">Cancel</button></div></section></div>');
+        '<div class="sp-editor-actions"><button class="primary-button" onclick="saveFirstAidBag(' + (bag ? Number(bag.id) : 'null') + ')">Save bag</button><button class="secondary-button" onclick="setFirstAiderPanel(\'equipment\')">Cancel</button></div></section></div>');
 }
 async function saveFirstAidBag(id) {
     if (!requireSystemAdminSession()) return;

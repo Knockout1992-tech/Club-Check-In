@@ -2170,3 +2170,11 @@ select {
     background: #555;
     color: #fff;
 }
+
+
+/* Keep the Season Planner's intentionally dark return action. */
+.page > .card.season-planner-shell:not(.coach-app-dashboard):not(.admin-dashboard) .back-button {
+    background: #171717;
+    border: 1px solid #171717;
+    color: #fff;
+}

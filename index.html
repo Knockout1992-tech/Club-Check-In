@@ -1855,52 +1855,6 @@ async function showSessionHistory() {
         return !types || isRugbyEvent(types);
     });
 
-    // Expected age-group registers are derived from scheduled rugby events.
-    // Legacy register dates without a planner entry are included as well.
-    const expectedGroupsByDate = new Map();
-
-    const addExpectedGroup = (date, ageGroup) => {
-        if (!expectedGroupsByDate.has(date)) {
-            expectedGroupsByDate.set(date, new Set());
-        }
-        expectedGroupsByDate.get(date).add(ageGroup);
-    };
-
-    (plannerData.events || []).forEach(event => {
-        if (!["training", "match"].includes(event.event_type)) return;
-        const ageGroup = ageGroupById.get(String(event.age_group_id));
-        if (!ageGroup || !groups.includes(ageGroup)) return;
-        addExpectedGroup(event.event_date, ageGroup);
-    });
-
-    eligibleRegisters.forEach(register => {
-        const key = register.age_group + "|" + register.register_date;
-        if (!eventTypesByGroupDate.has(key)) {
-            addExpectedGroup(register.register_date, register.age_group);
-        }
-    });
-
-    const registerByGroupDate = new Map(
-        eligibleRegisters.map(register => [
-            register.age_group + "|" + register.register_date,
-            register
-        ])
-    );
-
-    const plannedDays = expectedGroupsByDate.size;
-
-    let completedDays = 0;
-    expectedGroupsByDate.forEach((expectedGroups, date) => {
-        const allClosed = [...expectedGroups].every(ageGroup => {
-            const register = registerByGroupDate.get(ageGroup + "|" + date);
-            return !!register && !!(
-                register.submitted ||
-                register.closed_automatically
-            );
-        });
-        if (allClosed) completedDays++;
-    });
-
     let overallPresent = 0;
     let overallPossible = 0;
 
@@ -1929,23 +1883,12 @@ async function showSessionHistory() {
 
             <section class="session-history-hero">
                 <div class="session-history-hero-top">
-                    <div>
+                    <div class="session-history-hero-copy">
                         <span class="session-history-kicker">COACH TOOLKIT</span>
-                        <h2>Attendance<br>History</h2>
+                        <h2>Attendance History</h2>
                         <p>${groups.map(escapeHTML).join(" + ")} · Combined section overview</p>
                     </div>
-                </div>
-
-                <div class="session-history-summary">
-                    <div class="session-history-summary-stat">
-                        <strong>${plannedDays}</strong>
-                        <span>Planned Days</span>
-                    </div>
-                    <div class="session-history-summary-stat">
-                        <strong>${completedDays}</strong>
-                        <span>Completed Days</span>
-                    </div>
-                    <div class="session-history-summary-stat">
+                    <div class="session-history-overall">
                         <strong>${overallRate}%</strong>
                         <span>Overall Attendance</span>
                     </div>

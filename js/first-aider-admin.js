@@ -25,10 +25,21 @@ async function loadFirstAiderAdminData() {
     return true;
 }
 
-async function showFirstAiderManagement() {
+async function showFirstAiderManagement(filter) {
     if (!requireSystemAdminSession()) return;
+    if (filter && ["all", "issued", "attention", "due"].includes(filter)) {
+        firstAiderEquipmentFilter = filter;
+        firstAiderActivePanel = "equipment";
+    }
     if (!await loadFirstAiderAdminData()) return;
     renderFirstAiderManagement();
+}
+
+// Dashboard links use this entry point to open the equipment register
+// with the matching issue filter already selected.
+async function showFirstAiderEquipmentReview(filter) {
+    const validFilter = ["attention", "due"].includes(filter) ? filter : "attention";
+    await showFirstAiderManagement(validFilter);
 }
 
 function firstAiderGroupLabel(group) {

@@ -571,101 +571,112 @@ async function loadDashboardUpcoming(hostId, role, groups) {
             return;
         }
 
-        const first = events[0];
+        // Show every distinct event on the next upcoming date. The same
+        // club event assigned to several age groups is still shown once.
+        const nextDate = events[0].event_date;
+        const nextDayEvents = events.filter(event => event.event_date === nextDate);
         const groupKey = event => [
             event.event_date, event.title, event.event_type, event.match_location || "",
             event.start_time || "", event.end_time || "", event.venue || "",
             event.notes || "", event.availability_enabled === false ? "off" : "on"
         ].join("|");
-        const matching = events.filter(event => groupKey(event) === groupKey(first));
+
+        const groupedEvents = [...new Map(
+            nextDayEvents.map(event => [groupKey(event), nextDayEvents.filter(item => groupKey(item) === groupKey(event))])
+        ).values()];
+
         const allGroups = plannerResult.data?.age_groups || [];
-        const isClubWide = allGroups.length > 0 &&
-            new Set(matching.map(event => String(event.age_group_id))).size === allGroups.length;
-        const ageNames = [...new Set(matching.map(event =>
-            event.display_name || event.age_group
-        ).filter(Boolean))];
-        const ageLabel = isClubWide ? "All age groups" : ageNames.join(" · ");
-
-        const typeLabel = first.event_type === "match"
-            ? (first.match_location === "away" ? "Away match" : "Home match")
-            : ({ training: "Training", holiday: "Holiday / break", other: "Other event" }[first.event_type] || "Club event");
-        const dateLabel = new Date(first.event_date + "T12:00:00").toLocaleDateString("en-GB", {
-            weekday: "short", day: "numeric", month: "short"
-        });
-        const timeLabel = first.start_time
-            ? String(first.start_time).slice(0, 5) +
-                (first.end_time ? "–" + String(first.end_time).slice(0, 5) : "")
-            : "Time not set";
-
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "coach-upcoming-card";
-        card.addEventListener("click", () => {
-            if (role === "senior") showSeasonPlanner();
-            else showCoachSeasonPlanner();
-        });
-
-        const copy = document.createElement("span");
-        copy.className = "coach-upcoming-copy";
-
-        const eyebrow = document.createElement("small");
-        eyebrow.className = "coach-upcoming-eyebrow";
-        eyebrow.textContent = "UP NEXT";
-
-        const title = document.createElement("strong");
-        title.className = "coach-upcoming-title";
-        title.textContent = first.title || typeLabel;
-
-        const meta = document.createElement("span");
-        meta.className = "coach-upcoming-meta";
-        meta.textContent = [typeLabel, dateLabel, timeLabel, ageLabel, first.venue]
-            .filter(Boolean).join(" · ");
-        copy.append(eyebrow, title, meta);
-
-        // Show the event immediately. Availability counts can load afterwards.
-
-        // Availability is shown inside the same Up Next card, never as a separate panel.
-        // The dashboard may have changed role or logged out while the
-        // season-planner request was in flight. Do not make a fixture request
-        // with a session that has since been revoked.
         const sessionStillActive =
             currentRole === role &&
             (role === "senior" ? !!currentSeniorPIN : !!currentAccessPIN);
 
-        if (sessionStillActive && first.availability_enabled === true && first.linked_fixture_id) {
-            try {
-                const fixtureData = await matchAdminCall("admin_fixtures", { action: "list" });
-                const fixture = (fixtureData.fixtures || []).find(item =>
-                    Number(item.id) === Number(first.linked_fixture_id)
-                );
-                if (fixture) {
-                    const availability = document.createElement("span");
-                    availability.className = "coach-upcoming-availability";
-                    const available = Number(fixture.available_count || 0);
-                    const unavailable = Number(fixture.unavailable_count || 0);
+        let fixtureList = null;
+        let fixtureListAttempted = false;
 
-                    const availableCount = document.createElement("span");
-                    availableCount.className = "coach-upcoming-available";
-                    availableCount.textContent = available + " available";
+        for (let index = 0; index < groupedEvents.length; index++) {
+            const matching = groupedEvents[index];
+            const first = matching[0];
+            const isClubWide = allGroups.length > 0 &&
+                new Set(matching.map(event => String(event.age_group_id))).size === allGroups.length;
+            const ageNames = [...new Set(matching.map(event =>
+                event.display_name || event.age_group
+            ).filter(Boolean))];
+            const ageLabel = isClubWide ? "All age groups" : ageNames.join(" · ");
 
-                    const unavailableCount = document.createElement("span");
-                    unavailableCount.className = "coach-upcoming-unavailable";
-                    unavailableCount.textContent = unavailable + " unavailable";
+            const typeLabel = first.event_type === "match"
+                ? (first.match_location === "away" ? "Away match" : "Home match")
+                : ({ training: "Training", holiday: "Holiday / break", other: "Other event" }[first.event_type] || "Club event");
+            const dateLabel = new Date(first.event_date + "T12:00:00").toLocaleDateString("en-GB", {
+                weekday: "short", day: "numeric", month: "short"
+            });
+            const timeLabel = first.start_time
+                ? String(first.start_time).slice(0, 5) +
+                    (first.end_time ? "–" + String(first.end_time).slice(0, 5) : "")
+                : "Time not set";
 
-                    availability.append(availableCount, unavailableCount);
-                    copy.appendChild(availability);
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "coach-upcoming-card";
+            card.addEventListener("click", () => {
+                if (role === "senior") showSeasonPlanner();
+                else showCoachSeasonPlanner();
+            });
+
+            const copy = document.createElement("span");
+            copy.className = "coach-upcoming-copy";
+
+            const eyebrow = document.createElement("small");
+            eyebrow.className = "coach-upcoming-eyebrow";
+            eyebrow.textContent = index === 0 ? "UP NEXT" : "ALSO ON THIS DAY";
+
+            const title = document.createElement("strong");
+            title.className = "coach-upcoming-title";
+            title.textContent = first.title || typeLabel;
+
+            const meta = document.createElement("span");
+            meta.className = "coach-upcoming-meta";
+            meta.textContent = [typeLabel, dateLabel, timeLabel, ageLabel, first.venue]
+                .filter(Boolean).join(" · ");
+            copy.append(eyebrow, title, meta);
+
+            // Load fixture availability once and reuse it for any linked events.
+            if (sessionStillActive && first.availability_enabled === true && first.linked_fixture_id) {
+                try {
+                    if (!fixtureListAttempted) {
+                        fixtureListAttempted = true;
+                        const fixtureData = await matchAdminCall("admin_fixtures", { action: "list" });
+                        fixtureList = fixtureData.fixtures || [];
+                    }
+                    const fixture = (fixtureList || []).find(item =>
+                        Number(item.id) === Number(first.linked_fixture_id)
+                    );
+                    if (fixture) {
+                        const availability = document.createElement("span");
+                        availability.className = "coach-upcoming-availability";
+
+                        const availableCount = document.createElement("span");
+                        availableCount.className = "coach-upcoming-available";
+                        availableCount.textContent = Number(fixture.available_count || 0) + " available";
+
+                        const unavailableCount = document.createElement("span");
+                        unavailableCount.className = "coach-upcoming-unavailable";
+                        unavailableCount.textContent = Number(fixture.unavailable_count || 0) + " unavailable";
+
+                        availability.append(availableCount, unavailableCount);
+                        copy.appendChild(availability);
+                    }
+                } catch (availabilityError) {
+                    console.warn("Up Next availability counts unavailable:", availabilityError);
                 }
-            } catch (availabilityError) {
-                console.warn("Up Next availability counts unavailable:", availabilityError);
             }
+
+            const arrow = document.createElement("span");
+            arrow.className = "coach-upcoming-arrow";
+            arrow.textContent = "›";
+
+            card.append(copy, arrow);
+            host.appendChild(card);
         }
-
-        const arrow = document.createElement("span");
-        arrow.className = "coach-upcoming-arrow";
-        arrow.textContent = "›";
-
-        card.append(copy, arrow);
-        host.appendChild(card);
     } catch (error) {
         console.warn("Dashboard upcoming events unavailable:", error);
         host.innerHTML = "";

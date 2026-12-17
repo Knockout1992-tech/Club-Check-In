@@ -1930,3 +1930,173 @@ select {
 .sp-season-switcher label{flex:0 0 auto;font-size:12px;font-weight:750;color:#555}
 .sp-season-switcher select{flex:1;min-width:0;max-width:100%;padding:10px 34px 10px 12px;border:1px solid #d7d7d7;border-radius:9px;background:#fff;color:#171717;font:inherit;font-size:13px;font-weight:700}
 @media(max-width:420px){.sp-season-switcher{align-items:stretch;flex-direction:column;gap:7px}}
+
+
+/* =========================================================
+   CLUB CHECK-IN — SHARED PAGE DESIGN SYSTEM
+   Aligns non-dashboard pages with the approved app dashboards.
+   Presentation only: no page logic, navigation or assets changed.
+   ========================================================= */
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) {
+    padding: 21px;
+    border: 1px solid #e8e8e8;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(0,0,0,.045);
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) > h1,
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) > h2 {
+    margin: 2px 0 7px;
+    color: #171717;
+    font-size: 25px;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -.45px;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) > .subtitle {
+    margin: 0 0 20px;
+    color: #777;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .back-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    margin: 0 0 19px;
+    padding: 8px 11px;
+    border: 1px solid #e2e2e2;
+    border-radius: 9px;
+    background: #f5f5f5;
+    color: #333;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-section {
+    margin-top: 17px;
+    padding: 13px;
+    border: 1px solid #e8e8e8;
+    border-radius: 13px;
+    background: #fafafa;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-section-title {
+    min-height: 40px;
+    margin: -1px -1px 9px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: #202020;
+    color: #fff;
+    font-size: 12px;
+    letter-spacing: .1px;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .player-row,
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .list-row {
+    padding: 12px 2px;
+    border-bottom-color: #e9e9e9;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .player-name,
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .list-title {
+    color: #202020;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .player-small,
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .list-sub {
+    color: #858585;
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .primary-button {
+    min-height: 47px;
+    margin-top: 12px;
+    padding: 12px 15px;
+    border: 1px solid #171717;
+    border-radius: 10px;
+    background: #171717;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .secondary-button,
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .back-button {
+    font-weight: 750;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .info-box {
+    padding: 13px 14px;
+    border: 1px solid #e7e7e7;
+    border-radius: 11px;
+    background: #f7f7f7;
+    color: #555;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .form-group {
+    margin-bottom: 18px;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .form-group label.title,
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .form-group label {
+    margin-bottom: 7px;
+    color: #333;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .text-input,
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) input:not([type=checkbox]):not([type=radio]),
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) select,
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) textarea {
+    min-height: 44px;
+    border: 1px solid #dedede;
+    border-radius: 9px;
+    background: #fff;
+    color: #171717;
+    font: inherit;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-grid {
+    gap: 10px;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-button {
+    min-height: 58px;
+    border: 1px solid #e2e2e2;
+    border-radius: 12px;
+    background: #f7f7f7;
+    color: #222;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-button.selected-age {
+    border-color: #222;
+    background: #222;
+    color: #fff;
+}
+
+@media (max-width: 520px) {
+    .page > .card:not(.coach-app-dashboard):not(.admin-dashboard) {
+        padding: 16px;
+        border-radius: 15px;
+    }
+    .page > .card:not(.coach-app-dashboard):not(.admin-dashboard) > h1,
+    .page > .card:not(.coach-app-dashboard):not(.admin-dashboard) > h2 {
+        font-size: 23px;
+    }
+    .page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-section {
+        padding: 10px;
+    }
+}

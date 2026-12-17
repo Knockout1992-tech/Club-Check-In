@@ -71,20 +71,19 @@ function renderFirstAiderManagement() {
         const assignments = volunteer.assignments || [];
         const main = assignments.find(a => a.is_main);
         const additional = assignments.filter(a => !a.is_main);
-        return '<article class="fa-volunteer-card ' + (volunteer.active ? '' : 'is-inactive') + '">' +
-            '<div class="fa-volunteer-main"><div class="fa-avatar" aria-hidden="true">' +
-            firstAiderEscape((volunteer.name || '?').trim().charAt(0).toUpperCase()) + '</div>' +
-            '<div class="fa-volunteer-copy"><strong>' + firstAiderEscape(volunteer.name) + '</strong>' +
-            '<div class="fa-volunteer-meta">' + (volunteer.active ? 'Active volunteer' : 'Inactive volunteer') +
-            (volunteer.is_dummy ? ' <span class="fa-dummy">DUMMY</span>' : '') + '</div></div></div>' +
-            '<div class="fa-volunteer-assignment"><span class="fa-assignment-label">MAIN GROUP</span><strong>' +
-            (main ? firstAiderEscape(firstAiderGroupLabel(main)) : 'Not assigned') + '</strong>' +
-            '<span class="fa-assignment-label fa-additional-label">SHARED COVER</span><span>' +
-            (additional.length ? additional.map(a => firstAiderEscape(firstAiderGroupLabel(a))).join(', ') : 'None') +
-            '</span></div><div class="fa-volunteer-actions">' +
-            '<button class="secondary-button small-button" onclick="editFirstAider(' + Number(volunteer.id) + ')">Edit details</button>' +
+        return '<div class="fa-volunteer-row ' + (volunteer.active ? '' : 'is-inactive') + '">' +
+            '<div class="fa-volunteer-name"><span class="fa-avatar" aria-hidden="true">' +
+            firstAiderEscape((volunteer.name || '?').trim().charAt(0).toUpperCase()) + '</span><div><strong>' +
+            firstAiderEscape(volunteer.name) + '</strong>' + (volunteer.is_dummy ? '<span class="fa-dummy">DUMMY</span>' : '') +
+            '</div></div><div class="fa-volunteer-cell">' +
+            (main ? firstAiderEscape(firstAiderGroupLabel(main)) : '<span class="fa-unassigned">Not assigned</span>') +
+            '</div><div class="fa-volunteer-cell fa-shared-cell">' +
+            (additional.length ? additional.map(a => firstAiderEscape(firstAiderGroupLabel(a))).join(', ') : '—') +
+            '</div><div class="fa-volunteer-cell fa-volunteer-state">' + (volunteer.active ? 'Active' : 'Inactive') +
+            '</div><div class="fa-volunteer-actions">' +
+            '<button class="secondary-button small-button" onclick="editFirstAider(' + Number(volunteer.id) + ')">Edit</button>' +
             '<button class="secondary-button small-button" onclick="toggleFirstAiderActive(' + Number(volunteer.id) + ',' + (!volunteer.active) + ')">' +
-            (volunteer.active ? 'Deactivate' : 'Reactivate') + '</button></div></article>';
+            (volunteer.active ? 'Deactivate' : 'Reactivate') + '</button></div></div>';
     };
 
     const activeCards = activeVolunteers.map(volunteerCard).join('');
@@ -118,21 +117,26 @@ function renderFirstAiderManagement() {
         '.fa-admin .fa-cover-names{color:#222;font-size:13px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}' +
         '.fa-admin .fa-shared-line{display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid #ededed;color:#777;font-size:10px}' +
         '.fa-admin .fa-shared-line strong{color:#444;font-size:11px;font-weight:650;text-align:right;overflow-wrap:anywhere}' +
-        '.fa-admin .fa-volunteer-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}' +
-        '.fa-admin .fa-volunteer-card{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:0;padding:12px;border:1px solid #e7e7e7;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.03)}' +
-        '.fa-admin .fa-volunteer-card.is-inactive{background:#f7f7f7;opacity:.78}' +
-        '.fa-admin .fa-volunteer-main{display:flex;align-items:center;gap:10px;min-width:0}' +
+        '.fa-admin .fa-volunteer-list{display:block;border:1px solid #e5e5e5;border-radius:13px;overflow:hidden;background:#fff}' +
+        '.fa-admin .fa-volunteer-table-head,.fa-admin .fa-volunteer-row{display:grid;grid-template-columns:minmax(160px,1.25fr) minmax(90px,.7fr) minmax(110px,1fr) 72px 150px;align-items:center;gap:12px;padding:11px 13px}' +
+        '.fa-admin .fa-volunteer-table-head{background:#242424;color:#fff;font-size:9px;font-weight:850;letter-spacing:.7px;text-transform:uppercase}' +
+        '.fa-admin .fa-volunteer-row{border-top:1px solid #ededed;color:#333;font-size:11px;min-height:57px}' +
+        '.fa-admin .fa-volunteer-name{display:flex;align-items:center;gap:9px;min-width:0}.fa-admin .fa-volunteer-name>div{min-width:0}.fa-admin .fa-volunteer-name strong{font-size:12px;color:#191919;overflow-wrap:anywhere}' +
+        '.fa-admin .fa-volunteer-cell{min-width:0;overflow-wrap:anywhere}.fa-admin .fa-shared-cell{color:#555}.fa-admin .fa-volunteer-state{font-weight:750;color:#176b37}.fa-admin .fa-unassigned{color:#b42318;font-weight:700}.fa-admin .fa-volunteer-row.is-inactive{background:#f7f7f7}.fa-admin .fa-volunteer-row.is-inactive .fa-volunteer-state{color:#777}'
+        
+        
+        
         '.fa-admin .fa-avatar{display:flex;flex:0 0 39px;width:39px;height:39px;align-items:center;justify-content:center;border-radius:12px;background:#222;color:#fff;font-size:16px;font-weight:850}' +
-        '.fa-admin .fa-volunteer-copy{min-width:0}.fa-admin .fa-volunteer-copy>strong{display:block;color:#191919;font-size:14px;overflow-wrap:anywhere}' +
-        '.fa-admin .fa-volunteer-meta{margin-top:4px;color:#777;font-size:10px}.fa-admin .fa-dummy{display:inline-block;margin-left:5px;padding:3px 6px;border-radius:20px;background:#fff0d8;color:#865400;font-size:9px;font-weight:850}' +
-        '.fa-admin .fa-volunteer-assignment{display:grid;grid-template-columns:1fr;gap:3px;min-width:0;padding-top:9px;border-top:1px solid #eee;color:#333;font-size:11px;overflow-wrap:anywhere}' +
-        '.fa-admin .fa-volunteer-assignment>strong{font-size:12px}.fa-admin .fa-additional-label{margin-top:7px}' +
-        '.fa-admin .fa-volunteer-actions{display:flex;gap:6px;flex-wrap:nowrap;justify-content:stretch;margin-top:auto}.fa-admin .fa-volunteer-actions button{flex:1;width:auto;min-width:0;min-height:32px;padding:7px 8px;font-size:11px;white-space:nowrap}' +
+        
+        '.fa-admin .fa-dummy{display:inline-block;margin-left:6px;padding:3px 6px;border-radius:20px;background:#fff0d8;color:#865400;font-size:9px;font-weight:850}' +
+        
+        
+        '.fa-admin .fa-volunteer-actions{display:flex;gap:5px;justify-content:flex-end}.fa-admin .fa-volunteer-actions button{width:auto;min-width:0;min-height:30px;padding:6px 8px;font-size:10px;white-space:nowrap}' +
         '.fa-admin .fa-inactive-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:18px;padding:12px 14px;border:1px solid #e4e4e4;border-radius:11px;background:#f7f7f7;color:#333;font-size:12px;font-weight:800;text-align:left}' +
         '.fa-admin .fa-inactive-toggle span:last-child{color:#777;font-size:11px}' +
         '.fa-admin .fa-dummy-note{margin:0 0 12px;padding:11px 13px;border:1px solid #ead7ad;border-radius:10px;background:#fffaf0;color:#70551c;font-size:12px;line-height:1.45}' +
         '.fa-admin .fa-empty{padding:20px;border:1px dashed #d8d8d8;border-radius:12px;color:#777;font-size:12px;text-align:center}' +
-        '@media(max-width:650px){.fa-admin .fa-volunteer-card{grid-template-columns:minmax(0,1fr) auto}.fa-admin .fa-volunteer-assignment{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:12px;padding:9px 0;border-top:1px solid #eee}.fa-admin .fa-volunteer-assignment .fa-additional-label{margin-top:0}.fa-admin .fa-volunteer-actions{grid-column:1/-1;justify-content:stretch}.fa-admin .fa-volunteer-actions button{flex:1}}' +
+        '@media(max-width:760px){.fa-admin .fa-volunteer-table-head{display:none}.fa-admin .fa-volunteer-row{grid-template-columns:minmax(0,1fr) minmax(90px,.8fr);gap:7px 10px;padding:12px}.fa-admin .fa-volunteer-name{grid-column:1/-1}.fa-admin .fa-volunteer-actions{grid-column:1/-1;justify-content:flex-start}.fa-admin .fa-volunteer-state{text-align:right}.fa-admin .fa-volunteer-row .fa-volunteer-cell:before{display:block;margin-bottom:3px;color:#888;font-size:8px;font-weight:850;letter-spacing:.5px;text-transform:uppercase}.fa-admin .fa-volunteer-row .fa-volunteer-cell:nth-child(2):before{content:'Main group'}.fa-admin .fa-volunteer-row .fa-volunteer-cell:nth-child(3):before{content:'Shared groups'}.fa-admin .fa-volunteer-row .fa-volunteer-state:before{content:'Status'}}' +
         '@media(max-width:480px){.fa-admin .fa-volunteer-list{grid-template-columns:1fr}.fa-admin{padding:12px}.fa-admin .fa-hero{padding:18px}.fa-admin .fa-summary{gap:7px}.fa-admin .fa-summary-card{padding:12px 9px}.fa-admin .fa-summary-card strong{font-size:23px}.fa-admin .fa-summary-card span{font-size:8px}.fa-admin .fa-coverage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fa-admin .fa-coverage-card{padding:10px}.fa-admin .fa-group-name{font-size:14px}.fa-admin .fa-status{padding:4px 6px;font-size:8px}.fa-admin .fa-section-heading{align-items:flex-start}.fa-admin .fa-section-heading .primary-button{padding:10px;font-size:12px}}' +
         '</style><button class="back-button" onclick="showRetentionAdmin()">← System Admin</button>' +
         '<div class="fa-hero"><div class="fa-hero-kicker">Club operations</div><h2>First-Aider Management</h2>' +
@@ -148,10 +152,10 @@ function renderFirstAiderManagement() {
         '<p>' + activeVolunteers.length + ' active volunteer' + (activeVolunteers.length === 1 ? '' : 's') + '</p></div>' +
         '<button class="primary-button" onclick="showFirstAiderForm()">＋ Add first aider</button></div>' +
         (dummyCount ? '<div class="fa-dummy-note"><b>Sample records are present.</b> DUMMY entries are demonstration data only. They can be edited here and are cleared from the System Admin DUMMY Data tool.</div>' : '') +
-        '<div class="fa-volunteer-list">' + (activeCards || '<div class="fa-empty">No active first-aider volunteers have been added.</div>') + '</div>' +
+        '<div class="fa-volunteer-list">' + (activeCards ? '<div class="fa-volunteer-table-head"><span>Volunteer</span><span>Main group</span><span>Shared groups</span><span>Status</span><span style="text-align:right">Actions</span></div>' + activeCards : '<div class="fa-empty">No active first-aider volunteers have been added.</div>') + '</div>' +
         (inactiveVolunteers.length ? '<button class="fa-inactive-toggle" type="button" onclick="toggleFirstAiderInactiveList()"><span>Inactive volunteers</span><span>' +
         inactiveVolunteers.length + ' · Show / hide</span></button><div id="fa-inactive-list" class="fa-volunteer-list" style="display:none;margin-top:10px">' +
-        inactiveCards + '</div>' : '') +
+        '<div class="fa-volunteer-table-head"><span>Volunteer</span><span>Main group</span><span>Shared groups</span><span>Status</span><span style="text-align:right">Actions</span></div>' + inactiveCards + '</div>' : '') +
         '</section></div>'
     );
 }

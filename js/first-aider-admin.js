@@ -166,11 +166,11 @@ function renderFirstAiderManagement() {
     const attentionBags = issuedBags.filter(b => equipmentCategory(b) === "attention");
     const dueSoonBags = issuedBags.filter(b => equipmentCategory(b) === "due");
     const readyBags = issuedBags.filter(b => equipmentCategory(b) === "ready");
-    const filterBags = firstAiderEquipmentFilter === "attention" ? attentionBags :
+    const filterBags = firstAiderEquipmentFilter === "all" ? equipmentBags :
+        firstAiderEquipmentFilter === "issued" ? sortedIssuedBags :
+        firstAiderEquipmentFilter === "attention" ? attentionBags :
         firstAiderEquipmentFilter === "due" ? dueSoonBags : sortedIssuedBags;
     const equipmentCards = filterBags.map(bagCard).join("");
-    const unissuedCards = firstAiderEquipmentFilter === "all" ? unissuedBags.map(bagCard).join("") : "";
-    const showUnissuedBags = firstAiderEquipmentFilter === "all";
 
 
     const expiredBags = issuedBags.filter(b => (b.contents || []).some(item => item.expiry_date && item.expiry_date < todayKey));
@@ -326,7 +326,6 @@ function renderFirstAiderManagement() {
             '<div class="fa-volunteer-table-head"><span>First aider</span><span>Main group</span><span>Shared groups</span><span>Status</span><span style="text-align:right">Actions</span></div>' + inactiveCards + '</div>' : '') + '</section>' :
             '<section class="fa-section"><div class="fa-section-heading"><div><h3>Equipment register</h3><p>Issued bags, age-group allocations and check dates.</p></div><button class="primary-button" onclick="showFirstAidBagForm()">＋ Add bag</button></div>' +
             '<div class="fa-equipment-list">' + (equipmentCards || '<div class="fa-empty">No bags match this filter.</div>') + '</div>' +
-            (showUnissuedBags && unissuedBags.length ? '<div class="fa-unissued-heading"><strong>Not issued</strong><span>' + unissuedBags.length + ' planned bags</span></div><div class="fa-equipment-list fa-unissued-list">' + unissuedCards + '</div>' : '') +
             '</section>')) +
         window.renderFirstAiderNavigation(firstAiderActivePanel) + '</div>'
     );

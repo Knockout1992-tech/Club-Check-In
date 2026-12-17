@@ -85,7 +85,9 @@ jobs:
           fi
 
           mkdir -p production/club-check-in
-          rsync -a --delete staging/ production/club-check-in/
+          rsync -a --delete --checksum staging/ production/club-check-in/
+          # Explicitly copy the staged files as well, then verify byte-for-byte.
+          cp -a staging/. production/club-check-in/
           diff -qr staging/ production/club-check-in/
 
           echo "Canonical source commit: $(git -C canonical rev-parse HEAD)"

@@ -199,19 +199,31 @@ function renderRetentionRunSummary(summary,mode) {
 }
 const systemAdminDashboardStyles = `<style>
 .system-admin-home{max-width:920px;margin:0 auto;padding:clamp(14px,3vw,26px)}
-.system-admin-home .retention-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 22px}
-.system-admin-home .retention-heading h2{margin:0 0 5px}
-.system-admin-home .system-admin-section{margin:20px 0 0;padding:18px;border:1px solid var(--border,#dedede);border-radius:14px;background:var(--card,#fff)}
-.system-admin-home .system-admin-section>h3{font-size:17px;margin:0 0 14px}
-.system-admin-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.system-admin-tool{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;padding:15px;border:1px solid var(--border,#dedede);border-radius:11px;background:var(--background,#fafafa)}
+.system-admin-hero{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;overflow:hidden;margin:4px 0 22px;padding:24px;border:1px solid #292929;border-radius:19px;background:linear-gradient(135deg,#171717 0%,#292929 100%);color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.system-admin-hero:after{content:"";position:absolute;right:-45px;top:-76px;width:190px;height:190px;border:1px solid rgba(255,255,255,.08);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 48px rgba(255,255,255,.018);pointer-events:none}
+.system-admin-hero-copy,.system-admin-pin-button{position:relative;z-index:1}
+.system-admin-kicker,.system-admin-section-kicker{display:block;font-size:9px;font-weight:850;letter-spacing:1.35px;color:#aaa}
+.system-admin-hero h2{margin:8px 0 5px;color:#fff;font-size:28px;line-height:1.05;font-weight:850;letter-spacing:-.6px}
+.system-admin-hero p{margin:0;color:#c5c5c5;font-size:12px}
+.system-admin-pin-button{flex:0 0 auto;padding:10px 13px;border:1px solid #555;border-radius:10px;background:#333;color:#fff;font-size:11px;font-weight:750}
+.system-admin-pin-button span{margin-left:8px}
+.system-admin-home .system-admin-section{margin:18px 0 0;padding:18px;border:1px solid #e1e1e1;border-radius:16px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}
+.system-admin-section-heading{margin:0 0 15px}
+.system-admin-section-kicker{color:#858585}
+.system-admin-section-heading h3{margin:5px 0 3px;font-size:17px;color:#222}
+.system-admin-section-heading p{margin:0;color:#888;font-size:11px;line-height:1.45}
+.system-admin-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.system-admin-tool{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;padding:15px;border:1px solid #e5e5e5;border-radius:13px;background:#fafafa}
 .system-admin-tool:first-child{grid-column:1/-1}
-.system-admin-tool-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:rgba(100,100,100,.12);font-size:20px}
+.system-admin-tool-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid #e2e2e2;border-radius:11px;background:#f0f0f0;color:#292929}
+.system-admin-tool-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .system-admin-tool-copy{flex:1;min-width:0}
-.system-admin-tool-copy strong{display:block;font-size:15px}
-.system-admin-tool-copy p{font-size:13px;line-height:1.45;margin:5px 0 0;opacity:.75}
-.system-admin-tool button{width:100%;min-height:43px;margin-top:auto}
-.system-admin-home .admin-collapse{margin:10px 0;border:1px solid var(--border,#ddd);border-radius:10px;overflow:hidden;background:var(--card,#fff)}
+.system-admin-tool-copy strong{display:block;font-size:14px;color:#222}
+.system-admin-tool-copy p{font-size:11px;line-height:1.5;margin:5px 0 0;color:#777}
+.system-admin-tool button{width:100%;min-height:40px;margin-top:auto;display:flex;align-items:center;justify-content:center;gap:7px}
+.system-admin-tool-danger{border-color:#eadada;background:#fffafa}
+.system-admin-tool-danger .system-admin-tool-icon{border-color:#eadada;background:#f8eeee;color:#9b3434}
+.system-admin-home .admin-collapse{margin:10px 0;border:1px solid #e1e1e1;border-radius:11px;overflow:hidden;background:#fff}
 .system-admin-home .admin-collapse>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;font-weight:700;cursor:pointer;list-style:none}
 .system-admin-home .admin-collapse>summary::-webkit-details-marker{display:none}
 .system-admin-home .admin-collapse>summary:after{content:"+";font-size:20px;font-weight:400;opacity:.65}
@@ -221,15 +233,17 @@ const systemAdminDashboardStyles = `<style>
 .system-admin-home .retention-policy-editor-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .system-admin-home .retention-policy-list{display:grid;gap:9px}
 .system-admin-home .retention-policy{margin:0}
-.system-admin-home .retention-history{padding:12px 0;border-bottom:1px solid var(--border,#ddd)}
+.system-admin-home .retention-history{padding:12px 0;border-bottom:1px solid #e5e5e5}
 .system-admin-home .retention-history:last-child{border-bottom:0}
 @media(max-width:560px){
  .system-admin-home{padding:12px}
- .system-admin-home .retention-heading{align-items:flex-start}
+ .system-admin-hero{align-items:flex-start;flex-direction:column;padding:19px;gap:14px}
+ .system-admin-hero h2{font-size:25px}
+ .system-admin-pin-button{align-self:flex-start}
  .system-admin-home .system-admin-section{padding:13px}
  .system-admin-tools{grid-template-columns:1fr}
  .system-admin-tool:first-child{grid-column:auto}
- .system-admin-tool{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:11px;align-items:center;padding:13px}
+ .system-admin-tool{display:grid;grid-template-columns:38px minmax(0,1fr);column-gap:11px;align-items:center;padding:13px}
  .system-admin-tool-icon{grid-row:1;grid-column:1}
  .system-admin-tool-copy{grid-row:1;grid-column:2}
  .system-admin-tool button{grid-column:1/-1}
@@ -244,13 +258,17 @@ function showRetentionAdmin() {
     renderShell(
       '<div class="card retention-admin system-admin-home">'+systemAdminDashboardStyles+
       '<button class="back-button" onclick="closeSystemAdmin()">← Admin Dashboard</button>'+
-      '<div class="retention-heading"><div><h2>System Admin</h2><div class="subtitle">Security, personal data and record-keeping controls</div></div><button class="secondary-button small-button" onclick="showSystemAdminChangePin(false)">Change PIN</button></div>'+
-      '<section class="system-admin-section"><h3>Security &amp; data requests</h3><div class="system-admin-tools">'+
-      '<article class="system-admin-tool"><div class="system-admin-tool-icon">⌕</div><div class="system-admin-tool-copy"><strong>Security Audit Log</strong><p>Review security events across Club Check-In and Match Availability.</p></div><button class="primary-button small-button" onclick="loadSystemAdminAuditLog()">Open security log</button></article>'+
-      '<article class="system-admin-tool"><div class="system-admin-tool-icon">▣</div><div class="system-admin-tool-copy"><strong>Personal Data Management</strong><p>Handle access, erasure and other individual data requests.</p></div><button class="primary-button small-button" onclick="showPersonalDataManagement()">Open data requests</button></article>'+
-      '<article class="system-admin-tool"><div class="system-admin-tool-icon">⌑</div><div class="system-admin-tool-copy"><strong>Retention Holds</strong><p>Protect records that must be retained for safeguarding, legal, insurance or incident reasons.</p></div><button class="secondary-button small-button" onclick="showRetentionHolds()">Manage holds</button></article><article class="system-admin-tool"><div class="system-admin-tool-icon">✚</div><div class="system-admin-tool-copy"><strong>First-Aider Management</strong><p>Manage volunteer names, main age-group cover, shared cover and pitch allocations.</p></div><button class="primary-button small-button" onclick="showFirstAiderManagement()">Manage first aiders</button></article><article class="system-admin-tool"><div class="system-admin-tool-icon">⌫</div><div class="system-admin-tool-copy"><strong>DUMMY Data</strong><p>Review and clear demonstration records across the operational system. Access, security, audit and retention records are protected.</p></div><button class="red-button small-button" onclick="showDummyDataManagement()">Review DUMMY data</button></article>'+
+      '<header class="system-admin-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB CHECK-IN · SYSTEM CONTROL</span><h2>System Admin</h2><p>Platform security, privacy and maintenance</p></div><button class="system-admin-pin-button" onclick="showSystemAdminChangePin(false)">Change PIN <span aria-hidden="true">↗</span></button></header>'+
+      '<section class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">01 · SECURITY &amp; PRIVACY</span><h3>Protect the club and its data</h3><p>Review access, manage personal data and protect records.</p></div><div class="system-admin-tools">'+
+      '<article class="system-admin-tool"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="system-admin-tool-copy"><strong>Security Audit Log</strong><p>Review security events across Club Check-In and Match Availability.</p></div><button class="primary-button small-button" onclick="loadSystemAdminAuditLog()">Open security log <span aria-hidden="true">→</span></button></article>'+
+      '<article class="system-admin-tool"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1.5a7 7 0 0 1 14 0V20M19 4v4M17 6h4"/></svg></div><div class="system-admin-tool-copy"><strong>Personal Data Management</strong><p>Handle access, erasure and other individual data requests.</p></div><button class="primary-button small-button" onclick="showPersonalDataManagement()">Open data requests <span aria-hidden="true">→</span></button></article>'+
+      '<article class="system-admin-tool"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7v5c0 4.5-3 7.5-8 9-5-1.5-8-4.5-8-9V7l8-4Z"/><path d="M12 8v5M12 16h.01"/></svg></div><div class="system-admin-tool-copy"><strong>Retention Holds</strong><p>Protect records that must be retained for safeguarding, legal, insurance or incident reasons.</p></div><button class="secondary-button small-button" onclick="showRetentionHolds()">Manage holds <span aria-hidden="true">→</span></button></article>'+
       '</div></section>'+
-      '<section class="system-admin-section"><h3>Retention &amp; privacy settings</h3>'+
+      '<section class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">02 · CLUB OPERATIONS</span><h3>Operational maintenance</h3><p>Manage specialist club records and demonstration data.</p></div><div class="system-admin-tools system-admin-tools-operations">'+
+      '<article class="system-admin-tool"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></div><div class="system-admin-tool-copy"><strong>First-Aider Management</strong><p>Manage volunteer names, main age-group cover, shared cover and pitch allocations.</p></div><button class="primary-button small-button" onclick="showFirstAiderManagement()">Manage first aiders <span aria-hidden="true">→</span></button></article>'+
+      '<article class="system-admin-tool system-admin-tool-danger"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></div><div class="system-admin-tool-copy"><strong>DUMMY Data</strong><p>Review and clear demonstration records. Access, security, audit and retention records remain protected.</p></div><button class="red-button small-button" onclick="showDummyDataManagement()">Review DUMMY data <span aria-hidden="true">→</span></button></article>'+
+      '</div></section>'+
+      '<section class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">03 · DATA GOVERNANCE</span><h3>Retention &amp; privacy settings</h3><p>Control how long records are kept and review scheduled processing.</p></div>'+
       renderClubPolicyEditor(retentionAdminData.policy_content||{})+
       '<details class="admin-collapse"><summary>Retention rules <span>Configure how long each record type is kept</span></summary><div class="admin-collapse-body"><div class="retention-policy-list">'+
       (policies.map(p=>{

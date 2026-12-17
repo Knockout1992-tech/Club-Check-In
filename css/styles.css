@@ -1744,3 +1744,51 @@ select {
         font-size: 15px;
     }
 }
+
+
+/* Admin Dashboard — compact mobile-app layout; scoped to this dashboard only */
+.admin-app-dashboard{padding:20px;border-radius:18px}
+.admin-app-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.admin-app-heading h2{margin:0 0 3px;font-size:25px;letter-spacing:-.4px}
+.admin-app-heading .subtitle{margin:0;font-size:13px}
+.admin-app-coach-switch{width:auto;flex:0 0 auto;min-height:38px;padding:8px 12px;border:1px solid #d4d4d4;border-radius:9px;background:#f4f4f4;color:#222;font-size:12px;font-weight:700}
+.admin-app-coach-switch span{margin-left:5px;font-size:18px;vertical-align:-1px}
+.admin-app-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 18px}
+.admin-app-stat{display:flex;min-width:0;min-height:78px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 5px;border:1px solid #e5e5e5;border-radius:13px;background:#f4f4f4;text-align:center}
+.admin-app-stat strong{font-size:25px;line-height:1.05;font-weight:800;color:#111}
+.admin-app-stat span{font-size:10px;line-height:1.2;color:#666;font-weight:600}
+.admin-app-upcoming{margin:0 0 16px}
+.admin-app-archive-alert{margin:0 0 15px;padding:11px 13px;border-radius:10px;font-size:12px}
+.admin-app-archive-alert strong{margin-right:4px}
+.admin-app-insights{margin:0 0 22px;padding:13px 15px;border-radius:12px}
+.admin-app-insights strong{font-size:14px}
+.admin-app-insights small{font-size:11px}
+.admin-app-section{margin:0 0 23px}
+.admin-app-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 1px 11px}
+.admin-app-section-heading h3{margin:0;font-size:18px;letter-spacing:-.2px;color:#171717}
+.admin-app-section-heading>span{font-size:10px;color:#888;text-align:right}
+.admin-app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-app-tile{position:relative;display:flex;min-width:0;min-height:104px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;padding:13px;border:1px solid #dedede;border-radius:14px;background:#fff;color:#171717;text-align:left;box-shadow:0 2px 5px rgba(0,0,0,.045);transition:background .15s,border-color .15s,transform .15s}
+.admin-app-tile:active{transform:scale(.985);background:#f4f4f4}
+.admin-app-tile-icon{display:flex;width:31px;height:31px;align-items:center;justify-content:center;border-radius:9px;background:#eeeeee;color:#222;font-size:20px;line-height:1}
+.admin-app-tile-label{display:block;max-width:100%;padding-right:13px;font-size:13px;line-height:1.25;font-weight:750;overflow-wrap:anywhere}
+.admin-app-tile-arrow{position:absolute;right:12px;bottom:12px;color:#888;font-size:20px;line-height:1}
+.admin-app-count{position:absolute;top:12px;right:12px;display:flex;min-width:20px;height:20px;align-items:center;justify-content:center;padding:0 5px;border-radius:20px;background:#222;color:#fff;font-size:10px;font-weight:700}
+.admin-app-tile-season{background:#f4f4f4;border-color:#d8d8d8}
+.admin-app-tile-season .admin-app-tile-icon{background:#dedede}
+.admin-app-system-footer{margin-top:4px;padding-top:14px;border-top:1px solid #eee}
+@media(max-width:520px){
+ .admin-app-dashboard{padding:15px;border-radius:15px}
+ .admin-app-heading{margin-bottom:15px}
+ .admin-app-heading h2{font-size:23px}
+ .admin-app-coach-switch{min-height:36px;padding:7px 9px;font-size:11px}
+ .admin-app-stats{gap:7px;margin-bottom:15px}
+ .admin-app-stat{min-height:70px;padding:8px 3px;border-radius:11px}
+ .admin-app-stat strong{font-size:23px}
+ .admin-app-stat span{font-size:9px}
+ .admin-app-grid{gap:8px}
+ .admin-app-tile{min-height:96px;padding:11px;border-radius:12px}
+ .admin-app-tile-label{font-size:12px}
+ .admin-app-section{margin-bottom:20px}
+ .admin-app-section-heading h3{font-size:17px}
+}

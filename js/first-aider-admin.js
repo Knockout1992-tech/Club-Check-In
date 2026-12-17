@@ -82,7 +82,7 @@ function renderFirstAiderManagement() {
         return '<div class="fa-volunteer-row ' + (volunteer.active ? '' : 'is-inactive') + '">' +
             '<div class="fa-volunteer-name"><span class="fa-avatar" aria-hidden="true">' +
             firstAiderEscape((volunteer.name || '?').trim().charAt(0).toUpperCase()) + '</span><div><strong>' +
-            firstAiderEscape(volunteer.name) + '</strong>' + (volunteer.is_dummy ? '<span class="fa-dummy">DUMMY</span>' : '') +
+            firstAiderEscape(volunteer.name) + '</strong>' +
             '</div></div><div class="fa-volunteer-cell">' +
             (main ? firstAiderEscape(firstAiderGroupLabel(main)) : '<span class="fa-unassigned">Not assigned</span>') +
             '</div><div class="fa-volunteer-cell fa-shared-cell">' +
@@ -113,23 +113,23 @@ function renderFirstAiderManagement() {
         '.fa-admin .fa-section{margin:18px 0 0;padding:18px;border:1px solid #e1e1e1;border-radius:16px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}.fa-admin .fa-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}' +
         '.fa-admin .fa-section-heading h3{margin:5px 0 3px;font-size:17px;color:#222}.fa-admin .fa-section-heading p{margin:0;color:#888;font-size:11px;line-height:1.45}' +
         '.fa-admin .fa-section-heading .primary-button{width:auto;white-space:nowrap;padding:11px 14px;font-size:13px;border-radius:10px}' +
-        '.fa-admin .fa-coverage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}' +
-        '.fa-admin .fa-coverage-card{min-width:0;padding:12px;border:1px solid #e5e5e5;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}' +
+        '.fa-admin .fa-coverage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}' +
+        '.fa-admin .fa-coverage-card{min-width:0;padding:17px;border:1px solid #e5e5e5;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}' +
         '.fa-admin .fa-coverage-card.is-gap{border-color:#efcaca;background:#fffafa}' +
-        '.fa-admin .fa-coverage-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}' +
+        '.fa-admin .fa-coverage-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px;padding-bottom:10px;border-bottom:1px solid #ededed}' +
         '.fa-admin .fa-group-name{font-size:16px;font-weight:850;color:#171717;line-height:1.2}' +
         '.fa-admin .fa-status{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:850;white-space:nowrap}' +
         '.fa-admin .fa-status:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}' +
         '.fa-admin .fa-status-covered{background:#e6f4eb;color:#176b37}.fa-admin .fa-status-gap{background:#fde8e8;color:#b42318}' +
         '.fa-admin .fa-cover-label,.fa-admin .fa-assignment-label{display:block;color:#858585;font-size:9px;font-weight:850;letter-spacing:.8px}' +
         '.fa-admin .fa-cover-names{color:#222;font-size:13px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}' +
-        '.fa-admin .fa-shared-line{display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid #ededed;color:#777;font-size:10px}' +
-        '.fa-admin .fa-shared-line strong{color:#444;font-size:11px;font-weight:650;text-align:right;overflow-wrap:anywhere}' +
+        '.fa-admin .fa-shared-line{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;margin-top:11px;padding-top:10px;border-top:1px solid #ededed;color:#858585;font-size:10px;font-weight:800;letter-spacing:.55px;text-transform:uppercase}' +
+        '.fa-admin .fa-shared-line strong{display:block;width:100%;color:#333;font-size:13px;font-weight:650;line-height:1.45;text-align:left;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}' +
         '.fa-admin .fa-volunteer-list{display:block;border:1px solid #e5e5e5;border-radius:13px;overflow:hidden;background:#fff}' +
         '.fa-admin .fa-admin-nav{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px}' +
         '.fa-admin .fa-volunteer-table-head,.fa-admin .fa-volunteer-row{display:grid;grid-template-columns:minmax(160px,1.25fr) minmax(90px,.7fr) minmax(110px,1fr) 72px 150px;align-items:center;gap:12px;padding:11px 13px}' +
         '.fa-admin .fa-volunteer-table-head{background:#242424;color:#fff;font-size:9px;font-weight:850;letter-spacing:.7px;text-transform:uppercase}' +
-        '.fa-admin .fa-volunteer-row{border-top:1px solid #ededed;color:#333;font-size:11px;min-height:57px}' +
+        '.fa-admin .fa-volunteer-row{border-top:1px solid #ededed;color:#333;font-size:11px;min-height:64px}' +
         '.fa-admin .fa-volunteer-name{display:flex;align-items:center;gap:9px;min-width:0}.fa-admin .fa-volunteer-name>div{min-width:0}.fa-admin .fa-volunteer-name strong{font-size:12px;color:#191919;overflow-wrap:anywhere}' +
         '.fa-admin .fa-volunteer-cell{min-width:0;overflow-wrap:anywhere}.fa-admin .fa-shared-cell{color:#555}.fa-admin .fa-volunteer-state{font-weight:750;color:#176b37}.fa-admin .fa-unassigned{color:#b42318;font-weight:700}.fa-admin .fa-volunteer-row.is-inactive{background:#f7f7f7}.fa-admin .fa-volunteer-row.is-inactive .fa-volunteer-state{color:#777}' +
         
@@ -145,7 +145,7 @@ function renderFirstAiderManagement() {
         '.fa-admin .fa-inactive-toggle span:last-child{color:#777;font-size:11px}' +
         '.fa-admin .fa-dummy-note{margin:0 0 12px;padding:11px 13px;border:1px solid #ead7ad;border-radius:10px;background:#fffaf0;color:#70551c;font-size:12px;line-height:1.45}' +
         '.fa-admin .fa-empty{padding:20px;border:1px dashed #d8d8d8;border-radius:12px;color:#777;font-size:12px;text-align:center}' +
-        '@media(max-width:760px){.fa-admin .fa-volunteer-table-head{display:none}.fa-admin .fa-volunteer-row{grid-template-columns:minmax(0,1fr) minmax(90px,.8fr);gap:7px 10px;padding:12px}.fa-admin .fa-volunteer-name{grid-column:1/-1}.fa-admin .fa-volunteer-actions{grid-column:1/-1;justify-content:flex-start}.fa-admin .fa-volunteer-state{text-align:right}.fa-admin .fa-volunteer-row .fa-volunteer-cell:before{display:block;margin-bottom:3px;color:#888;font-size:8px;font-weight:850;letter-spacing:.5px;text-transform:uppercase}.fa-admin .fa-volunteer-row .fa-volunteer-cell:nth-child(2):before{content:"Main group"}.fa-admin .fa-volunteer-row .fa-volunteer-cell:nth-child(3):before{content:"Shared groups"}.fa-admin .fa-volunteer-row .fa-volunteer-state:before{content:"Status"}}' +
+        '@media(max-width:760px){.fa-admin .fa-volunteer-table-head{display:none}.fa-admin .fa-volunteer-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:15px}.fa-admin .fa-volunteer-name{grid-column:1/-1;padding-bottom:10px;border-bottom:1px solid #eee}.fa-admin .fa-volunteer-cell{padding:2px 0}.fa-admin .fa-volunteer-actions{grid-column:1/-1;justify-content:flex-start;padding-top:10px;border-top:1px solid #eee}.fa-admin .fa-volunteer-actions button{min-height:36px;padding:8px 13px;font-size:11px}.fa-admin .fa-volunteer-state{text-align:left}.fa-admin .fa-volunteer-row .fa-volunteer-cell:before{display:block;margin-bottom:5px;color:#888;font-size:8px;font-weight:850;letter-spacing:.5px;text-transform:uppercase}.fa-admin .fa-volunteer-row .fa-volunteer-cell:nth-child(2):before{content:"Main group"}.fa-admin .fa-volunteer-row .fa-volunteer-cell:nth-child(3):before{content:"Shared groups"}.fa-admin .fa-volunteer-row .fa-volunteer-state:before{content:"Status"}}' +
         '@media(max-width:480px){.fa-admin .fa-volunteer-list{grid-template-columns:1fr}.fa-admin{padding:12px}.fa-admin .fa-hero{padding:18px}.fa-admin .fa-summary{gap:7px}.fa-admin .fa-summary-card{padding:12px 9px}.fa-admin .fa-summary-card strong{font-size:23px}.fa-admin .fa-summary-card span{font-size:8px}.fa-admin .fa-coverage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fa-admin .fa-coverage-card{padding:10px}.fa-admin .fa-group-name{font-size:14px}.fa-admin .fa-status{padding:4px 6px;font-size:8px}.fa-admin .fa-section-heading{align-items:flex-start}.fa-admin .fa-section-heading .primary-button{padding:10px;font-size:12px}}' +
         '</style><button class="back-button" onclick="showRetentionAdmin()">← System Admin</button>' +
         '<header class="system-admin-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB OPERATIONS</span><h2>First-Aider Management</h2><p>Manage volunteers and age-group cover.</p></div></header>' +

@@ -60,10 +60,9 @@ function renderFirstAiderManagement() {
             firstAiderEscape(firstAiderGroupLabel(item.group)) + '</div>' +
             '<span class="fa-status ' + (covered ? 'fa-status-covered' : 'fa-status-gap') + '">' +
             (covered ? 'Covered' : 'Coverage gap') + '</span></div>' +
-            '<div class="fa-cover-label">MAIN COVER</div>' +
-            '<div class="fa-cover-names">' + (covered ? item.main.map(firstAiderEscape).join(', ') : 'No main first aider assigned') + '</div>' +
-            '<div class="fa-shared-line"><span>Shared cover</span><strong>' +
-            (item.shared.length ? item.shared.map(firstAiderEscape).join(', ') : 'None assigned') + '</strong></div>' +
+            (covered ? '<div class="fa-cover-names">' + item.main.map(firstAiderEscape).join(', ') + '</div>' : '') +
+            (item.shared.length ? '<div class="fa-shared-line"><span>Shared</span><strong>' +
+            item.shared.map(firstAiderEscape).join(', ') + '</strong></div>' : '') +
             '</article>';
     }).join('');
 
@@ -108,17 +107,17 @@ function renderFirstAiderManagement() {
         '.fa-admin .fa-section-heading h3{margin:0;font-size:18px;color:#171717}.fa-admin .fa-section-heading p{margin:4px 0 0;color:#777;font-size:12px;line-height:1.4}' +
         '.fa-admin .fa-section-heading .primary-button{width:auto;white-space:nowrap;padding:11px 14px;font-size:13px;border-radius:10px}' +
         '.fa-admin .fa-coverage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}' +
-        '.fa-admin .fa-coverage-card{min-width:0;padding:14px;border:1px solid #e5e5e5;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}' +
+        '.fa-admin .fa-coverage-card{min-width:0;padding:12px;border:1px solid #e5e5e5;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}' +
         '.fa-admin .fa-coverage-card.is-gap{border-color:#efcaca;background:#fffafa}' +
-        '.fa-admin .fa-coverage-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:14px}' +
+        '.fa-admin .fa-coverage-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}' +
         '.fa-admin .fa-group-name{font-size:16px;font-weight:850;color:#171717;line-height:1.2}' +
         '.fa-admin .fa-status{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:850;white-space:nowrap}' +
         '.fa-admin .fa-status:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}' +
         '.fa-admin .fa-status-covered{background:#e6f4eb;color:#176b37}.fa-admin .fa-status-gap{background:#fde8e8;color:#b42318}' +
         '.fa-admin .fa-cover-label,.fa-admin .fa-assignment-label{display:block;color:#858585;font-size:9px;font-weight:850;letter-spacing:.8px}' +
-        '.fa-admin .fa-cover-names{margin-top:5px;color:#222;font-size:13px;font-weight:750;line-height:1.4;overflow-wrap:anywhere}' +
-        '.fa-admin .fa-shared-line{display:flex;flex-direction:column;gap:3px;margin-top:13px;padding-top:10px;border-top:1px solid #ededed;color:#777;font-size:11px}' +
-        '.fa-admin .fa-shared-line strong{color:#444;font-size:12px;font-weight:650;overflow-wrap:anywhere}' +
+        '.fa-admin .fa-cover-names{color:#222;font-size:13px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}' +
+        '.fa-admin .fa-shared-line{display:flex;flex-direction:row;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid #ededed;color:#777;font-size:10px}' +
+        '.fa-admin .fa-shared-line strong{color:#444;font-size:11px;font-weight:650;text-align:right;overflow-wrap:anywhere}' +
         '.fa-admin .fa-volunteer-list{display:grid;gap:10px}' +
         '.fa-admin .fa-volunteer-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.8fr) auto;align-items:center;gap:13px;padding:13px;border:1px solid #e7e7e7;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.03)}' +
         '.fa-admin .fa-volunteer-card.is-inactive{background:#f7f7f7;opacity:.78}' +
@@ -134,7 +133,7 @@ function renderFirstAiderManagement() {
         '.fa-admin .fa-dummy-note{margin:0 0 12px;padding:11px 13px;border:1px solid #ead7ad;border-radius:10px;background:#fffaf0;color:#70551c;font-size:12px;line-height:1.45}' +
         '.fa-admin .fa-empty{padding:20px;border:1px dashed #d8d8d8;border-radius:12px;color:#777;font-size:12px;text-align:center}' +
         '@media(max-width:650px){.fa-admin .fa-volunteer-card{grid-template-columns:minmax(0,1fr) auto}.fa-admin .fa-volunteer-assignment{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:12px;padding:9px 0;border-top:1px solid #eee}.fa-admin .fa-volunteer-assignment .fa-additional-label{margin-top:0}.fa-admin .fa-volunteer-actions{grid-column:1/-1;justify-content:stretch}.fa-admin .fa-volunteer-actions button{flex:1}}' +
-        '@media(max-width:480px){.fa-admin{padding:12px}.fa-admin .fa-hero{padding:18px}.fa-admin .fa-summary{gap:7px}.fa-admin .fa-summary-card{padding:12px 9px}.fa-admin .fa-summary-card strong{font-size:23px}.fa-admin .fa-summary-card span{font-size:8px}.fa-admin .fa-coverage-grid{grid-template-columns:1fr}.fa-admin .fa-section-heading{align-items:flex-start}.fa-admin .fa-section-heading .primary-button{padding:10px;font-size:12px}}' +
+        '@media(max-width:480px){.fa-admin{padding:12px}.fa-admin .fa-hero{padding:18px}.fa-admin .fa-summary{gap:7px}.fa-admin .fa-summary-card{padding:12px 9px}.fa-admin .fa-summary-card strong{font-size:23px}.fa-admin .fa-summary-card span{font-size:8px}.fa-admin .fa-coverage-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fa-admin .fa-coverage-card{padding:10px}.fa-admin .fa-group-name{font-size:14px}.fa-admin .fa-status{padding:4px 6px;font-size:8px}.fa-admin .fa-section-heading{align-items:flex-start}.fa-admin .fa-section-heading .primary-button{padding:10px;font-size:12px}}' +
         '</style><button class="back-button" onclick="showRetentionAdmin()">← System Admin</button>' +
         '<div class="fa-hero"><div class="fa-hero-kicker">Club operations</div><h2>First-Aider Management</h2>' +
         '<p>Manage volunteer assignments and check first-aider cover across every active age group.</p></div>' +
@@ -144,7 +143,7 @@ function renderFirstAiderManagement() {
         '<div class="fa-summary-card ' + (gapCount ? 'is-gap' : '') + '"><strong>' + gapCount + '</strong><span>Coverage gaps</span></div>' +
         '</div>' +
         '<section class="fa-section"><div class="fa-section-heading"><div><h3>Age-group coverage</h3>' +
-        '<p>Main cover determines status. Shared cover is displayed separately and never closes a gap.</p></div></div>' +
+        '<p>First-aider cover by active age group.</p></div></div>' +
         '<div class="fa-coverage-grid">' + (coverageCards || '<div class="fa-empty">No active age groups found.</div>') + '</div></section>' +
         '<section class="fa-section"><div class="fa-section-heading"><div><h3>Volunteer directory</h3>' +
         '<p>' + activeVolunteers.length + ' active volunteer' + (activeVolunteers.length === 1 ? '' : 's') + '</p></div>' +

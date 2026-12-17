@@ -1853,10 +1853,7 @@ async function showSessionHistory() {
                         <h2>Attendance<br>History</h2>
                         <p>${groups.map(escapeHTML).join(" + ")} · Your past sessions</p>
                     </div>
-                    <div class="session-history-hero-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="17" rx="2.5"/><path d="M8 2.8v3.5M16 2.8v3.5M3.5 9.5h17M7.5 13h3M7.5 17h6"/></svg>
                     </div>
-                </div>
 
                 <div class="session-history-summary">
                     <div class="session-history-summary-stat">
@@ -1951,7 +1948,6 @@ async function showSessionHistory() {
                                                         <div class="session-history-session-heading">
                                                             <div class="session-history-date-copy">
                                                                 <strong>${fullDate}</strong>
-                                                                <span>${year}</span>
                                                             </div>
                                                             <span class="session-history-status">
                                                                 <i></i>

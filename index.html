@@ -432,9 +432,13 @@ async function showCoachDashboard() {
                         ${groups.length === 1 ? groups[0] : "Your teams"}
                     </h2>
                     <p class="coach-app-subtitle">${groups.join(" · ")}</p>
+                    <button class="coach-app-change-groups" onclick="showCoachAgeGroups()" aria-label="Change age group">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 8h5M18.5 5.5 21 8l-2.5 2.5"/></svg>
+                        <span>Change age group</span>
+                    </button>
                 </div>
                 ${showAdminDashboardButton ? `
-                    <button class="coach-dashboard-admin-button" onclick="showAdminDashboardFromCoach()" aria-label="Open Admin Dashboard">Admin</button>
+                    <button class="coach-dashboard-admin-button" onclick="showAdminDashboardFromCoach()" aria-label="Open Admin area"><span>Admin area</span><span aria-hidden="true">↗</span></button>
                 ` : ""}
             </header>
 
@@ -519,10 +523,6 @@ async function showCoachDashboard() {
                         <span>Notifications</span>
                         <strong data-notification-state>OFF</strong>
                     </button>
-                </div>
-                <div class="coach-app-footer-actions">
-                    <button class="coach-app-back" onclick="showCoachAgeGroups()">Change teams</button>
-                    ${showAdminDashboardButton ? "" : ""}
                 </div>
             </footer>
 

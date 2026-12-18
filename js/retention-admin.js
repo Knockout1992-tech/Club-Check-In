@@ -327,7 +327,7 @@ function setSystemAdminTab(tab, preserveSecurityContent = false) {
     if (!root) return;
     if (tab === 'security' && !preserveSecurityContent) {
         const host=root.querySelector('#system-admin-security-content');
-        if (host && !host.querySelector('.system-admin-section-heading')) {
+        if (host && host.querySelector('.privacy-suite')) {
             host.innerHTML='<div class="system-admin-section-heading"><span class="system-admin-section-kicker">SECURITY &amp; PRIVACY</span><h3>Protect the club and its data</h3><p>Open the central workspace for security monitoring, incident response, GDPR controls and privacy governance.</p><button class="primary-button small-button" style="margin-top:12px" onclick="showPrivacyGdprCentre()">Open Privacy &amp; GDPR Centre →</button></div>';
         }
     }

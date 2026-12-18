@@ -109,6 +109,19 @@ For each exposed RPC:
 
 Do not blanket-revoke EXECUTE from `anon` or `authenticated`: doing so could break legitimate app operations.
 
+## Security RPC review — 18 December 2026
+
+A live read-only review of the 88 SECURITY DEFINER functions flagged by the Supabase linter found:
+
+- All 88 have an explicitly empty `search_path`.
+- One is a trigger-returning dispatcher (`dispatch_coach_notification_outbox()`). It is intended to run from its database trigger, not as a user RPC; its body reads its webhook secret from Vault and calls the coach-push Edge Function. Confirm the trigger binding remains present during the restore drill.
+- One is the public retention-policy read endpoint (`get_public_retention_policy()`); it returns the club's published policy content.
+- The remaining exposed functions contain direct credential/session validation or delegate to another function that performs it. Examples reviewed include personal PIN authentication (bcrypt verification, installation active check, lockout, hashed 2-hour session token), System Admin PIN checks, senior/coach code checks, and First-Aider session-token verification.
+- Representative high-impact functions were inspected: DUMMY cleanup, System Admin PIN change, personal PIN authentication, archived-player anonymisation, personal-data erasure, attendance register access and Coach season planner access. Their bodies contain credential checks before protected work. No credential attempts were made against real accounts and no mutations were executed.
+- Two compatibility wrappers without an inline verifier delegate their supplied code to the v2/shared implementation that performs the check.
+
+This is a static body/metadata review, **not** proof of every branch under adversarial input. No evidence currently justifies a blanket EXECUTE revoke; doing so would break the app's custom PIN/session RPC architecture. The remaining security work is a controlled negative-call suite using synthetic credentials/accounts and explicit role/age-group boundary cases, plus confirmation that the trigger dispatcher is not directly exposed as a callable RPC endpoint. Keep all 88 in the reviewed inventory and re-run the advisor after any RPC changes.
+
 ## Functional assurance
 
 Existing browser automation is concentrated on Personal Data Management. Extend safe synthetic-data end-to-end coverage to:

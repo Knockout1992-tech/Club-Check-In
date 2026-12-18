@@ -26,6 +26,12 @@ const path = require("node:path");
     throw new Error("Unexpected privacy RPC: " + name);
   });
   await page.setContent('<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><main id="app"></main><script>window.currentSystemAdminPIN="TEST-PIN";window.requireSystemAdminSession=()=>true;window.renderShell=html=>{document.getElementById("app").innerHTML=html};window.showRetentionAdmin=()=>{};window.setSystemAdminTab=()=>{};window.showPersonalDataManagement=()=>{};window.showRetentionHolds=()=>{};window.loadSystemAdminAuditLog=()=>{};window.supabaseClient={rpc:(name,args)=>window.__rpc(name,args)};</script></body></html>');
+  const systemAdmin = fs.readFileSync(path.resolve(__dirname, "../js/retention-admin.js"), "utf8");
+  const securityPanel = systemAdmin.slice(systemAdmin.indexOf('data-system-admin-panel="security"'), systemAdmin.indexOf('renderSystemAdminAssurancePanel()'));
+  assert.match(securityPanel, /showPrivacyGdprCentre\(\)/, "Security navigation should route into the GDPR Centre");
+  assert.doesNotMatch(securityPanel, /loadSystemAdminAuditLog\(\)|showPersonalDataManagement\(\)|showRetentionHolds\(\)/,
+    "Privacy operations must not be duplicated on the Security landing panel");
+  assert.match(systemAdmin, /repeat\(4,minmax\(0,1fr\)\)/, "System Admin should retain its four existing navigation destinations");
   const centre = fs.readFileSync(path.resolve(__dirname, "../js/privacy-gdpr-admin.js"), "utf8");
   const operations = fs.readFileSync(path.resolve(__dirname, "../js/privacy-incident-admin.js"), "utf8");
   await page.evaluate(s => window.eval(s), centre);

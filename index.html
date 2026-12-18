@@ -74,6 +74,7 @@
 <script src="js/privacy-gdpr-admin.js?v=16"></script>
 <script src="js/privacy-incident-admin.js?v=16"></script>
 <script src="js/security-overview-admin.js?v=security-overview-4"></script>
+<script src="js/parent-governance.js?v=parent-governance-1"></script>
 <script src="js/diagnostics.js"></script>
 <script src="js/connection.js"></script>
 
@@ -499,6 +500,12 @@ async function showCoachDashboard() {
                         <span><strong>Players</strong><small>View your squad</small></span>
                         <span class="coach-app-action-arrow" aria-hidden="true">›</span>
                     </button>
+                    ${currentPersonID && currentUserRoles.includes("coach") ? `
+                    <button class="coach-app-action" onclick="showParentGovernance()">
+                        <span class="coach-app-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20v-1.2a6.5 6.5 0 0 1 13 0V20M16 5.5a3 3 0 0 1 0 5.8M17 16l2 2 3.5-4"/></svg></span>
+                        <span><strong>Parent verification</strong><small>Review parents in your teams</small></span>
+                        <span class="coach-app-action-arrow" aria-hidden="true">›</span>
+                    </button>` : ""}
                     <button class="coach-app-action" onclick="showSessionHistory()">
                         <span class="coach-app-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h3M8 16l2.2 2L16 12"/></svg></span>
                         <span><strong>Attendance history</strong><small>Past registers</small></span>
@@ -2154,6 +2161,11 @@ function showSeniorDashboard() {
                     <button class="admin-dashboard-row" onclick="showUserManagement()">
                         <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M17 8h4M19 6v4M17 15h4"/></svg></span>
                         <span class="admin-dashboard-row-copy"><strong>User management</strong><small>Manage staff and permissions</small></span>
+                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
+                    </button>
+                    <button class="admin-dashboard-row" onclick="showParentGovernance()">
+                        <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20v-1.2a6.5 6.5 0 0 1 13 0V20M16 5.5a3 3 0 0 1 0 5.8M17 16l2 2 3.5-4"/></svg></span>
+                        <span class="admin-dashboard-row-copy"><strong>Parent verification</strong><small>Review parent access, registration matches and club decisions</small></span>
                         <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
                     </button>
                     <button class="admin-dashboard-row" onclick="showPINManagement()">

@@ -9,7 +9,8 @@ let seasonPlannerAgeFilter = "all";
 let seasonPlannerShowPast = false;
 let seasonPlannerShowCancelled = false;
 let seasonPlannerPage = "home";
-let seasonPlannerEditingEventId = null;\nlet seasonPlannerSelectedEventId = null;
+let seasonPlannerEditingEventId = null;
+let seasonPlannerSelectedEventId = null;
 let seasonPlannerAvailabilityByEvent = new Map();
 let seasonPlannerAvailabilityData = null;
 let seasonPlannerAvailabilityTimer = null;
@@ -172,6 +173,8 @@ function spRenderDashboardEvent() {
         (notes ? '<p><strong>Notes:</strong><br>' + spEsc(notes) + '</p>' : '') +
         '<button class="secondary-button" onclick="' + (currentRole === "senior" ? 'showSeniorDashboard()' : 'showCoachDashboard()') + '">← Back to Dashboard</button></section>';
 }
+
+window.openDashboardEvent = openDashboardEvent;
 
 async function showCoachSeasonPlanner() {
     if (!spCoachOrSenior()) return;
@@ -551,7 +554,8 @@ function renderSeasonPlanner() {
         calendar:["Season Calendar","View the season at a glance and make changes to future events."],
         "new-event":["Add Event / Fixture","Add a one-off event or fixture for your age groups."],
         "edit-event":["Change Event","Update the event details and choose which age groups receive the change."],
-        "availability-review":["Event Availability","Review parent responses and update player availability."],\n        "event-detail":["Event details","View information for this event."],
+        "availability-review":["Event Availability","Review parent responses and update player availability."],
+        "event-detail":["Event details","View information for this event."],
         setup:["Season Setup","Set the dates for your club season."]
     };
     const header = seasonPlannerPage === "calendar" && currentRole === "coach"

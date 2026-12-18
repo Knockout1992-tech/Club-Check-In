@@ -47,7 +47,8 @@ const path = require("node:path");
   assert.equal(await page.getByRole("heading", { name: "Privacy & GDPR Centre" }).count(), 1);
   assert.equal(await page.getByRole("heading", { name: "GDPR Compliance Register" }).count(), 0,
     "Centre should link to the compliance register rather than duplicate its content");
-  assert.match(await page.locator(".pgc-lifecycle").innerText(), /Governance[\\s\\S]*Monitoring[\\s\\S]*Incidents[\\s\\S]*Compliance/);
+  const lifecycleText = await page.locator(".pgc-lifecycle").innerText();
+  assert.ok(["Governance", "Monitoring", "Incidents", "Compliance"].every((label, index, labels) => lifecycleText.indexOf(label) >= 0 && (index === 0 || lifecycleText.indexOf(label) > lifecycleText.indexOf(labels[index - 1]))), "Centre should show the four connected lifecycle stages in order");
   assert.equal(await page.locator(".pgc-stage").count(), 4, "Centre should show the four connected lifecycle stages");
   assert.match(await page.locator(".pgc-attention").innerText(), /No high-priority actions identified/);
   assert.equal(await page.locator(".pgc-kpi").count(), 6, "Centre should show six live privacy key indicators");

@@ -14,6 +14,17 @@ async function showPrivacyIncidentManagement() {
   await loadPrivacyIncidents();
 }
 
+async function createIncidentFromPrivacyAlert(id){
+ if(!requireSystemAdminSession())return;
+ const a=(window.privacyCurrentAlertRows||[]).find(x=>Number(x.id)===Number(id));
+ if(!a){alert("Alert details are no longer available. Refresh the incident view.");return;}
+ const args={p_system_admin_pin:currentSystemAdminPIN,p_incident_id:null,p_title:a.title,p_description:a.summary,p_status:"investigating",p_severity:a.severity==="critical"?"critical":a.severity==="high"?"high":"medium",p_discovered_at:a.first_seen_at,p_awareness_at:a.first_seen_at,p_breach_assessment:"not_assessed",p_affected_people_count:null,p_special_category_data:false,p_children_data:false,p_likely_high_risk:false,p_ico_decision:"pending",p_ico_notified_at:null,p_individuals_decision:"pending",p_individuals_notified_at:null,p_containment_notes:"Incident created from security alert "+id+". Investigate the underlying audit events and determine whether personal data was affected.",p_decision_notes:"Automated alert converted to an investigation case. No breach determination has been made.",p_owner:""};
+ const r=await pgRpc("save_privacy_incident",args);
+ if(r.error||!r.data){alert(r.error?.message||"Incident case could not be created.");return;}
+ await pgRpc("update_privacy_security_alert",{p_system_admin_pin:currentSystemAdminPIN,p_alert_id:id,p_status:"acknowledged",p_reviewed_by:"System Admin",p_review_notes:"Converted to incident "+r.data.incident_ref});
+ await showPrivacyIncidentManagement();
+}
+
 async function reviewPrivacyAlert(id,status){
  if(!requireSystemAdminSession())return;
  const note=prompt("Add a brief review note. Do not include unnecessary personal or medical details:");
@@ -34,8 +45,9 @@ async function loadPrivacyIncidents() {
   privacyIncidentRows=list.data.incidents||[];
   const d=dash.data;
   const alertRows=alerts.data.alerts||[];
+  window.privacyCurrentAlertRows=alertRows;
   const alertHtml='<div class="pgc-section-title"><div><h3>Automated security alerts</h3><p>Rule-based signals from the audit trail. Alerts are not confirmed breaches.</p></div><span class="pgc-muted">'+alertRows.length+' open</span></div>'+
-    (alertRows.length?'<div class="pgc-grid">'+alertRows.map(a=>'<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">'+(a.severity==='critical'?'⚠':'⌁')+'</span><h4>'+pgEscape(a.title)+'</h4></div><p><b>'+pgEscape(a.severity.toUpperCase())+'</b> · '+pgEscape(a.status)+'<br>'+pgEscape(a.summary)+'<br>Events: '+Number(a.event_count||1)+' · Last seen: '+pgDate(a.last_seen_at)+'</p><div class="pgc-grid"><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'acknowledged\')">Acknowledge</button><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'resolved\')">Resolve</button><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'false_positive\')">False positive</button></div></article>').join('')+'</div>':'<p class="pgc-note">No open rule-based alerts. Monitoring only covers the events and thresholds currently configured.</p>');
+    (alertRows.length?'<div class="pgc-grid">'+alertRows.map(a=>'<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">'+(a.severity==='critical'?'⚠':'⌁')+'</span><h4>'+pgEscape(a.title)+'</h4></div><p><b>'+pgEscape(a.severity.toUpperCase())+'</b> · '+pgEscape(a.status)+'<br>'+pgEscape(a.summary)+'<br>Events: '+Number(a.event_count||1)+' · Last seen: '+pgDate(a.last_seen_at)+'</p><div class="pgc-grid"><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'acknowledged\')">Acknowledge</button><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'resolved\')">Resolve</button><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'false_positive\')">False positive</button><button class="primary-button small-button" onclick="createIncidentFromPrivacyAlert('+Number(a.id)+')">Create incident →</button></div></article>').join('')+'</div>':'<p class="pgc-note">No open rule-based alerts. Monitoring only covers the events and thresholds currently configured.</p>');
   host.innerHTML=alertHtml+'<div class="pgc-stats">'+
     '<div class="pgc-stat"><strong>'+Number(d.open_incidents||0)+'</strong><span>Open incidents</span></div>'+
     '<div class="pgc-stat"><strong>'+Number(d.critical_incidents||0)+'</strong><span>Critical incidents</span></div>'+

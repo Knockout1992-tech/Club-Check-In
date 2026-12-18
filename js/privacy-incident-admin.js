@@ -131,3 +131,66 @@ async function savePrivacyComplianceControl(event,id){
  if(r.error||!r.data){alert(r.error?.message||"Control update failed.");return;}
  await showPrivacyComplianceRegister();
 }
+
+let privacyGovernanceData={processing:[],processors:[],dpias:[]};
+async function showPrivacyGovernanceRegisters(){
+ if(!requireSystemAdminSession())return;
+ renderShell('<div class="card retention-admin"><button class="back-button" onclick="showPrivacyGdprCentre()">← Privacy &amp; GDPR Centre</button><div class="pgc-hero"><span class="pgc-kicker">DATA ACCOUNTABILITY · SUPPLIERS · HIGH RISK</span><h2>Privacy Governance</h2><p>Maintain the processing inventory, processor and supplier reviews, international transfer checks and DPIA screening evidence.</p></div><div class="pgc-wrap"><div class="pgc-grid"><button class="secondary-button" onclick="showPrivacyGovernanceTab(\'processing\')">Processing inventory</button><button class="secondary-button" onclick="showPrivacyGovernanceTab(\'processors\')">Processors</button><button class="secondary-button" onclick="showPrivacyGovernanceTab(\'dpias\')">DPIA register</button></div><div id="pgv-content" style="margin-top:14px">Loading governance registers…</div></div></div>');
+ const r=await pgRpc("list_privacy_governance_registers",{p_system_admin_pin:currentSystemAdminPIN});
+ if(!requireSystemAdminSession())return;
+ if(r.error||!r.data){document.getElementById("pgv-content").textContent="Could not load governance registers.";return;}
+ privacyGovernanceData=r.data;
+ showPrivacyGovernanceTab("processing");
+}
+function showPrivacyGovernanceTab(tab){
+ const host=document.getElementById("pgv-content");if(!host)return;
+ const rows=privacyGovernanceData[tab]||[];
+ const title={processing:"Processing inventory",processors:"Processor register",dpias:"DPIA screening and assessments"}[tab];
+ const add={processing:"＋ Add processing activity",processors:"＋ Add processor",dpias:"＋ Add DPIA screening"}[tab];
+ host.innerHTML='<div class="pgc-section-title"><div><h3>'+title+'</h3><p>Keep entries accurate, owned and supported by evidence.</p></div><button class="primary-button small-button" onclick="newPrivacyGovernanceRecord(\''+tab+'\')">'+add+'</button></div>'+
+ (rows.length?'<div class="pgc-grid">'+rows.map(x=>{
+  const label=tab==="processing"?x.purpose:tab==="processors"?x.processor_name:x.processing_activity;
+  const sub=tab==="processing"?x.status.replaceAll("_"," "):tab==="processors"?x.contract_status.replaceAll("_"," ")+" · "+x.security_review_status.replaceAll("_"," "):x.screening_outcome.replaceAll("_"," ");
+  return '<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">'+(tab==="processing"?"▤":tab==="processors"?"⇄":"◈")+'</span><h4>'+pgEscape(label)+'</h4></div><p>'+pgEscape(sub)+'<br>Owner: '+pgEscape(x.owner||"Unassigned")+'<br>Review: '+pgDate(x.review_due_at)+'</p><button class="secondary-button small-button" onclick="editPrivacyGovernanceRecord(\''+tab+'\','+Number(x.id)+')">Review / edit →</button></article>';
+ }).join("")+'</div>':'<p class="pgc-note">No records yet. Add entries as the club confirms its actual processing activities, suppliers and DPIA screening decisions.</p>');
+}
+function newPrivacyGovernanceRecord(tab){editPrivacyGovernanceRecord(tab,null);}
+function editPrivacyGovernanceRecord(tab,id){
+ const rows=privacyGovernanceData[tab]||[],x=id?rows.find(r=>Number(r.id)===Number(id))||{}:{};
+ const field=(label,name,value="",type="text",required=false)=>'<div class="form-group"><label>'+label+'</label><input name="'+name+'" type="'+type+'" value="'+pgEscape(value)+'" '+(required?'required':'')+'></div>';
+ const area=(label,name,value="")=>'<div class="form-group"><label>'+label+'</label><textarea name="'+name+'" rows="2">'+pgEscape(value)+'</textarea></div>';
+ const sel=(label,name,options,value)=>'<div class="form-group"><label>'+label+'</label><select name="'+name+'">'+options.map(o=>'<option value="'+o[0]+'" '+(value===o[0]?'selected':'')+'>'+o[1]+'</option>').join("")+'</select></div>';
+ let body="";
+ if(tab==="processing"){
+  body=field("Unique activity key","processing_key",x.processing_key||"", "text",true)+field("Processing purpose","purpose",x.purpose||"","text",true)+area("Data subjects","data_subjects",x.data_subjects)+area("Data categories","data_categories",x.data_categories)+
+  '<label class="pgc-card"><span><input name="special" type="checkbox" '+(x.special_category_data?'checked':'')+'> Special-category data involved</span></label>'+
+  field("Lawful basis","lawful_basis",x.lawful_basis)+field("Article 9 condition (if special category)","article9_condition",x.article9_condition)+area("Recipients / sharing","recipients",x.recipients)+area("Retention rule","retention_rule",x.retention_rule)+area("Systems used","systems",x.systems)+
+  field("Owner","owner",x.owner)+field("Review due","due",x.review_due_at?new Date(x.review_due_at).toISOString().slice(0,10):"","date")+
+  sel("Status","status",[["needs_review","Needs review"],["in_progress","In progress"],["reviewed","Reviewed"],["action_required","Action required"]],x.status||"needs_review")+area("Evidence / notes","evidence_notes",x.evidence_notes);
+ } else if(tab==="processors"){
+  body=field("Processor / supplier name","processor_name",x.processor_name||"","text",true)+area("Service provided","service_description",x.service_description)+area("Data categories shared","data_categories",x.data_categories)+field("Data location","data_location",x.data_location)+
+  sel("Article 28 / contract status","contract_status",[["needs_review","Needs review"],["in_place","In place"],["not_required","Not required"],["expired","Expired"]],x.contract_status||"needs_review")+
+  sel("Security review","security_review_status",[["needs_review","Needs review"],["in_progress","In progress"],["approved","Approved"],["action_required","Action required"]],x.security_review_status||"needs_review")+
+  area("Sub-processors","subprocessor_notes",x.subprocessor_notes)+'<label class="pgc-card"><span><input name="international" type="checkbox" '+(x.international_transfer?'checked':'')+'> International transfer involved</span></label>'+area("Transfer mechanism / safeguards","transfer_safeguards",x.transfer_safeguards)+field("Owner","owner",x.owner)+field("Review due","due",x.review_due_at?new Date(x.review_due_at).toISOString().slice(0,10):"","date")+area("Evidence / notes","evidence_notes",x.evidence_notes);
+ } else {
+  body=field("Assessment reference","assessment_ref",x.assessment_ref||"","text",true)+field("Processing activity","processing_activity",x.processing_activity||"","text",true)+field("Screening date","screening_date",x.screening_date||new Date().toISOString().slice(0,10),"date")+
+  sel("Screening outcome","screening_outcome",[["screening_required","Screening required"],["dpia_required","DPIA required"],["dpia_not_required","DPIA not required"],["completed","DPIA completed"]],x.screening_outcome||"screening_required")+
+  area("High-risk factors considered","high_risk_factors",x.high_risk_factors)+'<label class="pgc-card"><span><input name="consultation" type="checkbox" '+(x.consultation_required?'checked':'')+'> Prior consultation required / considered</span></label>'+
+  area("Consultation notes","consultation_notes",x.consultation_notes)+area("Measures to address risks","measures",x.measures)+area("Residual risk","residual_risk",x.residual_risk)+field("Owner","owner",x.owner)+field("Review due","review_due_at",x.review_due_at||"","date")+area("Evidence / rationale","evidence_notes",x.evidence_notes);
+ }
+ host.innerHTML='<div class="pgc-card"><button class="back-button" onclick="showPrivacyGovernanceTab(\''+tab+'\')">← Back to '+title+'</button><h3>'+(id?'Review':'Add')+' '+(tab==="processing"?"processing activity":tab==="processors"?"processor":"DPIA screening")+'</h3><form id="pgv-record-form" onsubmit="savePrivacyGovernanceRecord(event,\''+tab+'\','+(id||"null")+')">'+body+'<button class="primary-button" type="submit">Save record</button></form></div>';
+}
+async function savePrivacyGovernanceRecord(event,tab,id){
+ event.preventDefault();if(!requireSystemAdminSession())return;
+ const f=event.currentTarget,fd=new FormData(f),v=k=>fd.get(k)||"",due=k=>v(k)?new Date(v(k)+(v(k).length===10?"T23:59:59":"")).toISOString():null;
+ let name,args;
+ if(tab==="processing"){
+  name="save_privacy_processing_activity";args={p_system_admin_pin:currentSystemAdminPIN,p_id:id,p_processing_key:v("processing_key"),p_purpose:v("purpose"),p_data_subjects:v("data_subjects"),p_data_categories:v("data_categories"),p_special_category_data:!!f.elements.special.checked,p_lawful_basis:v("lawful_basis"),p_article9_condition:v("article9_condition"),p_recipients:v("recipients"),p_retention_rule:v("retention_rule"),p_systems:v("systems"),p_owner:v("owner"),p_review_due_at:due("due"),p_status:v("status"),p_evidence_notes:v("evidence_notes")};
+ }else if(tab==="processors"){
+  name="save_privacy_processor";args={p_system_admin_pin:currentSystemAdminPIN,p_id:id,p_processor_name:v("processor_name"),p_service_description:v("service_description"),p_data_categories:v("data_categories"),p_data_location:v("data_location"),p_contract_status:v("contract_status"),p_security_review_status:v("security_review_status"),p_subprocessor_notes:v("subprocessor_notes"),p_international_transfer:!!f.elements.international.checked,p_transfer_safeguards:v("transfer_safeguards"),p_owner:v("owner"),p_review_due_at:due("due"),p_evidence_notes:v("evidence_notes")};
+ }else{
+  name="save_privacy_dpia";args={p_system_admin_pin:currentSystemAdminPIN,p_id:id,p_assessment_ref:v("assessment_ref"),p_processing_activity:v("processing_activity"),p_screening_date:v("screening_date"),p_screening_outcome:v("screening_outcome"),p_high_risk_factors:v("high_risk_factors"),p_consultation_required:!!f.elements.consultation.checked,p_consultation_notes:v("consultation_notes"),p_measures:v("measures"),p_residual_risk:v("residual_risk"),p_owner:v("owner"),p_review_due_at:v("review_due_at")||null,p_evidence_notes:v("evidence_notes")};
+ }
+ const r=await pgRpc(name,args);if(r.error||!r.data){alert(r.error?.message||"Record could not be saved.");return;}
+ await showPrivacyGovernanceRegisters();
+}

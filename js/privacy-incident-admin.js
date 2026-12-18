@@ -8,6 +8,23 @@ function pgEscape(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c =
 function pgDate(v) { return v ? new Date(v).toLocaleString("en-GB") : "—"; }
 function pgRpc(name,args) { return supabaseClient.rpc(name,args); }
 
+async function showPrivacySecurityMonitoring(){
+ if(!requireSystemAdminSession())return;
+ renderPrivacySuitePage('Security &amp; Privacy Monitoring','DETECT · REVIEW · ESCALATE','Review security signals raised by the application. Alerts are investigation prompts, not confirmed personal-data breaches.','monitoring','<div id="psm-content">Loading security signals…</div>');
+ const host=document.getElementById("psm-content");if(!host)return;
+ const [alerts,dash]=await Promise.all([
+  pgRpc("list_privacy_security_alerts",{p_system_admin_pin:currentSystemAdminPIN}),
+  pgRpc("get_privacy_gdpr_dashboard",{p_system_admin_pin:currentSystemAdminPIN})
+ ]);
+ if(!requireSystemAdminSession())return;
+ if(alerts.error||!alerts.data||dash.error||!dash.data){host.innerHTML='<p class="pgc-note">Monitoring data could not be loaded. Reopen this area and try again.</p>';return;}
+ const rows=alerts.data.alerts||[];window.privacyCurrentAlertRows=rows;
+ const d=dash.data;
+ host.innerHTML='<div class="ps-stats">'+[[Number(d.open_alerts||0),'Open alerts'],[Number(d.high_priority_alerts||0),'High / critical'],[rows.length,'Signals shown'],[Number(d.open_incidents||0),'Open incidents']].map(([n,l])=>'<div class="ps-stat"><strong>'+n+'</strong><span>'+l+'</span></div>').join('')+'</div>'+
+ '<div class="ps-section"><div><h3>Security signals</h3><p>Review each signal, record the outcome, or open an incident investigation where appropriate.</p></div><button class="secondary-button small-button" onclick="showPrivacySecurityMonitoring()">Refresh signals</button></div>'+
+ (rows.length?'<div class="pgc-list">'+rows.map(x=>'<article class="pgc-card" style="margin-bottom:10px"><div class="pgc-card-top"><span class="pgc-icon">'+(x.severity==='critical'?'!':x.severity==='high'?'▲':'•')+'</span><h4>'+pgEscape(x.title)+'</h4></div><p><strong>'+pgEscape(String(x.severity||'').toUpperCase())+'</strong> · '+pgEscape(String(x.status||'').replaceAll('_',' '))+'<br>'+pgEscape(x.summary||'')+'<br>Source: '+pgEscape(x.source_system||'')+' · Events: '+Number(x.event_count||0)+'<br>First seen: '+pgDate(x.first_seen_at)+' · Last seen: '+pgDate(x.last_seen_at)+'</p><p>'+(x.review_notes?'<strong>Review note:</strong> '+pgEscape(x.review_notes):'Not yet reviewed')+'</p><div class="admin-actions"><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(x.id)+',\'acknowledged\')">Acknowledge / add note</button><button class="primary-button small-button" onclick="createIncidentFromPrivacyAlert('+Number(x.id)+')">Create incident case</button><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(x.id)+',\'resolved\')">Mark resolved</button></div></article>').join('')+'</div>':'<p class="pgc-note">No open security signals. This means no active alerts are currently awaiting review; continue routine checks.</p>')+
+ '<div class="pgc-note"><strong>What to do:</strong> acknowledge and document the review, investigate the underlying event, and create an incident case if the facts warrant it. Do not label an alert a personal-data breach without assessment.</div>';
+}
 async function showPrivacyIncidentManagement(){
  if(!requireSystemAdminSession())return;
  renderPrivacySuitePage('Incident &amp; Breach Response','RECORD · ASSESS · CONTAIN · DECIDE','Manage suspected incidents as cases. Record the facts, assess personal-data impact, document decisions and maintain a chronological evidence trail.','incidents','<div id="pim-content">Loading incident register…</div>');

@@ -181,14 +181,17 @@ Deno.serve(async (req) => {
         : decision === "rejected"
           ? { verification_status: "rejected", verified_at: null, verified_by_person_id: null, rejected_at: now, rejected_by_person_id: actorId, rejection_reason: reason, review_blocked_at: null, review_block_reason: null, review_register_id: null }
           : { verification_status: "pending", verified_at: null, verified_by_person_id: null, verification_note: reason || null };
-      const { error: updateError } = await db.from("match_parent_access").update(update).eq("id", parentId);
-      if (updateError) throw new Error("Unable to save parent decision");
-      await db.from("match_parent_verification_history").insert({
+      const { data: updatedParent, error: updateError } = await db.from("match_parent_access").update(update)
+        .eq("id", parentId).eq("verification_status", existing.verification_status || "pending")
+        .select("id").maybeSingle();
+      if (updateError || !updatedParent) return response({ error: "The parent record changed. Refresh and try again." }, 409);
+      const { error: historyError } = await db.from("match_parent_verification_history").insert({
         parent_access_id: parentId, parent_name_snapshot: existing.parent_name,
         action: decision === "verified" ? "verified" : decision === "rejected" ? "rejected" : "verification_revoked",
         previous_status: existing.verification_status || "pending", new_status: decision,
         reason: reason || null, actor_person_id: actorId, actor_role: actorRole,
       });
+      if (historyError) throw new Error("Decision saved but history could not be recorded. Contact technical support.");
       await audit(db, actorId, decision, parentId, { decision, reason });
       return response({ success: true });
     }

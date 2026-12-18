@@ -2059,7 +2059,7 @@ function showSeniorDashboard() {
             <div class="fa-summary" aria-label="Club statistics">
                 <button type="button" class="fa-summary-card" onclick="showSeniorAgeGroups()"><strong>${active.length}</strong><span>Active players</span><small>Registered club members</small></button>
                 <button type="button" class="fa-summary-card" onclick="showAttendanceInsights('all-time')"><strong id="adminAttendancePercent">—%</strong><span>Attendance</span><small id="adminAttendanceDetail">Loading attendance…</small></button>
-                <button type="button" class="fa-summary-card" onclick="showSeniorAgeGroups()"><strong>${gmsPercent}%</strong><span>GMS registration</span><small>${gms} confirmed · ${outstanding} outstanding</small></button>
+                <button type="button" class="fa-summary-card" onclick="showPlayerManagement()"><strong>${gmsPercent}%</strong><span>GMS registration</span><small>${gms} confirmed · ${outstanding} outstanding</small></button>
                 <button type="button" class="fa-summary-card ${archiveReviewCount > 0 ? "is-gap" : ""}" onclick="showArchiveReview()"><strong>${archiveReviewCount}</strong><span>Players to review</span><small>Inactive activity reviews</small></button>
             </div>
 
@@ -2082,8 +2082,6 @@ function showSeniorDashboard() {
             ` : ""}
 
             
-            </div>
-
             </div>
 
             <div class="admin-dashboard-panel" data-admin-panel="club">

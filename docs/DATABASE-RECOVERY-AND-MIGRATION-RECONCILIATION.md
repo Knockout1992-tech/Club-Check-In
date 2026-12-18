@@ -2,85 +2,151 @@
 
 **Prepared:** 18 December 2026  
 **Project:** RHRUFC Check In (`muxxlewtqhpckhoqeinn`)  
-**Status:** Read-only investigation and recovery plan. No live schema, data, grants, or migration-history rows were changed during this review.
+**Status:** Read-only production assessment and recovery plan. No production data, schema or migration-history rows were changed during this assessment.
 
 ## Safety rules
 
-- Do not reset, pause, restore, or recreate the production Supabase project as a migration-repair technique.
-- Do not mark historical migrations as applied just to make the migration list appear complete.
-- Do not execute reconstructed migrations until their original SQL has been recovered and reviewed against the live schema.
-- Do not revoke SECURITY DEFINER RPC grants in bulk. The app uses a custom PIN/session authentication model; each RPC must be traced through its client and Edge Function call paths.
-- Keep database dumps and Storage exports in a restricted, encrypted location. They contain personal information and authentication-related data.
+- Production remains the source of truth while it is healthy. Do not reset, pause, restore or recreate it as a migration-repair technique.
+- Never mark historical migrations as applied merely to make the history list look complete.
+- Do not execute reconstructed migrations until original SQL is recovered and reviewed against the live schema.
+- Do not revoke SECURITY DEFINER RPC grants in bulk. The app uses custom PIN/session authentication; every endpoint must be traced and negatively tested before changing its grants.
+- Database dumps and Storage exports contain children's personal information and authentication-related data. Keep them encrypted, access-restricted and outside this public source repository.
+- Do not run a restore drill against production or use real children's data in browser test fixtures.
 
-## Confirmed production baseline
+## Confirmed production baseline (18 December 2026)
 
-Read-only inspection on 18 December 2026 confirmed:
+- Supabase project state: `ACTIVE_HEALTHY`; PostgreSQL 17.11.
+- The project is on the Free plan. Do not assume managed daily downloadable database backups are available.
+- Earlier read-only inventory recorded 53 public tables, all with RLS enabled, 129 public functions, 29 non-internal triggers, 120 indexes and 203 constraints. Re-run the inventory before any future schema changes.
+- Current live migration history: **155 entries**.
+- Canonical `main`: **25 executable SQL files** in `supabase/migrations`.
+- All 25 local files match a live migration by migration name; only 13 match the exact live version/timestamp.
+- **130 live migration entries have no corresponding SQL file in canonical `main`.**
+- One unapplied/superseded PDM response-clock file is preserved as a non-executable `.sql.txt` file under `supabase/migration-archive/`.
 
-- Supabase organisation plan: Free.
-- Project state: ACTIVE_HEALTHY.
-- PostgreSQL: 17.11.
-- Public schema: 53 tables; all 53 have RLS enabled.
-- Public schema inventory: 129 functions, 29 non-internal triggers, 120 indexes and 203 constraints.
-- Supabase migration history: 154 entries.
-- Canonical `main` branch: 25 SQL files in `supabase/migrations` before the archive correction below.
-- 24 local files matched a live migration by name; only 13 also matched the live version number.
-- 130 live migration entries had no corresponding SQL file in canonical `main`.
-- One local file was not present in the live migration history. It has been removed from the executable migration directory and preserved in `supabase/migration-archive/` as a clearly labelled, unapplied, superseded historical file.
+This is a migration-source-of-truth gap, not proof that the live database is missing application features. Do not infer that a missing SQL file means the associated change is absent from production. Some repository filenames use timestamps different from the version recorded by Supabase.
 
-The mismatch is not simply 130 missing recent features: several feature branches retain earlier SQL, but none of the checked branches supplies the full live migration history. Some repository migration filenames also use timestamps that differ from the version recorded by Supabase.
+## Recovery plan
 
-## Migration reconciliation strategy
+1. Create a complete logical database export: roles, schema and data.
+2. Export Storage objects separately. A database dump includes Storage metadata, not the actual object bytes.
+3. Verify the export files and SHA-256 hashes, then place a second encrypted copy in a separate location.
+4. Restore into an isolated PostgreSQL 17/Supabase target. Do not use production for this test.
+5. Validate schema objects, data counts, constraints, indexes, RLS policies, function definitions, grants, triggers, scheduled jobs and Edge Function dependencies.
+6. Exercise Parent, Coach, Admin, First-Aider, equipment-inspection and Personal Data Management workflows against the isolated copy using synthetic test records.
+7. Recover original migration SQL from Git history, PRs, developer machines and deployment records. Compare each recovered file with the live schema and recorded version.
+8. Produce a reviewed baseline/reconciliation approach. Do not run old migrations on production just to fill the history table.
 
-1. Preserve the live database as the production source of truth while it remains healthy.
-2. Obtain a complete logical backup before any schema repair:
-   - roles;
-   - schema (including functions, triggers, policies, indexes and constraints);
-   - data.
-3. Export Storage objects separately; a database dump contains Storage metadata, not the actual files.
-4. Restore the dump into an isolated local PostgreSQL/Supabase environment matching PostgreSQL 17 and required extensions.
-5. Validate row counts, constraints, indexes, RLS policies, function signatures/bodies, trigger definitions, grants, scheduled jobs and Edge Function dependencies.
-6. Recover original migration SQL from Git history, pull requests, developer machines or deployment records. Compare each recovered file with the live schema at the point it was applied.
-7. Build a clean baseline/reconciliation plan only after review. Never run old migrations against production simply to fill gaps in the history table.
-8. Test a full restore and the app's Coach, Admin, Parent, First-Aider and PDM workflows against the isolated copy before considering any production change.
+## First backup — controlled manual procedure
 
-## Backup procedure for this Free-plan project
+The first export must be run locally by an authorised administrator. No database password or connection string is stored in this repository, passed through ChatGPT, or placed in a CI workflow.
 
-Supabase documentation states that automatic daily database backups are provided for Pro, Team and Enterprise projects; Free projects should make regular exports using the Supabase CLI and keep off-site backups. Do not assume the production project has daily downloadable backups.
+### Requirements
 
-Use the official Supabase CLI `db dump` workflow from a trusted machine with Docker and the CLI installed. Obtain the database connection string from the Supabase Dashboard's Connect panel and keep it in a local environment variable or secret store; never commit it to this repository or paste it into chat.
+- A trusted Windows machine with the current Supabase CLI, Docker Desktop and PostgreSQL client tools installed.
+- A BitLocker-encrypted backup destination (or equivalent encrypted volume).
+- A second encrypted off-device destination.
+- Access to the Supabase Dashboard Connect panel and database password. Keep credentials local and private.
 
-Example commands (run from a secure backup directory; do not commit resulting files):
+### Export
+
+Use the current official Supabase CLI backup guide and run the three documented commands locally, using the Session pooler connection string from the Dashboard Connect panel:
 
 ```powershell
-$env:SUPABASE_DB_URL = Read-Host "Paste the Supabase session-pooler connection string"
-supabase db dump --db-url "$env:SUPABASE_DB_URL" -f roles.sql --role-only
-supabase db dump --db-url "$env:SUPABASE_DB_URL" -f schema.sql
-supabase db dump --db-url "$env:SUPABASE_DB_URL" -f data.sql --use-copy --data-only
-Remove-Item Env:SUPABASE_DB_URL
+supabase db dump --db-url "<CONNECTION_STRING>" -f roles.sql --role-only
+supabase db dump --db-url "<CONNECTION_STRING>" -f schema.sql
+supabase db dump --db-url "<CONNECTION_STRING>" -f data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
 ```
 
-Protect the output directory with device encryption and restricted access. Store a second encrypted copy outside the device. Keep a dated manifest with file hashes and export completion status, but do not place personal data in the manifest. Back up Storage objects separately using an authorised export process.
+Do not paste the connection string into chat, commit it, or place it in a workflow. Run the commands in a private local terminal. Treat the three SQL files as highly sensitive.
 
-A backup is not considered proven until the files are present, hashes have been checked, and a restore has completed successfully in an isolated target. Do not test restoration on production.
+After export:
+- Confirm all three files exist and are non-empty.
+- Generate SHA-256 hashes and record file sizes and UTC export time in a manifest.
+- Copy the export to a second encrypted location.
+- Record the CLI version and any warnings/errors.
 
-Official guidance:
-- https://supabase.com/docs/guides/platform/backups
-- https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore
+The CLI filters Supabase-managed schemas (including `auth`, `storage`, and extension schemas) from these dumps. This is not a complete project backup.
 
-## Follow-up work
+### Storage objects and project configuration
 
-- [ ] Create the first complete encrypted roles/schema/data export.
-- [ ] Export Storage objects separately.
-- [ ] Perform and document an isolated restore drill.
-- [ ] Recover missing historical SQL from original development/deployment sources.
-- [ ] Reconcile the 11 name-matched/version-mismatched files.
-- [ ] Reconcile the 130 missing live migration files.
-- [ ] Review SECURITY DEFINER functions individually, including all client/Edge Function call paths and negative unauthorised-call tests.
-- [ ] Add workflow tests for Coach attendance, player lifecycle, season planner/event routing, user roles and age-group scoping, First-Aider Management and equipment checks.
-- [ ] Review unindexed foreign keys and duplicate/unused indexes against actual query workloads before changing indexes.
+A database dump does not include actual Storage object bytes. Export and reconcile Storage objects separately using an authorised method. Also inventory and preserve any required Auth settings, Edge Function source/configuration/secrets, extensions, Realtime publications, webhooks, SMTP/email settings and project-level configuration. Do not put secrets in the source repository.
 
-## Changes made during this recovery review
+### Acceptance criteria
 
-- Preserved the unapplied, superseded PDM response-clock SQL in `supabase/migration-archive/202611160001_pdm_response_clock_UNAPPLIED_SUPERSEDED.sql.txt`.
-- Removed that file from `supabase/migrations` so it cannot be accidentally applied by a future migration run.
-- No production SQL, user records, RLS policies, grants, functions or migration-history entries were modified by the migration-history investigation.
+A backup is **not proven** until all of the following are evidenced:
+
+- [ ] Roles, schema and data exports completed successfully.
+- [ ] All files are non-empty and SHA-256 hashes are recorded.
+- [ ] A second encrypted copy exists outside the source machine.
+- [ ] Storage objects are exported and reconciled separately.
+- [ ] Required project configuration and Edge Functions are inventoried and recoverable.
+- [ ] An isolated restore completes without unresolved errors.
+- [ ] Restored schema, data counts, policies, functions, triggers and grants are checked.
+- [ ] Synthetic Parent, Coach, Admin, First-Aider, equipment and PDM workflows pass on the isolated copy.
+- [ ] Restore date, duration, exceptions and evidence location are recorded.
+
+## Migration reconciliation acceptance
+
+- [ ] Reconcile all 155 live migration records to recovered original SQL or a documented, reviewed baseline decision.
+- [ ] Resolve the 12 remaining exact-version mismatches among the 25 name-matched local files.
+- [ ] Recover the 130 migration files absent from canonical `main`, or document why each cannot be recovered and how its effect is represented in the baseline.
+- [ ] Keep the superseded PDM response-clock file outside the executable migration folder.
+- [ ] Prove a fresh isolated rebuild/restore; do not attempt a clean production reset.
+
+## Security review acceptance
+
+The current Supabase security checks report **88 SECURITY DEFINER functions callable by anon/authenticated roles**. This is a warning inventory, not by itself proof of an exploitable bypass: the application intentionally uses custom PIN/session checks rather than Supabase Auth JWTs.
+
+For each exposed RPC:
+
+- identify every browser and Edge Function caller;
+- inspect the complete function body, execution role, fixed `search_path`, grants and any nested helper calls;
+- establish whether it is intentionally public and what credential/session checks it performs;
+- test missing, invalid, expired, revoked and wrong-installation credentials without guessing real PINs;
+- test role and age-group boundaries using synthetic accounts;
+- only then make a narrowly scoped grant or function change, with a regression test.
+
+Do not blanket-revoke EXECUTE from `anon` or `authenticated`: doing so could break legitimate app operations.
+
+## Security RPC review — 18 December 2026
+
+A live read-only review of the 88 SECURITY DEFINER functions flagged by the Supabase linter found:
+
+- All 88 have an explicitly empty `search_path`.
+- One is a trigger-returning dispatcher (`dispatch_coach_notification_outbox()`). It is intended to run from its database trigger, not as a user RPC; its body reads its webhook secret from Vault and calls the coach-push Edge Function. Confirm the trigger binding remains present during the restore drill.
+- One is the public retention-policy read endpoint (`get_public_retention_policy()`); it returns the club's published policy content.
+- The remaining exposed functions contain direct credential/session validation or delegate to another function that performs it. Examples reviewed include personal PIN authentication (bcrypt verification, installation active check, lockout, hashed 2-hour session token), System Admin PIN checks, senior/coach code checks, and First-Aider session-token verification.
+- Representative high-impact functions were inspected: DUMMY cleanup, System Admin PIN change, personal PIN authentication, archived-player anonymisation, personal-data erasure, attendance register access and Coach season planner access. Their bodies contain credential checks before protected work. No credential attempts were made against real accounts and no mutations were executed.
+- Two compatibility wrappers without an inline verifier delegate their supplied code to the v2/shared implementation that performs the check.
+
+This is a static body/metadata review, **not** proof of every branch under adversarial input. No evidence currently justifies a blanket EXECUTE revoke; doing so would break the app's custom PIN/session RPC architecture. The remaining security work is a controlled negative-call suite using synthetic credentials/accounts and explicit role/age-group boundary cases, plus confirmation that the trigger dispatcher is not directly exposed as a callable RPC endpoint. Keep all 88 in the reviewed inventory and re-run the advisor after any RPC changes.
+
+## Functional assurance
+
+Existing browser automation is concentrated on Personal Data Management. Extend safe synthetic-data end-to-end coverage to:
+
+- Parent family access, availability submit/edit and fixture/event routing;
+- Coach attendance, register lifecycle and age-group boundaries;
+- player creation, editing, archiving and lifecycle controls;
+- Admin and Coach season planner navigation and event deep links;
+- user activation/deactivation, roles, age-group assignments and device/session handling;
+- First-Aider Management, cover assignments, bag allocation and equipment inspection batches;
+- PDM request lifecycle, export/erasure safeguards and retention holds.
+
+Tests must not use live child records, real PINs, destructive DUMMY cleanup, real erasure actions or production season rollover.
+
+## Outstanding external decision
+
+The Committee must review and approve the club's privacy notice, lawful purpose, data scope, access responsibilities, contact details and retention periods. This is a club governance decision and is deliberately not represented as technically completed here.
+
+## Official Supabase guidance
+
+- [Backup and restore using the CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
+- [Supabase backups](https://supabase.com/docs/guides/platform/backups)
+
+## Change log
+
+- 18 Dec 2026: refreshed live migration count (155), canonical SQL count (25), name matches (25), exact-version matches (13), and missing SQL count (130).
+- 18 Dec 2026: added the controlled backup/restore acceptance criteria and endpoint-by-endpoint SECURITY DEFINER review requirements.
+- No production data, schema, RLS policies, grants, functions or migration-history rows were changed by this assessment.

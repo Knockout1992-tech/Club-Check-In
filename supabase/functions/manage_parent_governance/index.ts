@@ -210,14 +210,20 @@ Deno.serve(async (req) => {
       }).eq("id", reviewId).eq("status", "pending");
       if (updateError) throw new Error("Unable to save registration review");
       if (decision === "cleared") {
-        const { error: clearanceError } = await db.from("match_parent_registration_name_clearances").upsert({
+        const { data: existingClearance, error: clearanceLookupError } = await db.from("match_parent_registration_name_clearances")
+          .select("id").eq("normalised_name", normaliseName(review.submitted_parent_name)).maybeSingle();
+        if (clearanceLookupError) throw new Error("Unable to check registration clearance");
+        const clearancePayload = {
           normalised_name: normaliseName(review.submitted_parent_name),
           cleared_by_person_id: actorId,
           clearance_reason: notes,
           created_at: new Date().toISOString(),
           expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-        }, { onConflict: "normalised_name" });
-        if (clearanceError) throw new Error("Unable to record the registration clearance");
+        };
+        const clearanceWrite = existingClearance
+          ? await db.from("match_parent_registration_name_clearances").update(clearancePayload).eq("id", existingClearance.id)
+          : await db.from("match_parent_registration_name_clearances").insert(clearancePayload);
+        if (clearanceWrite.error) throw new Error("Unable to record the registration clearance");
       }
       if (review.linked_parent_access_id) {
         if (decision === "cleared") {

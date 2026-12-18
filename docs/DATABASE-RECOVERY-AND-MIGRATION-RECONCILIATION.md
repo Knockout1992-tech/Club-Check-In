@@ -88,7 +88,7 @@ A backup is **not proven** until all of the following are evidenced:
 
 ## Migration reconciliation acceptance
 
-- [ ] Reconcile all 155 live migration records to recovered original SQL or a documented, reviewed baseline decision.
+- [ ] Reconcile all 156 live migration records to recovered original SQL or a documented, reviewed baseline decision.
 - [ ] Resolve the 12 remaining exact-version mismatches among the 25 name-matched local files.
 - [ ] Recover the 130 migration files absent from canonical `main`, or document why each cannot be recovered and how its effect is represented in the baseline.
 - [ ] Keep the superseded PDM response-clock file outside the executable migration folder.
@@ -96,7 +96,7 @@ A backup is **not proven** until all of the following are evidenced:
 
 ## Security review acceptance
 
-The current Supabase security checks report **88 SECURITY DEFINER functions callable by anon/authenticated roles**. This is a warning inventory, not by itself proof of an exploitable bypass: the application intentionally uses custom PIN/session checks rather than Supabase Auth JWTs.
+The current Supabase security checks report **87 distinct SECURITY DEFINER functions callable by anon and/or authenticated roles (87 callable by anon; 72 callable by authenticated)**. This is a warning inventory, not by itself proof of an exploitable bypass: the application intentionally uses custom PIN/session checks rather than Supabase Auth JWTs.
 
 For each exposed RPC:
 
@@ -111,16 +111,16 @@ Do not blanket-revoke EXECUTE from `anon` or `authenticated`: doing so could bre
 
 ## Security RPC review — 18 December 2026
 
-A live read-only review of the 88 SECURITY DEFINER functions flagged by the Supabase linter found:
+A live read-only review of the 87 distinct SECURITY DEFINER functions callable by anon and/or authenticated, flagged by the Supabase linter, found:
 
-- All 88 have an explicitly empty `search_path`.
+- All 87 have an explicitly empty `search_path`.
 - One is a trigger-returning dispatcher (`dispatch_coach_notification_outbox()`). It is intended to run from its database trigger, not as a user RPC; its body reads its webhook secret from Vault and calls the coach-push Edge Function. Confirm the trigger binding remains present during the restore drill.
 - One is the public retention-policy read endpoint (`get_public_retention_policy()`); it returns the club's published policy content.
 - The remaining exposed functions contain direct credential/session validation or delegate to another function that performs it. Examples reviewed include personal PIN authentication (bcrypt verification, installation active check, lockout, hashed 2-hour session token), System Admin PIN checks, senior/coach code checks, and First-Aider session-token verification.
 - Representative high-impact functions were inspected: DUMMY cleanup, System Admin PIN change, personal PIN authentication, archived-player anonymisation, personal-data erasure, attendance register access and Coach season planner access. Their bodies contain credential checks before protected work. No credential attempts were made against real accounts and no mutations were executed.
 - Two compatibility wrappers without an inline verifier delegate their supplied code to the v2/shared implementation that performs the check.
 
-This is a static body/metadata review, **not** proof of every branch under adversarial input. No evidence currently justifies a blanket EXECUTE revoke; doing so would break the app's custom PIN/session RPC architecture. The remaining security work is a controlled negative-call suite using synthetic credentials/accounts and explicit role/age-group boundary cases, plus confirmation that the trigger dispatcher is not directly exposed as a callable RPC endpoint. Keep all 88 in the reviewed inventory and re-run the advisor after any RPC changes.
+This is a static body/metadata review, **not** proof of every branch under adversarial input. No evidence currently justifies a blanket EXECUTE revoke; doing so would break the app's custom PIN/session RPC architecture. The remaining security work is a controlled negative-call suite using synthetic credentials/accounts and explicit role/age-group boundary cases, plus confirmation that the trigger dispatcher is not directly exposed as a callable RPC endpoint. Keep all 87 in the reviewed inventory and re-run the advisor after any RPC changes.
 
 ## Functional assurance
 
@@ -148,5 +148,28 @@ The Committee must review and approve the club's privacy notice, lawful purpose,
 ## Change log
 
 - 18 Dec 2026: refreshed live migration count (156), canonical SQL count (26), name matches (26), exact-version matches (14), and missing SQL count (130).
+- 18 Dec 2026: corrected the exposed SECURITY DEFINER inventory to 87 distinct functions (87 anon; 72 authenticated) and recorded the successful retention-job history separately from backup status.
 - 18 Dec 2026: added the controlled backup/restore acceptance criteria and endpoint-by-endpoint SECURITY DEFINER review requirements.
 - No production data, schema, RLS policies, grants, functions or migration-history rows were changed by this assessment.
+
+
+## Recovery readiness recheck — 18 December 2026
+
+A further read-only check confirmed:
+
+- The project remains `ACTIVE_HEALTHY` on PostgreSQL 17.11.
+- The live migration history currently contains **156 entries**.
+- The scheduled `club-retention-daily` job runs at 03:15 UTC. Its ten most recent recorded executions, including 18 December, all completed with status `succeeded`. This is retention processing, **not** a database backup.
+- The canonical repository has no backup/restore workflow or backup script. The Actions artifacts reviewed are application build and test-preview artifacts, not database exports.
+- The live Storage bucket inventory is empty and there are no tables in the `supabase_realtime` publication at the time of this check. Recheck these inventories if either capability is introduced.
+- Four Vault secret names are present for PIN fingerprinting and coach push configuration. Secret values were not queried or exposed.
+- The current privilege inventory finds 87 distinct SECURITY DEFINER functions executable by anon and/or authenticated: 87 by anon and 72 by authenticated. This is a grant count, not a vulnerability count. All 87 have an explicitly empty `search_path`.
+
+No database dump, encrypted off-device copy, or isolated restore has been produced or verified by this review. Backup and recovery therefore remain **unproven**. The local administrator export and isolated restore drill in this document remain required.
+
+
+## Parent family unlink boundary — 18 December 2026
+
+A read-only review of the live `manage_parent_family` Edge Function and parent-home query found that unlink explicitly handles a family with zero or one remaining member. It has no corresponding submission-separation branch when two or more members remain. The family invitation flow does not impose a two-member maximum. In a family with three or more parents, unlink therefore removes the departing membership but leaves family-linked submissions attached to the remaining family. The parent-home filter is membership-based for linked accounts and falls back to parent-name matching for unlinked accounts; the effect on historical shared responses is not safely resolved by the current schema because child rows do not carry a submitting-parent owner.
+
+The live database currently contains one family with two members and four shared fixture submissions; no three-or-more-member family is present. This is a latent lifecycle/data-separation gap, not an observed unauthorised access incident. Do not attempt to split historical child rows using `last_updated_by_parent_id` as if it were ownership: it records the most recent editor, not necessarily the child-data owner. Before enabling or relying on larger families, define the expected unlink semantics and add atomic, regression-tested handling (or a clearly enforced family-size limit). Existing two-parent unlink behaviour is retained pending that decision.

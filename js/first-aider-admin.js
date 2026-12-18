@@ -255,7 +255,7 @@ function renderFirstAiderManagement() {
         '.fa-admin .fa-hero h2{position:relative;z-index:1;color:#fff;margin:7px 0 5px;font-size:25px}' +
         '.fa-admin .fa-hero p{position:relative;z-index:1;color:#d0d0d0;margin:0;font-size:13px;line-height:1.45}' +
         '.fa-admin .fa-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}' +
-        '.fa-admin .fa-summary-card{display:block;box-sizing:border-box;padding:14px 12px;border:1px solid #303030;border-radius:13px;background:#222;color:#fff;min-width:0;text-align:left}' +
+        '.fa-admin .fa-summary-card{display:block;position:relative;overflow:hidden;box-sizing:border-box;padding:14px 12px;border:1px solid #303030;border-radius:13px;background:#222;color:#fff;min-width:0;text-align:left}.fa-admin .fa-summary-card:after{content:"";position:absolute;right:-34px;top:-48px;width:112px;height:112px;border:1px solid rgba(255,255,255,.10);border-radius:50%;box-shadow:0 0 0 16px rgba(255,255,255,.035),0 0 0 34px rgba(255,255,255,.025);pointer-events:none}.fa-admin .fa-summary-card strong,.fa-admin .fa-summary-card span{position:relative;z-index:1}' +
         '.fa-admin .fa-summary-card strong{display:block;font-size:27px;line-height:1.05;font-weight:850;font-variant-numeric:tabular-nums}' +
         '.fa-admin .fa-summary-card span{display:block;margin-top:6px;color:#c3c3c3;font-size:10px;font-weight:800;letter-spacing:.55px;text-transform:uppercase}' +
         '.fa-admin .fa-summary-card.is-gap{background:#222;border-color:#303030;color:#fff}.fa-admin .fa-summary-card.is-gap span{color:#c3c3c3}' +

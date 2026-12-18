@@ -247,6 +247,32 @@ Deno.serve(async (req) => {
       return response({ success: true });
     }
 
+    if (action === "clear_review_block") {
+      if (!adminId) return response({ error: "Only an Admin can clear a temporary registration review block." }, 403);
+      const parentId = Number(body?.parent_id);
+      const notes = typeof body?.notes === "string" ? body.notes.trim() : "";
+      if (!Number.isInteger(parentId) || parentId <= 0 || notes.length < 5 || notes.length > 2000) {
+        return response({ error: "Enter a reason for clearing the review block." }, 400);
+      }
+      const { data: parent, error: parentError } = await db.from("match_parent_access")
+        .select("id,parent_name,verification_status,review_blocked_at").eq("id", parentId).maybeSingle();
+      if (parentError || !parent) return response({ error: "Parent account not found." }, 404);
+      if (!parent.review_blocked_at) return response({ error: "This parent is not currently review-blocked." }, 409);
+      const { data: updated, error: updateError } = await db.from("match_parent_access").update({
+        review_blocked_at: null, review_block_reason: null, review_register_id: null,
+      }).eq("id", parentId).not("review_blocked_at", "is", null).select("id").maybeSingle();
+      if (updateError || !updated) return response({ error: "The parent review state changed. Refresh and try again." }, 409);
+      const { error: historyError } = await db.from("match_parent_verification_history").insert({
+        parent_access_id: parentId, parent_name_snapshot: parent.parent_name,
+        action: "review_cleared", previous_status: parent.verification_status || "pending",
+        new_status: parent.verification_status || "pending", reason: notes,
+        actor_person_id: actorId, actor_role: "admin",
+      });
+      if (historyError) throw new Error("Temporary block cleared but decision history could not be recorded.");
+      await audit(db, actorId, "review_block_cleared", parentId, { notes });
+      return response({ success: true });
+    }
+
     if (action === "add_rejected_register") {
       if (!adminId) return response({ error: "Only an Admin can manage the rejected-parent register." }, 403);
       const name = typeof body?.parent_name === "string" ? body.parent_name.trim() : "";

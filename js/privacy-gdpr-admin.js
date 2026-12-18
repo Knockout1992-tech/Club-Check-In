@@ -17,7 +17,7 @@ function renderPrivacySuitePage(title,kicker,desc,active,body,backAction){
  const host=document.getElementById('system-admin-security-content');
  if(!host){appAlert('The System Admin workspace is no longer available. Please reopen System Admin.','Session view unavailable','warning');return;}
  host.innerHTML=privacySuitePage(title,kicker,desc,active,body,backAction);
- setSystemAdminTab('security');
+ setSystemAdminTab('security', true);
 }
 async function showPrivacyGdprCentre(){
  if(!requireSystemAdminSession())return;

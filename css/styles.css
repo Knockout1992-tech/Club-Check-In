@@ -3226,6 +3226,47 @@ select {
 }
 
 
+/* Compact the main Club Overview hero so the dashboard statistics lead. */
+.admin-dashboard .admin-overview-hero {
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:15px 19px; margin:2px 0 15px;
+}
+.admin-dashboard .admin-overview-hero::after {
+    width:150px; height:150px; right:-48px; top:-78px;
+}
+.admin-dashboard .admin-overview-hero .system-admin-hero-copy {
+    position:relative; z-index:1; min-width:0;
+}
+.admin-dashboard .admin-overview-hero .fa-hero-kicker {
+    font-size:9px; letter-spacing:1.2px;
+}
+.admin-dashboard .admin-overview-hero h2 {
+    margin:4px 0 3px; font-size:21px; line-height:1.15;
+}
+.admin-dashboard .admin-overview-hero p {
+    max-width:440px; font-size:11px; line-height:1.35;
+}
+.admin-dashboard .admin-overview-hero .admin-dashboard-actions {
+    position:relative; z-index:1; flex-wrap:nowrap; gap:7px;
+}
+.admin-dashboard .admin-overview-hero .admin-dashboard-coach {
+    min-height:34px; padding:7px 9px; font-size:10px;
+}
+@media (max-width:560px) {
+    .admin-dashboard .admin-overview-hero {
+        align-items:flex-start; gap:9px; padding:14px 15px;
+    }
+    .admin-dashboard .admin-overview-hero h2 { font-size:19px; }
+    .admin-dashboard .admin-overview-hero p { font-size:10px; }
+    .admin-dashboard .admin-overview-hero .admin-dashboard-actions {
+        flex-direction:row; align-items:flex-start; justify-content:flex-end;
+        flex-wrap:wrap; gap:5px;
+    }
+    .admin-dashboard .admin-overview-hero .admin-dashboard-coach {
+        min-height:30px; padding:6px 8px; font-size:9px;
+    }
+}
+
 /* Club Management section pages: consistent First Aid-style page hierarchy */
 .admin-dashboard .admin-panel-hero { margin-bottom: 16px; }
 .admin-dashboard .admin-panel-hero h2 { font-size: 24px; }

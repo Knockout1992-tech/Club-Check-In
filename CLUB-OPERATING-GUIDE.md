@@ -251,7 +251,7 @@ This guide does not authorise storing children’s information in personal messa
 
 ### 8.3 Backups and restoration
 
-A GitHub Actions database backup workflow has been prepared, but it is not yet configured because the database connection details have not been added. A successful backup and restoration test have therefore **not** been completed.
+No configured database-backup workflow was found in the canonical application repository during the December 2026 review. A successful automated backup and restoration test have therefore **not** been demonstrated. GitHub source control is not a database backup.
 
 This is a planned resilience improvement, not a blocker to routine use of the live system. The club should remain aware that GitHub source control is not a database backup and that a tested database restore is not currently available. When convenient, the workflow can be configured and a controlled restoration exercise carried out.
 

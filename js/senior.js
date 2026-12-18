@@ -205,7 +205,7 @@ async function showUserManagement() {
                 const device = installationSummary[user.person_id] || { activeCount: 0, lastSeen: null };
                 const roles = Array.isArray(user.roles) ? user.roles : [];
                 const groups = Array.isArray(user.age_group_ids) ? user.age_group_ids.map(Number) : [];
-                const roleLabels = [...new Set(roles)].map(role => ({ admin: "Admin", coach: "Coach", first_aider: "First Aider" }[role] || role));
+                const roleLabels = [...new Set(roles)].map(role => ({ admin: "Admin", coach: "Coach", first_aider: "First-Aider Management" }[role] || role));
                 const groupLabels = groups.map(id => groupNames[id]).filter(Boolean);
 
                 return `

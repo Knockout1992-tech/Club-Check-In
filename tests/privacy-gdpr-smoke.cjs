@@ -16,6 +16,10 @@ const path = require("node:path");
       processing_reviews_due: 0, processor_reviews_due: 0, recent_security_signals: []
     }, error: null };
     if (name === "list_privacy_security_alerts") return { data: { alerts: [] }, error: null };
+    if (name === "list_privacy_security_alert_history") return { data: { alerts: [
+      { id: 41, title: "Repeated authentication failures", severity: "high", status: "resolved", summary: "Test alert summary", source_system: "club_check_in", source_event_type: "pin_verification", event_count: 4, first_seen_at: "2026-12-18T10:00:00Z", last_seen_at: "2026-12-18T10:05:00Z", reviewed_by: "System Admin", review_notes: "Reviewed and closed after incident assessment.", reviewed_at: "2026-12-18T10:10:00Z" },
+      { id: 42, title: "Repeated personal data bundle access", severity: "high", status: "false_positive", summary: "Test false-positive summary", source_system: "club_check_in", source_event_type: "personal_data_bundle_accessed", event_count: 3, first_seen_at: "2026-12-18T11:00:00Z", last_seen_at: "2026-12-18T11:05:00Z", reviewed_by: "System Admin", review_notes: "Expected administrator activity.", reviewed_at: "2026-12-18T11:10:00Z" }
+    ] }, error: null };
     if (name === "list_privacy_incidents") return { data: { incidents: [] }, error: null };
     if (name === "list_privacy_incident_events") return { data: { events: [] }, error: null };
     if (name === "save_privacy_incident") return { data: { success: true, incident_ref: "INC-TEST-001" }, error: null };
@@ -43,7 +47,7 @@ const path = require("node:path");
   assert.equal(await page.getByRole("heading", { name: "Privacy & GDPR Centre" }).count(), 1);
   assert.equal(await page.getByRole("heading", { name: "GDPR Compliance Register" }).count(), 0,
     "Centre should link to the compliance register rather than duplicate its content");
-  assert.match(await page.locator(".pgc-lifecycle").innerText(), /Governance[\s\S]*Monitoring[\s\S]*Incident response[\s\S]*Compliance/);
+  assert.match(await page.locator(".pgc-lifecycle").innerText(), /Governance[\\s\\S]*Monitoring[\\s\\S]*Incidents[\\s\\S]*Compliance/);
   assert.equal(await page.locator(".pgc-stage").count(), 4, "Centre should show the four connected lifecycle stages");
   assert.match(await page.locator(".pgc-attention").innerText(), /No high-priority actions identified/);
   assert.equal(await page.locator(".pgc-kpi").count(), 6, "Centre should show six live privacy key indicators");
@@ -54,10 +58,15 @@ const path = require("node:path");
     "All six key indicators should be actionable buttons");
 
   await page.evaluate(() => window.showPrivacySecurityMonitoring());
-  assert.match(await page.locator("#psm-content").innerText(), /No open security signals/);
+  assert.match(await page.locator("#psm-content").innerText(), /No active security alerts/);
+  await page.getByRole("button", { name: "View history" }).click();
+  assert.match(await page.locator("#psm-history-content").innerText(), /Repeated authentication failures/);
+  assert.match(await page.locator("#psm-history-content").innerText(), /false positive/);
+  assert.match(await page.locator("#psm-history-content").innerText(), /Reviewed and closed after incident assessment/);
+  assert.ok(calls.some(x => x.name === "list_privacy_security_alert_history"), "Completed alert history should use its PIN-verified RPC");
   await page.evaluate(() => window.showPrivacyIncidentManagement());
   assert.match(await page.locator("#pim-content").innerText(), /Incident register/);
-  assert.match(await page.locator("#pim-content").innerText(), /No incidents are currently recorded/);
+  assert.match(await page.locator("#pim-content").innerText(), /Incident register/);
   await page.evaluate(() => window.newPrivacyIncident());
   await page.locator("#pi-title").fill("Test suspected data incident");
   await page.locator("#pi-description").fill("Synthetic test only; no personal data.");

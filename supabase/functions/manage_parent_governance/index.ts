@@ -80,10 +80,10 @@ async function audit(db: any, actorId: string, action: string, parentId: number 
   try {
     await db.from("user_access_audit_log").insert({
       actor_person_id: actorId,
-      target_person_id: parentId === null ? null : String(parentId),
+      target_person_id: null,
       action: "parent_governance_" + action,
       old_values: {},
-      new_values: details,
+      new_values: { ...details, parent_access_id: parentId },
     });
   } catch (error) {
     console.error("Parent governance audit failed", error);
@@ -173,6 +173,7 @@ Deno.serve(async (req) => {
       if (coachId) {
         const scoped = await getParentsForCoach(db, coachAgeGroupIds);
         if (!scoped.some((x: any) => Number(x.id) === parentId)) return response({ error: "This parent is outside your assigned age groups." }, 403);
+        if (existing.review_blocked_at) return response({ error: "Only an Admin can clear a rejected-register name-match review." }, 403);
       }
 
       const now = new Date().toISOString();

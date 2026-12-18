@@ -624,8 +624,7 @@ async function loadDashboardUpcoming(hostId, role, groups) {
             card.type = "button";
             card.className = "coach-upcoming-card";
             card.addEventListener("click", () => {
-                if (role === "senior") showSeasonPlanner();
-                else showCoachSeasonPlanner();
+                openDashboardEvent(first.id, role);
             });
 
             const copy = document.createElement("span");

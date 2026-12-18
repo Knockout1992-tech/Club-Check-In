@@ -166,3 +166,10 @@ A further read-only check confirmed:
 - The current privilege inventory finds 87 distinct SECURITY DEFINER functions executable by anon and/or authenticated: 87 by anon and 72 by authenticated. This is a grant count, not a vulnerability count. All 87 have an explicitly empty `search_path`.
 
 No database dump, encrypted off-device copy, or isolated restore has been produced or verified by this review. Backup and recovery therefore remain **unproven**. The local administrator export and isolated restore drill in this document remain required.
+
+
+## Parent family unlink boundary — 18 December 2026
+
+A read-only review of the live `manage_parent_family` Edge Function and parent-home query found that unlink explicitly handles a family with zero or one remaining member. It has no corresponding submission-separation branch when two or more members remain. The family invitation flow does not impose a two-member maximum. In a family with three or more parents, unlink therefore removes the departing membership but leaves family-linked submissions attached to the remaining family. The parent-home filter is membership-based for linked accounts and falls back to parent-name matching for unlinked accounts; the effect on historical shared responses is not safely resolved by the current schema because child rows do not carry a submitting-parent owner.
+
+The live database currently contains one family with two members and four shared fixture submissions; no three-or-more-member family is present. This is a latent lifecycle/data-separation gap, not an observed unauthorised access incident. Do not attempt to split historical child rows using `last_updated_by_parent_id` as if it were ownership: it records the most recent editor, not necessarily the child-data owner. Before enabling or relying on larger families, define the expected unlink semantics and add atomic, regression-tested handling (or a clearly enforced family-size limit). Existing two-parent unlink behaviour is retained pending that decision.

@@ -175,7 +175,7 @@ Do not use anonymisation as a routine way to correct a spelling mistake or remov
 
 ### 5.5 First-Aider Management
  
-The **First-Aider Management** function is available only inside System Admin and requires the separate System Admin PIN. First-aider volunteers do not need a Club Check-In account, PIN or installation.
+The **First-Aider Management** function is available to specifically authorised System Admin and First-Aider Management users. The First-Aider Management role is restricted to first-aid volunteer and equipment operations; it does not grant general System Admin access. First-aider volunteers do not need a Club Check-In account, PIN or installation.
 
 System Admin records:
 - Volunteer name.

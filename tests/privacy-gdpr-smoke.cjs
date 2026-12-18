@@ -47,7 +47,11 @@ const path = require("node:path");
   assert.equal(await page.locator(".pgc-stage").count(), 4, "Centre should show the four connected lifecycle stages");
   assert.match(await page.locator(".pgc-attention").innerText(), /No high-priority actions identified/);
   assert.equal(await page.locator(".pgc-kpi").count(), 6, "Centre should show six live privacy key indicators");
-  assert.equal(await page.locator(".pgc-record-row").count(), 3, "Centre should provide direct access to the three operational privacy records");
+  assert.equal(await page.locator(".pgc-record-row").count(), 4, "Centre should provide direct access to operational privacy records and Privacy Settings");
+  assert.equal(await page.locator(".pgc-record-row").filter({ hasText: "Privacy Settings & Retention Policies" }).count(), 1,
+    "Centre should link directly to System Admin Privacy Settings");
+  assert.equal(await page.locator(".pgc-kpi").evaluateAll(nodes => nodes.every(node => node.tagName === "BUTTON")), true,
+    "All six key indicators should be actionable buttons");
 
   await page.evaluate(() => window.showPrivacySecurityMonitoring());
   assert.match(await page.locator("#psm-content").innerText(), /No open security signals/);

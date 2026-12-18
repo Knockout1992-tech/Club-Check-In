@@ -27,6 +27,7 @@ async function showPrivacyGdprCentre() {
       '<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">≡</span><h4>Privacy &amp; Retention Controls</h4></div><p>Review the club privacy wording, retention rules, scheduled runs and policy change history.</p><button class="secondary-button small-button" onclick="showRetentionAdmin();setSystemAdminTab(\'data\')">Open governance controls →</button></article>' +
       '<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">⚑</span><h4>Incident &amp; Breach Response</h4></div><p>Create incident records, assess potential personal-data impact, track containment and document notification decisions.</p><button class="secondary-button small-button" onclick="showPrivacyIncidentManagement()">Manage incidents →</button></article>' +
       '<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">✓</span><h4>GDPR Compliance Register</h4></div><p>Track privacy obligations, assign owners, set review dates and retain evidence against each control.</p><button class="secondary-button small-button" onclick="showPrivacyComplianceRegister()">Open compliance register →</button></article>' +
+      '<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">✓</span><h4>GDPR Compliance Register</h4></div><p>Track privacy obligations, assign owners, set review dates and retain evidence against each control.</p><button class="secondary-button small-button" onclick="showPrivacyComplianceRegister()">Open compliance register →</button></article>' +
       '</div>' +
       '<div class="pgc-note"><strong>Important:</strong> this centre brings together existing controls; it does not certify GDPR compliance or automatically determine whether a personal data breach has occurred. Suspected incidents still require human assessment, a documented decision and escalation where appropriate.</div>' +
       '<p class="pgc-muted">Live counts are retrieved from the current System Admin services. No personal data is displayed on this overview.</p>' +
@@ -34,12 +35,13 @@ async function showPrivacyGdprCentre() {
     );
     const summary = document.getElementById("pgc-live-summary");
     try {
-        const [requests, dashboard] = await Promise.all([
+        const [requests, dashboard, alerts] = await Promise.all([
             supabaseClient.rpc("list_personal_data_requests", { p_system_admin_pin: currentSystemAdminPIN }),
-            supabaseClient.rpc("get_privacy_gdpr_dashboard", { p_system_admin_pin: currentSystemAdminPIN })
+            supabaseClient.rpc("get_privacy_gdpr_dashboard", { p_system_admin_pin: currentSystemAdminPIN }),
+            supabaseClient.rpc("list_privacy_security_alerts", { p_system_admin_pin: currentSystemAdminPIN })
         ]);
         if (!requireSystemAdminSession()) return;
-        if (requests.error || requests.data === null || dashboard.error || !dashboard.data) {
+        if (requests.error || requests.data === null || dashboard.error || !dashboard.data || alerts.error || !alerts.data) {
             if (summary) summary.innerHTML = '<div class="pgc-stat"><strong>!</strong><span>Live summary unavailable — refresh or reopen the centre.</span></div>';
             return;
         }
@@ -47,9 +49,11 @@ async function showPrivacyGdprCentre() {
         const openIncidents = Number(dashboard.data.open_incidents || 0);
         const activeHolds = Number(dashboard.data.active_holds || 0);
         const criticalIncidents = Number(dashboard.data.critical_incidents || 0);
+        const openAlerts = (alerts.data.alerts || []).length;
         if (summary) summary.innerHTML =
             '<div class="pgc-stat"><strong>' + openIncidents + '</strong><span>Open incidents</span></div>' +
             '<div class="pgc-stat"><strong>' + criticalIncidents + '</strong><span>Critical incidents</span></div>' +
+            '<div class="pgc-stat"><strong>' + openAlerts + '</strong><span>Open security alerts</span></div>' +
             '<div class="pgc-stat"><strong>' + openRequests + '</strong><span>Open data requests</span></div>' +
             '<div class="pgc-stat"><strong>' + activeHolds + '</strong><span>Active retention holds</span></div>';
     } catch (error) {

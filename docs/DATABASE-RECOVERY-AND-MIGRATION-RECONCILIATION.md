@@ -59,7 +59,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\backup-supabase.ps1
 
 The script prompts for the connection string as a secure input, exports roles/schema/data to a new timestamped folder, checks that each file exists and is non-empty, and writes a manifest containing hashes but no connection details. The script does not upload or commit the dump.
 
-The data export excludes the Supabase vector storage tables as recommended by the CLI guide. Review the CLI output and manifest; a successful command alone is not sufficient.
+The CLI dump excludes Supabase-managed schemas such as `auth` and `storage` (and extension-managed schemas) by default; the data export also excludes the Supabase vector storage tables as recommended by the CLI guide. Therefore this script is a logical dump of the app-managed database objects, not a complete project backup. Before calling recovery complete, separately inventory and preserve any custom changes in managed schemas (policies, triggers, hooks, configuration), Supabase Auth settings if used, extensions, Realtime publications, Edge Function configuration/secrets and Storage object bytes. Review the CLI output and manifest; a successful command alone is not sufficient.
 
 ### Storage objects
 

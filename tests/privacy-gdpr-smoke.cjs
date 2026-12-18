@@ -44,7 +44,9 @@ const path = require("node:path");
   assert.match(await page.locator(".privacy-workflow-list").innerText(), /Understand[\s\S]*Monitor[\s\S]*Respond[\s\S]*Review/);
   assert.equal(await page.getByRole("heading", { name: "Privacy Governance" }).count(), 1, "Centre should provide one clear governance destination");
 
-  await page.evaluate(() => window.showPrivacySecurityMonitoring());\n  assert.match(await page.locator("#psm-content").innerText(), /No open security signals/);\n  await page.evaluate(() => window.showPrivacyIncidentManagement());
+  await page.evaluate(() => window.showPrivacySecurityMonitoring());
+  assert.match(await page.locator("#psm-content").innerText(), /No open security signals/);
+  await page.evaluate(() => window.showPrivacyIncidentManagement());
   assert.match(await page.locator("#pim-content").innerText(), /Incident register/);
   assert.match(await page.locator("#pim-content").innerText(), /No incidents are currently recorded/);
   await page.evaluate(() => window.newPrivacyIncident());

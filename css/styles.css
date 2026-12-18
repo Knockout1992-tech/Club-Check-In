@@ -3246,11 +3246,12 @@ select {
 .admin-dashboard .admin-overview-hero p {
     max-width:440px; font-size:11px; line-height:1.35;
 }
-.admin-dashboard .admin-overview-hero .admin-dashboard-actions {
-    position:relative; z-index:1; flex-wrap:nowrap; gap:7px;
+.admin-dashboard .admin-overview-actions {
+    display:flex; flex-direction:row; align-items:center; justify-content:flex-end;
+    flex-wrap:wrap; gap:8px; margin:-3px 0 16px;
 }
-.admin-dashboard .admin-overview-hero .admin-dashboard-coach {
-    min-height:34px; padding:7px 9px; font-size:10px;
+.admin-dashboard .admin-overview-actions .admin-dashboard-coach {
+    min-height:36px; padding:8px 12px; font-size:11px;
 }
 @media (max-width:560px) {
     .admin-dashboard .admin-overview-hero {
@@ -3258,12 +3259,12 @@ select {
     }
     .admin-dashboard .admin-overview-hero h2 { font-size:19px; }
     .admin-dashboard .admin-overview-hero p { font-size:10px; }
-    .admin-dashboard .admin-overview-hero .admin-dashboard-actions {
-        flex-direction:row; align-items:flex-start; justify-content:flex-end;
-        flex-wrap:wrap; gap:5px;
+    .admin-dashboard .admin-overview-actions {
+        flex-direction:row; align-items:center; justify-content:flex-end;
+        flex-wrap:wrap; gap:7px; margin:-2px 0 15px;
     }
-    .admin-dashboard .admin-overview-hero .admin-dashboard-coach {
-        min-height:30px; padding:6px 8px; font-size:9px;
+    .admin-dashboard .admin-overview-actions .admin-dashboard-coach {
+        min-height:34px; padding:7px 10px; font-size:10px;
     }
 }
 

@@ -161,3 +161,108 @@ BEGIN
   sequence_name := pg_get_serial_sequence('public.match_parent_saved_children', 'id');
   IF sequence_name IS NOT NULL THEN EXECUTE format('GRANT USAGE, SELECT ON SEQUENCE %s TO service_role', sequence_name); END IF;
 END $;
+
+
+-- Keep the decision history tied to the parent account. Retention must not
+-- silently erase the decision trail; parent accounts are retained/anonymised.
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'match_parent_verification_history_parent_fkey'
+      AND conrelid = 'public.match_parent_verification_history'::regclass
+  ) THEN
+    ALTER TABLE public.match_parent_verification_history
+      ADD CONSTRAINT match_parent_verification_history_parent_fkey
+      FOREIGN KEY (parent_access_id)
+      REFERENCES public.match_parent_access(id)
+      ON DELETE RESTRICT;
+  END IF;
+END $$;
+
+-- Central enforcement point used by every parent PIN-authenticated Edge Function.
+-- The PIN is checked first; governance status is disclosed only to the account holder.
+CREATE OR REPLACE FUNCTION public.verify_parent_pin_attempt(
+  p_parent_access_id bigint,
+  p_supplied_hash text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_account public.match_parent_access%rowtype;
+  v_attempts integer;
+  v_locked_until timestamptz;
+BEGIN
+  IF p_parent_access_id IS NULL
+     OR p_parent_access_id < 1
+     OR p_supplied_hash IS NULL
+     OR p_supplied_hash !~ '^[0-9a-f]{64}$' THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'invalid_request');
+  END IF;
+
+  SELECT *
+    INTO v_account
+    FROM public.match_parent_access
+   WHERE id = p_parent_access_id
+   FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'account_not_found');
+  END IF;
+
+  IF v_account.disabled_at IS NOT NULL THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'account_disabled');
+  END IF;
+
+  IF v_account.locked_until IS NOT NULL AND v_account.locked_until > now() THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'account_locked');
+  END IF;
+
+  IF v_account.pin_hash IS DISTINCT FROM p_supplied_hash THEN
+    v_attempts := coalesce(v_account.failed_attempts, 0) + 1;
+    IF v_attempts >= 5 THEN
+      v_locked_until := now() + interval '10 minutes';
+      UPDATE public.match_parent_access
+         SET failed_attempts = 0,
+             locked_until = v_locked_until,
+             updated_at = now()
+       WHERE id = v_account.id;
+      RETURN jsonb_build_object('ok', false, 'reason', 'five_failed_attempts');
+    END IF;
+
+    UPDATE public.match_parent_access
+       SET failed_attempts = v_attempts,
+           locked_until = NULL,
+           updated_at = now()
+     WHERE id = v_account.id;
+    RETURN jsonb_build_object('ok', false, 'reason', 'incorrect_pin');
+  END IF;
+
+  UPDATE public.match_parent_access
+     SET failed_attempts = 0,
+         locked_until = NULL,
+         updated_at = now()
+   WHERE id = v_account.id;
+
+  IF v_account.verification_status = 'rejected' THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'parent_rejected');
+  END IF;
+
+  IF v_account.review_blocked_at IS NOT NULL THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'parent_review_required');
+  END IF;
+
+  RETURN jsonb_build_object(
+    'ok', true,
+    'parent_access_id', v_account.id,
+    'parent_name', v_account.parent_name,
+    'verification_status', v_account.verification_status
+  );
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.verify_parent_pin_attempt(bigint, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.verify_parent_pin_attempt(bigint, text) TO service_role;

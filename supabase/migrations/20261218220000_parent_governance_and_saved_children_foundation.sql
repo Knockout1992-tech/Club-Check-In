@@ -420,9 +420,8 @@ CREATE TABLE IF NOT EXISTS public.match_parent_registration_name_clearances (
   CONSTRAINT match_parent_registration_name_clearances_expiry_check CHECK (expires_at > created_at)
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_match_parent_registration_name_clearances_active
-  ON public.match_parent_registration_name_clearances (normalised_name)
-  WHERE expires_at > now();
+CREATE UNIQUE INDEX IF NOT EXISTS uq_match_parent_registration_name_clearances_name
+  ON public.match_parent_registration_name_clearances (normalised_name);
 
 ALTER TABLE public.match_parent_registration_name_clearances ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.match_parent_registration_name_clearances FROM anon, authenticated;

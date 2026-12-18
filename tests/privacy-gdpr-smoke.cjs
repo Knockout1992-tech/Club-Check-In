@@ -43,8 +43,10 @@ const path = require("node:path");
   assert.equal(await page.getByRole("heading", { name: "Privacy & GDPR Centre" }).count(), 1);
   assert.equal(await page.getByRole("heading", { name: "GDPR Compliance Register" }).count(), 0,
     "Centre should link to the compliance register rather than duplicate its content");
-  assert.match(await page.locator(".pgc-workflow").innerText(), /Privacy Governance[\s\S]*Security & Privacy Monitoring[\s\S]*Incident & Breach Response[\s\S]*Compliance & Individual Rights/);
-  assert.equal(await page.locator(".pgc-workflow-card").count(), 4, "Centre should show the four connected workflow areas");
+  assert.match(await page.locator(".pgc-lifecycle").innerText(), /Governance[\s\S]*Monitoring[\s\S]*Incident response[\s\S]*Compliance/);
+  assert.equal(await page.locator(".pgc-stage").count(), 4, "Centre should show the four connected lifecycle stages");
+  assert.match(await page.locator(".pgc-attention").innerText(), /No high-priority actions identified/);
+  assert.equal(await page.locator(".pgc-kpi").count(), 6, "Centre should show six live privacy key indicators");
   assert.equal(await page.locator(".pgc-record-row").count(), 3, "Centre should provide direct access to the three operational privacy records");
 
   await page.evaluate(() => window.showPrivacySecurityMonitoring());

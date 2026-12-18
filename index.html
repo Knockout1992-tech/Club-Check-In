@@ -2034,43 +2034,7 @@ function showSeniorDashboard() {
 
     renderShell(`
         <div class="card admin-dashboard fa-admin">
-            <style>
-            .fa-admin{max-width:960px;margin:0 auto;padding:clamp(14px,3vw,26px)}
-            .fa-admin .system-admin-hero{position:relative;overflow:hidden;padding:22px;border-radius:17px;background:linear-gradient(135deg,#171717,#303030);color:#fff;margin:4px 0 18px}
-            .fa-admin .system-admin-hero:after{content:"";position:absolute;right:-45px;top:-85px;width:190px;height:190px;border:1px solid rgba(255,255,255,.1);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025);pointer-events:none}
-            .fa-admin .fa-hero-kicker{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#bdbdbd;text-transform:uppercase}
-            .fa-admin .system-admin-hero h2{position:relative;z-index:1;color:#fff;margin:7px 0 5px;font-size:25px}
-            .fa-admin .system-admin-hero p{position:relative;z-index:1;color:#d0d0d0;margin:0;font-size:13px;line-height:1.45}
-            .fa-admin .fa-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
-            .fa-admin .fa-summary-card{display:block;position:relative;overflow:hidden;box-sizing:border-box;padding:14px 12px;border:1px solid #303030;border-radius:13px;background:#222;color:#fff;min-width:0;min-height:88px;text-align:left}
-            .fa-admin .fa-summary-card:after{content:"";position:absolute;right:-38px;top:-72px;width:170px;height:170px;border:1.5px solid rgba(255,255,255,.28);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.10),0 0 0 38px rgba(255,255,255,.075);pointer-events:none}
-            .fa-admin .fa-summary-card strong,.fa-admin .fa-summary-card span{position:relative;z-index:1}
-            .fa-admin .fa-summary-card strong{display:block;font-size:27px;line-height:1.05;font-weight:850;font-variant-numeric:tabular-nums}
-            .fa-admin .fa-summary-card span{display:block;margin-top:6px;color:#c3c3c3;font-size:10px;font-weight:800;letter-spacing:.55px;text-transform:uppercase}
-            .fa-admin .fa-summary-card small{display:block;position:relative;z-index:1;margin-top:5px;color:#c3c3c3;font-size:9px;line-height:1.4}
-            .fa-admin .fa-summary-card.is-gap strong{color:#f1c66c}
-            .fa-admin .fa-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:0 0 18px}
-            .fa-admin .fa-overview-card{position:relative;overflow:hidden;min-width:0;padding:16px 15px 15px;border:1px solid #e0e3e8;border-radius:15px;background:#fff;box-shadow:0 4px 13px rgba(22,34,51,.055);display:block;width:100%;font:inherit;text-align:left;color:inherit}
-            .fa-admin .fa-overview-card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--fa-accent)}
-            .fa-admin .fa-overview-card.is-coverage{--fa-accent:#3984d6;--fa-tint:#eaf3ff;--fa-ink:#245f9e}
-            .fa-admin .fa-overview-card.is-people{--fa-accent:#8a69c7;--fa-tint:#f2edfb;--fa-ink:#6545a2}
-            .fa-admin .fa-overview-card.is-equipment{--fa-accent:#239b91;--fa-tint:#e8f7f5;--fa-ink:#16746d}
-            .fa-admin .fa-overview-card.is-reviews{--fa-accent:#d49a35;--fa-tint:#fff5e3;--fa-ink:#936318}
-            .fa-admin .fa-overview-card-top{display:flex;align-items:center;gap:9px;margin:2px 0 12px}
-            .fa-admin .fa-overview-icon{display:inline-flex;width:36px;height:36px;align-items:center;justify-content:center;border-radius:11px;background:var(--fa-tint);color:var(--fa-ink)}
-            .fa-admin .fa-overview-icon svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-            .fa-admin .fa-overview-label{font-size:9px;font-weight:850;letter-spacing:.8px;color:#777}
-            .fa-admin .fa-overview-card>strong{display:block;color:#171c25;font-size:27px;line-height:1.05;font-weight:850}
-            .fa-admin .fa-overview-card p{margin:5px 0 8px;color:#333b48;font-size:11px;font-weight:700;line-height:1.4}
-            .fa-admin .fa-overview-foot{font-size:10px;font-weight:800}
-            .fa-admin .fa-overview-foot.is-warning{color:#946200}.fa-admin .fa-overview-foot.is-good{color:#176b37}
-            .fa-admin .fa-admin-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:20px}
-            .fa-admin .fa-admin-nav button{display:flex;min-width:0;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 2px;border:1px solid transparent;border-radius:11px;background:transparent;color:#777;font-size:10px;font-weight:750}
-            .fa-admin .fa-admin-nav button.is-active{border-color:#ddd;background:#fff;color:#222;box-shadow:0 2px 6px rgba(0,0,0,.06)}
-            .fa-admin .fa-admin-nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-            .fa-admin .admin-dashboard-panel[hidden]{display:none!important}
-            @media(max-width:480px){.fa-admin .fa-summary{gap:8px}.fa-admin .fa-summary-card{padding:12px}.fa-admin .fa-overview-grid{gap:8px}.fa-admin .fa-overview-card{padding:12px}}
-            </style>
+
             <header class="system-admin-hero">
                 <div class="system-admin-hero-copy">
                     <span class="fa-hero-kicker">CLUB MANAGEMENT · SEASON ${currentSeason}</span>
@@ -2207,11 +2171,10 @@ function showSeniorDashboard() {
 
             <nav class="system-admin-nav fa-admin-nav" aria-label="Club management sections">
                 <button type="button" class="is-active" data-admin-tab="overview" aria-current="page" onclick="showAdminDashboardSection('overview')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="5" rx="1"></rect><rect x="13" y="10" width="8" height="11" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect></svg><span>Overview</span></button>
-                <button type="button" data-admin-tab="club" onclick="showAdminDashboardSection('club')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3z"></path><path d="M9 20v-6h6v6"></path></svg><span>Club</span></button>
+                <button type="button" data-admin-tab="club" onclick="showAdminDashboardSection('club')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"></rect><rect x="13" y="4" width="8" height="7" rx="1"></rect><rect x="3" y="13" width="8" height="7" rx="1"></rect><rect x="13" y="13" width="8" height="7" rx="1"></rect></svg><span>Club</span></button>
                 <button type="button" data-admin-tab="people" onclick="showAdminDashboardSection('people')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"></path></svg><span>People</span></button>
                 <button type="button" data-admin-tab="planning" onclick="showAdminDashboardSection('planning')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M8 14l2 2 5-5"></path></svg><span>Planning</span></button>
             </nav>
-
             <div class="admin-dashboard-footer">
                 <button class="system-admin-small-button" onclick="showSystemAdminLogin()">System administration</button>
             </div>

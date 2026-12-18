@@ -145,8 +145,36 @@ The Committee must review and approve the club's privacy notice, lawful purpose,
 - [Backup and restore using the CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
 - [Supabase backups](https://supabase.com/docs/guides/platform/backups)
 
+
+## Production release verification — 18 December 2026
+
+A read-only release check was completed after the latest canonical-to-production sync:
+
+- Canonical repository: `Knockout1992-tech/Club-Check-In`, branch `main`.
+- Canonical application version: **V6.0.7**; service-worker cache advanced to `club-check-in-v1474-no-local-player-cache`.
+- Canonical source head: `e847804d5a2a4c77110bce301a7a571c0f9cb782`.
+- Production mirror: `Knockout1992-tech/Club-Match-Availability`, branch `main`; mirror head `f6cc5923cafdd3d68127e34990d7e43aa0bd3382`.
+- The canonical sync workflow completed successfully.
+- The PWA Versioning and Syntax Check and PDM Browser Tests both completed successfully against the canonical source change `fa8002136bf5db0493b5c88c772cc8262b39390d`.
+- The canonical Pages build workflow completed successfully for `e847804d5a2a4c77110bce301a7a571c0f9cb782`.
+- Cloudflare Pages project `rhrufc-mini` reports its latest production deployment as successful. The deployment is built from mirror commit `f6cc5923cafdd3d68127e34990d7e43aa0bd3382`; queue, initialise, clone, build and deploy stages all completed successfully. Deployment ID: `93dc90be-e5ce-4956-957c-7d5dd0f50912`.
+
+This verifies source synchronisation and the hosting provider's production deployment pipeline. It is not a substitute for a live, authenticated end-to-end acceptance test on club devices.
+
+## Current handover position
+
+The following are explicitly deferred and are not release-code changes:
+
+- Database export, encrypted off-device copy and isolated restore proof. GitHub protects source code; it does not independently recover live Supabase records.
+- Committee approval of privacy notice, lawful purpose, data scope, access responsibilities, contact details and retention periods.
+- Three-or-more-parent family unlink semantics. Current two-parent arrangement is retained; do not alter existing family data or unlink logic without an agreed ownership rule.
+- Stronger parent identity verification / club-issued parent invitation flow remains parked.
+
+No production schema, data, access grants, RLS policies, Edge Functions or user-facing application functionality were changed during this release verification.
+
 ## Change log
 
+- 18 Dec 2026: recorded V6.0.7 canonical version, successful production mirror synchronisation and successful Cloudflare Pages production deployment.
 - 18 Dec 2026: refreshed live migration count (156), canonical SQL count (26), name matches (26), exact-version matches (14), and missing SQL count (130).
 - 18 Dec 2026: corrected the exposed SECURITY DEFINER inventory to 87 distinct functions (87 anon; 72 authenticated) and recorded the successful retention-job history separately from backup status.
 - 18 Dec 2026: added the controlled backup/restore acceptance criteria and endpoint-by-endpoint SECURITY DEFINER review requirements.

@@ -8,10 +8,16 @@ function privacySuiteStyles(){return '<style>'+
 '@media(max-width:700px){.privacy-suite .ps-process{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.privacy-suite .ps-hero{padding:18px}.privacy-suite .ps-hero h2{font-size:23px}.privacy-suite .ps-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.privacy-suite .ps-overview,.privacy-suite .pgc-grid{grid-template-columns:1fr}.privacy-suite .ps-process{grid-template-columns:1fr}.privacy-suite .ps-stats,.privacy-suite .pgc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.privacy-suite .ps-section,.privacy-suite .pgc-section-title{align-items:flex-start;flex-direction:column}}</style>'}
 function privacySuitePage(title,kicker,desc,active,body,backAction){
  const back=active?'<button class="back-button" onclick="'+(backAction||'showPrivacyGdprCentre()')+'">← '+(backAction?'Back to incident register':'Privacy &amp; GDPR Centre')+'</button>':'';
- const content='<div class="privacy-suite">'+privacySuiteStyles()+
+ return '<div class="privacy-suite">'+privacySuiteStyles()+
    '<div class="system-admin-section-heading"><span class="system-admin-section-kicker">'+kicker+'</span><h3>'+title+'</h3><p>'+desc+'</p></div>'+
    back+'<div class="pgc-wrap">'+body+'</div></div>';
- return renderSystemAdminWorkspace(content,'security');
+}
+function renderPrivacySuitePage(title,kicker,desc,active,body,backAction){
+ if(!requireSystemAdminSession())return;
+ const host=document.getElementById('system-admin-security-content');
+ if(!host){appAlert('The System Admin workspace is no longer available. Please reopen System Admin.','Session view unavailable','warning');return;}
+ host.innerHTML=privacySuitePage(title,kicker,desc,active,body,backAction);
+ setSystemAdminTab('security');
 }
 async function showPrivacyGdprCentre(){
  if(!requireSystemAdminSession())return;
@@ -28,7 +34,7 @@ async function showPrivacyGdprCentre(){
  '<article class="ps-module"><div class="ps-module-top"><span class="ps-icon">✓</span><h3>Compliance &amp; Individual Rights</h3></div><p>Review privacy controls and evidence, manage access or erasure requests, and apply retention holds when records must be protected.</p><button class="primary-button small-button" onclick="showPrivacyComplianceRegister()">Review compliance →</button></article></div>'+
  '<div class="pgc-note"><strong>Important distinction:</strong> a security alert means “check this”. A personal-data breach is only recorded after investigation. Not every security incident is a personal-data breach, and not every personal-data breach is reportable to the ICO.</div>'+
  '<div class="pgc-note"><strong>Club approval still required:</strong> the club must confirm its controller details, lawful bases, Article 9 conditions for any special-category data, retention periods, processor arrangements, DPIA outcomes, privacy notices and who makes escalation decisions.</div>';
- renderShell(privacySuitePage('Privacy &amp; GDPR Centre','SYSTEM ADMIN · PRIVACY WORKSPACE','One connected process for understanding, protecting and responsibly managing the club’s personal data.','',body));
+ renderPrivacySuitePage('Privacy &amp; GDPR Centre','SYSTEM ADMIN · PRIVACY WORKSPACE','One connected process for understanding, protecting and responsibly managing the club’s personal data.','',body);
  const summary=document.getElementById('pgc-live-summary');
  try{
   const r=await supabaseClient.rpc('get_privacy_gdpr_dashboard',{p_system_admin_pin:currentSystemAdminPIN});

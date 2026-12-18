@@ -2042,7 +2042,9 @@ function showSeniorDashboard() {
                     <h2>Club overview</h2>
                     <p>Your club at a glance. Review performance, activity and upcoming events.</p>
                 </div>
-                <div class="admin-dashboard-actions">
+            </header>
+
+            <div class="admin-dashboard-actions admin-overview-actions">
                     ${currentPersonID && currentUserRoles.includes("coach") ? `
                         <button class="admin-dashboard-coach" onclick="showCoachAreaFromAdmin()">
                             <span>Coach area</span><span aria-hidden="true">↗</span>
@@ -2053,8 +2055,7 @@ function showSeniorDashboard() {
                             <span>First aid</span><span aria-hidden="true">↗</span>
                         </button>
                     ` : ""}
-                </div>
-            </header>
+            </div>
 
             <div class="fa-summary" aria-label="Club statistics">
                 <button type="button" class="fa-summary-card" onclick="showSeniorAgeGroups()"><strong>${active.length}</strong><span>Active players</span><small>Registered club members</small></button>

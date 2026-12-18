@@ -10,7 +10,7 @@ function privacySuiteNav(active){return '<nav class="ps-nav" aria-label="Privacy
 function privacySuitePage(title,kicker,desc,active,body){return '<div class="card retention-admin privacy-suite">'+privacySuiteStyles()+(active?'<button class="back-button" onclick="showPrivacyGdprCentre()">← Privacy &amp; GDPR Centre</button>':'')+'<header class="ps-hero"><span class="ps-kicker">'+kicker+'</span><h2>'+title+'</h2><p>'+desc+'</p></header>'+(active?privacySuiteNav(active):'')+'<div class="pgc-wrap">'+body+'</div></div>'}
 async function showPrivacyGdprCentre(){
  if(!requireSystemAdminSession())return;
- const body='<div class="ps-section"><div><h3>Your privacy workflow</h3><p>Four connected steps. Start with what data the club holds, then monitor, respond and review.</p></div></div>'+
+ const body='<div id="pgc-live-summary" class="ps-stats"><div class="ps-stat"><strong>—</strong><span>Loading live position</span></div></div><div class="ps-section"><div><h3>Your privacy workflow</h3><p>Four connected steps. Start with what data the club holds, then monitor, respond and review.</p></div></div>'+
  '<div class="ps-process">'+
  '<div class="ps-process-step"><span>01</span><div><strong>Understand</strong><small>Know what personal data is held, why, where it goes and who supports it.</small></div></div>'+
  '<div class="ps-process-step"><span>02</span><div><strong>Monitor</strong><small>Review access signals and audit events; investigate anything unusual.</small></div></div>'+

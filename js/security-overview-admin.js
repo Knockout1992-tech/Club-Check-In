@@ -62,11 +62,10 @@ function generateSystemAdminIdeaBrief() {
   const chatWindow=window.open(chatUrl,"_blank");
   if(chatWindow)chatWindow.opener=null;
   else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(prompt).then(()=>appAlert("Pop-up blocked. The complete brief was copied; open ChatGPT and paste it.","Brief copied","success"));
- } else if(navigator.clipboard?.writeText){
-  navigator.clipboard.writeText(prompt).then(()=>{
-   const chatWindow=window.open("https://chatgpt.com/","_blank");
-   if(chatWindow)chatWindow.opener=null;
-   appAlert("The brief is too large for a launch link. It has been copied; paste it into the new ChatGPT conversation.","Brief copied","success");
-  });
- } else appAlert("The brief is too large for a launch link and clipboard access is unavailable. Select fewer ideas and try again.","Brief too large","warning");
+ } else {
+  const chatWindow=window.open("https://chatgpt.com/","_blank");
+  if(chatWindow)chatWindow.opener=null;
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(prompt).then(()=>appAlert("The brief is too large for a launch link. It has been copied; paste it into the new ChatGPT conversation.","Brief copied","success"));
+  else appAlert("The brief is too large for a launch link and clipboard access is unavailable. Select fewer ideas and try again.","Brief too large","warning");
+ }
 }

@@ -22,7 +22,7 @@ const path = require("node:path");
     if (name === "list_privacy_compliance_register") return { data: { controls: [
       { id: 1, area: "Accountability", title: "Privacy governance", description: "Test control", status: "needs_review", owner: "", due_at: null, evidence_notes: "", last_reviewed_at: null }
     ] }, error: null };
-    if (name === "list_privacy_governance_registers") return { data: { processing: [], processors: [], dpias: [] }, error: null };
+    if (name === "list_privacy_governance_registers") return { data: { processing: [{ id: 7, processing_key: "PLAYERS", purpose: "Player registration", data_subjects: "Players", data_categories: "Contact details", special_category_data: false, lawful_basis: "Legitimate interests", article9_condition: "", recipients: "Club officials", retention_rule: "Club policy", systems: "Club Check-In", owner: "Test owner", review_due_at: null, status: "needs_review", evidence_notes: "" }], processors: [{ id: 8, processor_name: "Hosting provider", contract_status: "needs_review", security_review_status: "needs_review", owner: "Test owner" }], dpias: [{ id: 9, assessment_ref: "DPIA-01", processing_activity: "Player registration", screening_outcome: "screening_required", owner: "Test owner" }] }, error: null };
     throw new Error("Unexpected privacy RPC: " + name);
   });
   await page.setContent('<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><main id="app"></main><script>window.currentSystemAdminPIN="TEST-PIN";window.requireSystemAdminSession=()=>true;window.renderShell=html=>{document.getElementById("app").innerHTML=html};window.showRetentionAdmin=()=>{};window.setSystemAdminTab=()=>{};window.showPersonalDataManagement=()=>{};window.showRetentionHolds=()=>{};window.loadSystemAdminAuditLog=()=>{};window.supabaseClient={rpc:(name,args)=>window.__rpc(name,args)};</script></body></html>');
@@ -62,7 +62,7 @@ const path = require("node:path");
   await page.evaluate(() => window.showPrivacyComplianceRegister());
   assert.match(await page.locator("#pcr-content").innerText(), /Privacy governance/);
   await page.evaluate(() => window.showPrivacyGovernanceRegisters());
-  assert.match(await page.locator("#pgv-content").innerText(), /Processing inventory/);
+  assert.match(await page.locator("#pgv-content").innerText(), /Player registration/);\n  await page.getByRole("button", { name: "Review / edit →" }).first().click();\n  assert.equal(await page.locator("#pgv-record-form").count(), 1, "Governance editor should open without a missing host reference");\n  assert.equal(await page.locator("#pgv-record-form input[name=purpose]").inputValue(), "Player registration");\n  assert.equal(await page.getByRole("button", { name: "← Privacy & GDPR Centre" }).count(), 1, "Governance page should return to the Centre");
   await page.screenshot({ path: "test-results/privacy-gdpr-centre-mobile.png", fullPage: true });
   await browser.close();
   console.log("Privacy & GDPR browser smoke tests passed.");

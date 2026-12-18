@@ -25,7 +25,7 @@ async function showPrivacyGdprCentre() {
       '<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">▣</span><h4>Retention Holds</h4></div><p>Protect records required for safeguarding, legal, insurance or incident reasons, with review and release controls.</p><button class="secondary-button small-button" onclick="showRetentionHolds()">Manage holds →</button></article>' +
       '<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">◈</span><h4>Privacy &amp; Security Monitoring</h4></div><p>Run the current database posture checks and review flagged configuration issues. These checks are signals, not proof of a breach.</p><button class="secondary-button small-button" onclick="showRetentionAdmin();setSystemAdminTab(\'assurance\')">Open monitoring →</button></article>' +
       '<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">≡</span><h4>Privacy &amp; Retention Controls</h4></div><p>Review the club privacy wording, retention rules, scheduled runs and policy change history.</p><button class="secondary-button small-button" onclick="showRetentionAdmin();setSystemAdminTab(\'data\')">Open governance controls →</button></article>' +
-      '<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">⚑</span><h4>Incident &amp; Breach Response</h4></div><p>Use the security audit history to identify and preserve relevant events. A dedicated breach case workflow is the next build stage.</p><button class="secondary-button small-button" onclick="loadSystemAdminAuditLog()">Review security events →</button></article>' +
+      '<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">⚑</span><h4>Incident &amp; Breach Response</h4></div><p>Use the security audit history to identify and preserve relevant events. A dedicated breach case workflow is the next build stage.</p><button class="secondary-button small-button" onclick="showPrivacyIncidentManagement()">Manage incidents →</button></article>' +
       '</div>' +
       '<div class="pgc-note"><strong>Important:</strong> this centre brings together existing controls; it does not certify GDPR compliance or automatically determine whether a personal data breach has occurred. Suspected incidents still require human assessment, a documented decision and escalation where appropriate.</div>' +
       '<p class="pgc-muted">Live counts are retrieved from the current System Admin services. No personal data is displayed on this overview.</p>' +
@@ -33,29 +33,24 @@ async function showPrivacyGdprCentre() {
     );
     const summary = document.getElementById("pgc-live-summary");
     try {
-        const [requests, audit] = await Promise.all([
+        const [requests, dashboard] = await Promise.all([
             supabaseClient.rpc("list_personal_data_requests", { p_system_admin_pin: currentSystemAdminPIN }),
-            supabaseClient.rpc("get_system_admin_audit_log_page", {
-                supplied_pin: currentSystemAdminPIN,
-                requested_limit: 50,
-                before_occurred_at: null,
-                before_id: null
-            })
+            supabaseClient.rpc("get_privacy_gdpr_dashboard", { p_system_admin_pin: currentSystemAdminPIN })
         ]);
         if (!requireSystemAdminSession()) return;
-        if (requests.error || requests.data === null || audit.error || !Array.isArray(audit.data)) {
+        if (requests.error || requests.data === null || dashboard.error || !dashboard.data) {
             if (summary) summary.innerHTML = '<div class="pgc-stat"><strong>!</strong><span>Live summary unavailable — refresh or reopen the centre.</span></div>';
             return;
         }
-        const openRequests = (requests.data.requests || []).filter(r =>
-            !["completed","partially_completed","refused","withdrawn"].includes(String(r.status || "").toLowerCase())
-        ).length;
-        const activeHolds = (retentionAdminData?.holds || []).filter(h => h.status === "active").length;
-        const recentEvents = audit.data.length;
+        const openRequests = Number(dashboard.data.open_requests || 0);
+        const openIncidents = Number(dashboard.data.open_incidents || 0);
+        const activeHolds = Number(dashboard.data.active_holds || 0);
+        const criticalIncidents = Number(dashboard.data.critical_incidents || 0);
         if (summary) summary.innerHTML =
+            '<div class="pgc-stat"><strong>' + openIncidents + '</strong><span>Open incidents</span></div>' +
+            '<div class="pgc-stat"><strong>' + criticalIncidents + '</strong><span>Critical incidents</span></div>' +
             '<div class="pgc-stat"><strong>' + openRequests + '</strong><span>Open data requests</span></div>' +
-            '<div class="pgc-stat"><strong>' + activeHolds + '</strong><span>Active retention holds</span></div>' +
-            '<div class="pgc-stat"><strong>' + recentEvents + '</strong><span>Recent security events · latest 50 max</span></div>';
+            '<div class="pgc-stat"><strong>' + activeHolds + '</strong><span>Active retention holds</span></div>';
     } catch (error) {
         console.error("Privacy & GDPR Centre summary failed:", error);
         if (summary) summary.innerHTML = '<div class="pgc-stat"><strong>!</strong><span>Live summary unavailable.</span></div>';

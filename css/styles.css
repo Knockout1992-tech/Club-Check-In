@@ -3224,3 +3224,31 @@ select {
     .admin-dashboard .fa-summary-card strong { font-size: 23px; }
     .admin-dashboard .fa-summary-card span { font-size: 8px; }
 }
+
+
+/* Club Management section pages: consistent First Aid-style page hierarchy */
+.admin-dashboard .admin-panel-hero { margin-bottom: 16px; }
+.admin-dashboard .admin-panel-hero h2 { font-size: 24px; }
+.admin-dashboard .admin-panel-section {
+    margin: 0 0 18px; padding: 16px; border: 1px solid #e1e3e6;
+    border-radius: 15px; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.035);
+}
+.admin-dashboard .admin-panel-section .admin-dashboard-section-topline {
+    align-items: flex-start; margin: 0 0 13px;
+}
+.admin-dashboard .admin-panel-section .admin-dashboard-section-topline h3 { font-size: 16px; }
+.admin-dashboard .admin-panel-section .admin-dashboard-section-topline p {
+    margin: 4px 0 0; color: #858585; font-size: 10px; line-height: 1.45;
+}
+.admin-dashboard .admin-panel-player-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 16px;
+}
+.admin-dashboard .admin-panel-player-summary .fa-summary-card { min-height: 86px; }
+.admin-dashboard .admin-panel-player-summary button { cursor: pointer; }
+.admin-dashboard .admin-planning-grid .admin-dashboard-feature { min-height: 118px; }
+.admin-dashboard .admin-planning-insight { margin-top: 12px; }
+@media (max-width: 560px) {
+    .admin-dashboard .admin-panel-section { padding: 13px; }
+    .admin-dashboard .admin-panel-player-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-dashboard .admin-panel-player-summary .fa-summary-card:last-child { grid-column: 1 / -1; }
+}

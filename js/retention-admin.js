@@ -274,6 +274,22 @@ const systemAdminDashboardStyles = `<style>
 @media(max-width:560px){.system-admin-nav{margin:16px -1px -1px;gap:4px}.system-admin-nav button{min-height:51px;font-size:9px}}
 </style>`;
 
+
+/* Shared System Admin frame used by every System Admin workspace page. */
+function renderSystemAdminWorkspace(content, activeTab = "security") {
+    const tabs = [
+      ["security","Security",'<path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/>'],
+      ["assurance","Assurance",'<path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="M8 12h8M12 8v8"/>'],
+      ["data","Privacy settings",'<path d="M4 7h16M7 12h10M9 17h6"/><circle cx="8" cy="7" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="11" cy="17" r="1.5"/>'],
+      ["operations","Operations",'<path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z"/>']
+    ];
+    return '<div class="card retention-admin system-admin-home">'+systemAdminDashboardStyles+
+      '<button class="back-button" onclick="closeSystemAdmin()">← Admin Dashboard</button>'+
+      '<header class="system-admin-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB CHECK-IN · SYSTEM CONTROL</span><h2>System Admin</h2><p>Platform security, privacy and maintenance</p></div><button class="system-admin-pin-button" onclick="showSystemAdminChangePin(false)">Change PIN <span aria-hidden="true">↗</span></button></header>'+
+      '<section data-system-admin-panel="'+activeTab+'" class="system-admin-section">'+content+'</section>'+
+      '<nav class="system-admin-nav" aria-label="System Admin sections">'+tabs.map(([key,label,path])=>'<button type="button" '+(key===activeTab?'class="is-active" aria-current="page" ':'')+'data-system-admin-nav="'+key+'" onclick="showRetentionAdmin();setSystemAdminTab(\''+key+'\')"><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg><span>'+label+'</span></button>').join("")+'</nav></div>';
+}
+
 function showRetentionAdmin() {
     if (!requireSystemAdminSession() || !retentionAdminData) return;
     const policies=retentionAdminData.policies||[], runs=retentionAdminData.runs||[], changes=retentionAdminData.changes||[];

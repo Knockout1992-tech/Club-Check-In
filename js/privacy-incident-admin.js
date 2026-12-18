@@ -1,3 +1,13 @@
+/* Shared visual system for the Privacy & GDPR workspace. */
+function privacySuiteStyles(){return '<style>'+
+'.privacy-suite{--ps-line:#e2e8ef;--ps-muted:#687687;color:#172333}.privacy-suite .ps-hero{padding:23px;border-radius:19px;background:radial-gradient(circle at 90% 0,rgba(73,210,220,.2),transparent 36%),linear-gradient(125deg,#101d31,#1b4357);color:#fff;margin:9px 0 15px;border:1px solid #3b7886}.privacy-suite .ps-kicker{font-size:10px;font-weight:850;letter-spacing:1.6px;color:#80e5eb}.privacy-suite .ps-hero h2{font-size:26px;line-height:1.12;margin:8px 0;color:#fff}.privacy-suite .ps-hero p{font-size:12px;color:#c9dce5;line-height:1.55;margin:0;max-width:650px}'+
+'.privacy-suite .ps-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:6px;background:#edf1f5;border:1px solid #e1e6ec;border-radius:14px;margin:0 0 18px}.privacy-suite .ps-nav button{border:1px solid transparent;border-radius:10px;background:transparent;color:#526174;padding:11px 6px;font-size:11px;font-weight:800;min-height:42px}.privacy-suite .ps-nav button.active{background:#172333;color:#fff;box-shadow:0 3px 10px #17233322}'+
+'.privacy-suite .ps-stats,.privacy-suite .pgc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:13px 0 18px}.privacy-suite .ps-stat,.privacy-suite .pgc-stat{padding:12px;border:1px solid var(--ps-line);border-radius:12px;background:#fff}.privacy-suite .ps-stat strong,.privacy-suite .pgc-stat strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}.privacy-suite .ps-stat span,.privacy-suite .pgc-stat span{font-size:10px;color:var(--ps-muted)}'+
+'.privacy-suite .ps-section,.privacy-suite .pgc-section-title{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:20px 0 10px}.privacy-suite .ps-section h3,.privacy-suite .pgc-section-title h3{font-size:16px;margin:0}.privacy-suite .ps-section p,.privacy-suite .pgc-section-title p{font-size:11px;color:var(--ps-muted);margin:4px 0 0}'+
+'.privacy-suite .pgc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.privacy-suite .pgc-card{display:flex;flex-direction:column;gap:9px;padding:16px;border:1px solid var(--ps-line);border-radius:15px;background:linear-gradient(145deg,#fff,#f9fbfd);min-width:0;box-shadow:0 4px 14px #18263808}.privacy-suite .pgc-card-top{display:flex;align-items:center;gap:10px}.privacy-suite .pgc-icon{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;border-radius:12px;background:#e8f3f5;color:#176878;font-size:18px}.privacy-suite .pgc-card h4{font-size:13px;margin:0}.privacy-suite .pgc-card p{font-size:11px;line-height:1.55;color:var(--ps-muted);margin:0;flex:1}.privacy-suite .pgc-card button{min-height:38px;align-self:flex-start}.privacy-suite .pgc-note{padding:13px 15px;border:1px solid #e8d9b1;background:#fff9e9;color:#6d531b;border-radius:12px;font-size:11px;line-height:1.55;margin:16px 0}.privacy-suite .pgc-wrap{max-width:100%;margin:0 auto}.privacy-suite .form-group{margin:10px 0}.privacy-suite .form-group label{display:block;font-size:11px;font-weight:750;margin-bottom:5px}.privacy-suite input:not([type=checkbox]),.privacy-suite select,.privacy-suite textarea{width:100%;box-sizing:border-box;border:1px solid #d9e0e8;border-radius:9px;padding:10px;font:inherit;font-size:12px;background:#fff;color:#172333}.privacy-suite .back-button{margin-bottom:8px}'+
+'@media(max-width:600px){.privacy-suite .ps-hero{padding:18px}.privacy-suite .ps-hero h2{font-size:23px}.privacy-suite .ps-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.privacy-suite .pgc-grid{grid-template-columns:1fr}.privacy-suite .ps-stats,.privacy-suite .pgc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.privacy-suite .ps-section,.privacy-suite .pgc-section-title{align-items:flex-start;flex-direction:column}}</style>'}
+function privacySuiteNav(active){return '<nav class="ps-nav" aria-label="Privacy and GDPR sections">'+[['monitoring','Monitoring','showPrivacySecurityMonitoring()'],['incidents','Incidents','showPrivacyIncidentManagement()'],['compliance','Compliance','showPrivacyComplianceRegister()'],['governance','Governance','showPrivacyGovernanceRegisters()']].map(([k,l,f])=>'<button type="button" class="'+(active===k?'active':'')+'" '+(active===k?'aria-current="page"':'')+' onclick="'+f+'">'+l+'</button>').join('')+'</nav>'}
+function privacySuitePage(title,kicker,desc,active,body){return '<div class="card retention-admin privacy-suite">'+privacySuiteStyles()+'<button class="back-button" onclick="showRetentionAdmin();setSystemAdminTab(\'security\')">← System Admin</button><header class="ps-hero"><span class="ps-kicker">'+kicker+'</span><h2>'+title+'</h2><p>'+desc+'</p></header>'+privacySuiteNav(active)+'<div class="pgc-wrap">'+body+'</div></div>'}
 /* Privacy & GDPR operations: incident casework and compliance register.
    All reads/writes use System Admin PIN-verified RPCs. Monitoring signals are not breach findings. */
 let privacyIncidentRows = [];
@@ -8,13 +18,11 @@ function pgEscape(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c =
 function pgDate(v) { return v ? new Date(v).toLocaleString("en-GB") : "—"; }
 function pgRpc(name,args) { return supabaseClient.rpc(name,args); }
 
-async function showPrivacyIncidentManagement() {
-  if (!requireSystemAdminSession()) return;
-  renderShell('<div class="card retention-admin"><button class="back-button" onclick="showPrivacyGdprCentre()">← Privacy &amp; GDPR Centre</button><div class="pgc-hero"><span class="pgc-kicker">RESPONSE · INVESTIGATION · EVIDENCE</span><h2>Incident &amp; Breach Management</h2><p>Record suspected incidents, assess potential personal-data impact, track containment and document notification decisions.</p></div><div id="pim-content" class="pgc-wrap">Loading incident register…</div></div>');
-  await loadPrivacyIncidents();
-}
-
-async function createIncidentFromPrivacyAlert(id){
+async async function showPrivacyIncidentManagement(){
+ if(!requireSystemAdminSession())return;
+ renderShell(privacySuitePage('Incident &amp; Breach Response','RECORD · ASSESS · CONTAIN · DECIDE','Manage suspected incidents as cases. Record the facts, assess personal-data impact, document decisions and maintain a chronological evidence trail.','incidents','<div id="pim-content">Loading incident register…</div>'));
+ await loadPrivacyIncidents();
+}async function createIncidentFromPrivacyAlert(id){
  if(!requireSystemAdminSession())return;
  const a=(window.privacyCurrentAlertRows||[]).find(x=>Number(x.id)===Number(id));
  if(!a){alert("Alert details are no longer available. Refresh the incident view.");return;}
@@ -33,34 +41,16 @@ async function reviewPrivacyAlert(id,status){
  if(r.error||!r.data){alert(r.error?.message||"Alert could not be updated.");return;}
  await loadPrivacyIncidents();
 }
-async function loadPrivacyIncidents() {
-  const host=document.getElementById("pim-content"); if(!host) return;
-  const [list,dash,alerts]=await Promise.all([
-    pgRpc("list_privacy_incidents",{p_system_admin_pin:currentSystemAdminPIN}),
-    pgRpc("get_privacy_gdpr_dashboard",{p_system_admin_pin:currentSystemAdminPIN}),
-    pgRpc("list_privacy_security_alerts",{p_system_admin_pin:currentSystemAdminPIN})
-  ]);
-  if(!requireSystemAdminSession()) return;
-  if(list.error||!list.data||dash.error||!dash.data||alerts.error||!alerts.data){host.innerHTML='<p>Could not load incident register. Reopen the centre and try again.</p>';return;}
-  privacyIncidentRows=list.data.incidents||[];
-  const d=dash.data;
-  const alertRows=alerts.data.alerts||[];
-  window.privacyCurrentAlertRows=alertRows;
-  const alertHtml='<div class="pgc-section-title"><div><h3>Automated security alerts</h3><p>Rule-based signals from the audit trail. Alerts are not confirmed breaches.</p></div><span class="pgc-muted">'+alertRows.length+' open</span></div>'+
-    (alertRows.length?'<div class="pgc-grid">'+alertRows.map(a=>'<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">'+(a.severity==='critical'?'⚠':'⌁')+'</span><h4>'+pgEscape(a.title)+'</h4></div><p><b>'+pgEscape(a.severity.toUpperCase())+'</b> · '+pgEscape(a.status)+'<br>'+pgEscape(a.summary)+'<br>Events: '+Number(a.event_count||1)+' · Last seen: '+pgDate(a.last_seen_at)+'</p><div class="pgc-grid"><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'acknowledged\')">Acknowledge</button><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'resolved\')">Resolve</button><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'false_positive\')">False positive</button><button class="primary-button small-button" onclick="createIncidentFromPrivacyAlert('+Number(a.id)+')">Create incident →</button></div></article>').join('')+'</div>':'<p class="pgc-note">No open rule-based alerts. Monitoring only covers the events and thresholds currently configured.</p>');
-  host.innerHTML=alertHtml+'<div class="pgc-stats">'+
-    '<div class="pgc-stat"><strong>'+Number(d.open_incidents||0)+'</strong><span>Open incidents</span></div>'+
-    '<div class="pgc-stat"><strong>'+Number(d.critical_incidents||0)+'</strong><span>Critical incidents</span></div>'+
-    '<div class="pgc-stat"><strong>'+Number(d.ico_decisions_overdue||0)+'</strong><span>ICO assessment overdue</span></div>'+
-    '<div class="pgc-stat"><strong>'+Number(d.ico_decisions_due_24h||0)+'</strong><span>ICO decision due within 24h</span></div>'+
-    '<div class="pgc-stat"><strong>'+Number(d.overdue_data_requests||0)+'</strong><span>Overdue data requests</span></div></div>'+
-    '<div class="pgc-section-title"><div><h3>Incident register</h3><p>Cases and their current assessment status.</p></div><button class="primary-button small-button" onclick="newPrivacyIncident()">＋ Record incident</button></div>'+
-    '<div class="pgc-grid">'+(privacyIncidentRows.length?privacyIncidentRows.map(x=>'<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">⚑</span><h4>'+pgEscape(x.incident_ref)+' · '+pgEscape(x.title)+'</h4></div><p><b>'+pgEscape(x.severity.toUpperCase())+'</b> · '+pgEscape(x.status.replaceAll("_"," "))+'<br>Discovered: '+pgDate(x.discovered_at)+'<br>Assessment: '+pgEscape(x.breach_assessment.replaceAll("_"," "))+'</p><button class="secondary-button small-button" onclick="openPrivacyIncident('+Number(x.id)+')">Open case →</button></article>').join(""):'<p>No incidents recorded. Record suspected incidents here; recording does not mean a breach has been confirmed.</p>')+'</div>'+
-    '<div class="pgc-note"><strong>72-hour clock:</strong> record when the club became aware of a suspected personal data breach. The deadline indicator is a management prompt, not a legal determination. Notification decisions must be assessed and documented by the club.</div>'+
-    '<div class="pgc-section-title"><div><h3>Recent security signals</h3><p>High/critical or failed/denied/blocked audit events. Signals require human review.</p></div><button class="secondary-button small-button" onclick="loadSystemAdminAuditLog()">Full security audit log →</button></div>'+
-    '<div class="pgc-grid">'+((d.recent_security_signals||[]).slice(0,8).map(s=>'<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">⌁</span><h4>'+pgEscape(s.event_type)+'</h4></div><p>'+pgEscape(s.source_system)+' · '+pgEscape(s.severity)+' · '+pgEscape(s.outcome)+'<br>'+pgDate(s.occurred_at)+'</p></article>').join("")||'<p>No matching high-priority audit signals returned.</p>')+'</div>';
-}
-function newPrivacyIncident(){ privacyCurrentIncident=null; renderPrivacyIncidentForm({}); }
+async async function loadPrivacyIncidents(){
+ const host=document.getElementById("pim-content");if(!host)return;
+ const [list,dash]=await Promise.all([pgRpc("list_privacy_incidents",{p_system_admin_pin:currentSystemAdminPIN}),pgRpc("get_privacy_gdpr_dashboard",{p_system_admin_pin:currentSystemAdminPIN})]);
+ if(!requireSystemAdminSession())return;if(list.error||!list.data||dash.error||!dash.data){host.innerHTML='<p class="pgc-note">Incident records could not be loaded. Reopen this section and try again.</p>';return;}
+ privacyIncidentRows=list.data.incidents||[];const d=dash.data;
+ host.innerHTML='<div class="ps-stats">'+[[Number(d.open_incidents||0),'Open cases'],[Number(d.critical_incidents||0),'Critical cases'],[Number(d.ico_decisions_overdue||0),'Overdue ICO decisions'],[Number(d.ico_decisions_due_24h||0),'ICO decisions due in 24h']].map(([n,l])=>'<div class="ps-stat"><strong>'+n+'</strong><span>'+l+'</span></div>').join('')+'</div>'+
+ '<div class="ps-section"><div><h3>Incident register</h3><p>Record suspected incidents, including those later assessed as not involving a personal-data breach.</p></div><button class="primary-button small-button" onclick="newPrivacyIncident()">＋ Record incident</button></div>'+
+ (privacyIncidentRows.length?'<div class="pgc-grid">'+privacyIncidentRows.map(x=>'<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">⚑</span><h4>'+pgEscape(x.incident_ref)+' · '+pgEscape(x.title)+'</h4></div><p><b>'+pgEscape(String(x.severity||'').toUpperCase())+'</b> · '+pgEscape(String(x.status||'').replaceAll("_"," "))+'<br>Discovered: '+pgDate(x.discovered_at)+'<br>Assessment: '+pgEscape(String(x.breach_assessment||'').replaceAll("_"," "))+'</p><button class="secondary-button small-button" onclick="openPrivacyIncident('+Number(x.id)+')">Open case →</button></article>').join('')+'</div>':'<p class="pgc-note">No incidents are currently recorded. Recording a suspected incident does not mean a personal-data breach has been confirmed.</p>')+
+ '<div class="pgc-note"><strong>Decision discipline:</strong> record awareness time, facts considered, containment, risk assessment and rationale for notification decisions. The system supports record-keeping; it does not make the legal decision.</div>';
+}function newPrivacyIncident(){ privacyCurrentIncident=null; renderPrivacyIncidentForm({}); }
 async function openPrivacyIncident(id){
   if(!requireSystemAdminSession()) return;
   const x=privacyIncidentRows.find(r=>Number(r.id)===Number(id)); if(!x)return;
@@ -115,18 +105,15 @@ async function addPrivacyIncidentEvent(event,id){
  if(r.error||!r.data){alert(r.error?.message||"Timeline entry could not be saved.");return;}
  await openPrivacyIncident(id);
 }
-async function showPrivacyComplianceRegister(){
+async async function showPrivacyComplianceRegister(){
  if(!requireSystemAdminSession())return;
- renderShell('<div class="card retention-admin"><button class="back-button" onclick="showPrivacyGdprCentre()">← Privacy &amp; GDPR Centre</button><div class="pgc-hero"><span class="pgc-kicker">ACCOUNTABILITY · EVIDENCE · REVIEW</span><h2>GDPR Compliance Register</h2><p>Track the club’s privacy obligations, ownership, review dates and evidence. Statuses are self-assessments, not a compliance certification.</p></div><div id="pcr-content" class="pgc-wrap">Loading controls…</div></div>');
+ renderShell(privacySuitePage('GDPR Compliance Register','ACCOUNTABILITY · OWNERSHIP · EVIDENCE','Track the club’s privacy controls, accountable owners, review dates, actions and evidence. Statuses are internal self-assessments, not a compliance certification.','compliance','<div id="pcr-content">Loading controls…</div>'));
  const r=await pgRpc("list_privacy_compliance_register",{p_system_admin_pin:currentSystemAdminPIN});
- if(!requireSystemAdminSession())return;
- const host=document.getElementById("pcr-content");if(!host)return;
- if(r.error||!r.data){host.textContent="Could not load the compliance register.";return;}
- privacyComplianceRows=r.data.controls||[];
+ if(!requireSystemAdminSession())return;const host=document.getElementById("pcr-content");if(!host)return;
+ if(r.error||!r.data){host.textContent="Could not load the compliance register.";return;}privacyComplianceRows=r.data.controls||[];
  host.innerHTML='<div class="pgc-stats"><div class="pgc-stat"><strong>'+privacyComplianceRows.length+'</strong><span>Tracked controls</span></div><div class="pgc-stat"><strong>'+privacyComplianceRows.filter(x=>x.status==="evidence_recorded").length+'</strong><span>Evidence recorded</span></div><div class="pgc-stat"><strong>'+privacyComplianceRows.filter(x=>x.status==="action_required"||x.status==="needs_review").length+'</strong><span>Need attention</span></div></div>'+
  privacyComplianceRows.map(x=>'<form class="pgc-card" style="margin-bottom:10px" onsubmit="savePrivacyComplianceControl(event,'+Number(x.id)+')"><div class="pgc-card-top"><span class="pgc-icon">✓</span><h4>'+pgEscape(x.area)+' · '+pgEscape(x.title)+'</h4></div><p>'+pgEscape(x.description)+'</p><div class="pgc-grid"><div class="form-group"><label>Status</label><select name="status">'+[['needs_review','Needs review'],['in_progress','In progress'],['evidence_recorded','Evidence recorded'],['not_applicable','Not applicable'],['action_required','Action required']].map(([v,l])=>'<option value="'+v+'" '+(x.status===v?'selected':'')+'>'+l+'</option>').join("")+'</select></div><div class="form-group"><label>Owner</label><input name="owner" maxlength="160" value="'+pgEscape(x.owner)+'" placeholder="Assign an owner"></div><div class="form-group"><label>Review / action due</label><input name="due" type="date" value="'+(x.due_at?new Date(x.due_at).toISOString().slice(0,10):'')+'"></div></div><div class="form-group"><label>Evidence and review notes</label><textarea name="evidence" rows="2" maxlength="8000">'+pgEscape(x.evidence_notes)+'</textarea></div><small>Last reviewed: '+pgDate(x.last_reviewed_at)+'</small><button class="secondary-button small-button" type="submit">Save control</button></form>').join("");
-}
-async function savePrivacyComplianceControl(event,id){
+}async function savePrivacyComplianceControl(event,id){
  event.preventDefault();if(!requireSystemAdminSession())return;
  const f=event.currentTarget,fd=new FormData(f),due=fd.get("due");
  const r=await pgRpc("update_privacy_compliance_control",{p_system_admin_pin:currentSystemAdminPIN,p_control_id:id,p_status:fd.get("status"),p_owner:fd.get("owner"),p_due_at:due?new Date(due+"T23:59:59").toISOString():null,p_evidence_notes:fd.get("evidence")});
@@ -135,16 +122,12 @@ async function savePrivacyComplianceControl(event,id){
 }
 
 let privacyGovernanceData={processing:[],processors:[],dpias:[]};
-async function showPrivacyGovernanceRegisters(){
+async async function showPrivacyGovernanceRegisters(){
  if(!requireSystemAdminSession())return;
- renderShell('<div class="card retention-admin"><button class="back-button" onclick="showPrivacyGdprCentre()">← Privacy &amp; GDPR Centre</button><div class="pgc-hero"><span class="pgc-kicker">DATA ACCOUNTABILITY · SUPPLIERS · HIGH RISK</span><h2>Privacy Governance</h2><p>Maintain the processing inventory, processor and supplier reviews, international transfer checks and DPIA screening evidence.</p></div><div class="pgc-wrap"><div class="pgc-grid"><button class="secondary-button" onclick="showPrivacyGovernanceTab(\'processing\')">Processing inventory</button><button class="secondary-button" onclick="showPrivacyGovernanceTab(\'processors\')">Processors</button><button class="secondary-button" onclick="showPrivacyGovernanceTab(\'dpias\')">DPIA register</button></div><div id="pgv-content" style="margin-top:14px">Loading governance registers…</div></div></div>');
+ renderShell(privacySuitePage('Privacy Governance','PROCESSING · SUPPLIERS · DPIA','Maintain the record of processing activities, processor assurance, international transfer safeguards and DPIA screening in one governed workspace.','governance','<div class="pgc-grid"><button class="secondary-button" onclick="showPrivacyGovernanceTab(\\'processing\\')">Processing inventory</button><button class="secondary-button" onclick="showPrivacyGovernanceTab(\\'processors\\')">Processor register</button><button class="secondary-button" onclick="showPrivacyGovernanceTab(\\'dpias\\')">DPIA register</button></div><div id="pgv-content" style="margin-top:14px">Loading governance registers…</div>'));
  const r=await pgRpc("list_privacy_governance_registers",{p_system_admin_pin:currentSystemAdminPIN});
- if(!requireSystemAdminSession())return;
- if(r.error||!r.data){document.getElementById("pgv-content").textContent="Could not load governance registers.";return;}
- privacyGovernanceData=r.data;
- showPrivacyGovernanceTab("processing");
-}
-function showPrivacyGovernanceTab(tab){
+ if(!requireSystemAdminSession())return;if(r.error||!r.data){document.getElementById("pgv-content").textContent="Could not load governance registers.";return;}privacyGovernanceData=r.data;showPrivacyGovernanceTab("processing");
+}function showPrivacyGovernanceTab(tab){
  const host=document.getElementById("pgv-content");if(!host)return;
  const rows=privacyGovernanceData[tab]||[];
  const title={processing:"Processing inventory",processors:"Processor register",dpias:"DPIA screening and assessments"}[tab];

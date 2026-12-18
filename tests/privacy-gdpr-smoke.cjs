@@ -26,6 +26,7 @@ const path = require("node:path");
     throw new Error("Unexpected privacy RPC: " + name);
   });
   await page.setContent('<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><main id="app"></main><script>window.currentSystemAdminPIN="TEST-PIN";window.requireSystemAdminSession=()=>true;window.renderShell=html=>{document.getElementById("app").innerHTML=html};window.showRetentionAdmin=()=>{};window.setSystemAdminTab=()=>{};window.showPersonalDataManagement=()=>{};window.showRetentionHolds=()=>{};window.loadSystemAdminAuditLog=()=>{};window.appAlert=async()=>{};window.supabaseClient={rpc:(name,args)=>window.__rpc(name,args)};</script></body></html>');
+  await page.evaluate(() => { const host = document.createElement("div"); host.id = "system-admin-security-content"; document.getElementById("app").appendChild(host); });
   const systemAdmin = fs.readFileSync(path.resolve(__dirname, "../js/retention-admin.js"), "utf8");
   const securityPanel = systemAdmin.slice(systemAdmin.indexOf('data-system-admin-panel="security"'), systemAdmin.indexOf('renderSystemAdminAssurancePanel()'));
   assert.match(securityPanel, /Loading privacy workspace/, "Security landing should mount the Privacy Centre directly");

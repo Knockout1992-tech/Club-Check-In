@@ -18,9 +18,9 @@
 - Supabase project state: `ACTIVE_HEALTHY`; PostgreSQL 17.11.
 - The project is on the Free plan. Do not assume managed daily downloadable database backups are available.
 - Earlier read-only inventory recorded 53 public tables, all with RLS enabled, 129 public functions, 29 non-internal triggers, 120 indexes and 203 constraints. Re-run the inventory before any future schema changes.
-- Current live migration history: **155 entries**.
-- Canonical `main`: **25 executable SQL files** in `supabase/migrations`.
-- All 25 local files match a live migration by migration name; only 13 match the exact live version/timestamp.
+- Current live migration history: **156 entries** (including the 18 Dec 2026 trigger-dispatcher EXECUTE revocation).
+- Canonical `main`: **26 executable SQL files** in `supabase/migrations` (after recording the trigger-dispatcher revocation).
+- All 26 local files match a live migration by migration name; 14 match the exact live version/timestamp.
 - **130 live migration entries have no corresponding SQL file in canonical `main`.**
 - One unapplied/superseded PDM response-clock file is preserved as a non-executable `.sql.txt` file under `supabase/migration-archive/`.
 
@@ -147,6 +147,6 @@ The Committee must review and approve the club's privacy notice, lawful purpose,
 
 ## Change log
 
-- 18 Dec 2026: refreshed live migration count (155), canonical SQL count (25), name matches (25), exact-version matches (13), and missing SQL count (130).
+- 18 Dec 2026: refreshed live migration count (156), canonical SQL count (26), name matches (26), exact-version matches (14), and missing SQL count (130).
 - 18 Dec 2026: added the controlled backup/restore acceptance criteria and endpoint-by-endpoint SECURITY DEFINER review requirements.
 - No production data, schema, RLS policies, grants, functions or migration-history rows were changed by this assessment.

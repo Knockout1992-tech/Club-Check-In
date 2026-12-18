@@ -30,7 +30,7 @@ function pgEscape(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c =
 function pgDate(v) { return v ? new Date(v).toLocaleString("en-GB") : "—"; }
 function pgRpc(name,args) { return supabaseClient.rpc(name,args); }
 
-async async function showPrivacyIncidentManagement(){
+async function showPrivacyIncidentManagement(){
  if(!requireSystemAdminSession())return;
  renderShell(privacySuitePage('Incident &amp; Breach Response','RECORD · ASSESS · CONTAIN · DECIDE','Manage suspected incidents as cases. Record the facts, assess personal-data impact, document decisions and maintain a chronological evidence trail.','incidents','<div id="pim-content">Loading incident register…</div>'));
  await loadPrivacyIncidents();
@@ -53,7 +53,7 @@ async function reviewPrivacyAlert(id,status){
  if(r.error||!r.data){alert(r.error?.message||"Alert could not be updated.");return;}
  await loadPrivacyIncidents();
 }
-async async function loadPrivacyIncidents(){
+async function loadPrivacyIncidents(){
  const host=document.getElementById("pim-content");if(!host)return;
  const [list,dash]=await Promise.all([pgRpc("list_privacy_incidents",{p_system_admin_pin:currentSystemAdminPIN}),pgRpc("get_privacy_gdpr_dashboard",{p_system_admin_pin:currentSystemAdminPIN})]);
  if(!requireSystemAdminSession())return;if(list.error||!list.data||dash.error||!dash.data){host.innerHTML='<p class="pgc-note">Incident records could not be loaded. Reopen this section and try again.</p>';return;}
@@ -117,7 +117,7 @@ async function addPrivacyIncidentEvent(event,id){
  if(r.error||!r.data){alert(r.error?.message||"Timeline entry could not be saved.");return;}
  await openPrivacyIncident(id);
 }
-async async function showPrivacyComplianceRegister(){
+async function showPrivacyComplianceRegister(){
  if(!requireSystemAdminSession())return;
  renderShell(privacySuitePage('GDPR Compliance Register','ACCOUNTABILITY · OWNERSHIP · EVIDENCE','Track the club’s privacy controls, accountable owners, review dates, actions and evidence. Statuses are internal self-assessments, not a compliance certification.','compliance','<div id="pcr-content">Loading controls…</div>'));
  const r=await pgRpc("list_privacy_compliance_register",{p_system_admin_pin:currentSystemAdminPIN});
@@ -134,7 +134,7 @@ async async function showPrivacyComplianceRegister(){
 }
 
 let privacyGovernanceData={processing:[],processors:[],dpias:[]};
-async async function showPrivacyGovernanceRegisters(){
+async function showPrivacyGovernanceRegisters(){
  if(!requireSystemAdminSession())return;
  renderShell(privacySuitePage('Privacy Governance','PROCESSING · SUPPLIERS · DPIA','Maintain the record of processing activities, processor assurance, international transfer safeguards and DPIA screening in one governed workspace.','governance','<div class="pgc-grid"><button class="secondary-button" onclick="showPrivacyGovernanceTab(\'processing\')">Processing inventory</button><button class="secondary-button" onclick="showPrivacyGovernanceTab(\'processors\')">Processor register</button><button class="secondary-button" onclick="showPrivacyGovernanceTab(\'dpias\')">DPIA register</button></div><div id="pgv-content" style="margin-top:14px">Loading governance registers…</div>'));
  const r=await pgRpc("list_privacy_governance_registers",{p_system_admin_pin:currentSystemAdminPIN});

@@ -3164,11 +3164,130 @@ select {
 }
 
 
-/* Admin dashboard section navigation */
-.admin-dashboard-nav{position:sticky;top:8px;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 -2px 18px;padding:5px;border:1px solid #e5e5e5;border-radius:13px;background:rgba(250,250,250,.96);box-shadow:0 4px 12px rgba(0,0,0,.06);backdrop-filter:blur(12px)}
-.admin-dashboard-nav-item{min-width:0;min-height:39px;padding:7px 5px;border:0;border-radius:9px;background:transparent;color:#666;font-size:10px;font-weight:750;line-height:1.2}
-.admin-dashboard-nav-item.is-active{background:#202020;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14)}
-.admin-dashboard-panel[hidden]{display:none!important}
-.admin-dashboard-panel{animation:adminDashboardPanelIn .18s ease-out}
-@keyframes adminDashboardPanelIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:390px){.admin-dashboard-nav{gap:3px;padding:4px}.admin-dashboard-nav-item{font-size:9px;padding:7px 2px}}
+
+
+/* Club admin overview — charcoal statistical cards and dashboard footer navigation */
+.admin-dashboard-panel[hidden] { display: none !important; }
+.admin-dashboard-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 0 18px;
+}
+.admin-dashboard-stat-card {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 132px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+    overflow: hidden;
+    padding: 15px;
+    border: 1px solid #292929;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #171717 0%, #292929 100%);
+    color: #fff;
+    text-align: left;
+    box-shadow: 0 8px 20px rgba(0,0,0,.12);
+}
+.admin-dashboard-stat-card::after {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: -70px;
+    right: -44px;
+    width: 190px;
+    height: 190px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 50%;
+    box-shadow: 0 0 0 22px rgba(255,255,255,.045), 0 0 0 48px rgba(255,255,255,.03);
+    pointer-events: none;
+}
+.admin-dashboard-stat-card > * { position: relative; z-index: 1; }
+.admin-dashboard-stat-card > strong {
+    color: #fff;
+    font-size: clamp(27px, 8vw, 36px);
+    font-weight: 850;
+    line-height: 1;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+}
+.admin-dashboard-stat-card > span {
+    color: #fff;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+.admin-dashboard-stat-card > small {
+    max-width: 100%;
+    color: #c6c6c6;
+    font-size: 9px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.admin-dashboard-stat-card.is-attention > strong { color: #f1c66c; }
+.admin-dashboard-stat-progress {
+    display: block;
+    width: 100%;
+    height: 4px;
+    margin-top: 2px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: rgba(255,255,255,.18);
+}
+.admin-dashboard-stat-progress i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #55a77c;
+}
+.admin-dashboard-bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin: 20px 0 10px;
+    padding: 7px 5px;
+    border: 1px solid #e5e5e5;
+    border-radius: 15px;
+    background: #f7f7f7;
+}
+.admin-dashboard-bottom-nav button {
+    display: flex;
+    min-width: 0;
+    min-height: 54px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 2px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: #777;
+    font-size: 9px;
+    font-weight: 750;
+}
+.admin-dashboard-bottom-nav button svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.admin-dashboard-bottom-nav button.is-active {
+    border-color: #292929;
+    background: linear-gradient(135deg, #171717 0%, #292929 100%);
+    color: #fff;
+    box-shadow: 0 3px 9px rgba(0,0,0,.12);
+}
+.admin-dashboard-footer { margin-top: 8px; }
+@media (max-width: 390px) {
+    .admin-dashboard-stat-card { min-height: 120px; padding: 12px; }
+    .admin-dashboard-stat-card > small { font-size: 8px; }
+    .admin-dashboard-bottom-nav button { font-size: 8px; }
+}

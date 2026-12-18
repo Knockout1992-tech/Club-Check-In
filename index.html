@@ -2085,9 +2085,15 @@ function showSeniorDashboard() {
             </div>
 
             <div class="admin-dashboard-panel" data-admin-panel="club" hidden>
-            <section class="admin-dashboard-section">
+            <header class="fa-hero admin-panel-hero"><div>
+                <span class="fa-hero-kicker">CLUB MANAGEMENT · RECORDS</span>
+                <h2>Club records</h2>
+                <p>Review inactive player activity and access the club's archived membership records.</p>
+            </div></header>
+            <section class="admin-dashboard-section admin-panel-section">
                 <div class="admin-dashboard-section-topline">
-                    <h3>Club records</h3>
+                    <div><h3>Membership records</h3><p>Records requiring review and former club members.</p></div>
+                    <span class="admin-dashboard-section-kicker">CLUB RECORDS</span>
                 </div>
                 <div class="admin-dashboard-list">
                     <button class="admin-dashboard-row" onclick="showArchiveReview()">
@@ -2106,10 +2112,20 @@ function showSeniorDashboard() {
             </div>
 
             <div class="admin-dashboard-panel" data-admin-panel="players" hidden>
-<section class="admin-dashboard-section">
+            <header class="fa-hero admin-panel-hero"><div>
+                <span class="fa-hero-kicker">CLUB MANAGEMENT · PLAYERS</span>
+                <h2>Players &amp; squads</h2>
+                <p>Manage player records, registration status and age-group structure.</p>
+            </div></header>
+            <div class="fa-summary admin-panel-player-summary" aria-label="Player management statistics">
+                <div class="fa-summary-card"><strong>${active.length}</strong><span>Active players</span></div>
+                <button type="button" class="fa-summary-card" onclick="showPlayerManagement()"><strong>${gmsPercent}%</strong><span>GMS registered</span><small>${gms} confirmed · ${outstanding} outstanding</small></button>
+                <button type="button" class="fa-summary-card ${outstanding > 0 ? "is-gap" : ""}" onclick="showPlayerManagement()"><strong>${outstanding}</strong><span>Outstanding</span><small>Registration records to complete</small></button>
+            </div>
+            <section class="admin-dashboard-section admin-panel-section">
                 <div class="admin-dashboard-section-topline">
-                    <h3>Quick access</h3>
-                    <span class="admin-dashboard-section-kicker">MOST USED</span>
+                    <div><h3>Manage players and squads</h3><p>Choose the area you want to work with.</p></div>
+                    <span class="admin-dashboard-section-kicker">PLAYER MANAGEMENT</span>
                 </div>
                 <div class="admin-dashboard-feature-grid">
                     <button class="admin-dashboard-feature" onclick="showPlayerManagement()">
@@ -2133,9 +2149,15 @@ function showSeniorDashboard() {
             </div>
 
             <div class="admin-dashboard-panel" data-admin-panel="people" hidden>
-            <section class="admin-dashboard-section">
+            <header class="fa-hero admin-panel-hero"><div>
+                <span class="fa-hero-kicker">CLUB MANAGEMENT · ACCESS</span>
+                <h2>People &amp; access</h2>
+                <p>Manage the people who use Club Check-In and control how they access the system.</p>
+            </div></header>
+            <section class="admin-dashboard-section admin-panel-section">
                 <div class="admin-dashboard-section-topline">
-                    <h3>People &amp; access</h3>
+                    <div><h3>Accounts and permissions</h3><p>Manage user accounts and secure access PINs.</p></div>
+                    <span class="admin-dashboard-section-kicker">ACCESS CONTROL</span>
                 </div>
                 <div class="admin-dashboard-list">
                     <button class="admin-dashboard-row" onclick="showUserManagement()">
@@ -2154,24 +2176,30 @@ function showSeniorDashboard() {
             </div>
 
             <div class="admin-dashboard-panel" data-admin-panel="planning" hidden>
-            <section class="admin-dashboard-season-tools">
+            <header class="fa-hero admin-panel-hero"><div>
+                <span class="fa-hero-kicker">CLUB MANAGEMENT · ${currentSeason}</span>
+                <h2>Season planning</h2>
+                <p>Set up the season, organise club events and review attendance trends.</p>
+            </div></header>
+            <section class="admin-dashboard-section admin-panel-section">
                 <div class="admin-dashboard-section-topline">
-                    <h3>Season tools</h3>
-                    <span class="admin-dashboard-section-kicker">PLAN AHEAD</span>
+                    <div><h3>Manage the season</h3><p>Plan ahead or review how the club is performing.</p></div>
+                    <span class="admin-dashboard-section-kicker">SEASON TOOLS</span>
                 </div>
-                <div class="admin-dashboard-season-grid">
-                    <button onclick="showSeasonPlanner()"><span class="admin-dashboard-season-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14l2 2 5-5"/></svg></span><strong>Season planner</strong><small>Plan fixtures and events</small><b aria-hidden="true">›</b></button>
-                    <button onclick="showNewSeason()"><span class="admin-dashboard-season-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg></span><strong>Start new season</strong><small>Set up the next season</small><b aria-hidden="true">›</b></button>
+                <div class="admin-dashboard-feature-grid admin-planning-grid">
+                    <button class="admin-dashboard-feature" onclick="showSeasonPlanner()"><span class="admin-dashboard-feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14l2 2 5-5"/></svg></span><strong>Season planner</strong><small>Plan fixtures and club events</small><span class="admin-dashboard-feature-arrow">↗</span></button>
+                    <button class="admin-dashboard-feature" onclick="showNewSeason()"><span class="admin-dashboard-feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg></span><strong>Start new season</strong><small>Set up the next season</small><span class="admin-dashboard-feature-arrow">↗</span></button>
                 </div>
             </section>
 
-            <button class="admin-dashboard-insights" onclick="showAttendanceInsights()">
-                <span class="admin-dashboard-insights-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V5"/></svg></span>
-                <span><strong>Attendance insights</strong><small>Explore club and age-group trends</small></span>
-                <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
-            </button>
-
-            </div>
+            <div class="admin-dashboard-list admin-planning-insight">
+                    <button class="admin-dashboard-row" onclick="showAttendanceInsights()">
+                        <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V5"/></svg></span>
+                        <span class="admin-dashboard-row-copy"><strong>Attendance insights</strong><small>Explore club-wide and age-group attendance trends</small></span>
+                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
+                    </button>
+                </div>
+            </section>
 
             <nav class="system-admin-nav fa-admin-nav" aria-label="Club management sections">
                 <button type="button" class="is-active" data-admin-tab="overview" aria-current="page" onclick="showAdminDashboardSection('overview')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="5" rx="1"></rect><rect x="13" y="10" width="8" height="11" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect></svg><span>Overview</span></button>

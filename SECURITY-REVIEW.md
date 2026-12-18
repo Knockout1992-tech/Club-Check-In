@@ -144,3 +144,37 @@ The existing Admin season rollover now includes first-aider assignments in the s
 
 
 **Release verification update — 22 November 2026:** Canonical `main` commit `c532aabe55a2390aecc30fb2e1f5b2fe8f3634ad`; PWA version `V4.1.2`; service-worker cache `club-check-in-v1279-no-local-player-cache`. The production mirror `main` is at commit `347e39455885c840b9cbdaef4e28933e6a24057c`; its `index.html` includes the first-aider rollover review, and its `js/config.js` and `service-worker.js` exactly match canonical `main`. GitHub PWA Versioning and Syntax Check run `45061715320`, PDM Browser Tests run `45061715322`, and production sync run `45061763942` all completed successfully. Cloudflare Pages production deployment `0d982fe8-c0fe-46e1-ae52-e284fd2baf38` completed successfully from mirror commit `347e39455885c840b9cbdaef4e28933e6a24057c`. Direct public HTTP responses for `index.html`, `config.js` and `service-worker.js` could not be independently retrieved in this environment, so public asset response verification remains outstanding. Manual Admin UI acceptance also remains outstanding. No live season rollover was executed.
+
+
+## Supplementary review — December 2026 consolidation
+
+**Review date:** 18 December 2026
+
+### First-Aider Management corrections
+
+- The restricted First-Aider Management role is now explicitly listed in the editable privacy/access notice. Its description covers volunteer and first-aid equipment management and states that it does not grant general System Admin access.
+- First-aider volunteer and equipment retention are explicitly represented as separate manual-review policies. Both remain enabled for review, with no invented retention period and automatic enforcement disabled.
+- First-aider RPC audit writes now record `first_aider` when the supplied credential validates as a First-Aider Management session, otherwise `system_admin`. The equipment-bag save RPC also respects the existing temporary System Admin PIN change guard for System Admin sessions.
+- These changes were applied to the live project in migration `20261218100009_correct_first_aider_audit_and_retention` and the same SQL is committed in `supabase/migrations/20261218100009_correct_first_aider_audit_and_retention.sql`.
+- Metadata verification confirmed the migration is recorded, the ten targeted functions contain the actor-selection expression, the equipment save guard is present, and both manual-review policies remain non-enforcing. No volunteer or equipment records were altered.
+
+### Migration source-of-truth gap
+
+The live database migration history contains substantially more entries than the canonical repository migration directory. The repository currently contains 24 SQL migration files while the live migration history contains 153 entries. Names and version timestamps do not reconcile consistently. This is a source-control/rebuild risk: a fresh database cannot be assumed reproducible from the current repository alone.
+
+Do not fabricate missing migration SQL from current function definitions. Recovery requires an authoritative schema and migration-history export, comparison against the repository, and a controlled reconciliation plan. Until that is complete, retain a verified database recovery route and avoid destructive schema operations.
+
+### Backup and restore
+
+The canonical repository does not currently contain a configured database-backup workflow. A successful automated backup and restore drill have not been demonstrated. GitHub source control and the production PWA mirror are not database backups. The project owner should configure a supported backup destination, protect credentials, document retention, and complete a restore test in an isolated target before relying on it.
+
+### Privacy and retention
+
+The live policy remains a working draft and still requires Club Committee approval. The First-Aider Management role is now disclosed, but the Committee must review the wording, lawful purpose, data scope, access responsibilities, contact route and retention schedule before formal adoption. No retention period has been invented or enabled for volunteer or equipment records.
+
+### Outstanding test and security work
+
+- Current browser automation is concentrated on Personal Data Management. Add separate end-to-end coverage for Coach attendance, player lifecycle, season planning/event routing, user roles and age-group scoping, First-Aider Management and equipment inspections.
+- Supabase security advisor findings include many public EXECUTE warnings for SECURITY DEFINER RPCs. This app uses custom PIN/session authentication rather than Supabase Auth, so EXECUTE grants alone do not prove a bypass. Each exposed RPC still needs an endpoint-by-endpoint review of its internal verifier, data scope and negative unauthorised-call behavior. Do not mass-revoke grants without tracing the live client and Edge Function call paths.
+- The performance advisor identifies unindexed foreign keys and duplicate/unused indexes. Treat these as candidates for workload-informed tuning, not an instruction to drop indexes blindly.
+- The review did not perform a hostile penetration test or a complete live UI acceptance test. A passing syntax or PDM browser test is not proof that every operational journey is correct.

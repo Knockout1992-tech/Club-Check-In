@@ -35,7 +35,7 @@ const path = require("node:path");
   assert.equal(await page.getByRole("heading", { name: "Privacy & GDPR Centre" }).count(), 1);
   assert.equal(await page.getByRole("heading", { name: "GDPR Compliance Register" }).count(), 1,
     "Centre should not show duplicate GDPR compliance cards");
-  assert.equal(await page.getByRole("heading", { name: "Privacy Governance" }).count(), 1,\n    "Centre should provide one clear governance destination");
+  assert.equal(await page.getByRole("heading", { name: "Privacy Governance" }).count(), 1, "Centre should provide one clear governance destination");
 
   await page.evaluate(() => window.showPrivacyIncidentManagement());
   assert.match(await page.locator("#pim-content").innerText(), /Incident register/);

@@ -47,11 +47,9 @@ async function getParentsForCoach(db: any, ageGroupIds: number[]) {
 
   const parentIds = new Set<number>();
   const familyIds = new Set<number>();
-  const names = new Set<string>();
   for (const row of submissions ?? []) {
     if (row.last_updated_by_parent_id) parentIds.add(Number(row.last_updated_by_parent_id));
     if (row.family_id) familyIds.add(Number(row.family_id));
-    if (row.parent_name) names.add(normaliseName(row.parent_name));
   }
   if (familyIds.size) {
     const { data: members, error } = await db.from("match_parent_family_members")
@@ -72,7 +70,10 @@ async function getParentsForCoach(db: any, ageGroupIds: number[]) {
     .is("disabled_at", null);
   if (parentError) throw new Error("Unable to load parent accounts");
   const scopedIds = new Set<number>((byIds ?? []).map((x: any) => Number(x.id)));
-  return (allParents ?? []).filter((x: any) => scopedIds.has(Number(x.id)) || names.has(normaliseName(x.parent_name)));
+  // Only explicit parent/family links establish team scope. Name-only matches
+  // are deliberately excluded to prevent same-name parents in other teams
+  // becoming visible to a Coach.
+  return (allParents ?? []).filter((x: any) => scopedIds.has(Number(x.id)));
 }
 
 async function audit(db: any, actorId: string, action: string, parentId: number | null, details: Record<string, unknown> = {}) {

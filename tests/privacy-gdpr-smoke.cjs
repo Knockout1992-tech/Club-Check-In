@@ -35,11 +35,11 @@ const path = require("node:path");
   assert.equal(await page.getByRole("heading", { name: "Privacy & GDPR Centre" }).count(), 1);
   assert.equal(await page.getByRole("heading", { name: "GDPR Compliance Register" }).count(), 1,
     "Centre should not show duplicate GDPR compliance cards");
-  assert.equal(await page.getByRole("heading", { name: "Processing & DPIA Registers" }).count(), 1);
+  assert.equal(await page.getByRole("heading", { name: "Privacy Governance" }).count(), 1,\n    "Centre should provide one clear governance destination");
 
   await page.evaluate(() => window.showPrivacyIncidentManagement());
   assert.match(await page.locator("#pim-content").innerText(), /Incident register/);
-  assert.match(await page.locator("#pim-content").innerText(), /No incidents recorded/);
+  assert.match(await page.locator("#pim-content").innerText(), /No incidents are currently recorded/);
   await page.evaluate(() => window.newPrivacyIncident());
   await page.locator("#pi-title").fill("Test suspected data incident");
   await page.locator("#pi-description").fill("Synthetic test only; no personal data.");

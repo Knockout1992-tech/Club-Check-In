@@ -39,31 +39,38 @@ This is a migration-source-of-truth gap, not proof that the live database is mis
 
 ## First backup — controlled manual procedure
 
-Supabase's current CLI backup guide uses `supabase db dump` for roles, schema and data. On this Free-plan project, a scheduled local export is the immediate practical route; GitHub source/mirror commits are not database backups.
+The first export must be run locally by an authorised administrator. No database password or connection string is stored in this repository, passed through ChatGPT, or placed in a CI workflow.
 
 ### Requirements
 
-- A trusted Windows machine with current Supabase CLI, Docker Desktop and PostgreSQL client tools installed.
-- A BitLocker-encrypted local backup destination (or an equivalent encrypted volume).
+- A trusted Windows machine with the current Supabase CLI, Docker Desktop and PostgreSQL client tools installed.
+- A BitLocker-encrypted backup destination (or equivalent encrypted volume).
 - A second encrypted off-device destination.
-- The database connection string from the Supabase Dashboard **Connect** panel. Use the Session pooler connection string by default.
-- Never paste the connection string or database password into ChatGPT, a Git commit, an issue, or a workflow log.
+- Access to the Supabase Dashboard Connect panel and database password. Keep credentials local and private.
 
-### Run
+### Export
 
-From a local clone of the canonical repository, open PowerShell and run:
+Use the current official Supabase CLI backup guide and run the three documented commands locally, using the Session pooler connection string from the Dashboard Connect panel:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\backup-supabase.ps1
+supabase db dump --db-url "<CONNECTION_STRING>" -f roles.sql --role-only
+supabase db dump --db-url "<CONNECTION_STRING>" -f schema.sql
+supabase db dump --db-url "<CONNECTION_STRING>" -f data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
 ```
 
-The script prompts for the connection string as a secure input, exports roles/schema/data to a new timestamped folder, checks that each file exists and is non-empty, and writes a manifest containing hashes but no connection details. The script does not upload or commit the dump.
+Do not paste the connection string into chat, commit it, or place it in a workflow. Run the commands in a private local terminal. Treat the three SQL files as highly sensitive.
 
-The CLI dump excludes Supabase-managed schemas such as `auth` and `storage` (and extension-managed schemas) by default; the data export also excludes the Supabase vector storage tables as recommended by the CLI guide. Therefore this script is a logical dump of the app-managed database objects, not a complete project backup. Before calling recovery complete, separately inventory and preserve any custom changes in managed schemas (policies, triggers, hooks, configuration), Supabase Auth settings if used, extensions, Realtime publications, Edge Function configuration/secrets and Storage object bytes. Review the CLI output and manifest; a successful command alone is not sufficient.
+After export:
+- Confirm all three files exist and are non-empty.
+- Generate SHA-256 hashes and record file sizes and UTC export time in a manifest.
+- Copy the export to a second encrypted location.
+- Record the CLI version and any warnings/errors.
 
-### Storage objects
+The CLI filters Supabase-managed schemas (including `auth`, `storage`, and extension schemas) from these dumps. This is not a complete project backup.
 
-Export the actual Storage objects separately using an authorised method. Confirm bucket names, object counts and file sizes against the Storage dashboard. Keep the export encrypted and verify hashes. Do not assume the SQL data dump contains object bytes.
+### Storage objects and project configuration
+
+A database dump does not include actual Storage object bytes. Export and reconcile Storage objects separately using an authorised method. Also inventory and preserve any required Auth settings, Edge Function source/configuration/secrets, extensions, Realtime publications, webhooks, SMTP/email settings and project-level configuration. Do not put secrets in the source repository.
 
 ### Acceptance criteria
 
@@ -73,6 +80,7 @@ A backup is **not proven** until all of the following are evidenced:
 - [ ] All files are non-empty and SHA-256 hashes are recorded.
 - [ ] A second encrypted copy exists outside the source machine.
 - [ ] Storage objects are exported and reconciled separately.
+- [ ] Required project configuration and Edge Functions are inventoried and recoverable.
 - [ ] An isolated restore completes without unresolved errors.
 - [ ] Restored schema, data counts, policies, functions, triggers and grants are checked.
 - [ ] Synthetic Parent, Coach, Admin, First-Aider, equipment and PDM workflows pass on the isolated copy.

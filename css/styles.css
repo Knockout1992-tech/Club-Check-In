@@ -3162,3 +3162,13 @@ select {
     .system-admin-hero:has(.fa-back-dashboard) { align-items: flex-start; padding: 18px; }
     .fa-back-dashboard { padding: 8px 10px; font-size: 10px; }
 }
+
+
+/* Admin dashboard section navigation */
+.admin-dashboard-nav{position:sticky;top:8px;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 -2px 18px;padding:5px;border:1px solid #e5e5e5;border-radius:13px;background:rgba(250,250,250,.96);box-shadow:0 4px 12px rgba(0,0,0,.06);backdrop-filter:blur(12px)}
+.admin-dashboard-nav-item{min-width:0;min-height:39px;padding:7px 5px;border:0;border-radius:9px;background:transparent;color:#666;font-size:10px;font-weight:750;line-height:1.2}
+.admin-dashboard-nav-item.is-active{background:#202020;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14)}
+.admin-dashboard-panel[hidden]{display:none!important}
+.admin-dashboard-panel{animation:adminDashboardPanelIn .18s ease-out}
+@keyframes adminDashboardPanelIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:390px){.admin-dashboard-nav{gap:3px;padding:4px}.admin-dashboard-nav-item{font-size:9px;padding:7px 2px}}

@@ -4,18 +4,6 @@ let privacyIncidentRows = [];
 let privacyComplianceRows = [];
 let privacyCurrentIncident = null;
 
-async function showPrivacySecurityMonitoring(){
- if(!requireSystemAdminSession())return;
- renderShell(privacySuitePage('Security Alerts &amp; Monitoring','DETECT · REVIEW · ESCALATE','Review configured security signals and high-priority audit activity. Alerts are prompts for investigation, not proof of a personal-data breach.','monitoring','<div id="psm-content">Loading monitoring signals…</div>'));
- const host=document.getElementById("psm-content");if(!host)return;
- const [alerts,dash]=await Promise.all([pgRpc("list_privacy_security_alerts",{p_system_admin_pin:currentSystemAdminPIN}),pgRpc("get_privacy_gdpr_dashboard",{p_system_admin_pin:currentSystemAdminPIN})]);
- if(!requireSystemAdminSession())return;if(alerts.error||!alerts.data||dash.error||!dash.data){host.innerHTML='<p class="pgc-note">Monitoring data could not be loaded. Reopen this section and try again.</p>';return;}
- const rows=alerts.data.alerts||[],d=dash.data;window.privacyCurrentAlertRows=rows;
- host.innerHTML='<div class="ps-stats">'+[[rows.length,'Open alerts'],[(d.recent_security_signals||[]).length,'Recent priority signals'],[Number(d.critical_incidents||0),'Critical incidents'],[Number(d.overdue_reviews||0),'Overdue reviews']].map(([n,l])=>'<div class="ps-stat"><strong>'+n+'</strong><span>'+l+'</span></div>').join('')+'</div>'+
- '<div class="ps-section"><div><h3>Alert queue</h3><p>Review, resolve or escalate configured rule-based alerts.</p></div><button class="secondary-button small-button" onclick="loadSystemAdminAuditLog()">Full audit log →</button></div>'+
- (rows.length?'<div class="pgc-grid">'+rows.map(a=>'<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">'+(a.severity==='critical'?'⚠':'⌁')+'</span><h4>'+pgEscape(a.title)+'</h4></div><p><b>'+pgEscape(String(a.severity||'').toUpperCase())+'</b> · '+pgEscape(a.status)+'<br>'+pgEscape(a.summary)+'<br>Events: '+Number(a.event_count||1)+' · Last seen: '+pgDate(a.last_seen_at)+'</p><div class="pgc-grid"><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'acknowledged\')">Acknowledge</button><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'resolved\')">Resolve</button><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'false_positive\')">False positive</button><button class="primary-button small-button" onclick="createIncidentFromPrivacyAlert('+Number(a.id)+')">Escalate to incident →</button></div></article>').join('')+'</div>':'<p class="pgc-note">No open alerts were returned. This reflects only the rules and event sources currently configured.</p>')+
- '<div class="ps-section"><div><h3>Recent high-priority audit signals</h3><p>High/critical or failed, denied and blocked events returned by the dashboard.</p></div></div><div class="pgc-grid">'+((d.recent_security_signals||[]).slice(0,10).map(x=>'<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">⌁</span><h4>'+pgEscape(x.event_type)+'</h4></div><p>'+pgEscape(x.source_system)+' · '+pgEscape(x.severity)+' · '+pgEscape(x.outcome)+'<br>'+pgDate(x.occurred_at)+'</p></article>').join('')||'<p>No matching priority signals returned.</p>')+'</div>';
-}
 function pgEscape(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
 function pgDate(v) { return v ? new Date(v).toLocaleString("en-GB") : "—"; }
 function pgRpc(name,args) { return supabaseClient.rpc(name,args); }

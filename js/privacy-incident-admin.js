@@ -13,17 +13,30 @@ async function showPrivacyIncidentManagement() {
   renderShell('<div class="card retention-admin"><button class="back-button" onclick="showPrivacyGdprCentre()">← Privacy &amp; GDPR Centre</button><div class="pgc-hero"><span class="pgc-kicker">RESPONSE · INVESTIGATION · EVIDENCE</span><h2>Incident &amp; Breach Management</h2><p>Record suspected incidents, assess potential personal-data impact, track containment and document notification decisions.</p></div><div id="pim-content" class="pgc-wrap">Loading incident register…</div></div>');
   await loadPrivacyIncidents();
 }
+
+async function reviewPrivacyAlert(id,status){
+ if(!requireSystemAdminSession())return;
+ const note=prompt("Add a brief review note. Do not include unnecessary personal or medical details:");
+ if(note===null)return;
+ const r=await pgRpc("update_privacy_security_alert",{p_system_admin_pin:currentSystemAdminPIN,p_alert_id:id,p_status:status,p_reviewed_by:"System Admin",p_review_notes:note});
+ if(r.error||!r.data){alert(r.error?.message||"Alert could not be updated.");return;}
+ await loadPrivacyIncidents();
+}
 async function loadPrivacyIncidents() {
   const host=document.getElementById("pim-content"); if(!host) return;
-  const [list,dash]=await Promise.all([
+  const [list,dash,alerts]=await Promise.all([
     pgRpc("list_privacy_incidents",{p_system_admin_pin:currentSystemAdminPIN}),
-    pgRpc("get_privacy_gdpr_dashboard",{p_system_admin_pin:currentSystemAdminPIN})
+    pgRpc("get_privacy_gdpr_dashboard",{p_system_admin_pin:currentSystemAdminPIN}),
+    pgRpc("list_privacy_security_alerts",{p_system_admin_pin:currentSystemAdminPIN})
   ]);
   if(!requireSystemAdminSession()) return;
-  if(list.error||!list.data||dash.error||!dash.data){host.innerHTML='<p>Could not load incident register. Reopen the centre and try again.</p>';return;}
+  if(list.error||!list.data||dash.error||!dash.data||alerts.error||!alerts.data){host.innerHTML='<p>Could not load incident register. Reopen the centre and try again.</p>';return;}
   privacyIncidentRows=list.data.incidents||[];
   const d=dash.data;
-  host.innerHTML='<div class="pgc-stats">'+
+  const alertRows=alerts.data.alerts||[];
+  const alertHtml='<div class="pgc-section-title"><div><h3>Automated security alerts</h3><p>Rule-based signals from the audit trail. Alerts are not confirmed breaches.</p></div><span class="pgc-muted">'+alertRows.length+' open</span></div>'+
+    (alertRows.length?'<div class="pgc-grid">'+alertRows.map(a=>'<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">'+(a.severity==='critical'?'⚠':'⌁')+'</span><h4>'+pgEscape(a.title)+'</h4></div><p><b>'+pgEscape(a.severity.toUpperCase())+'</b> · '+pgEscape(a.status)+'<br>'+pgEscape(a.summary)+'<br>Events: '+Number(a.event_count||1)+' · Last seen: '+pgDate(a.last_seen_at)+'</p><div class="pgc-grid"><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'acknowledged\')">Acknowledge</button><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'resolved\')">Resolve</button><button class="secondary-button small-button" onclick="reviewPrivacyAlert('+Number(a.id)+',\'false_positive\')">False positive</button></div></article>').join('')+'</div>':'<p class="pgc-note">No open rule-based alerts. Monitoring only covers the events and thresholds currently configured.</p>');
+  host.innerHTML=alertHtml+'<div class="pgc-stats">'+
     '<div class="pgc-stat"><strong>'+Number(d.open_incidents||0)+'</strong><span>Open incidents</span></div>'+
     '<div class="pgc-stat"><strong>'+Number(d.critical_incidents||0)+'</strong><span>Critical incidents</span></div>'+
     '<div class="pgc-stat"><strong>'+Number(d.ico_deadlines||0)+'</strong><span>ICO decision due within 24h</span></div></div>'+

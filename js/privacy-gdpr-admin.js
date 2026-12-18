@@ -51,11 +51,19 @@ async function showPrivacyGdprCentre() {
         const activeHolds = Number(dashboard.data.active_holds || 0);
         const criticalIncidents = Number(dashboard.data.critical_incidents || 0);
         const openAlerts = (alerts.data.alerts || []).length;
+        const overdueRequests = Number(dashboard.data.overdue_data_requests || 0);
+        const dueSoonRequests = Number(dashboard.data.requests_due_7_days || 0);
+        const overdueReviews = Number(dashboard.data.overdue_reviews || 0);
+        const governanceReviewsDue = Number(dashboard.data.processing_reviews_due || 0) + Number(dashboard.data.processor_reviews_due || 0);
         if (summary) summary.innerHTML =
             '<div class="pgc-stat"><strong>' + openIncidents + '</strong><span>Open incidents</span></div>' +
             '<div class="pgc-stat"><strong>' + criticalIncidents + '</strong><span>Critical incidents</span></div>' +
             '<div class="pgc-stat"><strong>' + openAlerts + '</strong><span>Open security alerts</span></div>' +
             '<div class="pgc-stat"><strong>' + openRequests + '</strong><span>Open data requests</span></div>' +
+            '<div class="pgc-stat"><strong>' + overdueRequests + '</strong><span>Overdue data requests</span></div>' +
+            '<div class="pgc-stat"><strong>' + dueSoonRequests + '</strong><span>Requests due in 7 days</span></div>' +
+            '<div class="pgc-stat"><strong>' + overdueReviews + '</strong><span>Overdue compliance reviews</span></div>' +
+            '<div class="pgc-stat"><strong>' + governanceReviewsDue + '</strong><span>Processing / processor reviews due</span></div>' +
             '<div class="pgc-stat"><strong>' + activeHolds + '</strong><span>Active retention holds</span></div>';
     } catch (error) {
         console.error("Privacy & GDPR Centre summary failed:", error);

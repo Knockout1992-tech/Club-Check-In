@@ -2389,6 +2389,39 @@ async function loadAdminAttendanceSnapshot() {
     }
 }
 
+
+async function loadAdminPeopleSnapshot() {
+    const adminHost = document.getElementById("adminPeopleAdminCount");
+    const coachHost = document.getElementById("adminPeopleCoachCount");
+    const firstAidHost = document.getElementById("adminPeopleFirstAidCount");
+    if (!adminHost || !coachHost || !firstAidHost || !currentSeniorPIN) return;
+
+    try {
+        const { data: users, error } = await supabaseClient.rpc(
+            "get_user_access_management",
+            {
+                current_senior_code: currentSeniorPIN,
+                supplied_installation_id: getInstallationID()
+            }
+        );
+        if (error || !Array.isArray(users)) throw error || new Error("Unexpected user access response");
+
+        const activeUsers = users.filter(user => user.active);
+        const countRole = role => activeUsers.filter(user =>
+            Array.isArray(user.roles) && user.roles.includes(role)
+        ).length;
+
+        adminHost.textContent = countRole("admin").toLocaleString("en-GB");
+        coachHost.textContent = countRole("coach").toLocaleString("en-GB");
+        firstAidHost.textContent = countRole("first_aider").toLocaleString("en-GB");
+    } catch (error) {
+        console.error("Admin people snapshot load failed:", error);
+        adminHost.textContent = "—";
+        coachHost.textContent = "—";
+        firstAidHost.textContent = "—";
+    }
+}
+
 async function showAttendanceInsights(initialPeriod = "this-month") {
     if (currentRole !== "senior" || !currentSeniorPIN) {
         await appAlert("Admin access is required to view attendance insights.", "Access denied", "warning");

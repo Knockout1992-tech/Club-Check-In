@@ -75,7 +75,7 @@ function renderPrivacyIncidentForm(x,events=[]) {
   const v=(k,def="")=>pgEscape(x[k]??def);
   const dateLocal=d=>d?new Date(d).toISOString().slice(0,16):"";
   const opts=(items,current)=>items.map(([val,label])=>'<option value="'+val+'" '+(current===val?'selected':'')+'>'+label+'</option>').join("");
-  renderShell('<div class="card retention-admin"><button class="back-button" onclick="showPrivacyIncidentManagement()">← Incident register</button><div class="pgc-hero"><span class="pgc-kicker">CASE '+v("incident_ref","NEW")+'</span><h2>'+(x.id?'Incident assessment':'Record suspected incident')+'</h2><p>Capture facts, response actions and the decision trail. Do not enter unnecessary personal or medical details here.</p></div>'+
+  renderShell(privacySuitePage('Incident case','CASE MANAGEMENT · EVIDENCE','Update the incident record and maintain its timeline.','incidents','<button class="back-button" onclick="showPrivacyIncidentManagement()">← Incident register</button><div class="pgc-hero"><span class="pgc-kicker">CASE '+v("incident_ref","NEW")+'</span><h2>'+(x.id?'Incident assessment':'Record suspected incident')+'</h2><p>Capture facts, response actions and the decision trail. Do not enter unnecessary personal or medical details here.</p></div>'+
   '<form id="privacy-incident-form" class="pgc-wrap" onsubmit="savePrivacyIncident(event)">'+
   '<div class="form-group"><label>Incident title</label><input id="pi-title" required minlength="5" maxlength="180" value="'+v("title")+'" placeholder="Brief description of the incident"></div>'+
   '<div class="form-group"><label>What happened? (avoid unnecessary personal data)</label><textarea id="pi-description" rows="3" maxlength="8000">'+v("description")+'</textarea></div>'+
@@ -97,7 +97,7 @@ function renderPrivacyIncidentForm(x,events=[]) {
   '<div class="form-group"><label>Assessment, rationale and notification decision</label><textarea id="pi-decision" rows="4" maxlength="8000">'+v("decision_notes")+'</textarea></div>'+
   '<button class="primary-button" type="submit">Save incident record</button></form>'+
   (x.id?'<div class="pgc-wrap"><div class="pgc-section-title"><div><h3>Case timeline</h3><p>Chronological record of case actions.</p></div></div><div class="pgc-grid">'+events.map(e=>'<article class="pgc-card"><h4>'+pgEscape(e.event_type.replaceAll("_"," "))+'</h4><p>'+pgEscape(e.event_notes)+'<br>'+pgDate(e.occurred_at)+'</p></article>').join("")+'</div><form class="pgc-card" onsubmit="addPrivacyIncidentEvent(event,'+Number(x.id)+')"><div class="form-group"><label>Record an action / decision</label><input id="pi-event-type" required maxlength="80" placeholder="e.g. access_disabled"></div><div class="form-group"><textarea id="pi-event-notes" required maxlength="8000" rows="2" placeholder="What was done and why?"></textarea></div><button class="secondary-button" type="submit">Add timeline entry</button></form></div>':'')+
-  '<div class="pgc-note">This is a case-management record, not an automated legal decision. Notification decisions must be based on the facts and documented rationale.</div></div>');
+  '<div class="pgc-note">This is a case-management record, not an automated legal decision. Notification decisions must be based on the facts and documented rationale.</div></div>'));
 }
 async function savePrivacyIncident(event){
   event.preventDefault(); if(!requireSystemAdminSession())return;

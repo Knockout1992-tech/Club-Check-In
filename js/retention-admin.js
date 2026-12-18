@@ -282,7 +282,7 @@ function showRetentionAdmin() {
       '<div class="card retention-admin system-admin-home">'+systemAdminDashboardStyles+
       '<button class="back-button" onclick="closeSystemAdmin()">← Admin Dashboard</button>'+
       '<header class="system-admin-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB CHECK-IN · SYSTEM CONTROL</span><h2>System Admin</h2><p>Platform security, privacy and maintenance</p></div><button class="system-admin-pin-button" onclick="showSystemAdminChangePin(false)">Change PIN <span aria-hidden="true">↗</span></button></header>'+
-      '<section data-system-admin-panel="security" class="system-admin-section"><div id="system-admin-security-content"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">SECURITY &amp; PRIVACY</span><h3>Protect the club and its data</h3><p>Privacy operations, personal data requests, audit history and retention protections are managed together in the Privacy &amp; GDPR Centre.</p><button class="primary-button small-button" style="margin-top:12px" onclick="showPrivacyGdprCentre()">Open Privacy &amp; GDPR Centre →</button></div></div></section>'+
+      '<section data-system-admin-panel="security" class="system-admin-section"><div id="system-admin-security-content"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">SECURITY &amp; PRIVACY</span><h3>Loading privacy workspace…</h3><p>Preparing the club’s security and privacy controls.</p></div></div></section>'+
       renderSystemAdminAssurancePanel()+
       '<section data-system-admin-panel="operations" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">CLUB OPERATIONS</span><h3>Operational maintenance</h3><p>Manage specialist club records and demonstration data.</p></div><div class="system-admin-tools system-admin-tools-operations">'+
       '<article class="system-admin-tool"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></div><div class="system-admin-tool-copy"><strong>First-Aider Management</strong><p>Manage volunteer names, main age-group cover, shared cover and pitch allocations.</p></div><button class="primary-button small-button" onclick="showFirstAiderManagement()">Manage first aiders <span aria-hidden="true">→</span></button></article>'+
@@ -319,6 +319,7 @@ function showRetentionAdmin() {
        '<button type="button" data-system-admin-nav="operations" onclick="setSystemAdminTab(\'operations\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z"/></svg><span>Operations</span></button>'+
       '</nav></div>'
     );
+    if (typeof showPrivacyGdprCentre === 'function') showPrivacyGdprCentre();
 }
 
 function setSystemAdminTab(tab, preserveSecurityContent = false) {
@@ -327,8 +328,8 @@ function setSystemAdminTab(tab, preserveSecurityContent = false) {
     if (!root) return;
     if (tab === 'security' && !preserveSecurityContent) {
         const host=root.querySelector('#system-admin-security-content');
-        if (host && host.querySelector('.privacy-suite')) {
-            host.innerHTML='<div class="system-admin-section-heading"><span class="system-admin-section-kicker">SECURITY &amp; PRIVACY</span><h3>Protect the club and its data</h3><p>Open the central workspace for security monitoring, incident response, GDPR controls and privacy governance.</p><button class="primary-button small-button" style="margin-top:12px" onclick="showPrivacyGdprCentre()">Open Privacy &amp; GDPR Centre →</button></div>';
+        if (host && !host.querySelector('.privacy-suite') && typeof showPrivacyGdprCentre === 'function') {
+            showPrivacyGdprCentre();
         }
     }
     root.querySelectorAll('[data-system-admin-panel]').forEach(panel=>{

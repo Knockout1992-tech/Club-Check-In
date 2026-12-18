@@ -1,0 +1,63 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const calls = [];
+  await page.exposeFunction("__rpc", async (name, args) => {
+    calls.push({ name, args });
+    if (name === "list_personal_data_requests") return { data: { success: true, requests: [] }, error: null };
+    if (name === "get_privacy_gdpr_dashboard") return { data: {
+      open_requests: 0, open_incidents: 0, critical_incidents: 0, active_holds: 0,
+      overdue_data_requests: 0, requests_due_7_days: 0, overdue_reviews: 0,
+      processing_reviews_due: 0, processor_reviews_due: 0, recent_security_signals: []
+    }, error: null };
+    if (name === "list_privacy_security_alerts") return { data: { alerts: [] }, error: null };
+    if (name === "list_privacy_incidents") return { data: { incidents: [] }, error: null };
+    if (name === "list_privacy_incident_events") return { data: { events: [] }, error: null };
+    if (name === "save_privacy_incident") return { data: { success: true, incident_ref: "INC-TEST-001" }, error: null };
+    if (name === "list_privacy_compliance_register") return { data: { controls: [
+      { id: 1, area: "Accountability", title: "Privacy governance", description: "Test control", status: "needs_review", owner: "", due_at: null, evidence_notes: "", last_reviewed_at: null }
+    ] }, error: null };
+    if (name === "list_privacy_governance_registers") return { data: { processing: [], processors: [], dpias: [] }, error: null };
+    throw new Error("Unexpected privacy RPC: " + name);
+  });
+  await page.setContent('<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><main id="app"></main><script>window.currentSystemAdminPIN="TEST-PIN";window.requireSystemAdminSession=()=>true;window.renderShell=html=>{document.getElementById("app").innerHTML=html};window.showRetentionAdmin=()=>{};window.setSystemAdminTab=()=>{};window.showPersonalDataManagement=()=>{};window.showRetentionHolds=()=>{};window.loadSystemAdminAuditLog=()=>{};window.supabaseClient={rpc:(name,args)=>window.__rpc(name,args)};</script></body></html>');
+  const centre = fs.readFileSync(path.resolve(__dirname, "../js/privacy-gdpr-admin.js"), "utf8");
+  const operations = fs.readFileSync(path.resolve(__dirname, "../js/privacy-incident-admin.js"), "utf8");
+  await page.evaluate(s => window.eval(s), centre);
+  await page.evaluate(s => window.eval(s), operations);
+
+  await page.evaluate(() => window.showPrivacyGdprCentre());
+  assert.equal(await page.getByRole("heading", { name: "Privacy & GDPR Centre" }).count(), 1);
+  assert.equal(await page.getByRole("heading", { name: "GDPR Compliance Register" }).count(), 1,
+    "Centre should not show duplicate GDPR compliance cards");
+  assert.equal(await page.getByRole("heading", { name: "Processing & DPIA Registers" }).count(), 1);
+
+  await page.evaluate(() => window.showPrivacyIncidentManagement());
+  assert.match(await page.locator("#pim-content").innerText(), /Incident register/);
+  assert.match(await page.locator("#pim-content").innerText(), /No incidents recorded/);
+  await page.evaluate(() => window.newPrivacyIncident());
+  await page.locator("#pi-title").fill("Test suspected data incident");
+  await page.locator("#pi-description").fill("Synthetic test only; no personal data.");
+  await page.locator("#pi-owner").fill("Test owner");
+  await page.locator("#pi-awareness").fill("2026-12-18T10:00");
+  await page.locator("#pi-decision").fill("Synthetic test decision.");
+  await page.locator("#privacy-incident-form").evaluate(form => form.requestSubmit());
+  await page.waitForFunction(() => document.querySelector("#pim-content"));
+  assert.ok(calls.some(x => x.name === "save_privacy_incident"), "Incident save RPC should be called");
+  const saved = calls.find(x => x.name === "save_privacy_incident");
+  assert.equal(saved.args.p_title, "Test suspected data incident");
+  assert.equal(saved.args.p_awareness_at, "2026-12-18T10:00:00.000Z");
+
+  await page.evaluate(() => window.showPrivacyComplianceRegister());
+  assert.match(await page.locator("#pcr-content").innerText(), /Privacy governance/);
+  await page.evaluate(() => window.showPrivacyGovernanceRegisters());
+  assert.match(await page.locator("#pgv-content").innerText(), /Processing inventory/);
+  await page.screenshot({ path: "test-results/privacy-gdpr-centre-mobile.png", fullPage: true });
+  await browser.close();
+  console.log("Privacy & GDPR browser smoke tests passed.");
+})().catch(error => { console.error(error); process.exit(1); });

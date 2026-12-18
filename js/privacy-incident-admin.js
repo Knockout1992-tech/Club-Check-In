@@ -153,6 +153,8 @@ async function showPrivacyGovernanceRegisters(){
 }
 function newPrivacyGovernanceRecord(tab){editPrivacyGovernanceRecord(tab,null);}
 function editPrivacyGovernanceRecord(tab,id){
+  const host=document.getElementById("pgv-content");if(!host)return;
+  const title={processing:"Processing inventory",processors:"Processor register",dpias:"DPIA screening and assessments"}[tab];if(!title)return;
  const rows=privacyGovernanceData[tab]||[],x=id?rows.find(r=>Number(r.id)===Number(id))||{}:{};
  const field=(label,name,value="",type="text",required=false)=>'<div class="form-group"><label>'+label+'</label><input name="'+name+'" type="'+type+'" value="'+pgEscape(value)+'" '+(required?'required':'')+'></div>';
  const area=(label,name,value="")=>'<div class="form-group"><label>'+label+'</label><textarea name="'+name+'" rows="2">'+pgEscape(value)+'</textarea></div>';

@@ -51,7 +51,9 @@ async function loadPrivacyIncidents() {
   host.innerHTML=alertHtml+'<div class="pgc-stats">'+
     '<div class="pgc-stat"><strong>'+Number(d.open_incidents||0)+'</strong><span>Open incidents</span></div>'+
     '<div class="pgc-stat"><strong>'+Number(d.critical_incidents||0)+'</strong><span>Critical incidents</span></div>'+
-    '<div class="pgc-stat"><strong>'+Number(d.ico_deadlines||0)+'</strong><span>ICO decision due within 24h</span></div></div>'+
+    '<div class="pgc-stat"><strong>'+Number(d.ico_decisions_overdue||0)+'</strong><span>ICO assessment overdue</span></div>'+
+    '<div class="pgc-stat"><strong>'+Number(d.ico_decisions_due_24h||0)+'</strong><span>ICO decision due within 24h</span></div>'+
+    '<div class="pgc-stat"><strong>'+Number(d.overdue_data_requests||0)+'</strong><span>Overdue data requests</span></div></div>'+
     '<div class="pgc-section-title"><div><h3>Incident register</h3><p>Cases and their current assessment status.</p></div><button class="primary-button small-button" onclick="newPrivacyIncident()">＋ Record incident</button></div>'+
     '<div class="pgc-grid">'+(privacyIncidentRows.length?privacyIncidentRows.map(x=>'<article class="pgc-card"><div class="pgc-card-top"><span class="pgc-icon">⚑</span><h4>'+pgEscape(x.incident_ref)+' · '+pgEscape(x.title)+'</h4></div><p><b>'+pgEscape(x.severity.toUpperCase())+'</b> · '+pgEscape(x.status.replaceAll("_"," "))+'<br>Discovered: '+pgDate(x.discovered_at)+'<br>Assessment: '+pgEscape(x.breach_assessment.replaceAll("_"," "))+'</p><button class="secondary-button small-button" onclick="openPrivacyIncident('+Number(x.id)+')">Open case →</button></article>').join(""):'<p>No incidents recorded. Record suspected incidents here; recording does not mean a breach has been confirmed.</p>')+'</div>'+
     '<div class="pgc-note"><strong>72-hour clock:</strong> record when the club became aware of a suspected personal data breach. The deadline indicator is a management prompt, not a legal determination. Notification decisions must be assessed and documented by the club.</div>'+

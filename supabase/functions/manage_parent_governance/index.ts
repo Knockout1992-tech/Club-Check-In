@@ -205,10 +205,11 @@ Deno.serve(async (req) => {
         .select("id,submitted_parent_name,rejected_register_id,linked_parent_access_id,status")
         .eq("id", reviewId).maybeSingle();
       if (error || !review) return response({ error: "Registration review not found." }, 404);
-      const { error: updateError } = await db.from("match_parent_registration_reviews").update({
+      if (review.status !== "pending") return response({ error: "This registration review has already been decided." }, 409);
+      const { data: savedReview, error: updateError } = await db.from("match_parent_registration_reviews").update({
         status: decision, reviewed_at: new Date().toISOString(), reviewed_by_person_id: actorId, review_notes: notes,
-      }).eq("id", reviewId).eq("status", "pending");
-      if (updateError) throw new Error("Unable to save registration review");
+      }).eq("id", reviewId).eq("status", "pending").select("id").maybeSingle();
+      if (updateError || !savedReview) return response({ error: "This registration review has already been decided or could not be saved." }, 409);
       if (decision === "cleared") {
         const { data: existingClearance, error: clearanceLookupError } = await db.from("match_parent_registration_name_clearances")
           .select("id").eq("normalised_name", normaliseName(review.submitted_parent_name)).maybeSingle();

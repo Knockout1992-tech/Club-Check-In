@@ -9,7 +9,7 @@ let seasonPlannerAgeFilter = "all";
 let seasonPlannerShowPast = false;
 let seasonPlannerShowCancelled = false;
 let seasonPlannerPage = "home";
-let seasonPlannerEditingEventId = null;
+let seasonPlannerEditingEventId = null;\nlet seasonPlannerSelectedEventId = null;
 let seasonPlannerAvailabilityByEvent = new Map();
 let seasonPlannerAvailabilityData = null;
 let seasonPlannerAvailabilityTimer = null;
@@ -88,6 +88,89 @@ function spCoachOrSenior() {
     if (currentRole === "coach" && currentAccessPIN && Array.isArray(selectedAgeGroups) && selectedAgeGroups.length) return true;
     appAlert("Please log in again and select your age groups.", "Access denied", "danger");
     return false;
+}
+
+async function openDashboardEvent(eventId, role) {
+    if (!spCoachOrSenior()) return;
+    if ((role === "senior" && currentRole !== "senior") || (role === "coach" && currentRole !== "coach")) return;
+
+    try {
+        let data, error;
+        if (role === "senior") {
+            ({ data, error } = await supabaseClient.rpc("get_season_planner", {
+                supplied_code: currentSeniorPIN,
+                requested_season_id: null
+            }));
+        } else {
+            ({ data, error } = await supabaseClient.rpc("get_coach_season_planner", {
+                supplied_code: currentAccessPIN,
+                requested_age_groups: [...(selectedAgeGroups || [])]
+            }));
+        }
+        if (error) throw error;
+        seasonPlannerData = data;
+        if (!seasonPlannerData?.season) throw new Error("The event could not be loaded.");
+        seasonPlannerAvailabilityByEvent = new Map();
+        (seasonPlannerData.events || []).forEach(event => {
+            if (event.linked_fixture_id) seasonPlannerAvailabilityByEvent.set(Number(event.id), Number(event.linked_fixture_id));
+        });
+
+        const event = (seasonPlannerData.events || []).find(item => Number(item.id) === Number(eventId));
+        if (!event) throw new Error("This event is no longer available.");
+
+        const requestsAvailability = event.availability_enabled !== false &&
+            !["holiday", "cancelled"].includes(String(event.event_type || "").toLowerCase());
+
+        if (requestsAvailability) {
+            let fixtureId = Number(event.linked_fixture_id || 0);
+            if (!fixtureId && typeof matchAdminCall === "function") {
+                const sync = await matchAdminCall("parent_home", { action: "sync_calendar" });
+                const link = (sync.calendar_links || []).find(item =>
+                    (item.event_ids || []).some(id => Number(id) === Number(event.id))
+                );
+                fixtureId = Number(link?.fixture_id || 0);
+                if (fixtureId) seasonPlannerAvailabilityByEvent.set(Number(event.id), fixtureId);
+            }
+            if (fixtureId) {
+                renderShell('<div class="card season-planner-shell"><button id="spHeaderBack" class="back-button">← Back to Dashboard</button><h2 id="spPageTitle">Event Availability</h2><div id="spPageDescription" class="subtitle">Loading event responses…</div><div id="seasonPlannerContent">Loading...</div></div>');
+                seasonPlannerPage = "availability-review";
+                await spReviewAvailability(fixtureId);
+                const back = document.getElementById("spHeaderBack");
+                if (back) back.onclick = role === "senior" ? showSeniorDashboard : showCoachDashboard;
+                return;
+            }
+        }
+
+        seasonPlannerSelectedEventId = Number(event.id);
+        seasonPlannerPage = "event-detail";
+        renderShell('<div class="card season-planner-shell"><button id="spHeaderBack" class="back-button">← Back to Dashboard</button><h2 id="spPageTitle">Event details</h2><div id="spPageDescription" class="subtitle">Event information</div><div id="seasonPlannerContent"></div></div>');
+        renderSeasonPlanner();
+    } catch (error) {
+        console.error("Dashboard event could not be opened:", error);
+        await appAlert(error.message || "Unable to open this event.", "Event unavailable", "danger");
+    }
+}
+
+function spRenderDashboardEvent() {
+    const event = (seasonPlannerData?.events || []).find(item => Number(item.id) === Number(seasonPlannerSelectedEventId));
+    if (!event) return '<div class="sp-empty">This event could not be found.</div>';
+    const groups = [...new Set((seasonPlannerData.events || [])
+        .filter(item => spEventGroupKey(item) === spEventGroupKey(event))
+        .map(item => item.display_name || item.age_group).filter(Boolean))];
+    const date = new Date(event.event_date + "T12:00:00").toLocaleDateString("en-GB", {
+        weekday:"long", day:"numeric", month:"long", year:"numeric"
+    });
+    const time = [spTime(event.start_time), spTime(event.end_time)].filter(Boolean).join(" – ");
+    const venue = String(event.venue || "").trim();
+    const notes = String(event.notes || "").trim();
+    const type = spType(event.event_type);
+    return '<section class="sp-form-panel"><h3>' + spEsc(event.title || type) + '</h3>' +
+        '<div class="sp-event-meta">' + spEsc(type) + ' · ' + spEsc(date) + '</div>' +
+        (time ? '<p><strong>Time:</strong> ' + spEsc(time) + '</p>' : '') +
+        (groups.length ? '<p><strong>Age groups:</strong> ' + spEsc(groups.join(" · ")) + '</p>' : '') +
+        (venue ? '<p><strong>Venue:</strong> ' + spEsc(venue) + ' · <a href="' + spEsc(spMapsUrl(venue)) + '" target="_blank" rel="noopener">Directions</a></p>' : '') +
+        (notes ? '<p><strong>Notes:</strong><br>' + spEsc(notes) + '</p>' : '') +
+        '<button class="secondary-button" onclick="' + (currentRole === "senior" ? 'showSeniorDashboard()' : 'showCoachDashboard()') + '">← Back to Dashboard</button></section>';
 }
 
 async function showCoachSeasonPlanner() {
@@ -460,7 +543,7 @@ function spRenderSetup() {
 function renderSeasonPlanner() {
     const root=document.getElementById("seasonPlannerContent");
     if(!root||!seasonPlannerData) return;
-    const pages={home:spRenderHome,schedules:spRenderSchedules,holidays:spRenderHolidays,calendar:spRenderCalendar,setup:spRenderSetup,"new-event":spRenderNewEvent,"edit-event":spRenderEventEditor,"availability-review":spRenderAvailabilityReview};
+    const pages={home:spRenderHome,schedules:spRenderSchedules,holidays:spRenderHolidays,calendar:spRenderCalendar,setup:spRenderSetup,"new-event":spRenderNewEvent,"edit-event":spRenderEventEditor,"availability-review":spRenderAvailabilityReview,"event-detail":spRenderDashboardEvent};
     const headers={
         home:["Season Planner","Plan recurring training, matches, holidays and other age-group events across the full season."],
         schedules:["Recurring Schedules","Create and manage regular training and match schedules across your age groups."],
@@ -468,7 +551,7 @@ function renderSeasonPlanner() {
         calendar:["Season Calendar","View the season at a glance and make changes to future events."],
         "new-event":["Add Event / Fixture","Add a one-off event or fixture for your age groups."],
         "edit-event":["Change Event","Update the event details and choose which age groups receive the change."],
-        "availability-review":["Event Availability","Review parent responses and update player availability."],
+        "availability-review":["Event Availability","Review parent responses and update player availability."],\n        "event-detail":["Event details","View information for this event."],
         setup:["Season Setup","Set the dates for your club season."]
     };
     const header = seasonPlannerPage === "calendar" && currentRole === "coach"
@@ -484,9 +567,9 @@ function renderSeasonPlanner() {
             ? (seasonPlannerPage==="calendar"?"← Back to Dashboard":"← Back to Fixtures & Events")
             : (seasonPlannerPage==="home"?"← Back to Dashboard":(["edit-event","availability-review","new-event"].includes(seasonPlannerPage)?"← Back to Calendar":"← Back to Season Planner"));
         if(currentRole==="coach") {
-            back.onclick=seasonPlannerPage==="calendar"?showCoachDashboard:()=>spSetPage("calendar");
+            back.onclick=seasonPlannerPage==="calendar" || seasonPlannerPage==="event-detail" || seasonPlannerPage==="availability-review"?showCoachDashboard:()=>spSetPage("calendar");
         } else {
-            back.onclick=seasonPlannerPage==="home"?showSeniorDashboard:()=>spSetPage(["edit-event","availability-review"].includes(seasonPlannerPage)?"calendar":"home");
+            back.onclick=seasonPlannerPage==="home" || seasonPlannerPage==="event-detail" || seasonPlannerPage==="availability-review"?showSeniorDashboard:()=>spSetPage(["edit-event","availability-review"].includes(seasonPlannerPage)?"calendar":"home");
         }
     }
     root.innerHTML=(pages[seasonPlannerPage]||pages.home)();

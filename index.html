@@ -2084,37 +2084,10 @@ function showSeniorDashboard() {
             
             </div>
 
-            <div class="admin-dashboard-panel" data-admin-panel="club" hidden>
-            <header class="fa-hero admin-panel-hero"><div>
-                <span class="fa-hero-kicker">CLUB MANAGEMENT · RECORDS</span>
-                <h2>Club records</h2>
-                <p>Review inactive player activity and access the club's archived membership records.</p>
-            </div></header>
-            <section class="admin-dashboard-section admin-panel-section">
-                <div class="admin-dashboard-section-topline">
-                    <div><h3>Membership records</h3><p>Records requiring review and former club members.</p></div>
-                    <span class="admin-dashboard-section-kicker">CLUB RECORDS</span>
-                </div>
-                <div class="admin-dashboard-list">
-                    <button class="admin-dashboard-row" onclick="showArchiveReview()">
-                        <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v4H4zM6 9v10h12V9M9 13h6"/></svg></span>
-                        <span class="admin-dashboard-row-copy"><strong>Inactive player review</strong><small>Review attendance and activity</small></span>
-                        ${archiveReviewCount > 0 ? `<span class="admin-dashboard-row-count">${archiveReviewCount}</span>` : ""}
-                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
-                    </button>
-                    <button class="admin-dashboard-row" onclick="showArchiveList()">
-                        <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3zM3 7V5h7l2 2"/></svg></span>
-                        <span class="admin-dashboard-row-copy"><strong>Archived players</strong><small>View former club members</small></span>
-                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
-                    </button>
-                </div>
-            </section>
-            </div>
-
             <div class="admin-dashboard-panel" data-admin-panel="players" hidden>
             <header class="fa-hero admin-panel-hero"><div>
                 <span class="fa-hero-kicker">CLUB MANAGEMENT · PLAYERS</span>
-                <h2>Players &amp; squads</h2>
+                <h2>Player management</h2>
                 <p>Manage player records, registration status and age-group structure.</p>
             </div></header>
             <div class="fa-summary admin-panel-player-summary" aria-label="Player management statistics">
@@ -2146,6 +2119,25 @@ function showSeniorDashboard() {
                     </button>
                 </div>
             </section>
+            <section class="admin-dashboard-section admin-panel-section">
+                <div class="admin-dashboard-section-topline">
+                    <div><h3>Player records</h3><p>Review inactive player activity and access archived membership records.</p></div>
+                    <span class="admin-dashboard-section-kicker">CLUB RECORDS</span>
+                </div>
+                <div class="admin-dashboard-list">
+                    <button class="admin-dashboard-row" onclick="showArchiveReview()">
+                        <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v4H4zM6 9v10h12V9M9 13h6"/></svg></span>
+                        <span class="admin-dashboard-row-copy"><strong>Inactive player review</strong><small>Review attendance and activity</small></span>
+                        ${archiveReviewCount > 0 ? `<span class="admin-dashboard-row-count">${archiveReviewCount}</span>` : ""}
+                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
+                    </button>
+                    <button class="admin-dashboard-row" onclick="showArchiveList()">
+                        <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3zM3 7V5h7l2 2"/></svg></span>
+                        <span class="admin-dashboard-row-copy"><strong>Archived players</strong><small>View former club members</small></span>
+                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
+                    </button>
+                </div>
+            </section>
             </div>
 
             <div class="admin-dashboard-panel" data-admin-panel="people" hidden>
@@ -2154,6 +2146,11 @@ function showSeniorDashboard() {
                 <h2>People &amp; access</h2>
                 <p>Manage the people who use Club Check-In and control how they access the system.</p>
             </div></header>
+            <div class="fa-summary admin-people-summary" aria-label="Active people by role">
+                <button type="button" class="fa-summary-card" onclick="showUserManagement()"><strong id="adminPeopleAdminCount">—</strong><span>Admin</span><small>Active accounts</small></button>
+                <button type="button" class="fa-summary-card" onclick="showUserManagement()"><strong id="adminPeopleCoachCount">—</strong><span>Coach</span><small>Active accounts</small></button>
+                <button type="button" class="fa-summary-card" onclick="showUserManagement()"><strong id="adminPeopleFirstAidCount">—</strong><span>1st Aid Management</span><small>Active accounts</small></button>
+            </div>
             <section class="admin-dashboard-section admin-panel-section">
                 <div class="admin-dashboard-section-topline">
                     <div><h3>Accounts and permissions</h3><p>Manage user accounts and secure access PINs.</p></div>
@@ -2204,7 +2201,7 @@ function showSeniorDashboard() {
 
             <nav class="system-admin-nav fa-admin-nav" aria-label="Club management sections">
                 <button type="button" class="is-active" data-admin-tab="overview" aria-current="page" onclick="showAdminDashboardSection('overview')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="5" rx="1"></rect><rect x="13" y="10" width="8" height="11" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect></svg><span>Overview</span></button>
-                <button type="button" data-admin-tab="club" onclick="showAdminDashboardSection('club')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1"></rect><rect x="13" y="4" width="8" height="7" rx="1"></rect><rect x="3" y="13" width="8" height="7" rx="1"></rect><rect x="13" y="13" width="8" height="7" rx="1"></rect></svg><span>Club</span></button>                <button type="button" data-admin-tab="players" onclick="showAdminDashboardSection('players')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.8 20v-1.2a6.2 6.2 0 0 1 12.4 0V20M16 5.5a3.5 3.5 0 0 0 0 6.8M18 14.5a5.3 5.3 0 0 1 3.2 4.8V20"></path></svg><span>Players</span></button>
+                <button type="button" data-admin-tab="players" onclick="showAdminDashboardSection('players')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.8 20v-1.2a6.2 6.2 0 0 1 12.4 0V20M16 5.5a3.5 3.5 0 0 0 0 6.8M18 14.5a5.3 5.3 0 0 1 3.2 4.8V20"></path></svg><span>Player Mgmt</span></button>
 
                 <button type="button" data-admin-tab="people" onclick="showAdminDashboardSection('people')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"></path></svg><span>People</span></button>
                 <button type="button" data-admin-tab="planning" onclick="showAdminDashboardSection('planning')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M8 14l2 2 5-5"></path></svg><span>Planning</span></button>
@@ -2216,6 +2213,7 @@ function showSeniorDashboard() {
     `);
 
     loadAdminAttendanceSnapshot();
+    loadAdminPeopleSnapshot();
     loadDashboardUpcoming("seniorUpcomingSummary", "senior", []);
 
 }
@@ -2226,7 +2224,7 @@ function showAdminDashboardSection(section) {
     const dashboard = document.querySelector(".admin-dashboard");
     if (!dashboard) return;
 
-    const allowed = ["overview", "club", "players", "people", "planning"];
+    const allowed = ["overview", "players", "people", "planning"];
     const selected = allowed.includes(section) ? section : "overview";
 
     dashboard.querySelectorAll("[data-admin-panel]").forEach(panel => {

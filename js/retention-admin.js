@@ -316,8 +316,8 @@ function showRetentionAdmin() {
       '</div></details></section>'+
       '<nav class="system-admin-nav" aria-label="System Admin sections">'+
       '<button type="button" class="is-active" data-system-admin-nav="security" aria-current="page" onclick="setSystemAdminTab(\'security\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Security</span></button>'+
-      '<button type="button" data-system-admin-nav="data" onclick="setSystemAdminTab(\'data\')"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg><span>Data</span></button>'+
-      '<button type="button" data-system-admin-nav="operations" onclick="setSystemAdminTab(\'operations\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8M2 12h4m12 0h4M4.9 19.1l2.8-2.8m8.6-8.6 2.8-2.8"/><circle cx="12" cy="12" r="4"/></svg><span>Operations</span></button>'+
+       '<button type="button" data-system-admin-nav="data" onclick="setSystemAdminTab(\'data\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M9 17h6"/><circle cx="8" cy="7" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="11" cy="17" r="1.5"/></svg><span>Privacy settings</span></button>'+
+       '<button type="button" data-system-admin-nav="operations" onclick="setSystemAdminTab(\'operations\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z"/></svg><span>Operations</span></button>'+
       '</nav></div>'
     );
 }

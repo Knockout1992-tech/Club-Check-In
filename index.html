@@ -2055,39 +2055,13 @@ function showSeniorDashboard() {
                 </div>
             </div>
 
-            <div class="admin-dashboard-snapshot-grid">
-                <button type="button" class="admin-dashboard-snapshot-card admin-dashboard-player-snapshot" onclick="showSeniorAgeGroups()" aria-label="View active players and age groups">
-                    <div class="admin-dashboard-snapshot-card-top">
-                        <span>ACTIVE PLAYERS</span>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                    </div>
-                    <strong class="admin-dashboard-snapshot-value">${active.length}</strong>
-                    <span class="admin-dashboard-snapshot-caption">Registered players</span>
-                    <div class="admin-dashboard-snapshot-extra">
-                        <div class="admin-dashboard-snapshot-extra-top"><span>GMS registration</span><b>${gmsPercent}%</b></div>
-                        <div class="admin-dashboard-snapshot-progress"><span style="width:${gmsPercent}%"></span></div>
-                        <div class="admin-dashboard-snapshot-extra-foot"><span>${gms} confirmed</span><span>${outstanding} outstanding</span></div>
-                    </div>
-                </button>
-
-                <button type="button" class="admin-dashboard-snapshot-card admin-dashboard-attendance-snapshot" onclick="showAttendanceInsights('all-time')" aria-label="View all-time attendance insights">
-                    <div class="admin-dashboard-snapshot-card-top">
-                        <span>ALL-TIME ATTENDANCE</span>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V5"/></svg>
-                    </div>
-                    <strong id="adminAttendancePercent" class="admin-dashboard-snapshot-value">—%</strong>
-                    <span id="adminAttendanceDetail" class="admin-dashboard-snapshot-caption">Loading attendance…</span>
-                </button>
+            <div class="admin-dashboard-stat-grid">
+                <button type="button" class="admin-dashboard-stat-card" onclick="showSeniorAgeGroups()" aria-label="View active players"><strong>${active.length}</strong><span>Active players</span><small>Registered club members</small></button>
+                <button type="button" class="admin-dashboard-stat-card" onclick="showAttendanceInsights('all-time')" aria-label="View all-time attendance insights"><strong id="adminAttendancePercent">—%</strong><span>Attendance</span><small id="adminAttendanceDetail">Loading attendance…</small></button>
+                <button type="button" class="admin-dashboard-stat-card" onclick="showSeniorAgeGroups()" aria-label="View GMS registration progress"><strong>${gmsPercent}%</strong><span>GMS registration</span><small>${gms} confirmed · ${outstanding} outstanding</small><i class="admin-dashboard-stat-progress"><i style="width:${gmsPercent}%"></i></i></button>
+                <button type="button" class="admin-dashboard-stat-card ${archiveReviewCount > 0 ? "is-attention" : ""}" onclick="showArchiveReview()" aria-label="Review inactive players"><strong>${archiveReviewCount}</strong><span>Players to review</span><small>Inactive activity reviews</small></button>
             </div>
 
-            <nav class="admin-dashboard-nav" aria-label="Club management sections">
-                <button type="button" class="admin-dashboard-nav-item is-active" data-admin-tab="overview" aria-current="page" onclick="showAdminDashboardSection('overview')">Overview</button>
-                <button type="button" class="admin-dashboard-nav-item" data-admin-tab="club" onclick="showAdminDashboardSection('club')">Club</button>
-                <button type="button" class="admin-dashboard-nav-item" data-admin-tab="people" onclick="showAdminDashboardSection('people')">People</button>
-                <button type="button" class="admin-dashboard-nav-item" data-admin-tab="planning" onclick="showAdminDashboardSection('planning')">Planning &amp; Insights</button>
-            </nav>
-
-            <div class="admin-dashboard-panel is-active" data-admin-panel="overview">
             <section class="admin-dashboard-up-next">
                 <div class="admin-dashboard-section-topline">
                     <h3>Coming up</h3>
@@ -2106,7 +2080,29 @@ function showSeniorDashboard() {
                 </button>
             ` : ""}
 
+            
+            </div>
+
+            <div class="admin-dashboard-panel" data-admin-panel="club">
             <section class="admin-dashboard-section">
+                <div class="admin-dashboard-section-topline">
+                    <h3>Club records</h3>
+                </div>
+                <div class="admin-dashboard-list">
+                    <button class="admin-dashboard-row" onclick="showArchiveReview()">
+                        <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v4H4zM6 9v10h12V9M9 13h6"/></svg></span>
+                        <span class="admin-dashboard-row-copy"><strong>Inactive player review</strong><small>Review attendance and activity</small></span>
+                        ${archiveReviewCount > 0 ? `<span class="admin-dashboard-row-count">${archiveReviewCount}</span>` : ""}
+                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
+                    </button>
+                    <button class="admin-dashboard-row" onclick="showArchiveList()">
+                        <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3zM3 7V5h7l2 2"/></svg></span>
+                        <span class="admin-dashboard-row-copy"><strong>Archived players</strong><small>View former club members</small></span>
+                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
+                    </button>
+                </div>
+            </section>
+<section class="admin-dashboard-section">
                 <div class="admin-dashboard-section-topline">
                     <h3>Quick access</h3>
                     <span class="admin-dashboard-section-kicker">MOST USED</span>
@@ -2127,27 +2123,6 @@ function showSeniorDashboard() {
                         <strong>Age groups</strong>
                         <small>Squads and team setup</small>
                         <span class="admin-dashboard-feature-arrow" aria-hidden="true">↗</span>
-                    </button>
-                </div>
-            </section>
-            </div>
-
-            <div class="admin-dashboard-panel" data-admin-panel="club">
-            <section class="admin-dashboard-section">
-                <div class="admin-dashboard-section-topline">
-                    <h3>Club records</h3>
-                </div>
-                <div class="admin-dashboard-list">
-                    <button class="admin-dashboard-row" onclick="showArchiveReview()">
-                        <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v4H4zM6 9v10h12V9M9 13h6"/></svg></span>
-                        <span class="admin-dashboard-row-copy"><strong>Inactive player review</strong><small>Review attendance and activity</small></span>
-                        ${archiveReviewCount > 0 ? `<span class="admin-dashboard-row-count">${archiveReviewCount}</span>` : ""}
-                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
-                    </button>
-                    <button class="admin-dashboard-row" onclick="showArchiveList()">
-                        <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3zM3 7V5h7l2 2"/></svg></span>
-                        <span class="admin-dashboard-row-copy"><strong>Archived players</strong><small>View former club members</small></span>
-                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
                     </button>
                 </div>
             </section>
@@ -2193,6 +2168,13 @@ function showSeniorDashboard() {
             </button>
 
             </div>
+
+            <nav class="system-admin-nav admin-dashboard-bottom-nav" aria-label="Club management sections">
+                <button type="button" class="is-active" data-admin-tab="overview" aria-current="page" onclick="showAdminDashboardSection('overview')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="5" rx="1"></rect><rect x="13" y="10" width="8" height="11" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect></svg><span>Overview</span></button>
+                <button type="button" data-admin-tab="club" onclick="showAdminDashboardSection('club')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10H3z"></path><path d="M9 20v-6h6v6"></path></svg><span>Club</span></button>
+                <button type="button" data-admin-tab="people" onclick="showAdminDashboardSection('people')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"></path></svg><span>People</span></button>
+                <button type="button" data-admin-tab="planning" onclick="showAdminDashboardSection('planning')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M8 14l2 2 5-5"></path></svg><span>Planning</span></button>
+            </nav>
 
             <div class="admin-dashboard-footer">
                 <button class="system-admin-small-button" onclick="showSystemAdminLogin()">System administration</button>

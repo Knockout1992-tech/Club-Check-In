@@ -41,10 +41,10 @@ const path = require("node:path");
   assert.equal(await page.getByRole("heading", { name: "Privacy & GDPR Centre" }).count(), 1);
   assert.equal(await page.getByRole("heading", { name: "GDPR Compliance Register" }).count(), 0,
     "Centre should link to the compliance register rather than duplicate its content");
-  assert.match(await page.locator(".ps-process").innerText(), /Understand[\s\S]*Monitor[\s\S]*Respond[\s\S]*Review/);
+  assert.match(await page.locator(".privacy-workflow-list").innerText(), /Understand[\s\S]*Monitor[\s\S]*Respond[\s\S]*Review/);
   assert.equal(await page.getByRole("heading", { name: "Privacy Governance" }).count(), 1, "Centre should provide one clear governance destination");
 
-  await page.evaluate(() => window.showPrivacyIncidentManagement());
+  await page.evaluate(() => window.showPrivacySecurityMonitoring());\n  assert.match(await page.locator("#psm-content").innerText(), /No open security signals/);\n  await page.evaluate(() => window.showPrivacyIncidentManagement());
   assert.match(await page.locator("#pim-content").innerText(), /Incident register/);
   assert.match(await page.locator("#pim-content").innerText(), /No incidents are currently recorded/);
   await page.evaluate(() => window.newPrivacyIncident());

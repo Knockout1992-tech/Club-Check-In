@@ -150,4 +150,14 @@ GRANT ALL ON TABLE
   public.match_parent_saved_children
 TO service_role;
 
-GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;
+DO $
+DECLARE
+  sequence_name text;
+BEGIN
+  sequence_name := pg_get_serial_sequence('public.match_parent_rejected_register', 'id');
+  IF sequence_name IS NOT NULL THEN EXECUTE format('GRANT USAGE, SELECT ON SEQUENCE %s TO service_role', sequence_name); END IF;
+  sequence_name := pg_get_serial_sequence('public.match_parent_verification_history', 'id');
+  IF sequence_name IS NOT NULL THEN EXECUTE format('GRANT USAGE, SELECT ON SEQUENCE %s TO service_role', sequence_name); END IF;
+  sequence_name := pg_get_serial_sequence('public.match_parent_saved_children', 'id');
+  IF sequence_name IS NOT NULL THEN EXECUTE format('GRANT USAGE, SELECT ON SEQUENCE %s TO service_role', sequence_name); END IF;
+END $;

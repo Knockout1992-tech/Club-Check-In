@@ -267,3 +267,30 @@ $function$;
 
 REVOKE ALL ON FUNCTION public.verify_parent_pin_attempt(bigint, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.verify_parent_pin_attempt(bigint, text) TO service_role;
+
+
+-- Preserve a readable parent identifier on decision history when the existing
+-- retention process eventually removes a disabled parent account.
+CREATE OR REPLACE FUNCTION public.snapshot_parent_verification_history_name()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+BEGIN
+  UPDATE public.match_parent_verification_history
+     SET parent_name_snapshot = OLD.parent_name
+   WHERE parent_access_id = OLD.id
+     AND parent_name_snapshot IS NULL;
+  RETURN OLD;
+END;
+$function$;
+
+DROP TRIGGER IF EXISTS trg_snapshot_parent_verification_history_name
+  ON public.match_parent_access;
+CREATE TRIGGER trg_snapshot_parent_verification_history_name
+BEFORE DELETE ON public.match_parent_access
+FOR EACH ROW
+EXECUTE FUNCTION public.snapshot_parent_verification_history_name();
+
+REVOKE ALL ON FUNCTION public.snapshot_parent_verification_history_name() FROM PUBLIC, anon, authenticated;

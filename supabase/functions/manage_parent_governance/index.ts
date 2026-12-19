@@ -224,6 +224,17 @@ Deno.serve(async (req) => {
         status: decision, reviewed_at: new Date().toISOString(), reviewed_by_person_id: actorId, review_notes: notes,
       }).eq("id", reviewId).eq("status", "pending").select("id").maybeSingle();
       if (updateError || !savedReview) return response({ error: "This registration review has already been decided or could not be saved." }, 409);
+      if (decision === "cleared" && !review.linked_parent_access_id) {
+        const { error: clearanceError } = await db.from("match_parent_registration_name_clearances").upsert({
+          normalised_name: normaliseName(review.submitted_parent_name),
+          cleared_by_person_id: actorId,
+          clearance_reason: notes,
+          created_at: new Date().toISOString(),
+          expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+          consumed_at: null,
+        }, { onConflict: "normalised_name" });
+        if (clearanceError) throw new Error("Unable to record the registration clearance");
+      }
       if (review.linked_parent_access_id) {
         if (decision === "cleared") {
           const { error: parentClearError } = await db.from("match_parent_access").update({

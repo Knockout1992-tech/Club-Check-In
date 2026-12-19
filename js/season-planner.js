@@ -402,6 +402,7 @@ function spRenderHome() {
     const currentSeason=seasonPlannerSeasons.find(x=>x.is_current===true);
     const currentStart=currentSeason?.start_date || new Date().toISOString().slice(0,10);
     const seasonStatus=selectedSeason?.is_current===true?'CURRENT SEASON':(String(selectedSeason?.start_date || '')>currentStart?'PLANNED SEASON':'PREVIOUS SEASON');
+    const seasonStatusClass=selectedSeason?.is_current===true?'is-current':(String(selectedSeason?.start_date || '')>currentStart?'is-planned':'is-previous');
     const seasonOptions=seasonPlannerSeasons.map(x=>{
         const start=String(x.start_date||'');
         const category=x.is_current===true?'Current season':(start>currentStart?'Planned season':'Previous season');
@@ -411,7 +412,7 @@ function spRenderHome() {
     }).join('');
     let html='<section class="sp-page-hero sp-season-hero">'+
         '<div class="sp-season-hero-heading"><h2 id="spPageTitle">Season Planner</h2>'+
-        '<div class="sp-season-status">'+seasonStatus+'</div></div>'+
+        '<div class="sp-season-status '+seasonStatusClass+'">'+seasonStatus+'</div></div>'+
         '<div id="spPageDescription" class="subtitle">Plan training, matches, holidays and age-group events across the season.</div>'+
         '<div class="sp-season-hero-current"><div class="sp-season-picker">'+
         '<button type="button" id="spSeasonTrigger" class="sp-season-name-trigger" aria-label="Change season, currently '+spEsc(s.season_name)+'" aria-expanded="false" aria-controls="spSeasonMenu" data-season-menu-trigger="true">'+

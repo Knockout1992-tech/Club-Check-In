@@ -4422,7 +4422,7 @@ select {
 }
 .season-planner-shell .sp-management-count { font-size:14px; }
 .season-planner-shell .sp-management-form-grid {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px 13px;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:11px;
 }
 .season-planner-shell .sp-management-form-grid .form-group { margin:0; min-width:0; }
 .season-planner-shell .sp-management-card .form-group label {

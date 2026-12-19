@@ -478,7 +478,7 @@ function showFirstAiderForm(volunteer) {
                 <div class="um-create-check-list" id="fa-additional-groups"></div>
             </div>`,
         submitLabel: "Save first aider",
-        onSubmit: "saveFirstAider(" + (volunteer ? Number(volunteer.id) : "null") + ")",
+        onSubmit: () => saveFirstAider(volunteer ? Number(volunteer.id) : null),
         focusId: "fa-name",
         submitOnEnter: true,
         onEnter: () => saveFirstAider(volunteer ? Number(volunteer.id) : null)

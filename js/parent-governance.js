@@ -4,14 +4,17 @@
    ========================================================= */
 let parentGovernanceData = null;
 let parentGovernanceBusy = false;
+let parentGovernanceAccessContext = null;
+let parentGovernanceHostId = "pgContent";
 
-function parentGovernanceCanOpen() {
+function parentGovernanceCanOpen(context = parentGovernanceAccessContext) {
     return !!currentAuthSessionToken &&
-        (currentUserRoles.includes("admin") || currentUserRoles.includes("coach"));
+        ((context === "admin" && currentUserRoles.includes("admin")) ||
+         (context === "coach" && currentUserRoles.includes("coach")));
 }
 
 function parentGovernanceIsAdmin() {
-    return currentUserRoles.includes("admin");
+    return parentGovernanceAccessContext === "admin";
 }
 
 async function parentGovernanceCall(payload = {}) {
@@ -19,6 +22,7 @@ async function parentGovernanceCall(payload = {}) {
     const { data, error } = await supabaseClient.functions.invoke("manage_parent_governance", {
         body: {
             ...payload,
+            access_context: parentGovernanceAccessContext,
             session_token: currentAuthSessionToken,
             installation_id: installationIDForRequests
         }
@@ -41,59 +45,48 @@ function parentGovernanceDate(value) {
     return Number.isNaN(date.getTime()) ? "Not recorded" : date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
-function parentGovernanceStyles() {
-    return `
-      <style>
-        .pg-page{max-width:900px;margin:0 auto;padding:0 0 28px}
-        .pg-page>.card{margin-bottom:14px}
-        .pg-page>.card h2{margin-bottom:5px}
-        .pg-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
-        .pg-stat{background:#f5f6f5;border:1px solid #e5e8e5;border-radius:11px;padding:12px 8px;text-align:center}
-        .pg-stat strong{display:block;font-size:22px}.pg-stat span{display:block;font-size:11px;color:#626b64;margin-top:3px}
-        .pg-section{background:#fff;border:1px solid #e5e8e5;border-radius:14px;padding:15px;margin:14px 0;box-shadow:0 1px 4px rgba(0,0,0,.05)}
-        .pg-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
-        .pg-section h3{font-size:16px;margin:0 0 4px}.pg-section p{font-size:12px;color:#68716b;margin:0;line-height:1.45}
-        .pg-row{border-top:1px solid #edf0ed;padding:13px 0}.pg-row:first-child{border-top:0}
-        .pg-row-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-        .pg-name{font-weight:800;font-size:14px;overflow-wrap:anywhere}
-        .pg-meta{font-size:11px;color:#68716b;margin-top:4px;line-height:1.5}
-        .pg-pill{display:inline-flex;align-items:center;border-radius:20px;padding:5px 8px;font-size:10px;font-weight:800;white-space:nowrap}
-        .pg-pill.pending{background:#fff2d6;color:#76520a}.pg-pill.verified{background:#e1f2e7;color:#17613a}
-        .pg-pill.rejected{background:#fbe4e5;color:#8d2630}.pg-pill.review{background:#fce7d7;color:#8c4312}
-        .pg-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-        .pg-btn{border:0;border-radius:8px;padding:9px 11px;font-size:11px;font-weight:800;background:#e9ece9;color:#172019}
-        .pg-btn.good{background:#176b3a;color:#fff}.pg-btn.bad{background:#a72b35;color:#fff}.pg-btn.dark{background:#111;color:#fff}
-        .pg-form{display:grid;gap:9px;margin-top:12px}.pg-form label{font-size:12px;font-weight:700}
-        .pg-form input,.pg-form textarea{width:100%;padding:11px;border:1px solid #cbd2cc;border-radius:8px;font:14px Arial,sans-serif}
-        .pg-form textarea{min-height:72px;resize:vertical}
-        .pg-empty{padding:18px 10px;text-align:center;color:#6b746d;font-size:13px}
-        .pg-error{padding:11px;border-radius:8px;background:#fff0ef;color:#922b2b;font-size:12px;margin:10px 0}
-        .pg-loading{padding:24px;text-align:center;color:#68716b}
-        .pg-subtitle{font-size:12px;color:#6b746d;line-height:1.5;margin:0 0 12px}
-        @media(max-width:520px){.pg-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-section{padding:13px}}
-      </style>`;
-}
-
-async function showParentGovernance() {
-    if (!parentGovernanceCanOpen()) {
-        await appAlert("Parent verification is available to Coaches and Admins only.", "Access restricted", "warning");
+async function showParentGovernance(accessContext) {
+    if (!["coach", "admin"].includes(accessContext) || !parentGovernanceCanOpen(accessContext)) {
+        await appAlert("Parent verification is available only from an authorised Coach or Admin dashboard.", "Access restricted", "warning");
         return;
     }
-    renderShell(`
-      ${parentGovernanceStyles()}
-      <div class="pg-page">
-        <button class="back-button" onclick="${parentGovernanceIsAdmin() ? "showSeniorDashboard();setTimeout(()=>showAdminDashboardSection('people'),0)" : "showCoachDashboard()"}">← Back to ${parentGovernanceIsAdmin() ? "People & access" : "Coach dashboard"}</button>
-        <div class="card">
-          <h2>Parent verification</h2>
-          <div class="subtitle">Club governance · Confirm parent access, review registration concerns and record club decisions.</div>
-        </div>
-        <div id="pgContent" class="pg-loading">Loading parent records…</div>
-      </div>`);
+
+    parentGovernanceAccessContext = accessContext;
+
+    if (accessContext === "admin") {
+        const mount = document.getElementById("adminParentGovernanceMount");
+        if (!mount) {
+            await appAlert("The Admin parent-verification area could not be loaded. Return to the Admin Dashboard and try again.", "Page unavailable", "danger");
+            return;
+        }
+        mount.hidden = false;
+        parentGovernanceHostId = "pgAdminContent";
+        mount.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+        parentGovernanceHostId = "pgContent";
+        renderShell(`
+          <div class="card coach-dashboard-card coach-app-dashboard pg-coach-page">
+            <header class="coach-app-header">
+              <div class="coach-app-heading">
+                <span class="coach-app-kicker">COACH HOME · TEAM GOVERNANCE</span>
+                <h2 class="coach-dashboard-title">Parent verification</h2>
+              </div>
+            </header>
+            <div class="coach-app-section">
+              <div class="coach-app-section-heading">
+                <div><span class="coach-app-section-label">YOUR TEAMS</span><h3>Parent access</h3></div>
+                <button class="coach-app-text-link" onclick="showCoachDashboard()">Back to dashboard</button>
+              </div>
+              <p class="subtitle">Parents are shown only when they have added an active Parent Portal child in one of your assigned age groups.</p>
+            </div>
+            <div id="pgContent" class="pg-loading">Loading parent records…</div>
+          </div>`);
+    }
     await parentGovernanceRefresh();
 }
 
 async function parentGovernanceRefresh() {
-    const host = document.getElementById("pgContent");
+    const host = document.getElementById(parentGovernanceHostId);
     if (!host || parentGovernanceBusy) return;
     parentGovernanceBusy = true;
     host.innerHTML = '<div class="pg-loading">Refreshing parent records…</div>';
@@ -106,7 +99,7 @@ async function parentGovernanceRefresh() {
 }
 
 function parentGovernanceRender() {
-    const host = document.getElementById("pgContent");
+    const host = document.getElementById(parentGovernanceHostId);
     if (!host || !parentGovernanceData) return;
     const data = parentGovernanceData;
     const summary = data.summary || {};
@@ -121,7 +114,7 @@ function parentGovernanceRender() {
         <div class="pg-stat"><strong>${summary.verified ?? 0}</strong><span>Verified</span></div>
       </div>
       <section class="pg-section">
-        <div class="pg-section-head"><div><h3>Parent accounts</h3><p>${data.actor_role === "admin" ? "Club-wide parent access and verification." : "Parents connected to your assigned age groups only."}</p></div><button class="pg-btn" onclick="parentGovernanceRefresh()">Refresh</button></div>
+        <div class="pg-section-head"><div><h3>Parent accounts</h3><p>${data.actor_role === "admin" ? "All Parent Portal accounts across the club, including parents who have not added children." : "Only parents with an active Parent Portal child in one of your assigned age groups."}</p></div><button class="pg-btn" onclick="parentGovernanceRefresh()">Refresh</button></div>
         ${parents.length ? parents.map(parentGovernanceParentRow).join("") : '<div class="pg-empty">No parent accounts found in your access scope.</div>'}
       </section>
       ${data.actor_role === "admin" ? `

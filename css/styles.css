@@ -3332,7 +3332,7 @@ select {
         padding: 11px 9px;
     }
     .admin-dashboard .admin-people-summary .fa-summary-card:last-child {
-        grid-column: 1 / -1;
+        grid-column: 1 / -1 !important;
         width: calc(50% - 4px);
         justify-self: center;
     }

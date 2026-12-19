@@ -44,37 +44,21 @@ async function getCoachScope(db: any, personId: string) {
 
 async function getParentsForCoach(db: any, ageGroupIds: number[]) {
   if (!ageGroupIds.length) return [];
-  // Coach visibility is based ONLY on an active saved child assigned to one
-  // of the Coach's age groups. Fixture submissions and family membership alone
-  // do not establish an age-group relationship.
+  // A Coach sees only the parent who owns an active saved-child record in one
+  // of the Coach's assigned age groups. Fixture activity and family membership
+  // alone do not grant visibility.
   const { data: savedChildren, error: childrenError } = await db.from("match_parent_saved_children")
-    .select("owner_parent_id,family_id").in("age_group_id", ageGroupIds).eq("active", true);
+    .select("owner_parent_id").in("age_group_id", ageGroupIds).eq("active", true);
   if (childrenError) throw new Error("Unable to load saved-child parent links");
 
-  const parentIds = new Set<number>();
-  const familyIds = new Set<number>();
-  for (const child of savedChildren ?? []) {
-    if (child.owner_parent_id) parentIds.add(Number(child.owner_parent_id));
-    if (child.family_id) familyIds.add(Number(child.family_id));
-  }
+  const parentIds = [...new Set((savedChildren ?? [])
+    .map((child: any) => Number(child.owner_parent_id))
+    .filter((id: number) => Number.isInteger(id) && id > 0))];
+  if (!parentIds.length) return [];
 
-  // Where a child is linked to a family, each parent account in that family
-  // can be managed by the Coach because the family has a child in their team.
-  if (familyIds.size) {
-    const { data: members, error } = await db.from("match_parent_family_members")
-      .select("parent_access_id").in("family_id", [...familyIds]);
-    if (error) throw new Error("Unable to load family parent access");
-    for (const row of members ?? []) parentIds.add(Number(row.parent_access_id));
-    const { data: familyParents, error: familyError } = await db.from("match_parent_access")
-      .select("id").in("family_id", [...familyIds]);
-    if (familyError) throw new Error("Unable to load family parent accounts");
-    for (const row of familyParents ?? []) parentIds.add(Number(row.id));
-  }
-
-  if (!parentIds.size) return [];
   const { data: parents, error } = await db.from("match_parent_access")
     .select("id,parent_name,verification_status,verified_at,verification_note,rejected_at,rejection_reason,review_blocked_at,review_block_reason,created_at,last_activity_at,family_id,disabled_at")
-    .in("id", [...parentIds]).is("disabled_at", null)
+    .in("id", parentIds).is("disabled_at", null)
     .order("created_at", { ascending: false });
   if (error) throw new Error("Unable to load parent accounts");
   return parents ?? [];

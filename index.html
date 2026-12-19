@@ -2168,14 +2168,18 @@ function showSeniorDashboard() {
                         <span class="admin-dashboard-row-copy"><strong>Parent verification</strong><small>Review parent access, registration matches and club decisions</small></span>
                         <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
                     </button>
-                    <div id="adminParentGovernanceMount" class="pg-admin-mount" hidden>
-                        <div id="pgAdminContent" class="pg-loading">Loading parent records…</div>
-                    </div>
                     <button class="admin-dashboard-row" onclick="showPINManagement()">
                         <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>
                         <span class="admin-dashboard-row-copy"><strong>Manage PINs</strong><small>Control account access</small></span>
                         <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
                     </button>
+                </div>
+                <div id="adminParentGovernanceMount" class="pg-admin-mount admin-dashboard-section" hidden>
+                    <div class="admin-dashboard-section-topline">
+                        <div><h3>Parent verification</h3><p>Club-wide parent accounts, registration reviews and rejected-parent decisions.</p></div>
+                        <button class="admin-dashboard-row" style="width:auto;min-height:36px;padding:7px 10px;border:1px solid #e5e5e5;border-radius:8px" onclick="parentGovernanceCloseAdmin()">Close</button>
+                    </div>
+                    <div id="pgAdminContent" class="pg-loading">Loading parent records…</div>
                 </div>
             </section>
 

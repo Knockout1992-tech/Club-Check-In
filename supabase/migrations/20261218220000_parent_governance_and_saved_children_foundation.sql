@@ -268,7 +268,12 @@ BEGIN
      AND consumed_at IS NULL
    LIMIT 1;
 
-  IF v_clearance_id IS NULL THEN
+  IF v_clearance_id IS NOT NULL THEN
+    UPDATE public.match_parent_registration_name_clearances
+       SET consumed_at = now()
+     WHERE id = v_clearance_id
+       AND consumed_at IS NULL;
+  ELSE
     SELECT id, reason INTO v_register_id, v_register_reason
       FROM public.match_parent_rejected_register
      WHERE normalised_name = v_account.normalised_name

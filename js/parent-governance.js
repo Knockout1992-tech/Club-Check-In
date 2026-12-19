@@ -47,39 +47,44 @@ function parentGovernanceDate(value) {
 function parentGovernanceStyles() {
     return `
       <style>
-        .pg-page{width:100%;max-width:100%;margin:0;padding:0 0 28px}
-        .pg-page>.back-button{margin:0 0 14px}
-        .pg-heading{margin:0 0 17px}
-        .pg-heading .pg-eyebrow{display:block;font-size:9px;font-weight:800;letter-spacing:1.35px;color:#777;margin-bottom:5px}
-        .pg-heading h2{margin:0 0 5px;font-size:24px;font-weight:850;letter-spacing:-.5px;color:#171717}
-        .pg-heading .subtitle{margin:0;color:#858585;font-size:11px;line-height:1.5}
-        .pg-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 22px}
-        .pg-stat{background:#fafafa;border:1px solid #e8e8e8;border-radius:12px;padding:13px 10px;text-align:left}
-        .pg-stat strong{display:block;font-size:23px;line-height:1.1;font-weight:850;color:#171717}
-        .pg-stat span{display:block;font-size:10px;font-weight:700;color:#858585;margin-top:5px}
-        .pg-section{margin:0 0 22px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-        .pg-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 1px 11px}
-        .pg-section h3{margin:0 0 4px;font-size:17px;line-height:1.2;font-weight:800;letter-spacing:-.25px;color:#171717}
-        .pg-section p{font-size:11px;color:#858585;margin:0;line-height:1.45}
-        .pg-section-list{overflow:hidden;border:1px solid #e8e8e8;border-radius:13px;background:#fff}
-        .pg-row{border-bottom:1px solid #ededed;padding:13px 12px;background:#fff}.pg-row:last-child{border-bottom:0}
-        .pg-row-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-        .pg-name{font-weight:800;font-size:12px;overflow-wrap:anywhere;color:#171717}
-        .pg-meta{font-size:10px;color:#858585;margin-top:4px;line-height:1.5}
-        .pg-pill{display:inline-flex;align-items:center;border-radius:20px;padding:5px 8px;font-size:9px;font-weight:800;white-space:nowrap}
-        .pg-pill.pending{background:#fff2d6;color:#76520a}.pg-pill.verified{background:#e1f2e7;color:#17613a}
-        .pg-pill.rejected{background:#fbe4e5;color:#8d2630}.pg-pill.review{background:#fce7d7;color:#8c4312}
-        .pg-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-        .pg-btn{width:auto;min-height:34px;border:0;border-radius:8px;padding:8px 11px;font-size:11px;font-weight:750;background:#f0f0f0;color:#222}
-        .pg-btn.good{background:#176b3a;color:#fff}.pg-btn.bad{background:#a72b35;color:#fff}.pg-btn.dark{background:#222;color:#fff}
-        .pg-form{display:grid;gap:9px;margin:0 0 12px;padding:14px;border:1px solid #e8e8e8;border-radius:13px;background:#fafafa}
-        .pg-form label{font-size:11px;font-weight:750;color:#333}
-        .pg-form input,.pg-form textarea{width:100%;min-height:42px;padding:11px;border:1px solid #dedede;border-radius:9px;background:#fff;font:14px Arial,sans-serif}
-        .pg-form textarea{min-height:80px;resize:vertical}
-        .pg-empty{padding:22px 10px;text-align:center;color:#777;font-size:12px}
-        .pg-error{padding:12px;border-radius:9px;background:#fff0ef;color:#922b2b;font-size:12px;margin:10px 0}
-        .pg-loading{padding:26px 10px;text-align:center;color:#777;font-size:12px}
-        @media(max-width:520px){.pg-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-section-head{align-items:flex-start}.pg-row{padding:12px 10px}}
+        .pg-dashboard{padding:20px;border-radius:20px;background:#fff}
+        .pg-dashboard .pg-hero{margin-bottom:16px}
+        .pg-dashboard .pg-hero h2{font-size:24px}
+        .pg-dashboard .pg-hero p{max-width:520px}
+        .pg-dashboard .pg-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 18px}
+        .pg-dashboard .pg-stat{display:flex;min-height:82px;flex-direction:column;justify-content:center;gap:5px;padding:13px;border:1px solid #e4e4e4;border-radius:14px;background:linear-gradient(145deg,#fafafa,#f1f1f1)}
+        .pg-dashboard .pg-stat strong{font-size:29px;line-height:1;font-weight:850;letter-spacing:-.8px;color:#171717}
+        .pg-dashboard .pg-stat span{font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#777}
+        .pg-dashboard .pg-section{margin:0 0 18px;padding:15px;border:1px solid #e1e3e6;border-radius:15px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}
+        .pg-dashboard .pg-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;margin:0 0 12px}
+        .pg-dashboard .pg-section-head h3{margin:0;color:#171717;font-size:16px;line-height:1.2;font-weight:800;letter-spacing:-.25px}
+        .pg-dashboard .pg-section-head p{margin:4px 0 0;color:#858585;font-size:10px;line-height:1.45}
+        .pg-dashboard .pg-section-kicker{display:block;margin-bottom:5px;color:#888;font-size:8px;font-weight:850;letter-spacing:1.2px}
+        .pg-dashboard .pg-section-list{overflow:hidden;border:1px solid #e8e8e8;border-radius:12px;background:#fff}
+        .pg-dashboard .pg-row{padding:13px 12px;border-bottom:1px solid #ededed;background:#fff}
+        .pg-dashboard .pg-row:last-child{border-bottom:0}
+        .pg-dashboard .pg-row-top{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
+        .pg-dashboard .pg-name{font-size:12px;font-weight:800;color:#171717;overflow-wrap:anywhere}
+        .pg-dashboard .pg-meta{margin-top:4px;color:#858585;font-size:10px;line-height:1.5}
+        .pg-dashboard .pg-pill{display:inline-flex;align-items:center;flex:0 0 auto;border-radius:20px;padding:5px 8px;font-size:9px;font-weight:800;white-space:nowrap}
+        .pg-dashboard .pg-pill.pending{background:#fff2d6;color:#76520a}
+        .pg-dashboard .pg-pill.verified{background:#e1f2e7;color:#17613a}
+        .pg-dashboard .pg-pill.rejected{background:#fbe4e5;color:#8d2630}
+        .pg-dashboard .pg-pill.review{background:#fce7d7;color:#8c4312}
+        .pg-dashboard .pg-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+        .pg-dashboard .pg-btn{width:auto;min-height:34px;padding:8px 11px;border:0;border-radius:8px;background:#f0f0f0;color:#222;font-size:10px;font-weight:750}
+        .pg-dashboard .pg-btn.good{background:#176b3a;color:#fff}
+        .pg-dashboard .pg-btn.bad{background:#a72b35;color:#fff}
+        .pg-dashboard .pg-btn.dark{background:#222;color:#fff}
+        .pg-dashboard .pg-form{display:grid;gap:8px;margin:0 0 12px;padding:12px;border:1px solid #e8e8e8;border-radius:12px;background:#f7f7f7}
+        .pg-dashboard .pg-form label{font-size:10px;font-weight:750;color:#333}
+        .pg-dashboard .pg-form input,.pg-dashboard .pg-form textarea{width:100%;min-height:40px;padding:10px;border:1px solid #dedede;border-radius:9px;background:#fff;font:13px Arial,sans-serif}
+        .pg-dashboard .pg-form textarea{min-height:76px;resize:vertical}
+        .pg-dashboard .pg-empty{padding:22px 10px;text-align:center;color:#777;font-size:11px}
+        .pg-dashboard .pg-error{padding:12px;border-radius:9px;background:#fff0ef;color:#922b2b;font-size:12px;margin:10px 0}
+        .pg-dashboard .pg-loading{padding:24px 10px;text-align:center;color:#777;font-size:12px}
+        .pg-dashboard .pg-refresh{width:auto;min-height:30px;padding:6px 10px;border:1px solid #ddd;border-radius:8px;background:#f7f7f7;color:#444;font-size:10px;font-weight:750}
+        @media(max-width:560px){.pg-dashboard{padding:15px;border-radius:16px}.pg-dashboard .pg-hero{padding:16px;border-radius:15px}.pg-dashboard .pg-section{padding:13px}.pg-dashboard .pg-stat{min-height:76px;padding:11px}.pg-dashboard .pg-stat strong{font-size:26px}}
       </style>`;
 }
 
@@ -95,13 +100,15 @@ async function showParentGovernance(requestedContext) {
     parentGovernanceData = null;
     renderShell(`
       ${parentGovernanceStyles()}
-      <div class="pg-page">
+      <div class="card admin-dashboard pg-dashboard">
         <button class="back-button" onclick="${entryContext === "admin" ? "showSeniorDashboard();setTimeout(()=>showAdminDashboardSection('people'),0)" : "showCoachDashboard()"}">← Back to ${entryContext === "admin" ? "People & access" : "Coach dashboard"}</button>
-        <div class="pg-heading">
-          <span class="pg-eyebrow">${entryContext === "admin" ? "CLUB MANAGEMENT · ACCESS" : "TEAM MANAGEMENT · ACCESS"}</span>
-          <h2>Parent verification</h2>
-          <p class="subtitle">${entryContext === "admin" ? "Review parent access, registration matches and club decisions across the club." : "Review parents who have submitted a child in your assigned age groups."}</p>
-        </div>
+        <header class="fa-hero admin-panel-hero pg-hero">
+          <div>
+            <span class="fa-hero-kicker">${entryContext === "admin" ? "CLUB MANAGEMENT · ACCESS" : "TEAM MANAGEMENT · ACCESS"}</span>
+            <h2>Parent verification</h2>
+            <p>${entryContext === "admin" ? "Review parent access, registration matches and club decisions across the club." : "Review parents who have submitted a child in your assigned age groups."}</p>
+          </div>
+        </header>
         <div id="pgContent" class="pg-loading">Loading parent records…</div>
       </div>`);
     await parentGovernanceRefresh();
@@ -133,29 +140,32 @@ function parentGovernanceRender() {
     const reviews = data.registration_reviews || [];
     const register = data.rejected_register || [];
     host.innerHTML = `
-      <div class="pg-summary">
+      <div class="pg-summary" aria-label="Parent verification summary">
         <div class="pg-stat"><strong>${summary.total ?? 0}</strong><span>Parents in scope</span></div>
-        <div class="pg-stat"><strong>${summary.pending ?? 0}</strong><span>Pending</span></div>
+        <div class="pg-stat"><strong>${summary.pending ?? 0}</strong><span>Pending verification</span></div>
         <div class="pg-stat"><strong>${summary.review ?? 0}</strong><span>Needs review</span></div>
         <div class="pg-stat"><strong>${summary.verified ?? 0}</strong><span>Verified</span></div>
       </div>
       <section class="pg-section">
-        <div class="admin-dashboard-section-topline"><div><h3>Parent accounts</h3><p>${data.actor_role === "admin" ? "Club-wide parent access and verification." : "Parents with a submitted child in one of your assigned age groups."}</p></div><button class="pg-btn" onclick="parentGovernanceRefresh()">Refresh</button></div>
-        <div class="admin-dashboard-list">${parents.length ? parents.map(parentGovernanceParentRow).join("") : '<div class="pg-empty">No parent accounts found in your access scope.</div>'}</div>
+        <div class="pg-section-head">
+          <div><span class="pg-section-kicker">PARENT ACCESS</span><h3>Parent accounts</h3><p>${data.actor_role === "admin" ? "Club-wide parent access and verification." : "Parents with a submitted child in one of your assigned age groups."}</p></div>
+          <button class="pg-refresh" onclick="parentGovernanceRefresh()">Refresh</button>
+        </div>
+        <div class="pg-section-list">${parents.length ? parents.map(parentGovernanceParentRow).join("") : '<div class="pg-empty">No parent accounts found in your access scope.</div>'}</div>
       </section>
       ${data.actor_role === "admin" ? `
         <section class="pg-section">
-          <div class="admin-dashboard-section-topline"><div><h3>Registration reviews</h3><p>Possible matches against the rejected-parent register. A name match is not proof of identity.</p></div><span class="pg-pill ${reviews.length ? "review" : "verified"}">${reviews.length} awaiting review</span></div>
-          <div class="admin-dashboard-list">${reviews.length ? reviews.map(parentGovernanceReviewRow).join("") : '<div class="pg-empty">No registration reviews waiting.</div>'}</div>
+          <div class="pg-section-head"><div><span class="pg-section-kicker">IDENTITY CHECKS</span><h3>Registration reviews</h3><p>Possible matches against the rejected-parent register. A name match is not proof of identity.</p></div><span class="pg-pill ${reviews.length ? "review" : "verified"}">${reviews.length} awaiting review</span></div>
+          <div class="pg-section-list">${reviews.length ? reviews.map(parentGovernanceReviewRow).join("") : '<div class="pg-empty">No registration reviews waiting.</div>'}</div>
         </section>
         <section class="pg-section">
-          <div class="pg-section-head"><div><h3>Rejected-parent register</h3><p>Club-wide entries managed by Admins. Only add a person where the club has made a confirmed decision.</p></div></div>
+          <div class="pg-section-head"><div><span class="pg-section-kicker">CLUB DECISIONS</span><h3>Rejected-parent register</h3><p>Club-wide entries managed by Admins. Only add a person where the club has made a confirmed decision.</p></div></div>
           <form class="pg-form" onsubmit="event.preventDefault();parentGovernanceAddRegister()">
             <label for="pgRegisterName">Parent name</label><input id="pgRegisterName" maxlength="100" required>
             <label for="pgRegisterReason">Reason for the club decision</label><textarea id="pgRegisterReason" maxlength="2000" required></textarea>
             <button class="pg-btn dark" type="submit">Add to rejected-parent register</button>
           </form>
-          <div class="admin-dashboard-list">${register.length ? register.map(parentGovernanceRegisterRow).join("") : '<div class="pg-empty">No rejected-parent register entries.</div>'}</div>
+          <div class="pg-section-list">${register.length ? register.map(parentGovernanceRegisterRow).join("") : '<div class="pg-empty">No rejected-parent register entries.</div>'}</div>
         </section>` : ""}
       `;
 }

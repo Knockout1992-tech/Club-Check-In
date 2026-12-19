@@ -100,6 +100,44 @@ async function permanentlyRemovePlayer(playerID) {
 // USER MANAGEMENT
 // =========================================================
 
+function userManagementStyles() {
+    return `
+      <style>
+        .um-dashboard{padding:20px;border-radius:20px;background:#fff}
+        .um-dashboard .um-hero{margin-bottom:16px}
+        .um-dashboard .um-hero h2{font-size:24px}
+        .um-dashboard .um-hero p{max-width:540px}
+        .um-dashboard .um-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 18px}
+        .um-dashboard .um-stat{position:relative;isolation:isolate;overflow:hidden;display:flex;min-height:86px;flex-direction:column;justify-content:center;gap:5px;padding:14px;border:1px solid #343434;border-radius:15px;background:#222;color:#fff}
+        .um-dashboard .um-stat:after{content:"";position:absolute;z-index:-1;width:76px;height:76px;right:-15px;top:-19px;border:10px solid rgba(255,255,255,.075);border-radius:50%;box-shadow:0 0 0 9px rgba(255,255,255,.035)}
+        .um-dashboard .um-stat strong{position:relative;z-index:1;display:block;color:#fff;font-size:29px;line-height:1;font-weight:850;letter-spacing:-.8px}
+        .um-dashboard .um-stat span{position:relative;z-index:1;display:block;color:#c3c3c3;font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+        .um-dashboard .um-section{margin:0 0 18px;padding:15px;border:1px solid #e1e3e6;border-radius:15px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}
+        .um-dashboard .um-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+        .um-dashboard .um-section-head h3{margin:0;color:#171717;font-size:16px;line-height:1.2;font-weight:800;letter-spacing:-.25px}
+        .um-dashboard .um-section-head p{margin:4px 0 0;color:#858585;font-size:10px;line-height:1.45}
+        .um-dashboard .um-kicker{display:block;margin-bottom:5px;color:#888;font-size:8px;font-weight:850;letter-spacing:1.2px}
+        .um-dashboard .um-add{flex:0 0 auto;width:auto;min-height:34px;padding:8px 11px;border:0;border-radius:8px;background:#176b3a;color:#fff;font-size:10px;font-weight:800}
+        .um-dashboard .um-list{overflow:hidden;border:1px solid #e8e8e8;border-radius:12px;background:#fff}
+        .um-dashboard .um-row{padding:13px 12px;border-bottom:1px solid #ededed;background:#fff}
+        .um-dashboard .um-row:last-child{border-bottom:0}
+        .um-dashboard .um-row-top{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
+        .um-dashboard .um-name{font-size:12px;font-weight:800;color:#171717;overflow-wrap:anywhere}
+        .um-dashboard .um-meta{margin-top:5px;color:#777;font-size:10px;line-height:1.55}
+        .um-dashboard .um-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+        .um-dashboard .um-tag{display:inline-flex;align-items:center;padding:4px 7px;border-radius:20px;background:#ededed;color:#444;font-size:9px;font-weight:800}
+        .um-dashboard .um-tag.active,.um-dashboard .um-tag.device,.um-dashboard .um-tag.protected{background:#e1f2e7;color:#17613a}
+        .um-dashboard .um-tag.inactive,.um-dashboard .um-tag.warning{background:#fff2d6;color:#76520a}
+        .um-dashboard .um-tag.system{background:#e8eaff;color:#414c9b}
+        .um-dashboard .um-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+        .um-dashboard .um-btn{width:auto;min-height:32px;padding:7px 10px;border:0;border-radius:8px;background:#f0f0f0;color:#222;font-size:10px;font-weight:750}
+        .um-dashboard .um-btn.primary{background:#222;color:#fff}
+        .um-dashboard .um-btn.danger{background:#a72b35;color:#fff}
+        .um-dashboard .um-empty{padding:24px 10px;text-align:center;color:#777;font-size:11px}
+        @media(max-width:560px){.um-dashboard{padding:15px;border-radius:16px}.um-dashboard .um-hero{padding:16px;border-radius:15px}.um-dashboard .um-section{padding:13px}.um-dashboard .um-stat{min-height:76px;padding:11px}.um-dashboard .um-stat strong{font-size:26px}.um-dashboard .um-section-head{align-items:flex-start}}
+      </style>`;
+}
+
 async function showUserManagement() {
 
     const installationID = getInstallationID();
@@ -144,7 +182,7 @@ async function showUserManagement() {
         .order("sort_order");
 
     if (ageGroupError || !Array.isArray(ageGroups)) {
-        console.error("Age group list load failed:", ageGroupError);
+        console.error("Unable to load the age group list.", ageGroupError);
         await appAlert(
             "Unable to load the age group list.",
             "Unable to load age groups",
@@ -166,16 +204,18 @@ async function showUserManagement() {
         groupNames[Number(group.id)] = group.display_name || group.age_group;
     });
 
+    const activeUsers = users.filter(user => user.active).length;
+    const inactiveUsers = users.length - activeUsers;
     const activeUsersWithoutRole = users.filter(user =>
         user.active && (!Array.isArray(user.roles) || user.roles.length === 0)
     ).length;
-
     const activeCoachesWithoutAgeGroup = users.filter(user =>
         user.active &&
         Array.isArray(user.roles) &&
         user.roles.includes("coach") &&
         (!Array.isArray(user.age_group_ids) || user.age_group_ids.length === 0)
     ).length;
+    const needsAttention = activeUsersWithoutRole + activeCoachesWithoutAgeGroup;
 
     const formatLastSeen = value => {
         if (!value) return "Not available";
@@ -186,59 +226,75 @@ async function showUserManagement() {
     };
 
     renderShell(`
-        <div class="card">
-            <button class="back-button" onclick="showSeniorDashboard()">← Back to Dashboard</button>
-            <h2>User Management</h2>
-            <p class="subtitle">Manage approved users, roles and age-group access.</p>
+      ${userManagementStyles()}
+      <div class="card admin-dashboard um-dashboard">
+        <button class="back-button" onclick="showSeniorDashboard()">← Back to Dashboard</button>
+        <header class="fa-hero admin-panel-hero um-hero">
+          <div>
+            <span class="fa-hero-kicker">CLUB MANAGEMENT · ACCESS</span>
+            <h2>User management</h2>
+            <p>Manage staff accounts, role permissions, team access and registered devices.</p>
+          </div>
+        </header>
 
-            <div class="info-box">
-                <strong>Access assignment status</strong>
-                <p>Existing users retain their current PIN access while roles are assigned. A missing role is shown as Not assigned; it does not automatically grant access.</p>
-                <p><strong>Active users without a role:</strong> ${activeUsersWithoutRole}</p>
-                <p><strong>Active Coaches without an age group:</strong> ${activeCoachesWithoutAgeGroup}</p>
-            </div>
+        <div class="um-summary" aria-label="User account summary">
+          <div class="um-stat"><strong>${users.length}</strong><span>Total accounts</span></div>
+          <div class="um-stat"><strong>${activeUsers}</strong><span>Active accounts</span></div>
+          <div class="um-stat"><strong>${inactiveUsers}</strong><span>Inactive accounts</span></div>
+          <div class="um-stat"><strong>${needsAttention}</strong><span>Access assignments to check</span></div>
+        </div>
 
-            <button class="primary-button" onclick="showAddCoach()">+ Add Coach</button>
-            <br><br>
-
-            ${users.length === 0 ? '<div class="info-box">No approved users have been added yet.</div>' : users.map((user, index) => {
+        <section class="um-section">
+          <div class="um-section-head">
+            <div><span class="um-kicker">ACCESS CONTROL</span><h3>Staff accounts</h3><p>Review account status, permissions and device access.</p></div>
+            <button type="button" class="um-add" onclick="showAddCoach()">+ Add Coach</button>
+          </div>
+          <div class="um-list">
+            ${users.length ? users.map((user, index) => {
                 const device = installationSummary[user.person_id] || { activeCount: 0, lastSeen: null };
                 const roles = Array.isArray(user.roles) ? user.roles : [];
                 const groups = Array.isArray(user.age_group_ids) ? user.age_group_ids.map(Number) : [];
                 const roleLabels = [...new Set(roles)].map(role => ({ admin: "Admin", coach: "Coach", first_aider: "First-Aider Management" }[role] || role));
                 const groupLabels = groups.map(id => groupNames[id]).filter(Boolean);
-
+                const tags = [
+                    `<span class="um-tag ${user.active ? "active" : "inactive"}">${user.active ? "Active" : "Inactive"}</span>`,
+                    `<span class="um-tag ${device.activeCount > 0 ? "device" : ""}">${device.activeCount > 0 ? `Device registered · ${device.activeCount}` : "No active device"}</span>`,
+                    user.protected_user ? '<span class="um-tag protected">Protected account</span>' : "",
+                    user.system_admin_authorised ? '<span class="um-tag system">System Admin</span>' : "",
+                    device.activeCount > 1 ? '<span class="um-tag warning">Multiple active installations</span>' : ""
+                ].filter(Boolean).join("");
                 return `
-                    <div class="info-box user-management-card">
-                        <div class="user-management-header">
-                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-                                <strong>${escapeHTML(user.name)}</strong>
-                                ${!user.protected_user ? `<button type="button" class="user-action-button user-action-primary invite-user-button" data-user-index="${index}">Invite User</button>` : ""}
-                            </div>
-                            <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">
-                                <span class="user-status ${user.active ? "user-status-active" : "user-status-inactive"}">${user.active ? "Active" : "Inactive"}</span>
-                                <span class="user-status ${device.activeCount > 0 ? "user-status-active" : "user-status-inactive"}">${device.activeCount > 0 ? "Device Registered" : "No Active Device"}</span>
-                                ${user.protected_user ? '<span class="user-status">Protected Account</span>' : ""}
-                                ${user.system_admin_authorised ? '<span class="user-status user-status-active">System Admin</span>' : ""}
-                            </div>
-                            <div><strong>Roles:</strong> ${roleLabels.length ? roleLabels.map(escapeHTML).join(", ") : '<span class="user-status user-status-inactive">Not assigned</span>'}</div>
-                            <div><strong>Age groups:</strong> ${groupLabels.length ? groupLabels.map(escapeHTML).join(", ") : "None assigned"}</div>
-                            ${device.activeCount > 1 ? `<p><span class="user-status user-status-inactive">Warning: ${device.activeCount} active installations</span></p>` : ""}
-                            <small>Last seen: ${formatLastSeen(device.lastSeen)}</small>
-                        </div>
-
-                        <div class="user-management-actions">
-                            ${user.protected_user ? "" : `
-                                <button type="button" class="user-action-button user-action-primary edit-user-access-button" data-user-index="${index}">Manage Access</button>
-                                <button type="button" class="user-action-button ${user.active ? "user-action-danger" : "user-action-primary"} user-active-button" data-user-index="${index}">${user.active ? "Deactivate" : "Activate"}</button>
-                                <button type="button" class="user-action-button user-action-neutral reset-installation-button" data-user-index="${index}">Reset Installation</button>
-                                <button type="button" class="user-action-button user-action-neutral change-user-name-button" data-user-index="${index}">Change Name</button>
-                            `}
-                        </div>
+                  <article class="um-row">
+                    <div class="um-row-top">
+                      <div>
+                        <div class="um-name">${escapeHTML(user.name)}</div>
+                        <div class="um-tags">${tags}</div>
+                      </div>
                     </div>
-                `;
-            }).join("")}
-        </div>
+                    <div class="um-meta"><strong>Roles:</strong> ${roleLabels.length ? roleLabels.map(escapeHTML).join(", ") : "Not assigned"}<br><strong>Age groups:</strong> ${groupLabels.length ? groupLabels.map(escapeHTML).join(", ") : "None assigned"}<br><strong>Last seen:</strong> ${formatLastSeen(device.lastSeen)}</div>
+                    ${user.protected_user ? "" : `
+                      <div class="um-actions">
+                        <button type="button" class="um-btn primary invite-user-button" data-user-index="${index}">Invite User</button>
+                        <button type="button" class="um-btn primary edit-user-access-button" data-user-index="${index}">Manage Access</button>
+                        <button type="button" class="um-btn ${user.active ? "danger" : "primary"} user-active-button" data-user-index="${index}">${user.active ? "Deactivate" : "Activate"}</button>
+                        <button type="button" class="um-btn reset-installation-button" data-user-index="${index}">Reset Installation</button>
+                        <button type="button" class="um-btn change-user-name-button" data-user-index="${index}">Change Name</button>
+                      </div>`}
+                  </article>`;
+            }).join("") : '<div class="um-empty">No approved staff accounts have been added yet.</div>'}
+          </div>
+        </section>
+
+        <section class="um-section">
+          <div class="um-section-head">
+            <div><span class="um-kicker">ASSIGNMENT CHECKS</span><h3>Access requiring attention</h3><p>Existing PIN access is retained when roles are assigned. Missing roles do not grant access automatically.</p></div>
+          </div>
+          <div class="um-list">
+            <div class="um-row"><div class="um-name">Active users without a role</div><div class="um-meta">${activeUsersWithoutRole} account(s) need a role assignment review.</div></div>
+            <div class="um-row"><div class="um-name">Active Coaches without an age group</div><div class="um-meta">${activeCoachesWithoutAgeGroup} Coach account(s) need team access assigned.</div></div>
+          </div>
+        </section>
+      </div>
     `);
 
     document.querySelectorAll(".invite-user-button").forEach(button => {

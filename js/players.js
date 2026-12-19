@@ -829,50 +829,41 @@ async function showChangePlayerName(playerID) {
     }
 
     renderShell(`
-
-        <div class="${currentRole === "coach" ? "coach-player-form-page coach-edit-name-card" : "card"}">
-
-            <button
-                class="back-button"
-                onclick='${currentRole === "senior"
-                    ? `showPlayerManagement(${JSON.stringify(player.ageGroup)})`
-                    : "showRoster()"}'>
-
-                ← ${currentRole === "senior" ? "Back to Player Management" : "Back to Players"}
-
-            </button>
-
-            <h2>${currentRole === "coach" ? "Edit Player Name" : "Change Player Name"}</h2>
-
-            <label for="updatedPlayerName">
-                Player name
-            </label>
-
-            <input
-                type="text"
-                id="updatedPlayerName"
-                maxlength="100"
-                autocomplete="off"
-                placeholder="Enter player name"
-            >
-
-            <button
-                class="${currentRole === "coach" ? "green-button coach-edit-save" : "blue-button small-button"}"
-                onclick='savePlayerName(
-                    ${JSON.stringify(playerID)}
-                )'>
-
-                Save Name
-
-            </button>
-
-            <div
-                id="changePlayerNameMessage"
-                class="info-box">
+        ${currentRole === "coach" ? `
+            <div class="coach-player-form-page">
+                <section class="coach-player-form-hero">
+                    <div class="coach-players-eyebrow">SQUAD MANAGEMENT</div>
+                    <h2>Edit Player Name</h2>
+                    <p>Update the name shown in your squad and attendance records.</p>
+                </section>
+                <div class="coach-player-form-toolbar">
+                    <button class="back-button" onclick="showRoster()">← Back to Players</button>
+                </div>
+                <section class="coach-player-form-card">
+                    <div class="coach-form-section-heading">
+                        <span class="coach-form-step">01</span>
+                        <div><h3>Player details</h3><p>Check the spelling before saving.</p></div>
+                    </div>
+                    <div class="coach-form-field">
+                        <label for="updatedPlayerName">Player name</label>
+                        <input type="text" id="updatedPlayerName" maxlength="100" autocomplete="off" placeholder="Enter player name">
+                    </div>
+                    <div class="coach-player-form-actions">
+                        <button class="green-button" onclick='savePlayerName(${JSON.stringify(playerID)})'>Save Changes</button>
+                    </div>
+                    <div id="changePlayerNameMessage" class="info-box"></div>
+                </section>
             </div>
-
-        </div>
-
+        ` : `
+            <div class="card">
+                <button class="back-button" onclick='showPlayerManagement(${JSON.stringify(player.ageGroup)})'>← Back to Player Management</button>
+                <h2>Change Player Name</h2>
+                <label for="updatedPlayerName">Player name</label>
+                <input type="text" id="updatedPlayerName" maxlength="100" autocomplete="off" placeholder="Enter player name">
+                <button class="blue-button small-button" onclick='savePlayerName(${JSON.stringify(playerID)})'>Save Name</button>
+                <div id="changePlayerNameMessage" class="info-box"></div>
+            </div>
+        `}
     `);
 
     const nameInput =

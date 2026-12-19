@@ -180,7 +180,7 @@ async function showCoachSeasonPlanner() {
     if (!spCoachOrSenior()) return;
     seasonPlannerPage = "calendar";
     seasonPlannerAgeFilter = "all";
-    renderShell('<div class="card season-planner-shell"><button id="spHeaderBack" class="back-button" onclick="showCoachDashboard()">← Back to Dashboard</button><h2 id="spPageTitle">Fixtures &amp; Events</h2><div id="spPageDescription" class="subtitle">Events for '+spEsc(selectedAgeGroups.join(" + "))+' and club-wide events.</div><div id="seasonPlannerContent">Loading...</div></div>');
+    renderShell('<div class="card season-planner-shell"><button id="spHeaderBack" class="back-button" onclick="showCoachDashboard()">← Back to Dashboard</button><div class="sp-page-hero"><h2 id="spPageTitle">Fixtures &amp; Events</h2><div id="spPageDescription" class="subtitle">Events for '+spEsc(selectedAgeGroups.join(" + "))+' and club-wide events.</div></div><div id="seasonPlannerContent">Loading...</div></div>');
     await loadCoachSeasonPlanner();
 }
 
@@ -213,8 +213,8 @@ async function showSeasonPlanner() {
     renderShell(`
         <div class="card season-planner-shell">
             <button id="spHeaderBack" class="back-button" onclick="showSeniorDashboard()">← Back</button>
-            <h2 id="spPageTitle">Season Planner</h2>
-            <div id="spPageDescription" class="subtitle">Plan recurring training, matches, holidays and other age-group events across the full season.</div>
+            <div class="sp-page-hero"><h2 id="spPageTitle">Season Planner</h2>
+            <div id="spPageDescription" class="subtitle">Plan recurring training, matches, holidays and other age-group events across the full season.</div></div>
             <div id="seasonPlannerContent">Loading...</div>
         </div>`);
     await loadSeasonPlanner();

@@ -73,10 +73,11 @@ function renderPersonalLogin(message = "") {
 
     document.getElementById("app").innerHTML = `
         <div class="welcome">
-            <div class="welcome-card">
+            <div class="welcome-card login-modern-card">
                 <img src="RHRFC.jpg" class="welcome-logo" alt="Rushden &amp; Higham RUFC">
+                <div class="login-eyebrow">RUSHDEN &amp; HIGHAM RUFC</div>
                 <div class="welcome-title">CLUB CHECK-IN</div>
-                <div class="welcome-club">Rushden &amp; Higham RUFC</div>
+                <div class="welcome-club">Secure club access</div>
 
                 ${!account ? `
                     <form onsubmit="event.preventDefault(); lookupPersonalLoginName();">

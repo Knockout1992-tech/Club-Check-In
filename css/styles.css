@@ -5672,18 +5672,18 @@ select {
 }
 
 
-/* Season Calendar: keep the decorative rings visibly inside each counter card. */
+/* Season Calendar: match the Parent Verification summary-card rings. */
 .season-planner-shell .sp-calendar-stat-card {
     isolation:isolate;
 }
 .season-planner-shell .sp-calendar-stat-card::after {
-    top:-22px;
-    right:-12px;
-    width:112px;
-    height:112px;
-    border:2px solid rgba(255,255,255,.42);
-    box-shadow:0 0 0 12px rgba(255,255,255,.13),0 0 0 25px rgba(255,255,255,.10);
-    z-index:0;
+    top:-19px;
+    right:-15px;
+    width:76px;
+    height:76px;
+    border:10px solid rgba(255,255,255,.075);
+    box-shadow:0 0 0 9px rgba(255,255,255,.035);
+    z-index:-1;
 }
 
 /* Parent Home Link and Add Event / Fixture use identical button dimensions. */

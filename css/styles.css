@@ -5046,3 +5046,87 @@ select {
     .sp-match-location { min-height:22px; font-size:9px; }
     .sp-calendar-month-list .sp-calendar-actions button { min-height:36px; }
 }
+
+
+/* Season Calendar — true month grid with a focused selected-day agenda. */
+.season-planner-shell #seasonPlannerContent .sp-calendar-overview {
+    margin:0 0 10px; padding:10px 13px; background:#252a2e; color:#fff; border:0; border-radius:12px;
+}
+.sp-calendar-overview-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0; }
+.sp-calendar-overview-heading .sp-section-kicker { color:#b9c0c4; }
+.sp-calendar-overview-heading strong { color:#fff; font-size:13px; }
+.sp-calendar-month-summary { display:flex; gap:18px; flex-wrap:wrap; margin-top:8px; color:#cbd0d3; font-size:10px; }
+.sp-calendar-month-summary b { color:#fff; font-size:14px; margin-right:3px; }
+.sp-calendar-toolbar { align-items:center; gap:8px; margin:0 0 10px; }
+.sp-calendar-toolbar .form-group { margin:0 !important; min-width:130px; }
+.sp-calendar-toolbar .form-group label { margin-bottom:3px; font-size:10px; }
+.sp-calendar-toolbar .form-group select { min-height:36px; padding:6px 9px; }
+.sp-calendar-toolbar button { width:auto; min-height:36px; margin:0; padding:7px 10px; font-size:10px; }
+.sp-calendar-controls { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 9px; }
+.sp-calendar-month-nav { display:flex; align-items:center; gap:7px; min-width:0; }
+.sp-calendar-month-nav > strong { min-width:145px; text-align:center; color:#222; font-size:17px; font-weight:850; }
+.sp-calendar-month-nav button { width:auto; min-width:34px; min-height:34px; margin:0; padding:5px 9px; }
+.sp-calendar-month-nav .sp-calendar-today { min-width:0; color:#176b3a; background:#e8f5ec; border:1px solid #cce8d4; font-size:10px; font-weight:800; }
+.sp-calendar-filters { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.sp-calendar-filters .sp-calendar-type-filter { min-height:29px; padding:5px 9px; font-size:9px; }
+.sp-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; padding:8px; background:#f1f3f2; border:1px solid #e3e7e4; border-radius:12px; }
+.sp-calendar-weekday { padding:4px 2px 6px; text-align:center; color:#737b76; font-size:9px; font-weight:850; text-transform:uppercase; letter-spacing:.5px; }
+.sp-calendar-day { display:flex; flex-direction:column; align-items:stretch; gap:4px; min-width:0; min-height:92px; margin:0; padding:6px 5px; text-align:left; color:#222; background:#fff; border:1px solid #e5e8e6; border-radius:8px; box-shadow:none; }
+.sp-calendar-day:hover { border-color:#9fc9ad; background:#fbfefc; }
+.sp-calendar-day.is-outside { visibility:hidden; }
+.sp-calendar-day.is-today .sp-calendar-day-number { color:#198754; background:#e5f4ea; }
+.sp-calendar-day.is-selected { border:2px solid #198754; padding:5px 4px; background:#f3faf5; box-shadow:inset 0 0 0 1px rgba(25,135,84,.08); }
+.sp-calendar-day-number { display:flex; align-items:center; justify-content:center; width:23px; height:23px; border-radius:50%; color:#424a45; font-size:10px; font-weight:850; }
+.sp-calendar-day-events { display:grid; gap:3px; min-width:0; }
+.sp-calendar-chip { display:block; width:100%; min-width:0; min-height:0; margin:0; padding:3px 4px; overflow:hidden; text-align:left; text-overflow:ellipsis; white-space:nowrap; color:#245b39; background:#e8f4ec; border:0; border-left:3px solid #198754; border-radius:4px; box-shadow:none; font-size:8px; line-height:1.25; font-weight:700; }
+.sp-calendar-chip b { font-size:7px; letter-spacing:.2px; }
+.sp-calendar-chip-match-away { color:#56358b; background:#eee7fa; border-left-color:#8061b5; }
+.sp-calendar-chip-holiday { color:#785d0a; background:#fff4d9; border-left-color:#d6a900; }
+.sp-calendar-chip-event { color:#8a4c0a; background:#fff0df; border-left-color:#d98219; }
+.sp-calendar-chip-cancelled { color:#923d3d; background:#faeaea; border-left-color:#c64b4b; }
+.sp-calendar-more { color:#707873; font-size:8px; font-weight:750; padding-left:3px; }
+.sp-calendar-options { display:flex; gap:14px; flex-wrap:wrap; margin:8px 2px 12px; }
+.sp-calendar-options label { display:flex; align-items:center; gap:5px; color:#656d68; font-size:10px; }
+.sp-calendar-options input { margin:0; }
+.sp-calendar-agenda { margin-top:12px; padding:12px; background:#fff; border:1px solid #e5e8e6; border-radius:12px; }
+.sp-calendar-agenda-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; }
+.sp-calendar-agenda-heading h3 { margin:3px 0 0; color:#222; font-size:16px; font-weight:850; }
+.sp-calendar-agenda-heading > span { color:#777; font-size:10px; font-weight:750; }
+.sp-calendar-agenda-item { display:grid; grid-template-columns:72px minmax(0,1fr); gap:10px; padding:10px 0; border-top:1px solid #ededed; border-left:3px solid #198754; padding-left:9px; }
+.sp-calendar-agenda-item.sp-calendar-match-away { border-left-color:#8061b5; }
+.sp-calendar-agenda-item.sp-calendar-holiday { border-left-color:#d6a900; }
+.sp-calendar-agenda-item.sp-calendar-event { border-left-color:#d98219; }
+.sp-calendar-agenda-item.sp-calendar-cancelled { border-left-color:#c64b4b; }
+.sp-calendar-agenda-time { color:#555; font-size:11px; font-weight:850; }
+.sp-calendar-agenda-main { min-width:0; }
+.sp-calendar-agenda-main .sp-calendar-title-line { align-items:center; gap:7px; }
+.sp-calendar-agenda-main .sp-calendar-title-line > strong { color:#222; font-size:13px; }
+.sp-calendar-agenda-main .sp-event-meta { margin-top:4px; color:#6c736e; font-size:10px; line-height:1.4; }
+.sp-calendar-agenda-main .sp-calendar-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.sp-calendar-agenda-main .sp-calendar-actions button { width:auto; min-height:32px; margin:0; padding:5px 9px; font-size:9px; }
+.sp-calendar-no-events { padding:14px 8px; color:#818984; text-align:center; font-size:11px; }
+@media(max-width:600px) {
+    .sp-calendar-toolbar { display:grid; grid-template-columns:1fr 1fr; align-items:center; }
+    .sp-calendar-toolbar .form-group { grid-column:1/-1; }
+    .sp-calendar-toolbar > .sp-field-hint { grid-column:1/-1; }
+    .sp-calendar-toolbar button { width:100%; }
+    .sp-calendar-controls { align-items:flex-start; flex-direction:column; }
+    .sp-calendar-month-nav { width:100%; justify-content:space-between; }
+    .sp-calendar-month-nav > strong { flex:1; min-width:0; font-size:16px; }
+    .sp-calendar-filters { width:100%; }
+    .sp-calendar-grid { gap:2px; padding:5px; }
+    .sp-calendar-day { min-height:68px; padding:4px 2px; border-radius:6px; gap:3px; }
+    .sp-calendar-day.is-selected { padding:3px 1px; }
+    .sp-calendar-day-number { width:20px; height:20px; font-size:9px; }
+    .sp-calendar-weekday { font-size:8px; }
+    .sp-calendar-chip { padding:3px 2px; font-size:7px; border-left-width:2px; }
+    .sp-calendar-chip b { font-size:6px; }
+    .sp-calendar-more { font-size:7px; }
+    .sp-calendar-agenda { padding:10px; }
+    .sp-calendar-agenda-item { grid-template-columns:58px minmax(0,1fr); gap:7px; }
+}
+@media(max-width:370px) {
+    .sp-calendar-day { min-height:60px; }
+    .sp-calendar-chip { font-size:6px; }
+    .sp-calendar-month-summary { gap:10px; }
+}

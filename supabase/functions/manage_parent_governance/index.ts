@@ -97,12 +97,22 @@ Deno.serve(async (req) => {
     if (!url || !key) return response({ error: "Service unavailable" }, 500);
     const db = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 
-    // Role is verified against the live personal session, not a client-supplied role.
-    const adminId = await resolveActor(db, token, installationId.trim(), "senior");
-    const coachId = adminId ? null : await resolveActor(db, token, installationId.trim(), "coach");
-    if (!adminId && !coachId) return response({ error: "Your session does not have parent-management access." }, 403);
+    // The active dashboard determines the requested governance scope. Never
+    // promote a Coach-dashboard session to Admin merely because the account
+    // also carries an Admin role.
+    const dashboardContext = body?.dashboard_context;
+    if (dashboardContext !== "coach" && dashboardContext !== "admin") {
+      return response({ error: "A valid dashboard access context is required." }, 400);
+    }
+    const adminId = dashboardContext === "admin"
+      ? await resolveActor(db, token, installationId.trim(), "senior")
+      : null;
+    const coachId = dashboardContext === "coach"
+      ? await resolveActor(db, token, installationId.trim(), "coach")
+      : null;
+    if (!adminId && !coachId) return response({ error: "Your session does not have access to this dashboard's parent-management scope." }, 403);
     const actorId = adminId || coachId!;
-    const actorRole = adminId ? "admin" : "coach";
+    const actorRole = dashboardContext;
     const coachAgeGroupIds = coachId ? await getCoachScope(db, coachId) : [];
 
     if (action === "list") {

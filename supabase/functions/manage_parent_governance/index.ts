@@ -44,12 +44,15 @@ async function getCoachScope(db: any, personId: string) {
 
 async function getParentsForCoach(db: any, ageGroupIds: number[]) {
   if (!ageGroupIds.length) return [];
-  // A Coach sees only the parent who owns an active saved-child record in one
-  // of the Coach's assigned age groups. Fixture activity and family membership
-  // alone do not grant visibility.
-  const { data: savedChildren, error: childrenError } = await db.from("match_parent_saved_children")
-    .select("owner_parent_id").in("age_group_id", ageGroupIds).eq("active", true);
-  if (childrenError) throw new Error("Unable to load saved-child parent links");
+
+  // Coach visibility is based only on Parent Portal saved children.
+  // These are Parent Portal records; they are not linked to Club Check-In players.
+  const { data: savedChildren, error: childrenError } = await db
+    .from("match_parent_saved_children")
+    .select("owner_parent_id")
+    .in("age_group_id", ageGroupIds)
+    .eq("active", true);
+  if (childrenError) throw new Error("Unable to load Parent Portal child age groups");
 
   const parentIds = [...new Set((savedChildren ?? [])
     .map((child: any) => Number(child.owner_parent_id))
@@ -58,7 +61,8 @@ async function getParentsForCoach(db: any, ageGroupIds: number[]) {
 
   const { data: parents, error } = await db.from("match_parent_access")
     .select("id,parent_name,verification_status,verified_at,verification_note,rejected_at,rejection_reason,review_blocked_at,review_block_reason,created_at,last_activity_at,family_id,disabled_at")
-    .in("id", parentIds).is("disabled_at", null)
+    .in("id", parentIds)
+    .is("disabled_at", null)
     .order("created_at", { ascending: false });
   if (error) throw new Error("Unable to load parent accounts");
   return parents ?? [];
@@ -87,8 +91,10 @@ Deno.serve(async (req) => {
     const token = body?.session_token;
     const installationId = body?.installation_id;
     const action = body?.action;
+    const accessContext = body?.access_context;
     if (typeof token !== "string" || typeof installationId !== "string" ||
-        !installationId.trim() || typeof action !== "string") {
+        !installationId.trim() || typeof action !== "string" ||
+        !["coach", "admin"].includes(accessContext)) {
       return response({ error: "Invalid request" }, 400);
     }
 
@@ -97,10 +103,16 @@ Deno.serve(async (req) => {
     if (!url || !key) return response({ error: "Service unavailable" }, 500);
     const db = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 
-    // Role is verified against the live personal session, not a client-supplied role.
-    const adminId = await resolveActor(db, token, installationId.trim(), "senior");
-    const coachId = adminId ? null : await resolveActor(db, token, installationId.trim(), "coach");
-    if (!adminId && !coachId) return response({ error: "Your session does not have parent-management access." }, 403);
+    // The active dashboard determines scope. A dual-role user stays team-scoped
+    // in Coach Dashboard and receives club-wide scope only in Admin Dashboard.
+    // The server independently validates that role against the live session.
+    const adminId = accessContext === "admin"
+      ? await resolveActor(db, token, installationId.trim(), "senior")
+      : null;
+    const coachId = accessContext === "coach"
+      ? await resolveActor(db, token, installationId.trim(), "coach")
+      : null;
+    if (!adminId && !coachId) return response({ error: "Your session does not have access to this parent-management area." }, 403);
     const actorId = adminId || coachId!;
     const actorRole = adminId ? "admin" : "coach";
     const coachAgeGroupIds = coachId ? await getCoachScope(db, coachId) : [];

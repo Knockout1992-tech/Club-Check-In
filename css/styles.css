@@ -4231,3 +4231,40 @@ select {
 .season-planner-shell .sp-season-hero .sp-season-status.is-current { border-color:rgba(52,199,89,.58); background:rgba(52,199,89,.16); color:#8be3a3; }
 .season-planner-shell .sp-season-hero .sp-season-status.is-planned { border-color:rgba(218,177,45,.55); background:rgba(218,177,45,.16); color:#ffe08a; }
 .season-planner-shell .sp-season-hero .sp-season-status.is-previous { border-color:rgba(160,160,160,.38); background:rgba(160,160,160,.13); color:#c4c4c4; }
+
+
+/* Season Setup — current and planned season management */
+.season-planner-shell .sp-setup-season-list { display:grid; gap:12px; margin:12px 0 16px; }
+.season-planner-shell .sp-setup-season-card,
+.season-planner-shell .sp-setup-create-card {
+    background:linear-gradient(145deg,#252d38,#1d242e);
+    color:#f7f9fc;
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:15px;
+    padding:15px;
+    margin:0;
+    box-shadow:0 5px 16px rgba(0,0,0,.12);
+}
+.season-planner-shell .sp-setup-season-card.is-current { border-left:4px solid #32b768; }
+.season-planner-shell .sp-setup-season-card.is-planned { border-left:4px solid #e5b94c; }
+.season-planner-shell .sp-setup-season-heading,
+.season-planner-shell .sp-setup-create-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.season-planner-shell .sp-setup-status { display:block; color:#aeb8c6; font-size:9px; font-weight:900; letter-spacing:1.1px; margin-bottom:4px; }
+.season-planner-shell .sp-setup-season-card.is-current .sp-setup-status { color:#57d58a; }
+.season-planner-shell .sp-setup-season-card.is-planned .sp-setup-status { color:#f0c75d; }
+.season-planner-shell .sp-setup-season-heading h3,
+.season-planner-shell .sp-setup-create-heading h3 { color:#fff; font-size:22px; font-weight:900; letter-spacing:-.5px; margin:0; }
+.season-planner-shell .sp-setup-season-icon { color:#b9c3d0; font-size:22px; font-weight:800; }
+.season-planner-shell .sp-setup-season-card .form-group label,
+.season-planner-shell .sp-setup-create-card .form-group label { color:#c6cfda; }
+.season-planner-shell .sp-setup-season-card input,
+.season-planner-shell .sp-setup-create-card input { background:#141b24; color:#fff; border:1px solid #465261; }
+.season-planner-shell .sp-setup-season-card .primary-button,
+.season-planner-shell .sp-setup-create-card .primary-button { width:100%; margin-top:5px; }
+.season-planner-shell .sp-setup-create-card p { color:#c3ccd7; }
+@media(max-width:560px) {
+    .season-planner-shell .sp-setup-season-card,
+    .season-planner-shell .sp-setup-create-card { padding:13px; }
+    .season-planner-shell .sp-setup-season-heading h3,
+    .season-planner-shell .sp-setup-create-heading h3 { font-size:21px; }
+}

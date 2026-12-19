@@ -4722,12 +4722,12 @@ select {
 .pm-age-card-status {
     display:inline-flex;
     align-items:center;
-    min-height:18px;
-    padding:3px 6px;
+    min-height:23px;
+    padding:5px 8px;
     border-radius:20px;
-    font-size:8px;
+    font-size:10px;
     font-weight:800;
-    line-height:1;
+    line-height:1.1;
 }
 .pm-age-card-status.is-confirmed { color:#176b3a; background:#e8f5ec; }
 .pm-age-card-status.is-outstanding { color:#805b08; background:#fff4d9; }
@@ -4802,9 +4802,10 @@ select {
     font-weight:800;
 }
 .pm-player-identity .age-gms-status {
-    min-height:20px;
-    padding:4px 7px;
-    font-size:8px;
+    min-height:23px;
+    padding:5px 8px;
+    font-size:10px;
+    line-height:1.1;
 }
 .pm-player-attendance,
 .pm-coach-suggestion {

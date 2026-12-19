@@ -7,7 +7,7 @@
 
 <title>Club Check-In</title>
 
-<link rel="stylesheet" href="css/styles.css?v=age-groups-gms-refresh-1">
+<link rel="stylesheet" href="css/styles.css?v=player-management-redesign-1">
 <link rel="manifest" href="manifest.json">
 
 <style>
@@ -2874,269 +2874,138 @@ function showPlayerManagement(
 ) {
 
     if (selectedAge) {
-        currentAgeGroup =
-            selectedAge;
+        currentAgeGroup = selectedAge;
     } else {
         currentAgeGroup = null;
     }
 
+    const activeAgeGroups = getActiveAgeGroups();
+
     renderShell(`
-
-        <div class="card">
-
-            <button
-                class="back-button"
-                onclick="showSeniorDashboard()">
-
+        <div class="card player-management-page">
+            <button class="back-button" onclick="showSeniorDashboard()">
                 ← Back to Dashboard
-
             </button>
 
-            <h2>
-                Player Management
-            </h2>
+            <header class="session-history-hero age-groups-hero player-management-hero">
+                <div class="session-history-hero-top">
+                    <div>
+                        <span class="session-history-kicker">PEOPLE &amp; ACCESS</span>
+                        <h2>Player Management</h2>
+                        <p>Manage player details, GMS confirmation and active squad lists.</p>
+                    </div>
+                    <div class="session-history-hero-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20v-1.2a6.5 6.5 0 0 1 13 0V20M16 5.5a3 3 0 0 1 0 5.8M17 16l2 2 3.5-4"/></svg>
+                    </div>
+                </div>
+            </header>
 
-            <div class="subtitle">
-
-                Add, archive and manage GMS status.
-
-                <br>
-
-                Yellow indicates that one or more
-                players require GMS confirmation.
-
-            </div>
-
-            <div class="age-grid">
-
-                ${
-                    getActiveAgeGroups().map(
-                        age => {
-
-                        const needsGMS =
-                            ageGroupNeedsGMSConfirmation(
-                                age
-                            );
-
-                        const gmsCount =
-                            getActivePlayers(
-                                age
-                            ).filter(
-                                player =>
-                                    player.gms !== true
-                            ).length;
-
+            <section class="pm-age-selector" aria-label="Select an age group">
+                <div class="pm-section-heading">
+                    <div>
+                        <span class="pm-section-kicker">SQUADS</span>
+                        <h3>Select an age group</h3>
+                    </div>
+                    <span class="pm-section-total">${activeAgeGroups.length} groups</span>
+                </div>
+                <div class="pm-age-grid">
+                    ${activeAgeGroups.map(age => {
+                        const players = getActivePlayers(age);
+                        const gmsCount = players.filter(player => player.gms !== true).length;
+                        const selected = currentAgeGroup === age;
                         return `
-
                             <button
-                                class="
-                                    age-button
-                                    ${
-                                        needsGMS
-                                        ? "gms-needs-confirmation"
-                                        : ""
-                                    }
-                                    ${
-                                        currentAgeGroup === age
-                                        ? "selected-age"
-                                        : ""
-                                    }
-                                "
-                                onclick="
-                                    showPlayerManagement(
-                                        '${age}'
-                                    )
-                                ">
-
-                                ${age}${
-                                    gmsCount > 0
-                                    ? ` <span style="font-size:12px; font-weight:600; opacity:0.7;">(${gmsCount})</span>`
-                                    : ""
-                                }
-
+                                type="button"
+                                class="pm-age-card ${gmsCount ? "has-outstanding" : "all-confirmed"} ${selected ? "is-selected" : ""}"
+                                onclick="showPlayerManagement('${String(age).replace(/\\/g, "\\\\").replace(/'/g, "\\'")}')"
+                                aria-pressed="${selected ? "true" : "false"}">
+                                <span class="pm-age-card-name">${escapeHTML(age)}</span>
+                                <span class="pm-age-card-meta">
+                                    <strong>${players.length}</strong>
+                                    <span>player${players.length === 1 ? "" : "s"}</span>
+                                </span>
+                                <span class="pm-age-card-status ${gmsCount ? "is-outstanding" : "is-confirmed"}">
+                                    ${gmsCount ? gmsCount + " GMS outstanding" : "GMS complete"}
+                                </span>
                             </button>
-
                         `;
+                    }).join("")}
+                </div>
+            </section>
 
-                    }).join("")
-                }
-
-            </div>
-
+            ${currentAgeGroup ? renderPlayerManagementList(currentAgeGroup) : `
+                <div class="pm-select-prompt">
+                    <span class="pm-select-prompt-icon" aria-hidden="true">↑</span>
+                    <span>Select an age group to view and manage its players.</span>
+                </div>
+            `}
         </div>
-
-        ${
-            currentAgeGroup
-            ? renderPlayerManagementList(
-                currentAgeGroup
-            )
-            : ""
-        }
-
     `);
 
 }
 
 function renderPlayerManagementList(ageGroup) {
 
-    const active =
-        getActivePlayers(
-            ageGroup
-        );
+    const active = getActivePlayers(ageGroup);
+    const gmsOutstanding = active.filter(player => player.gms !== true).length;
 
     return `
+        <section class="pm-player-panel">
+            <div class="pm-player-panel-heading">
+                <div>
+                    <span class="pm-section-kicker">ACTIVE SQUAD</span>
+                    <h3>${escapeHTML(ageGroup)}</h3>
+                    <p>${active.length} player${active.length === 1 ? "" : "s"} · ${gmsOutstanding} GMS outstanding</p>
+                </div>
+                <span class="pm-player-panel-count">${active.length}</span>
+            </div>
 
-        <div class="card">
-
-            <h3>
-                ${escapeHTML(ageGroup)}
-            </h3>
-
-            ${
-                active.length === 0
-
-                ? `
-
-                    <div class="empty">
-                        No active players.
-                    </div>
-
-                `
-
-                : active.map(
-                    player => `
-
-                    <div class="player-row player-management-row">
-
-                        <div class="player-info">
-
-                            <div class="player-name">
-
-                                ${escapeHTML(
-                                    player.name
-                                )}
-
+            <div class="pm-player-list">
+                ${active.length === 0 ? `
+                    <div class="empty">No active players in this age group.</div>
+                ` : active.map(player => `
+                    <article class="pm-player-row">
+                        <div class="pm-player-main">
+                            <div class="pm-player-identity">
+                                <strong>${escapeHTML(player.name)}</strong>
+                                <span class="age-gms-status ${player.gms ? "is-confirmed" : "is-outstanding"}">
+                                    ${player.gms ? "GMS confirmed" : "GMS outstanding"}
+                                </span>
                             </div>
-
-                            ${
-                                player.coachGmsSuggestion && !player.gms
-                                ? `
-                                    <div class="player-small">
-                                        GMS registration suggested by coach
-                                    </div>
-                                `
-                                : ""
-                            }
-
-                            <div class="player-small">
-
-                                Last attended:
-                                ${
-                                    player.lastAttendanceDate
-                                    ? new Date(
-                                        player.lastAttendanceDate
-                                    ).toLocaleDateString(
-                                        "en-GB"
-                                    )
-                                    : "No attendance recorded"
-                                }
-
+                            ${player.coachGmsSuggestion && !player.gms ? `
+                                <div class="pm-coach-suggestion">Coach has suggested GMS registration</div>
+                            ` : ""}
+                            <div class="pm-player-attendance">
+                                Last attended: ${player.lastAttendanceDate
+                                    ? new Date(player.lastAttendanceDate).toLocaleDateString("en-GB")
+                                    : "No attendance recorded"}
                             </div>
-
                         </div>
 
-                        <div class="row-actions">
-
-                            <label class="
-                                toggle
-                                gms-toggle
-                                ${
-                                    player.gms
-                                    ? "confirmed"
-                                    : "not-confirmed"
-                                }
-                            ">
-
+                        <div class="pm-player-controls">
+                            <label class="toggle gms-toggle ${player.gms ? "confirmed" : "not-confirmed"}" title="Senior/Admin GMS confirmation">
                                 <input
                                     type="checkbox"
-                                    ${
-                                        player.gms
-                                        ? "checked"
-                                        : ""
-                                    }
-                                    onchange='
-                                        setGMS(
-                                            ${JSON.stringify(player.id)},
-                                            this.checked
-                                        )
-                                    '>
-
+                                    ${player.gms ? "checked" : ""}
+                                    aria-label="Confirm GMS for ${escapeHTML(player.name)}"
+                                    onchange='setGMS(${JSON.stringify(player.id)}, this.checked)'>
                                 <span class="toggle-knob"></span>
                                 <span class="toggle-label"></span>
-
                             </label>
-
-                            <button
-                                class="secondary-button small-button"
-                                onclick='
-                                    renamePlayer(
-                                        ${JSON.stringify(player.id)}
-                                    )
-                                '>
-
-                                Edit Name
-
-                            </button>
-
-                            <button
-                                class="secondary-button small-button"
-                                onclick='
-                                    showMovePlayer(
-                                        ${JSON.stringify(player.id)}
-                                    )
-                                '>
-
-                                Move
-
-                            </button>
-
-                            <button
-                                class="red-button small-button"
-                                onclick='
-                                    archivePlayer(
-                                        ${JSON.stringify(player.id)},
-                                        "playerManagement"
-                                    )
-                                '>
-
-                                Archive
-
-                            </button>
-
+                            <div class="pm-player-actions">
+                                <button class="secondary-button small-button" onclick='renamePlayer(${JSON.stringify(player.id)})'>Edit name</button>
+                                <button class="secondary-button small-button" onclick='showMovePlayer(${JSON.stringify(player.id)})'>Move</button>
+                                <button class="red-button small-button" onclick='archivePlayer(${JSON.stringify(player.id)}, "playerManagement")'>Archive</button>
+                            </div>
                         </div>
+                    </article>
+                `).join("")}
+            </div>
 
-                    </div>
-
-                `
-                ).join("")
-            }
-
-            <br>
-
-            <button
-                class="green-button"
-                onclick="
-                    showSeniorAddPlayer(
-                        '${ageGroup}'
-                    )
-                ">
-
-                Add Player
-
+            <button class="green-button pm-add-player" onclick="showSeniorAddPlayer('${String(ageGroup).replace(/\\/g, "\\\\").replace(/'/g, "\\'")}')">
+                + Add Player
             </button>
-
-        </div>
-
+        </section>
     `;
 
 }

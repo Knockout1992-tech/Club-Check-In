@@ -514,6 +514,7 @@ async function restoreArchivedPlayer(
         }
 
         saveData();
+        closeClubFormModal();
 
         if (fromRoster) {
             showRoster();

@@ -1025,17 +1025,9 @@ function showRoster() {
         : [currentAgeGroup];
 
     renderShell(`
-        <div class="card">
+        <div class="coach-players-page">
 
-            <button class="back-button" onclick="showCoachDashboard()">
-                ← Back
-            </button>
-
-            <h2>Players</h2>
-
-            <div class="subtitle">
-                ${groups.join(" + ")} — Review player details and suggest GMS registration status.
-            </div>
+            <section class="coach-players-hero"><div class="coach-players-eyebrow">SQUAD MANAGEMENT</div><h2>Players</h2><p>Review your squad, update player details and suggest GMS registration.</p><div class="coach-players-season">${groups.join(" + ")}</div></section><div class="coach-players-toolbar"><button class="back-button" onclick="showCoachDashboard()">← Back to Dashboard</button><button class="green-button" onclick="showCoachAddPlayer(true, null)">+ Add Player</button></div>
 
             ${
                 groups.map(ageGroup => {
@@ -1043,9 +1035,9 @@ function showRoster() {
                     const active = getActivePlayers(ageGroup);
 
                     return `
-                        <div class="age-section">
+                        <div class="age-section coach-player-group">
 
-                            <div class="age-section-title">
+                            <div class="age-section-title coach-player-group-heading">
                                 <span>${escapeHTML(ageGroup)}</span>
                                 <span class="age-section-count">${active.length}</span>
                             </div>
@@ -1060,9 +1052,9 @@ function showRoster() {
                                         const toggleOn = seniorConfirmed || coachSuggested;
 
                                         return `
-                                            <div class="player-row player-management-row">
+                                            <div class="player-row player-management-row coach-player-row">
 
-                                                <div class="player-info">
+                                                <div class="player-info coach-player-identity">
                                                     <div class="player-name">
                                                         ${escapeHTML(player.name)}
                                                     </div>
@@ -1074,7 +1066,7 @@ function showRoster() {
                                                     }
                                                 </div>
 
-                                                <div class="row-actions">
+                                                <div class="row-actions coach-player-actions">
 
                                                     <button
                                                         class="secondary-button small-button"
@@ -1117,7 +1109,7 @@ function showRoster() {
                 }).join("")
             }
 
-            <div class="info-box">
+            <div class="info-box coach-players-note">
                 Coaches can suggest GMS registration status. Admins confirm registration.
             </div>
 
@@ -1145,7 +1137,7 @@ function showCoachAddPlayer(
         groups.length > 1
         ? `
 
-            <div class="form-group">
+            <div class="form-group coach-form-field">
 
                 <label
                     class="title"
@@ -1179,7 +1171,7 @@ function showCoachAddPlayer(
 
     renderShell(`
 
-        <div class="card">
+        <div class="coach-player-form-page"><section class="coach-player-form-hero"><div class="coach-players-eyebrow">SQUAD MANAGEMENT</div><h2>Add Player</h2><p>Add a new player or restore an existing player record.</p></section><div class="coach-player-form-toolbar">
 
             <button
                 class="back-button"
@@ -1196,22 +1188,11 @@ function showCoachAddPlayer(
                     ? "Back to Players"
                     : "Back to Attendance"
                 }
-            </button>
-
-            <h2>
-                Add Player
-            </h2>
-
-            <div class="subtitle">
-
-                Add a new player or search the archive
-                for a returning player.
-
-            </div>
+            </button></div><section class="coach-player-form-card">
 
             ${ageGroupSelector}
 
-            <div class="info-box">
+            <div class="info-box coach-archive-panel">
 
                 If this player has previously been archived,
                 search for them below and restore their
@@ -1245,7 +1226,7 @@ function showCoachAddPlayer(
 
             <br>
 
-            <button
+            <div class="coach-player-form-actions"><button
                 class="green-button"
                 onclick="
                     coachAddPlayer(
@@ -1685,7 +1666,7 @@ function searchArchivedPlayers(
             matches.map(
                 match => `
 
-                    <div class="list-row">
+                    <div class="list-row coach-archive-result">
 
                         <div class="list-title">
 

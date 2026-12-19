@@ -90,7 +90,7 @@ async function audit(db: any, actorId: string, action: string, parentId: number 
   try {
     await db.from("user_access_audit_log").insert({
       actor_person_id: actorId,
-      target_person_id: parentId === null ? actorId : String(parentId),
+      target_person_id: actorId,
       action: "parent_governance_" + action,
       old_values: {},
       new_values: { ...details, parent_access_id: parentId, target_type: parentId === null ? "governance_record" : "parent_account" },

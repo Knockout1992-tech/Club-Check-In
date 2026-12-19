@@ -848,7 +848,11 @@ async function showChangePlayerName(playerID) {
     });
 
     const nameInput = document.getElementById("updatedPlayerName");
-    if (nameInput) nameInput.value = player.name;
+    if (nameInput) {
+        nameInput.value = player.name;
+        nameInput.focus();
+        nameInput.select();
+    }
 
 }
 

@@ -5497,7 +5497,7 @@ select {
 .season-planner-shell .sp-calendar-stat-card::after {
     content:"";
     position:absolute;
-    top:-72px;
+    top:-42px;
     right:-38px;
     width:170px;
     height:170px;

@@ -253,6 +253,17 @@ function spToggleSeasonMenu() {
     const opening=menu.hidden;
     menu.hidden=!opening;
     trigger.setAttribute("aria-expanded",String(opening));
+    if(opening) {
+        const rect=trigger.getBoundingClientRect();
+        const width=Math.min(260,window.innerWidth-24);
+        const left=Math.max(12,Math.min(rect.left,window.innerWidth-width-12));
+        menu.style.position="fixed";
+        menu.style.top=Math.round(rect.bottom+8)+"px";
+        menu.style.left=Math.round(left)+"px";
+        menu.style.width=width+"px";
+        menu.style.zIndex="2147483645";
+        window.clubCheckInDiagnostics?.info("Season picker menu positioned",{top:menu.style.top,left:menu.style.left,width:menu.style.width,viewport:{width:window.innerWidth,height:window.innerHeight}});
+    }
     window.clubCheckInDiagnostics?.info("Season picker",opening?"Menu opened":"Menu closed");
 }
 function spCloseSeasonMenu() {

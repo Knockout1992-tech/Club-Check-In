@@ -4388,3 +4388,9 @@ select {
 .season-planner-shell .sp-setup-page-heading .subtitle {
     margin:0; color:#777; font-size:13px;
 }
+
+
+/* Season Setup uses the established charcoal circular hero header */
+.season-planner-shell .sp-setup-hero { margin:0 0 14px; }
+.season-planner-shell .sp-setup-hero h2 { color:#fff; }
+.season-planner-shell .sp-setup-hero p { color:#c1c1c1; }

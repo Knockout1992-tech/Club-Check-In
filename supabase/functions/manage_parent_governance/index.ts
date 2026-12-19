@@ -40,16 +40,26 @@ async function getParentsForCoach(db: any, ageGroupIds: number[]) {
     .select("submission_id").in("age_group_id", ageGroupIds);
   if (availabilityError) throw new Error("Unable to identify parents in your age groups");
   const submissionIds = [...new Set((availability ?? []).map((x: any) => Number(x.submission_id)).filter((x: number) => x > 0))];
-  if (!submissionIds.length) return [];
-  const { data: submissions, error: submissionsError } = await db.from("match_submissions")
-    .select("id,parent_name,family_id,last_updated_by_parent_id").in("id", submissionIds);
-  if (submissionsError) throw new Error("Unable to load parent submissions");
+  const submissionsResult = submissionIds.length
+    ? await db.from("match_submissions").select("id,family_id,last_updated_by_parent_id").in("id", submissionIds)
+    : { data: [], error: null };
+  if (submissionsResult.error) throw new Error("Unable to load parent submissions");
 
   const parentIds = new Set<number>();
   const familyIds = new Set<number>();
-  for (const row of submissions ?? []) {
+  for (const row of submissionsResult.data ?? []) {
     if (row.last_updated_by_parent_id) parentIds.add(Number(row.last_updated_by_parent_id));
     if (row.family_id) familyIds.add(Number(row.family_id));
+  }
+
+  // Include parents who have saved a child for one of the Coach's teams,
+  // even if they have not submitted availability for a fixture yet.
+  const { data: savedChildren, error: childrenError } = await db.from("match_parent_saved_children")
+    .select("owner_parent_id,family_id").in("age_group_id", ageGroupIds).eq("active", true);
+  if (childrenError) throw new Error("Unable to load saved-child parent links");
+  for (const child of savedChildren ?? []) {
+    if (child.owner_parent_id) parentIds.add(Number(child.owner_parent_id));
+    if (child.family_id) familyIds.add(Number(child.family_id));
   }
   if (familyIds.size) {
     const { data: members, error } = await db.from("match_parent_family_members")
@@ -80,10 +90,10 @@ async function audit(db: any, actorId: string, action: string, parentId: number 
   try {
     await db.from("user_access_audit_log").insert({
       actor_person_id: actorId,
-      target_person_id: null,
+      target_person_id: parentId === null ? actorId : String(parentId),
       action: "parent_governance_" + action,
       old_values: {},
-      new_values: { ...details, parent_access_id: parentId },
+      new_values: { ...details, parent_access_id: parentId, target_type: parentId === null ? "governance_record" : "parent_account" },
     });
   } catch (error) {
     console.error("Parent governance audit failed", error);

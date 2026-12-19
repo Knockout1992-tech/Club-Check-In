@@ -4632,3 +4632,247 @@ select {
         font-size:8px;
     }
 }
+
+
+/* Player Management — compact Senior/Admin layout aligned with Age Groups. */
+.player-management-page { padding:15px; }
+.player-management-page > .back-button { margin:0 0 12px; }
+.player-management-hero { margin:0 0 14px; }
+.pm-age-selector,
+.pm-player-panel {
+    margin:0 0 13px;
+    padding:12px 13px;
+    background:#fff;
+    border:1px solid #e6e6e6;
+    border-radius:12px;
+}
+.pm-section-heading,
+.pm-player-panel-heading {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin:0 0 10px;
+}
+.pm-section-kicker {
+    display:block;
+    color:#858585;
+    font-size:9px;
+    font-weight:900;
+    letter-spacing:1px;
+    margin:0 0 3px;
+}
+.pm-section-heading h3,
+.pm-player-panel-heading h3 {
+    margin:0;
+    color:#222;
+    font-size:17px;
+    font-weight:800;
+    line-height:1.2;
+}
+.pm-section-total {
+    color:#777;
+    font-size:10px;
+    font-weight:700;
+}
+.pm-age-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+}
+.pm-age-card {
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:flex-start;
+    gap:5px;
+    min-width:0;
+    min-height:78px;
+    margin:0;
+    padding:10px 11px;
+    text-align:left;
+    color:#252525;
+    background:#fafafa;
+    border:1px solid #e4e4e4;
+    border-left:3px solid #198754;
+    border-radius:9px;
+    box-shadow:none;
+}
+.pm-age-card.has-outstanding { border-left-color:#d6a12b; }
+.pm-age-card.is-selected {
+    background:#f0f7f2;
+    border-color:#8bc5a0;
+    border-left:4px solid #198754;
+    box-shadow:inset 0 0 0 1px rgba(25,135,84,.08);
+}
+.pm-age-card-name {
+    color:#222;
+    font-size:13px;
+    font-weight:800;
+    line-height:1.2;
+}
+.pm-age-card-meta {
+    display:flex;
+    align-items:baseline;
+    gap:4px;
+    color:#777;
+    font-size:10px;
+}
+.pm-age-card-meta strong { color:#333; font-size:15px; font-weight:850; }
+.pm-age-card-status {
+    display:inline-flex;
+    align-items:center;
+    min-height:18px;
+    padding:3px 6px;
+    border-radius:20px;
+    font-size:8px;
+    font-weight:800;
+    line-height:1;
+}
+.pm-age-card-status.is-confirmed { color:#176b3a; background:#e8f5ec; }
+.pm-age-card-status.is-outstanding { color:#805b08; background:#fff4d9; }
+.pm-select-prompt {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin:0;
+    padding:12px;
+    color:#777;
+    background:#f5f5f5;
+    border:1px dashed #ddd;
+    border-radius:10px;
+    font-size:11px;
+}
+.pm-select-prompt-icon {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:25px;
+    height:25px;
+    flex:0 0 25px;
+    border-radius:50%;
+    color:#555;
+    background:#e8e8e8;
+    font-size:15px;
+    font-weight:800;
+}
+.pm-player-panel { padding:12px 13px 13px; }
+.pm-player-panel-heading { margin-bottom:9px; }
+.pm-player-panel-heading p {
+    margin:4px 0 0;
+    color:#777;
+    font-size:10px;
+}
+.pm-player-panel-count {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:34px;
+    height:34px;
+    flex:0 0 34px;
+    border-radius:50%;
+    color:#444;
+    background:#ededed;
+    font-size:13px;
+    font-weight:850;
+}
+.pm-player-list { display:grid; gap:7px; }
+.pm-player-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    min-width:0;
+    padding:10px;
+    background:#fafafa;
+    border:1px solid #e9e9e9;
+    border-radius:9px;
+}
+.pm-player-main { flex:1 1 auto; min-width:0; }
+.pm-player-identity {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:6px 8px;
+}
+.pm-player-identity > strong {
+    min-width:0;
+    color:#252525;
+    font-size:12px;
+    font-weight:800;
+}
+.pm-player-identity .age-gms-status {
+    min-height:20px;
+    padding:4px 7px;
+    font-size:8px;
+}
+.pm-player-attendance,
+.pm-coach-suggestion {
+    margin-top:4px;
+    color:#777;
+    font-size:10px;
+    line-height:1.35;
+}
+.pm-coach-suggestion { color:#946d12; font-weight:650; }
+.pm-player-controls {
+    display:flex;
+    flex:0 0 auto;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:8px;
+}
+.pm-player-controls .gms-toggle {
+    width:54px;
+    height:30px;
+}
+.pm-player-controls .gms-toggle .toggle-knob {
+    top:3px;
+    width:24px;
+    height:24px;
+}
+.pm-player-controls .gms-toggle.confirmed .toggle-knob { left:27px; }
+.pm-player-controls .gms-toggle.not-confirmed .toggle-knob { left:3px; }
+.pm-player-controls .gms-toggle .toggle-label { display:none; }
+.pm-player-actions {
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+    gap:5px;
+}
+.pm-player-actions .small-button {
+    width:auto;
+    min-height:29px;
+    margin:0;
+    padding:5px 8px;
+    border-radius:7px;
+    font-size:9px;
+}
+.pm-add-player {
+    width:100%;
+    min-height:40px;
+    margin:11px 0 0;
+    border-radius:9px;
+    font-size:12px;
+}
+@media(max-width:520px) {
+    .player-management-page { padding:12px; }
+    .pm-age-selector,
+    .pm-player-panel { padding:11px; }
+    .pm-age-grid { gap:7px; }
+    .pm-age-card { min-height:75px; padding:9px; }
+    .pm-age-card-name { font-size:12px; }
+    .pm-player-row { align-items:flex-start; gap:7px; padding:9px 8px; }
+    .pm-player-controls { gap:7px; }
+    .pm-player-actions { gap:4px; }
+    .pm-player-actions .small-button { min-height:27px; padding:5px 6px; font-size:8px; }
+}
+@media(max-width:370px) {
+    .pm-player-row { flex-direction:column; }
+    .pm-player-controls {
+        width:100%;
+        flex-direction:row;
+        align-items:center;
+        justify-content:space-between;
+    }
+}

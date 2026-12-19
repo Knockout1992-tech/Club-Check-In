@@ -45,14 +45,12 @@ function parentGovernanceStyles() {
     return `
       <style>
         .pg-page{max-width:900px;margin:0 auto;padding:0 0 28px}
-        .pg-hero{padding:20px;border-radius:15px;background:#111;color:#fff;margin-bottom:16px}
-        .pg-kicker{font-size:10px;letter-spacing:1.2px;font-weight:800;color:#a9cbb5}
-        .pg-hero h2{margin:7px 0;font-size:24px}
-        .pg-hero p{margin:0;color:#d0d0d0;font-size:13px;line-height:1.5}
+        .pg-page>.card{margin-bottom:14px}
+        .pg-page>.card h2{margin-bottom:5px}
         .pg-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
         .pg-stat{background:#f5f6f5;border:1px solid #e5e8e5;border-radius:11px;padding:12px 8px;text-align:center}
         .pg-stat strong{display:block;font-size:22px}.pg-stat span{display:block;font-size:11px;color:#626b64;margin-top:3px}
-        .pg-section{background:#fff;border:1px solid #e5e8e5;border-radius:13px;padding:15px;margin:14px 0}
+        .pg-section{background:#fff;border:1px solid #e5e8e5;border-radius:14px;padding:15px;margin:14px 0;box-shadow:0 1px 4px rgba(0,0,0,.05)}
         .pg-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
         .pg-section h3{font-size:16px;margin:0 0 4px}.pg-section p{font-size:12px;color:#68716b;margin:0;line-height:1.45}
         .pg-row{border-top:1px solid #edf0ed;padding:13px 0}.pg-row:first-child{border-top:0}
@@ -72,7 +70,7 @@ function parentGovernanceStyles() {
         .pg-error{padding:11px;border-radius:8px;background:#fff0ef;color:#922b2b;font-size:12px;margin:10px 0}
         .pg-loading{padding:24px;text-align:center;color:#68716b}
         .pg-subtitle{font-size:12px;color:#6b746d;line-height:1.5;margin:0 0 12px}
-        @media(max-width:520px){.pg-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-section{padding:13px}.pg-hero{padding:17px}}
+        @media(max-width:520px){.pg-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-section{padding:13px}}
       </style>`;
 }
 
@@ -85,10 +83,9 @@ async function showParentGovernance() {
       ${parentGovernanceStyles()}
       <div class="pg-page">
         <button class="back-button" onclick="${parentGovernanceIsAdmin() ? "showSeniorDashboard();setTimeout(()=>showAdminDashboardSection('people'),0)" : "showCoachDashboard()"}">← Back to ${parentGovernanceIsAdmin() ? "People & access" : "Coach dashboard"}</button>
-        <div class="pg-hero">
-          <span class="pg-kicker">CLUB GOVERNANCE · PARENT ACCESS</span>
+        <div class="card">
           <h2>Parent verification</h2>
-          <p>Confirm parent relationships, review access concerns and keep a clear record of club decisions.</p>
+          <div class="subtitle">Club governance · Confirm parent access, review registration concerns and record club decisions.</div>
         </div>
         <div id="pgContent" class="pg-loading">Loading parent records…</div>
       </div>`);

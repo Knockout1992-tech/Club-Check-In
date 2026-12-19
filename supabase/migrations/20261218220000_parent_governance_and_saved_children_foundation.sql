@@ -240,13 +240,19 @@ BEGIN
 
   -- Existing accounts not previously cleared by an Admin are checked here,
   -- protecting every PIN-authenticated Edge Function consistently.
-  IF v_account.rejected_name_reviewed_at IS NULL THEN
-    SELECT id INTO v_register_id
-      FROM public.match_parent_rejected_register
-     WHERE normalised_name = v_account.normalised_name AND active = true
-     ORDER BY created_at DESC, id DESC LIMIT 1;
+  -- Re-check only register entries added after the last Admin review.
+  -- A cleared same-name match must stay cleared, but a later new entry must
+  -- still trigger a fresh review.
+  SELECT id INTO v_register_id
+    FROM public.match_parent_rejected_register
+   WHERE normalised_name = v_account.normalised_name
+     AND active = true
+     AND (v_account.rejected_name_reviewed_at IS NULL
+          OR created_at > v_account.rejected_name_reviewed_at)
+   ORDER BY created_at DESC, id DESC
+   LIMIT 1;
 
-    IF v_register_id IS NOT NULL THEN
+  IF v_register_id IS NOT NULL THEN
       UPDATE public.match_parent_access
          SET review_blocked_at = now(),
              review_block_reason = 'Possible match against the rejected-parent register; Admin review required.',
@@ -267,7 +273,6 @@ BEGIN
       ON CONFLICT (normalised_name) WHERE status = 'pending' DO NOTHING;
 
       RETURN jsonb_build_object('ok', false, 'reason', 'parent_review_required');
-    END IF;
   END IF;
 
   RETURN jsonb_build_object(

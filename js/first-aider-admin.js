@@ -358,10 +358,16 @@ function showFirstAidBagForm(bagId) {
     if (!requireFirstAiderManagementSession() || !firstAiderAdminData) return;
     const bag = bagId == null ? null : (firstAiderAdminData.equipment_bags || []).find(item => Number(item.id) === Number(bagId));
     if (bagId != null && !bag) return;
+
     const groups = (firstAiderAdminData.age_groups || []).filter(group => group.active);
     const selected = new Set(((bag?.issued ? bag?.age_groups : (bag?.planned_age_groups || bag?.age_groups)) || []).map(group => Number(group.id)));
-    const rows = groups.map(group => '<label class="fa-additional-row"><input type="checkbox" class="fa-bag-group" value="' + Number(group.id) + '" ' +
-        (selected.has(Number(group.id)) ? 'checked' : '') + '><span>' + firstAiderEscape(firstAiderGroupLabel(group)) + '</span></label>').join("");
+    const rows = groups.length ? groups.map(group => {
+        const id = Number(group.id);
+        return '<label class="um-create-check-row" for="fa-bag-group-' + id + '">' +
+            '<input type="checkbox" class="fa-bag-group" id="fa-bag-group-' + id + '" value="' + id + '" ' +
+            (selected.has(id) ? 'checked' : '') + '><span>' + firstAiderEscape(firstAiderGroupLabel(group)) + '</span></label>';
+    }).join("") : '<p class="um-create-hint">No active age groups are available.</p>';
+
     const contacts = ['<option value="">Not assigned</option>'].concat((firstAiderAdminData.bag_contacts || []).map(contact =>
         '<option value="' + firstAiderEscape(contact.person_id) + '" ' + (contact.person_id === bag?.bag_contact_person_id ? 'selected' : '') + '>' +
         firstAiderEscape(contact.name) + '</option>')).join("");
@@ -369,13 +375,39 @@ function showFirstAidBagForm(bagId) {
         ? new Date(new Date(bag.last_checked_at).setFullYear(new Date(bag.last_checked_at).getFullYear() + 1)).toISOString().slice(0,10)
         : "");
 
-    renderShell('<div class="card season-planner-shell sp-event-editor-page fa-editor-page"><button class="back-button" onclick="setFirstAiderPanel(\'equipment\')">← Equipment register</button>' +
-        '<div class="sp-editor-page-heading"><div><h2>' + (bag ? 'Manage equipment bag' : 'Add equipment bag') + '</h2><p>Issue status, allocation and bag contact.</p></div></div>' +
-        '<section class="sp-form-panel"><div class="form-group"><label for="fa-bag-issued">Issue status</label><select id="fa-bag-issued"><option value="true" ' + (bag?.issued !== false ? 'selected' : '') + '>Issued</option><option value="false" ' + (bag?.issued === false ? 'selected' : '') + '>Not issued</option></select></div>' +
-        '<div class="form-group"><label for="fa-bag-contact">Bag contact</label><select id="fa-bag-contact">' + contacts + '</select><p class="sp-field-hint">Point of contact only, not a first-aider or equipment checker.</p></div>' +
-        '<div class="form-group"><label>Age groups covered</label><p class="sp-field-hint">Select the age groups this bag is intended for. If the bag is Not issued, this is a planned allocation only and the current issued bag keeps its coverage. Coverage transfers only when this bag is marked Issued.</p><div class="fa-additional-list">' + rows + '</div></div>' +
-        (bag ? '<div class="form-group"><label for="fa-bag-next-check">Next check due</label><input id="fa-bag-next-check" type="date" value="' + firstAiderEscape(defaultNextCheck) + '"><p class="sp-field-hint">Defaults to 12 months after the last check. Change it here if the bag needs checking sooner or later.</p></div>' : '') +
-        '<div class="sp-editor-actions"><button class="primary-button" onclick="saveFirstAidBag(' + (bag ? Number(bag.id) : 'null') + ')">Save bag</button><button class="secondary-button" onclick="setFirstAiderPanel(\'equipment\')">Cancel</button></div></section></div>');
+    openClubFormModal({
+        id: "firstAidBagFormModal",
+        kicker: bag ? "FIRST-AIDER MANAGEMENT · EQUIPMENT" : "FIRST-AIDER MANAGEMENT · NEW EQUIPMENT",
+        title: bag ? "Manage equipment bag" : "Add equipment bag",
+        description: "Set the issue status, age-group allocation and bag contact.",
+        body: `
+            <div class="um-create-field">
+                <label class="um-create-field-label" for="fa-bag-issued">Issue status</label>
+                <select class="um-create-select" id="fa-bag-issued">
+                    <option value="true" ${bag?.issued !== false ? "selected" : ""}>Issued</option>
+                    <option value="false" ${bag?.issued === false ? "selected" : ""}>Not issued</option>
+                </select>
+            </div>
+            <div class="um-create-field">
+                <label class="um-create-field-label" for="fa-bag-contact">Bag contact</label>
+                <select class="um-create-select" id="fa-bag-contact">${contacts}</select>
+                <p class="um-create-hint">Point of contact only, not a first-aider or equipment checker.</p>
+            </div>
+            <div class="um-create-field">
+                <label class="um-create-field-label">Age groups covered</label>
+                <p class="um-create-hint">Select the age groups this bag is intended for. If the bag is Not issued, this is a planned allocation only and the current issued bag keeps its coverage. Coverage transfers only when this bag is marked Issued.</p>
+                <div class="um-create-check-list">${rows}</div>
+            </div>
+            ${bag ? `
+            <div class="um-create-field">
+                <label class="um-create-field-label" for="fa-bag-next-check">Next check due</label>
+                <input class="um-create-input" id="fa-bag-next-check" type="date" value="${firstAiderEscape(defaultNextCheck)}">
+                <p class="um-create-hint">Defaults to 12 months after the last check. Change it here if the bag needs checking sooner or later.</p>
+            </div>` : ""}`,
+        submitLabel: bag ? "Save changes" : "Add equipment bag",
+        onSubmit: () => saveFirstAidBag(bag ? Number(bag.id) : null),
+        focusId: "fa-bag-issued"
+    });
 }
 async function saveFirstAidBag(id) {
     if (!requireFirstAiderManagementSession()) return;

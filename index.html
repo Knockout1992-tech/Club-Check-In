@@ -7,7 +7,7 @@
 
 <title>Club Check-In</title>
 
-<link rel="stylesheet" href="css/styles.css?v=player-management-redesign-1">
+<link rel="stylesheet" href="css/styles.css?v=player-management-mobile-layout-2">
 <link rel="manifest" href="manifest.json">
 
 <style>
@@ -2982,21 +2982,20 @@ function renderPlayerManagementList(ageGroup) {
                             </div>
                         </div>
 
-                        <div class="pm-player-controls">
-                            <label class="toggle gms-toggle ${player.gms ? "confirmed" : "not-confirmed"}" title="Senior/Admin GMS confirmation">
-                                <input
-                                    type="checkbox"
-                                    ${player.gms ? "checked" : ""}
-                                    aria-label="Confirm GMS for ${escapeHTML(player.name)}"
-                                    onchange='setGMS(${JSON.stringify(player.id)}, this.checked)'>
-                                <span class="toggle-knob"></span>
-                                <span class="toggle-label"></span>
-                            </label>
-                            <div class="pm-player-actions">
-                                <button class="secondary-button small-button" onclick='renamePlayer(${JSON.stringify(player.id)})'>Edit name</button>
-                                <button class="secondary-button small-button" onclick='showMovePlayer(${JSON.stringify(player.id)})'>Move</button>
-                                <button class="red-button small-button" onclick='archivePlayer(${JSON.stringify(player.id)}, "playerManagement")'>Archive</button>
-                            </div>
+                        <label class="toggle gms-toggle pm-gms-toggle ${player.gms ? "confirmed" : "not-confirmed"}" title="Senior/Admin GMS confirmation">
+                            <input
+                                type="checkbox"
+                                ${player.gms ? "checked" : ""}
+                                aria-label="Confirm GMS for ${escapeHTML(player.name)}"
+                                onchange='setGMS(${JSON.stringify(player.id)}, this.checked)'>
+                            <span class="toggle-knob"></span>
+                            <span class="toggle-label"></span>
+                        </label>
+
+                        <div class="pm-player-actions">
+                            <button class="secondary-button small-button" onclick='renamePlayer(${JSON.stringify(player.id)})'>Edit name</button>
+                            <button class="secondary-button small-button" onclick='showMovePlayer(${JSON.stringify(player.id)})'>Move</button>
+                            <button class="red-button small-button" onclick='archivePlayer(${JSON.stringify(player.id)}, "playerManagement")'>Archive</button>
                         </div>
                     </article>
                 `).join("")}

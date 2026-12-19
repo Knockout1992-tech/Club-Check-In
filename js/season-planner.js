@@ -507,11 +507,13 @@ function spGroupCalendarEvents(events){
     events.forEach(event=>{const k=spEventGroupKey(event);if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(event);});
     const allIds=(seasonPlannerData.age_groups||[]).map(g=>String(g.id)).sort();
     let groups=[...grouped.values()].map(items=>{
-        const ids=[...new Set(items.map(e=>String(e.age_group_id)))].sort();
+        const eventKey=spEventGroupKey(items[0]);
+        const fullGroupItems=(seasonPlannerData.events||[]).filter(e=>spEventGroupKey(e)===eventKey);
+        const ids=[...new Set(fullGroupItems.map(e=>String(e.age_group_id)))].sort();
         const names=ids.map(id=>{const g=(seasonPlannerData.age_groups||[]).find(x=>String(x.id)===id);return g?(g.display_name||g.age_group):"";}).filter(Boolean);
         const all=allIds.length>0&&ids.length===allIds.length&&ids.every((id,i)=>id===allIds[i]);
-        const notes=[...new Set(items.map(e=>(e.notes||"").trim()).filter(Boolean))];
-        return {items,event:items[0],ageLabel:all?"All age groups":names.join(" · "),multiple:items.length>1,notes:notes.length===1?notes[0]:""};
+        const notes=[...new Set(fullGroupItems.map(e=>(e.notes||"").trim()).filter(Boolean))];
+        return {items,event:items[0],ageLabel:all?"All age groups":names.join(" · "),multiple:fullGroupItems.length>1,notes:notes.length===1?notes[0]:""};
     });
     return groups.sort((a,b)=>a.event.event_date.localeCompare(b.event.event_date)||String(a.event.start_time||"").localeCompare(String(b.event.start_time||"")));
 }

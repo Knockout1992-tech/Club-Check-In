@@ -177,7 +177,6 @@ function parentGovernanceParentRow(parent) {
         <div class="pg-actions">
           ${parent.verification_status !== "verified" ? '<button class="pg-btn good" onclick="parentGovernanceDecide(' + Number(parent.id) + ',\'verified\')">Verify parent</button>' : '<button class="pg-btn" onclick="parentGovernanceDecide(' + Number(parent.id) + ',\'pending\')">Return to pending</button>'}
           <button class="pg-btn bad" onclick="parentGovernanceDecide(${Number(parent.id)},'rejected')">Reject access</button>
-          ${parent.review_blocked_at && admin ? '<button class="pg-btn dark" onclick="parentGovernanceClearBlock(' + Number(parent.id) + ')">Clear temporary block</button>' : ""}
         </div>
       </article>`;
 }
@@ -193,12 +192,22 @@ function parentGovernanceRejectedRow(parent) {
 }
 
 function parentGovernanceReviewRow(review) {
+    const original = review.original_parent || {};
+    const later = review.later_parent || {};
+    const originalName = original.parent_name || "Original account not resolved";
+    const laterName = later.parent_name || review.submitted_parent_name || "Later registration not resolved";
+    const stamp = value => value ? new Date(value).toLocaleString("en-GB", { day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" }) : "Creation time unavailable";
     return `
       <article class="pg-row">
-        <div class="pg-row-top"><div><div class="pg-name">${escapeHTML(review.submitted_parent_name)}</div><div class="pg-meta">Submitted ${parentGovernanceDate(review.submitted_at)} · Register entry #${Number(review.rejected_register_id)}</div></div><span class="pg-pill review">Review required</span></div>
+        <div class="pg-row-top"><div><div class="pg-name">Possible identity match</div><div class="pg-meta">Flagged ${parentGovernanceDate(review.submitted_at)} · A name match is not proof that these are the same person.</div></div><span class="pg-pill review">Admin decision required</span></div>
+        <div class="pg-review-pair" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0">
+          <div style="padding:11px;border:1px solid #ddd;border-radius:10px;background:#f7f7f7"><div class="pg-section-kicker">ORIGINAL ACCOUNT</div><div class="pg-name">${escapeHTML(originalName)}</div><div class="pg-meta">Created ${stamp(original.created_at)}</div></div>
+          <div style="padding:11px;border:1px solid #ddd;border-radius:10px;background:#fff8ed"><div class="pg-section-kicker">LATER REGISTRATION</div><div class="pg-name">${escapeHTML(laterName)}</div><div class="pg-meta">Created ${stamp(later.created_at)}</div></div>
+        </div>
+        <div class="pg-meta">The account created later is the only account affected by the decision. The original account will remain unchanged.</div>
         <form class="pg-form" onsubmit="event.preventDefault();parentGovernanceReview(${Number(review.id)},this)">
           <label>Admin review notes</label><textarea name="notes" minlength="5" maxlength="2000" required></textarea>
-          <div class="pg-actions"><button class="pg-btn good" name="decision" value="cleared" type="submit">Clear match – allow registration</button><button class="pg-btn bad" name="decision" value="rejected" type="submit">Confirm rejected individual</button></div>
+          <div class="pg-actions"><button class="pg-btn good" name="decision" value="cleared" type="submit">Different people — allow ${escapeHTML(laterName)}</button><button class="pg-btn bad" name="decision" value="rejected" type="submit">Same person — reject ${escapeHTML(laterName)}</button></div>
         </form>
       </article>`;
 }

@@ -5644,3 +5644,29 @@ select {
         justify-self:center;
     }
 }
+
+
+/* Season Calendar totals stay in one horizontal row at every viewport size. */
+.season-planner-shell .sp-calendar-stats {
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+}
+.season-planner-shell .sp-calendar-stat-card:last-child {
+    grid-column:auto !important;
+    width:auto !important;
+    justify-self:stretch !important;
+}
+@media(max-width:520px) {
+    .season-planner-shell .sp-calendar-stats {
+        grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+        gap:7px;
+    }
+    .season-planner-shell .sp-calendar-stat-card {
+        min-height:62px;
+        padding:9px 7px;
+    }
+    .season-planner-shell .sp-calendar-stat-card strong { font-size:22px; }
+    .season-planner-shell .sp-calendar-stat-card span {
+        font-size:8px;
+        letter-spacing:.35px;
+    }
+}

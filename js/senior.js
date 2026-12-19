@@ -160,7 +160,7 @@ function openClubFormModal(config) {
             <div class="um-create-body">${config.body || ""}</div>
             <footer class="um-create-footer">
                 <button type="button" class="um-create-cancel" data-close-club-modal>Cancel</button>
-                ${config.submitLabel ? `<button type="button" class="um-create-submit" id="${modalId}Submit" onclick="${config.onSubmit}">${config.submitLabel}</button>` : ""}
+                ${config.submitLabel ? `<button type="button" class="um-create-submit" id="${modalId}Submit">${config.submitLabel}</button>` : ""}
             </footer>
         </section>`;
 
@@ -182,6 +182,8 @@ function openClubFormModal(config) {
     };
 
     overlay.querySelectorAll("[data-close-club-modal]").forEach(button => button.addEventListener("click", close));
+    const submitButton = document.getElementById(modalId + "Submit");
+    if (submitButton && typeof config.onSubmit === "function") submitButton.addEventListener("click", config.onSubmit);
     overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
     document.addEventListener("keydown", handleKeydown);
     const focus = document.getElementById(config.focusId || "");
@@ -801,7 +803,7 @@ async function showChangeUserName(personID) {
             </div>
             <div id="changeUserNameMessage" class="um-create-message" role="alert" aria-live="polite"></div>`,
         submitLabel: "Save name",
-        onSubmit: "saveUserName(" + JSON.stringify(personID) + ")",
+        onSubmit: () => saveUserName(personID),
         focusId: "updatedUserName",
         selectText: true,
         submitOnEnter: true,

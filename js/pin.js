@@ -25,7 +25,8 @@ function showPIN(role) {
 
     renderShell(`
 
-        <div class="card pin-card pin-modern-card">
+        <div class="pin-auth-page">
+          <div class="card pin-card pin-modern-card">
 
             <button
                 class="back-button"
@@ -78,6 +79,7 @@ function showPIN(role) {
 
             </form>
 
+          </div>
         </div>
 
     `);

@@ -7,7 +7,7 @@
 
 <title>Club Check-In</title>
 
-<link rel="stylesheet" href="css/styles.css?v=season-management-hero-copy-2">
+<link rel="stylesheet" href="css/styles.css?v=age-groups-gms-refresh-1">
 <link rel="manifest" href="manifest.json">
 
 <style>
@@ -2262,7 +2262,7 @@ function showSeniorAgeGroups() {
 
     renderShell(`
 
-        <div class="card">
+        <div class="card age-groups-page">
 
             <button
                 class="back-button"
@@ -2272,109 +2272,60 @@ function showSeniorAgeGroups() {
 
             </button>
 
-            <h2>
-                Age Groups
-            </h2>
+            <header class="session-history-hero age-groups-hero">
+                <div class="session-history-hero-top">
+                    <div>
+                        <span class="session-history-kicker">PEOPLE &amp; ACCESS</span>
+                        <h2>Age Groups</h2>
+                        <p>View active players by age group and check GMS confirmation status.</p>
+                    </div>
+                    <div class="session-history-hero-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20v-1.2a6.5 6.5 0 0 1 13 0V20M16 5.5a3 3 0 0 1 0 5.8M17 16l2 2 3.5-4"/></svg>
+                    </div>
+                </div>
+            </header>
 
-            <div class="subtitle">
+            <div class="age-groups-list">
+                ${
+                    activeAgeGroups.map(ageGroup => {
 
-                All active players grouped by age group.
+                        const active = getActivePlayers(ageGroup);
 
-            </div>
+                        if (active.length === 0) {
+                            return "";
+                        }
 
-            ${
-                activeAgeGroups.map(
-                    ageGroup => {
+                        const needsGMS = ageGroupNeedsGMSConfirmation(ageGroup);
 
-                    const active =
-                        getActivePlayers(
-                            ageGroup
-                        );
+                        return `
+                            <section class="age-section ${needsGMS ? "has-gms-outstanding" : "all-gms-confirmed"}">
+                                <div class="age-section-title">
+                                    <span class="age-section-name">${escapeHTML(ageGroup)}</span>
+                                    <span class="age-section-count">
+                                        ${active.length} player${active.length === 1 ? "" : "s"}
+                                    </span>
+                                </div>
 
-                    if (
-                        active.length === 0
-                    ) {
-                        return "";
-                    }
-
-                    const needsGMS =
-                        ageGroupNeedsGMSConfirmation(
-                            ageGroup
-                        );
-
-                    return `
-
-                        <div class="age-section">
-
-                            <div class="
-                                age-section-title
-                                ${
-                                    needsGMS
-                                    ? "age-section-warning"
-                                    : ""
-                                }
-                            ">
-
-                                <span>
-                                    ${ageGroup}
-                                </span>
-
-                                <span
-                                    class="age-section-count">
-
-                                    ${active.length}
-                                    player${
-                                        active.length === 1
-                                        ? ""
-                                        : "s"
-                                    }
-
-                                </span>
-
-                            </div>
-
-                            ${
-                                active.map(
-                                    player => `
-
-                                    <div class="player-row">
-
-                                        <div
-                                            class="player-info">
-
-                                            <div
-                                                class="player-name">
-
-                                                ${escapeHTML(
-                                                    player.name
-                                                )}
-
+                                <div class="age-section-players">
+                                    ${
+                                        active.map(player => `
+                                            <div class="player-row age-group-player-row">
+                                                <div class="player-info">
+                                                    <div class="player-name">${escapeHTML(player.name)}</div>
+                                                </div>
+                                                <span class="age-gms-status ${player.gms ? "is-confirmed" : "is-outstanding"}">
+                                                    ${player.gms ? "GMS confirmed ✓" : "GMS outstanding"}
+                                                </span>
                                             </div>
+                                        `).join("")
+                                    }
+                                </div>
+                            </section>
+                        `;
 
-                                        </div>
-
-                                        <span>
-
-                                            ${
-                                                player.gms
-                                                ? "GMS ✓"
-                                                : "GMS outstanding"
-                                            }
-
-                                        </span>
-
-                                    </div>
-
-                                `
-                                ).join("")
-                            }
-
-                        </div>
-
-                    `;
-
-                }).join("")
-            }
+                    }).join("")
+                }
+            </div>
 
         </div>
 

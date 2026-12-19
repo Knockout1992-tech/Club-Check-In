@@ -44,31 +44,22 @@ async function getCoachScope(db: any, personId: string) {
 
 async function getParentsForCoach(db: any, ageGroupIds: number[]) {
   if (!ageGroupIds.length) return [];
-  const { data: availability, error: availabilityError } = await db.from("match_availability")
-    .select("submission_id").in("age_group_id", ageGroupIds);
-  if (availabilityError) throw new Error("Unable to identify parents in your age groups");
-  const submissionIds = [...new Set((availability ?? []).map((x: any) => Number(x.submission_id)).filter((x: number) => x > 0))];
-  const submissionsResult = submissionIds.length
-    ? await db.from("match_submissions").select("id,family_id,last_updated_by_parent_id").in("id", submissionIds)
-    : { data: [], error: null };
-  if (submissionsResult.error) throw new Error("Unable to load parent submissions");
-
-  const parentIds = new Set<number>();
-  const familyIds = new Set<number>();
-  for (const row of submissionsResult.data ?? []) {
-    if (row.last_updated_by_parent_id) parentIds.add(Number(row.last_updated_by_parent_id));
-    if (row.family_id) familyIds.add(Number(row.family_id));
-  }
-
-  // Include parents who have saved a child for one of the Coach's teams,
-  // even if they have not submitted availability for a fixture yet.
+  // Coach visibility is based ONLY on an active saved child assigned to one
+  // of the Coach's age groups. Fixture submissions and family membership alone
+  // do not establish an age-group relationship.
   const { data: savedChildren, error: childrenError } = await db.from("match_parent_saved_children")
     .select("owner_parent_id,family_id").in("age_group_id", ageGroupIds).eq("active", true);
   if (childrenError) throw new Error("Unable to load saved-child parent links");
+
+  const parentIds = new Set<number>();
+  const familyIds = new Set<number>();
   for (const child of savedChildren ?? []) {
     if (child.owner_parent_id) parentIds.add(Number(child.owner_parent_id));
     if (child.family_id) familyIds.add(Number(child.family_id));
   }
+
+  // Where a child is linked to a family, each parent account in that family
+  // can be managed by the Coach because the family has a child in their team.
   if (familyIds.size) {
     const { data: members, error } = await db.from("match_parent_family_members")
       .select("parent_access_id").in("family_id", [...familyIds]);
@@ -79,19 +70,14 @@ async function getParentsForCoach(db: any, ageGroupIds: number[]) {
     if (familyError) throw new Error("Unable to load family parent accounts");
     for (const row of familyParents ?? []) parentIds.add(Number(row.id));
   }
-  const { data: byIds, error: idError } = parentIds.size
-    ? await db.from("match_parent_access").select("id").in("id", [...parentIds])
-    : { data: [], error: null };
-  if (idError) throw new Error("Unable to load parent accounts");
-  const { data: allParents, error: parentError } = await db.from("match_parent_access")
+
+  if (!parentIds.size) return [];
+  const { data: parents, error } = await db.from("match_parent_access")
     .select("id,parent_name,verification_status,verified_at,verification_note,rejected_at,rejection_reason,review_blocked_at,review_block_reason,created_at,last_activity_at,family_id,disabled_at")
-    .is("disabled_at", null);
-  if (parentError) throw new Error("Unable to load parent accounts");
-  const scopedIds = new Set<number>((byIds ?? []).map((x: any) => Number(x.id)));
-  // Only explicit parent/family links establish team scope. Name-only matches
-  // are deliberately excluded to prevent same-name parents in other teams
-  // becoming visible to a Coach.
-  return (allParents ?? []).filter((x: any) => scopedIds.has(Number(x.id)));
+    .in("id", [...parentIds]).is("disabled_at", null)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error("Unable to load parent accounts");
+  return parents ?? [];
 }
 
 async function audit(db: any, actorId: string, action: string, parentId: number | null, details: Record<string, unknown> = {}) {

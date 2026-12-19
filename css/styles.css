@@ -5339,3 +5339,47 @@ select {
     .sp-calendar-stats span { font-size:11px; }
     .sp-calendar-stats strong { font-size:21px; }
 }
+
+
+/* Season calendar polish: compact parent link and fixed, card-based season totals. */
+.season-planner-shell .sp-calendar-primary-actions button.secondary-button {
+    height:30px !important;
+    min-height:30px !important;
+    max-height:30px;
+    padding:4px 9px !important;
+    line-height:1 !important;
+    font-size:10px !important;
+    align-self:center;
+}
+.sp-calendar-stats {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:9px;
+    margin:2px 0 14px;
+}
+.sp-calendar-stat-card {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    min-width:0;
+    min-height:62px;
+    padding:8px 5px;
+    border:1px solid #e4e9e5;
+    border-radius:10px;
+    background:#fff;
+    box-shadow:0 1px 3px rgba(20,35,25,.04);
+}
+.sp-calendar-stat-card strong { color:#252d28; font-size:22px; font-weight:900; line-height:1; }
+.sp-calendar-stat-card span { color:#68736c; font-size:10px; font-weight:750; line-height:1.2; }
+.sp-calendar-stat-card.sp-stat-fixtures { border-top:3px solid #198754; }
+.sp-calendar-stat-card.sp-stat-training { border-top:3px solid #2686c7; }
+.sp-calendar-stat-card.sp-stat-holidays { border-top:3px solid #d6a900; }
+@media(max-width:520px) {
+    .season-planner-shell .sp-calendar-primary-actions button.secondary-button { height:28px !important; min-height:28px !important; max-height:28px; padding:3px 8px !important; font-size:9px !important; }
+    .sp-calendar-stats { gap:7px; margin-bottom:12px; }
+    .sp-calendar-stat-card { min-height:56px; padding:7px 3px; border-radius:8px; }
+    .sp-calendar-stat-card strong { font-size:20px; }
+    .sp-calendar-stat-card span { font-size:9px; }
+}

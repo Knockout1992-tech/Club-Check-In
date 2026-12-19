@@ -419,7 +419,7 @@ function renderFirstAiderAdditionalGroups() {
 
     const selected = new Set(Array.from(container.querySelectorAll("input:checked")).map(input => Number(input.value)));
     if (firstAiderFormPreviousMainId && firstAiderFormPreviousMainId !== mainGroup) selected.add(firstAiderFormPreviousMainId);
-    firstAiderFormSelectedGroups = new Set([...firstAiderFormSelectedGroups, ...selected]);
+    firstAiderFormSelectedGroups = selected;
     firstAiderFormSelectedGroups.delete(mainGroup);
 
     const groups = (firstAiderAdminData?.age_groups || []).filter(g => g.active && Number(g.id) !== mainGroup);

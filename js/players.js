@@ -830,29 +830,16 @@ async function showChangePlayerName(playerID) {
 
     renderShell(`
         ${currentRole === "coach" ? `
-            <div class="coach-player-form-page">
-                <section class="coach-player-form-hero">
-                    <div class="coach-players-eyebrow">SQUAD MANAGEMENT</div>
-                    <h2>Edit Player Name</h2>
-                    <p>Update the name shown in your squad and attendance records.</p>
-                </section>
-                <div class="coach-player-form-toolbar">
-                    <button class="back-button" onclick="showRoster()">← Back to Players</button>
+            <div class="card">
+                <button class="back-button" onclick="showRoster()">← Back to Players</button>
+                <h2>Edit Player Name</h2>
+                <div class="subtitle">Update the player's name shown in your squad and attendance records.</div>
+                <div class="form-group">
+                    <label class="title" for="updatedPlayerName">Player name</label>
+                    <input type="text" id="updatedPlayerName" class="text-input" maxlength="100" autocomplete="off" placeholder="Enter player name">
                 </div>
-                <section class="coach-player-form-card">
-                    <div class="coach-form-section-heading">
-                        <span class="coach-form-step">01</span>
-                        <div><h3>Player details</h3><p>Check the spelling before saving.</p></div>
-                    </div>
-                    <div class="coach-form-field">
-                        <label for="updatedPlayerName">Player name</label>
-                        <input type="text" id="updatedPlayerName" maxlength="100" autocomplete="off" placeholder="Enter player name">
-                    </div>
-                    <div class="coach-player-form-actions">
-                        <button class="green-button" onclick='savePlayerName(${JSON.stringify(playerID)})'>Save Changes</button>
-                    </div>
-                    <div id="changePlayerNameMessage" class="info-box"></div>
-                </section>
+                <button class="green-button" onclick='savePlayerName(${JSON.stringify(playerID)})'>Save Changes</button>
+                <div id="changePlayerNameMessage" class="info-box"></div>
             </div>
         ` : `
             <div class="card">

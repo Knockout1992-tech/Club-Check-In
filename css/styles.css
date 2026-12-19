@@ -6327,3 +6327,18 @@ html:has(.welcome), body:has(.welcome) {
         transition:none !important;
     }
 }
+
+
+/* Login refinement: retain the charcoal card without a top stripe,
+   and restore the light page surface for clear card contrast. */
+html:has(.welcome),
+body:has(.welcome) {
+    background:#f5f5f5;
+}
+.welcome {
+    background:#f5f5f5;
+}
+.login-modern-card:before {
+    display:none;
+    content:none;
+}

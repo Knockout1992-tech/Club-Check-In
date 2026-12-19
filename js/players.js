@@ -840,7 +840,7 @@ async function showChangePlayerName(playerID) {
             </div>
             <div id="changePlayerNameMessage" class="um-create-message" role="alert" aria-live="polite"></div>`,
         submitLabel: "Save changes",
-        onSubmit: "savePlayerName(" + JSON.stringify(playerID) + ")",
+        onSubmit: () => savePlayerName(playerID),
         focusId: "updatedPlayerName",
         selectText: true,
         submitOnEnter: true,

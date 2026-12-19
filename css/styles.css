@@ -6353,3 +6353,72 @@ body:has(.welcome),
 .login-modern-card .subtitle {
     color:#bdbdbd;
 }
+
+
+/* Season Calendar toolbar layout repair — keep the age selector clear and actions equal. */
+.season-planner-shell #seasonPlannerContent .sp-calendar-toolbar {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    align-items:stretch !important;
+    gap:10px !important;
+    width:100%;
+}
+.season-planner-shell #seasonPlannerContent .sp-calendar-age-filter {
+    display:flex !important;
+    flex-direction:column;
+    gap:5px;
+    width:100%;
+    min-width:0;
+    margin:0 !important;
+    color:#555;
+    font-size:11px;
+    font-weight:750;
+}
+.season-planner-shell #seasonPlannerContent .sp-calendar-age-filter select {
+    display:block;
+    box-sizing:border-box;
+    width:100% !important;
+    min-width:0 !important;
+    min-height:40px;
+}
+.season-planner-shell #seasonPlannerContent .sp-calendar-primary-actions {
+    display:flex !important;
+    flex-direction:row !important;
+    align-items:stretch;
+    gap:8px;
+    width:100%;
+    min-width:0;
+    margin:0 !important;
+}
+.season-planner-shell #seasonPlannerContent .sp-calendar-primary-actions > button {
+    flex:1 1 0 !important;
+    width:0 !important;
+    min-width:0 !important;
+    max-width:none !important;
+    height:40px !important;
+    min-height:40px !important;
+    max-height:40px !important;
+    padding:0 8px !important;
+    white-space:normal !important;
+    overflow-wrap:anywhere;
+    line-height:1.15 !important;
+    font-size:11px !important;
+}
+@media(max-width:520px) {
+    .season-planner-shell #seasonPlannerContent .sp-calendar-toolbar {
+        grid-template-columns:minmax(0,1fr) !important;
+        gap:9px !important;
+    }
+    .season-planner-shell #seasonPlannerContent .sp-calendar-primary-actions {
+        gap:7px;
+    }
+    .season-planner-shell #seasonPlannerContent .sp-calendar-primary-actions > button {
+        flex:1 1 0 !important;
+        width:0 !important;
+        height:40px !important;
+        min-height:40px !important;
+        max-height:40px !important;
+        padding:0 5px !important;
+        font-size:10px !important;
+    }
+}

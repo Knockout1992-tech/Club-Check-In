@@ -454,3 +454,166 @@ BEGIN
   sequence_name := pg_get_serial_sequence('public.match_parent_registration_name_clearances', 'id');
   IF sequence_name IS NOT NULL THEN EXECUTE format('GRANT USAGE, SELECT ON SEQUENCE %s TO service_role', sequence_name); END IF;
 END $$;
+
+
+-- Keep each parent status change and its immutable history row in one transaction.
+CREATE OR REPLACE FUNCTION public.record_parent_governance_decision(
+  p_parent_access_id bigint,
+  p_decision text,
+  p_reason text,
+  p_actor_person_id text,
+  p_actor_role text,
+  p_expected_status text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_parent public.match_parent_access%rowtype;
+  v_now timestamptz := now();
+BEGIN
+  IF p_parent_access_id IS NULL OR p_parent_access_id < 1
+     OR p_decision NOT IN ('verified', 'rejected', 'pending')
+     OR p_actor_person_id IS NULL OR p_actor_person_id = ''
+     OR p_actor_role NOT IN ('admin', 'coach')
+     OR (p_decision = 'rejected' AND char_length(btrim(coalesce(p_reason, ''))) < 5)
+     OR char_length(coalesce(p_reason, '')) > 2000 THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'invalid_request');
+  END IF;
+
+  SELECT * INTO v_parent
+    FROM public.match_parent_access
+   WHERE id = p_parent_access_id
+   FOR UPDATE;
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'reason', 'parent_not_found'); END IF;
+  IF v_parent.verification_status IS DISTINCT FROM p_expected_status THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'state_changed');
+  END IF;
+  IF p_actor_role = 'coach' AND v_parent.review_blocked_at IS NOT NULL THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'admin_review_required');
+  END IF;
+
+  UPDATE public.match_parent_access
+     SET verification_status = p_decision,
+         verified_at = CASE WHEN p_decision = 'verified' THEN v_now ELSE NULL END,
+         verified_by_person_id = CASE WHEN p_decision = 'verified' THEN p_actor_person_id ELSE NULL END,
+         verification_note = CASE WHEN p_decision IN ('verified', 'pending') THEN nullif(btrim(coalesce(p_reason, '')), '') ELSE verification_note END,
+         rejected_at = CASE WHEN p_decision = 'rejected' THEN v_now ELSE NULL END,
+         rejected_by_person_id = CASE WHEN p_decision = 'rejected' THEN p_actor_person_id ELSE NULL END,
+         rejection_reason = CASE WHEN p_decision = 'rejected' THEN btrim(p_reason) ELSE NULL END,
+         review_blocked_at = CASE WHEN p_decision = 'verified' AND p_actor_role = 'admin' THEN NULL ELSE review_blocked_at END,
+         review_block_reason = CASE WHEN p_decision = 'verified' AND p_actor_role = 'admin' THEN NULL ELSE review_block_reason END,
+         review_register_id = CASE WHEN p_decision = 'verified' AND p_actor_role = 'admin' THEN NULL ELSE review_register_id END,
+         rejected_name_reviewed_at = CASE WHEN p_decision = 'verified' AND p_actor_role = 'admin' THEN v_now ELSE rejected_name_reviewed_at END,
+         updated_at = v_now
+   WHERE id = p_parent_access_id;
+
+  INSERT INTO public.match_parent_verification_history
+    (parent_access_id, parent_name_snapshot, action, previous_status, new_status,
+     reason, actor_person_id, actor_role)
+  VALUES
+    (v_parent.id, v_parent.parent_name,
+     CASE WHEN p_decision = 'verified' AND v_parent.verification_status = 'rejected' THEN 'reinstated'
+          WHEN p_decision = 'verified' THEN 'verified'
+          WHEN p_decision = 'rejected' THEN 'rejected'
+          ELSE 'verification_revoked' END,
+     coalesce(v_parent.verification_status, 'pending'), p_decision,
+     nullif(btrim(coalesce(p_reason, '')), ''), p_actor_person_id, p_actor_role);
+
+  RETURN jsonb_build_object('ok', true);
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.record_parent_governance_decision(bigint, text, text, text, text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.record_parent_governance_decision(bigint, text, text, text, text, text) TO service_role;
+
+
+-- Resolve a registration-name review, linked account state, clearance and
+-- decision history atomically so partial Admin decisions cannot be left behind.
+CREATE OR REPLACE FUNCTION public.record_parent_registration_review_decision(
+  p_review_id bigint,
+  p_decision text,
+  p_notes text,
+  p_actor_person_id text
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  v_review public.match_parent_registration_reviews%rowtype;
+  v_parent public.match_parent_access%rowtype;
+  v_now timestamptz := now();
+BEGIN
+  IF p_review_id IS NULL OR p_review_id < 1
+     OR p_decision NOT IN ('cleared', 'rejected')
+     OR char_length(btrim(coalesce(p_notes, ''))) < 5
+     OR char_length(coalesce(p_notes, '')) > 2000
+     OR p_actor_person_id IS NULL OR p_actor_person_id = '' THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'invalid_request');
+  END IF;
+
+  SELECT * INTO v_review
+    FROM public.match_parent_registration_reviews
+   WHERE id = p_review_id
+   FOR UPDATE;
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'reason', 'review_not_found'); END IF;
+  IF v_review.status <> 'pending' THEN RETURN jsonb_build_object('ok', false, 'reason', 'already_decided'); END IF;
+
+  UPDATE public.match_parent_registration_reviews
+     SET status = p_decision, reviewed_at = v_now,
+         reviewed_by_person_id = p_actor_person_id, review_notes = btrim(p_notes)
+   WHERE id = p_review_id;
+
+  IF v_review.linked_parent_access_id IS NOT NULL THEN
+    SELECT * INTO v_parent FROM public.match_parent_access
+     WHERE id = v_review.linked_parent_access_id FOR UPDATE;
+    IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'reason', 'parent_not_found'); END IF;
+
+    IF p_decision = 'cleared' THEN
+      UPDATE public.match_parent_access
+         SET review_blocked_at = NULL, review_block_reason = NULL,
+             review_register_id = NULL, rejected_name_reviewed_at = v_now,
+             updated_at = v_now
+       WHERE id = v_parent.id;
+    ELSE
+      UPDATE public.match_parent_access
+         SET verification_status = 'rejected', verified_at = NULL,
+             verified_by_person_id = NULL, rejected_at = v_now,
+             rejected_by_person_id = p_actor_person_id, rejection_reason = btrim(p_notes),
+             review_blocked_at = NULL, review_block_reason = NULL,
+             review_register_id = NULL, updated_at = v_now
+       WHERE id = v_parent.id;
+    END IF;
+
+    INSERT INTO public.match_parent_verification_history
+      (parent_access_id, parent_name_snapshot, action, previous_status, new_status,
+       reason, actor_person_id, actor_role, rejected_register_id)
+    VALUES
+      (v_parent.id, v_parent.parent_name,
+       CASE WHEN p_decision = 'cleared' THEN 'review_cleared' ELSE 'rejected' END,
+       coalesce(v_parent.verification_status, 'pending'),
+       CASE WHEN p_decision = 'cleared' THEN coalesce(v_parent.verification_status, 'pending') ELSE 'rejected' END,
+       btrim(p_notes), p_actor_person_id, 'admin', v_review.rejected_register_id);
+  ELSIF p_decision = 'cleared' THEN
+    INSERT INTO public.match_parent_registration_name_clearances
+      (normalised_name, cleared_by_person_id, clearance_reason, created_at, expires_at, consumed_at)
+    VALUES
+      (v_review.normalised_name, p_actor_person_id, btrim(p_notes), v_now, v_now + interval '30 days', NULL)
+    ON CONFLICT (normalised_name) DO UPDATE
+      SET cleared_by_person_id = EXCLUDED.cleared_by_person_id,
+          clearance_reason = EXCLUDED.clearance_reason,
+          created_at = EXCLUDED.created_at,
+          expires_at = EXCLUDED.expires_at,
+          consumed_at = NULL;
+  END IF;
+
+  RETURN jsonb_build_object('ok', true);
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.record_parent_registration_review_decision(bigint, text, text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.record_parent_registration_review_decision(bigint, text, text, text) TO service_role;

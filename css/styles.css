@@ -5729,3 +5729,38 @@ select {
         font-size:9px !important;
     }
 }
+
+/* Coach player screens */
+.coach-players-page,.coach-player-form-page{width:100%;max-width:760px;margin:0 auto;color:#242424}
+.coach-players-hero,.coach-player-form-hero{position:relative;isolation:isolate;overflow:hidden;padding:20px 18px 17px;border:1px solid #343434;border-radius:16px;background:#222;color:#fff}
+.coach-players-hero:after,.coach-player-form-hero:after{content:'';position:absolute;z-index:-1;width:112px;height:112px;right:-22px;top:-35px;border:10px solid rgba(255,255,255,.075);border-radius:50%;box-shadow:0 0 0 9px rgba(255,255,255,.035),0 0 0 20px rgba(255,255,255,.02)}
+.coach-players-eyebrow{margin-bottom:7px;color:#a8d5b5;font-size:9px;font-weight:850;letter-spacing:1.25px}
+.coach-players-hero h2,.coach-player-form-hero h2{position:relative;z-index:1;margin:0;color:#fff;font-size:24px;line-height:1.15;font-weight:850}
+.coach-players-hero p,.coach-player-form-hero p{position:relative;z-index:1;margin:7px 0 0;color:#c7c7c7;font-size:12px;line-height:1.45}
+.coach-players-season{position:relative;z-index:1;display:inline-flex;margin-top:12px;padding:5px 9px;border:1px solid rgba(255,255,255,.14);border-radius:7px;background:rgba(255,255,255,.07);color:#fff;font-size:11px;font-weight:750}
+.coach-players-toolbar,.coach-player-form-toolbar{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:10px 0 12px}
+.coach-players-toolbar .back-button,.coach-player-form-toolbar .back-button{min-height:36px;margin:0}
+.coach-players-toolbar .green-button{min-height:36px;padding:8px 13px;border-radius:9px;font-size:12px}
+.coach-player-group{overflow:hidden;margin:0 0 12px;border:1px solid #dedede;border-radius:14px;background:#fff}
+.coach-player-group .age-section-title{padding:12px 14px;background:#f4f5f4;border-bottom:1px solid #e7e7e7}
+.coach-player-group .age-section-title>span:first-child{font-size:16px;font-weight:850}
+.coach-player-group .age-section-count{min-width:28px;padding:4px 8px;border-radius:8px;background:#e5eee7;color:#287a45;font-size:12px;font-weight:850;text-align:center}
+.coach-player-group .player-management-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px;margin:0 12px;padding:9px 1px;border-bottom:1px solid #ededed}
+.coach-player-group .player-info{min-width:0;flex:1}
+.coach-player-group .player-name{color:#242424;font-size:13px;font-weight:800}
+.coach-player-group .player-small{margin-top:4px;color:#a66a12;font-size:9px;font-weight:750}
+.coach-player-group .row-actions{display:flex;flex:0 0 auto;align-items:center;gap:9px}
+.coach-player-group .small-button{min-height:32px;padding:7px 9px;border-radius:8px;font-size:10px}
+.coach-player-group .gms-toggle{transform:scale(.92);transform-origin:center}
+.coach-player-group .empty-state{padding:18px 10px;color:#777;font-size:12px;text-align:center}
+.coach-player-group .coach-add-player-link{display:block;width:100%;padding:11px 13px;border:0;border-top:1px solid #ededed;border-radius:0;background:#fafafa;color:#287a45;font-size:11px;font-weight:850;text-align:left}
+.coach-players-page>.coach-players-note{margin-top:12px;padding:11px 12px;border:1px solid #e4e4e4;border-radius:11px;background:#f7f7f7;color:#666;font-size:10px;line-height:1.45}
+.coach-player-form-card,.coach-edit-name-card{padding:16px;border:1px solid #dedede;border-radius:14px;background:#fff}
+.coach-form-field{display:flex;flex-direction:column;gap:6px;margin:0 0 15px}
+.coach-form-field label{color:#333;font-size:11px;font-weight:800}
+.coach-form-field .text-input,.coach-edit-name-card input{width:100%;min-height:44px;padding:11px 12px;border:1px solid #d3d3d3;border-radius:9px;background:#fff;color:#222;font-size:14px}
+.coach-player-form-actions{display:flex;justify-content:flex-end;margin-top:16px}
+.coach-player-form-actions .green-button,.coach-edit-name-card .coach-edit-save{min-height:40px;padding:10px 16px;border-radius:9px;font-size:12px}
+.coach-archive-panel{margin-top:4px;padding:12px;border:1px solid #e4e4e4;border-radius:11px;background:#f8f9f8}
+.coach-archive-panel .list-row,.coach-archive-result{margin-top:8px;padding:11px;border:1px solid #dedede;border-radius:9px;background:#fff}
+@media(max-width:480px){.coach-players-hero,.coach-player-form-hero{padding:17px 14px 15px}.coach-players-hero h2,.coach-player-form-hero h2{font-size:22px}.coach-players-toolbar{gap:7px}.coach-players-toolbar .back-button{padding:8px 9px;font-size:11px}.coach-players-toolbar .green-button{padding:8px 10px;font-size:11px}.coach-player-form-card,.coach-edit-name-card{padding:13px}.coach-player-group .player-management-row{gap:6px}.coach-player-group .row-actions{gap:5px}.coach-player-group .small-button{padding:6px 7px;font-size:9px}}

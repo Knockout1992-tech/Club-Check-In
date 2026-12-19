@@ -3296,23 +3296,48 @@ select {
 }
 
 .admin-dashboard .admin-people-summary {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     margin: 0 0 16px;
+}
+.admin-dashboard .admin-people-summary .fa-summary-card:nth-child(1),
+.admin-dashboard .admin-people-summary .fa-summary-card:nth-child(2),
+.admin-dashboard .admin-people-summary .fa-summary-card:nth-child(3) {
+    grid-column: span 2;
+}
+.admin-dashboard .admin-people-summary .fa-summary-card:nth-child(4) {
+    grid-column: 2 / span 2;
+}
+.admin-dashboard .admin-people-summary .fa-summary-card:nth-child(5) {
+    grid-column: 4 / span 2;
 }
 .admin-dashboard .admin-people-summary .fa-summary-card {
     min-height: 92px;
 }
+.admin-dashboard .admin-people-summary .fa-summary-card::after {
+    width: 126px;
+    height: 126px;
+    top: -52px;
+    right: -30px;
+    border-width: 1.5px;
+    box-shadow: 0 0 0 14px rgba(255,255,255,.10), 0 0 0 29px rgba(255,255,255,.075);
+}
 @media (max-width: 560px) {
     .admin-dashboard .admin-people-summary {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
     }
-    .admin-dashboard .admin-people-summary .fa-summary-card {
+     .admin-dashboard .admin-people-summary .fa-summary-card {
+        grid-column: auto !important;
         min-height: 84px;
-        padding: 11px 5px;
+        padding: 11px 9px;
+    }
+    .admin-dashboard .admin-people-summary .fa-summary-card:last-child {
+        grid-column: 1 / -1;
+        width: calc(50% - 4px);
+        justify-self: center;
     }
     .admin-dashboard .admin-people-summary .fa-summary-card span {
-        font-size: 10px;
+        font-size: 9px;
     }
     .admin-dashboard .admin-people-summary .fa-summary-card small {
         font-size: 8px;

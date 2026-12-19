@@ -263,6 +263,11 @@ async function spSwitchSeason(seasonId) {
     spCloseSeasonMenu();
     await loadSeasonPlanner(id, true);
 }
+// Explicitly expose inline-handler entry points (also works if script loading changes).
+window.spToggleSeasonMenu = spToggleSeasonMenu;
+window.spCloseSeasonMenu = spCloseSeasonMenu;
+window.spSwitchSeason = spSwitchSeason;
+
 async function loadSeasonPlanner(requestedSeasonId = null, skipBackgroundSync = false) {
     if (!spSenior()) return;
     const root = document.getElementById("seasonPlannerContent");

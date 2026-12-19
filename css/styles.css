@@ -4963,8 +4963,10 @@ select {
 }
 
 
-/* Coach player screens: compact buttons with consistent edge alignment. */
-.page > .card .coach-players-toolbar {
+/* Coach player screens: equal button height and true vertical centring.
+   Match the specificity of the shared page-card button rules so their
+   back-button bottom margin cannot push the control out of alignment. */
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar {
     display:flex;
     width:100%;
     align-items:center;
@@ -4972,38 +4974,44 @@ select {
     gap:8px;
     margin:10px 0 14px;
 }
-.page > .card .coach-players-toolbar--split {
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar--split {
     justify-content:space-between;
 }
-.page > .card .coach-players-toolbar--action {
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar--action {
     justify-content:flex-end;
     margin-top:8px;
 }
-.page > .card .coach-players-toolbar .back-button,
-.page > .card .coach-players-toolbar .green-button {
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar .back-button,
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar .green-button {
     display:inline-flex;
     flex:0 0 auto;
     width:auto !important;
     min-width:0;
+    height:34px;
     min-height:34px;
+    max-height:34px;
+    align-self:center;
     align-items:center;
     justify-content:center;
-    margin:0;
-    padding:7px 11px;
+    margin:0 !important;
+    padding:0 11px;
     border-radius:8px;
     font-size:11px;
-    line-height:1.2;
+    line-height:1;
     white-space:nowrap;
+    vertical-align:middle;
 }
-.page > .card .coach-players-toolbar .green-button {
+.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar .green-button {
     font-weight:750;
 }
 @media(max-width:380px) {
-    .page > .card .coach-players-toolbar { gap:6px; }
-    .page > .card .coach-players-toolbar .back-button,
-    .page > .card .coach-players-toolbar .green-button {
+    .page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar { gap:6px; }
+    .page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar .back-button,
+    .page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar .green-button {
+        height:32px;
         min-height:32px;
-        padding:6px 9px;
+        max-height:32px;
+        padding:0 9px;
         font-size:10px;
     }
 }

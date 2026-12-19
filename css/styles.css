@@ -3556,3 +3556,293 @@ select {
 .season-planner-shell #seasonPlannerContent .sp-calendar-row.sp-calendar-holiday { border-left-color:#d6a900; }
 .season-planner-shell #seasonPlannerContent .sp-calendar-row.sp-calendar-event { border-left-color:#d98219; }
 .season-planner-shell #seasonPlannerContent .sp-calendar-row.sp-calendar-cancelled { border-left-color:#c64b4b; }
+
+
+/* Season Planner density pass — retain the established design while reducing excess height. */
+.season-planner-shell {
+    padding: clamp(12px, 2.4vw, 20px) !important;
+    border-radius: 17px;
+}
+.season-planner-shell > .back-button {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 11px;
+}
+.season-planner-shell .sp-page-hero {
+    margin: 2px 0 16px;
+    padding: 17px 19px;
+    border-radius: 15px;
+}
+.season-planner-shell .sp-page-hero h2 {
+    margin-bottom: 5px;
+    font-size: clamp(21px, 3.5vw, 26px);
+}
+.season-planner-shell .sp-page-hero .subtitle {
+    font-size: 12px;
+    line-height: 1.4;
+}
+.season-planner-shell .sp-season-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 3px;
+    margin-bottom: 12px;
+    padding: 13px 15px;
+    border-radius: 13px;
+}
+.season-planner-shell .sp-season-summary .sp-eyebrow {
+    grid-column: 1 / -1;
+    margin-bottom: 1px;
+    font-size: 8px;
+}
+.season-planner-shell .sp-season-name { font-size: 22px; }
+.season-planner-shell .sp-season-dates {
+    margin: 0;
+    color: #c7c7c7;
+    font-size: 11px;
+    text-align: right;
+}
+.season-planner-shell .sp-season-switcher {
+    margin-bottom: 17px;
+    padding: 10px 12px;
+    border-radius: 12px;
+}
+.season-planner-shell .sp-season-switcher label {
+    margin-bottom: 6px;
+    font-size: 10px;
+}
+.season-planner-shell .sp-season-switcher select {
+    min-height: 42px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    font-size: 13px;
+}
+.season-planner-shell .sp-section { margin-top: 19px; }
+.season-planner-shell .sp-section-heading {
+    margin-bottom: 10px;
+    gap: 9px;
+}
+.season-planner-shell .sp-section-heading h3 {
+    margin: 0;
+    font-size: 18px;
+}
+.season-planner-shell .sp-date-chip {
+    padding: 6px 9px;
+    font-size: 10px;
+}
+.season-planner-shell .sp-upcoming-row {
+    padding: 11px 12px 11px 14px;
+}
+.season-planner-shell .sp-event-title {
+    font-size: 14px;
+    line-height: 1.3;
+    gap: 6px;
+}
+.season-planner-shell .sp-event-meta {
+    margin-top: 5px;
+    font-size: 11px;
+    line-height: 1.4;
+}
+.season-planner-shell .sp-type-badge {
+    padding: 3px 7px;
+    font-size: 8px;
+}
+.season-planner-shell .sp-season-calendar-launch {
+    gap: 11px;
+    margin-top: 17px;
+    padding: 12px 14px;
+    border-radius: 13px;
+}
+.season-planner-shell .sp-season-calendar-icon {
+    flex-basis: 46px;
+    width: 46px;
+    height: 46px;
+    border-radius: 11px;
+}
+.season-planner-shell .sp-season-calendar-icon svg {
+    width: 25px;
+    height: 25px;
+}
+.season-planner-shell .sp-season-calendar-copy { gap: 2px; }
+.season-planner-shell .sp-season-calendar-copy strong { font-size: 14px; }
+.season-planner-shell .sp-season-calendar-copy small { font-size: 10px; }
+.season-planner-shell .sp-season-calendar-arrow { font-size: 23px; }
+.season-planner-shell .sp-admin-support {
+    margin-top: 19px;
+    padding: 13px;
+    border-radius: 13px;
+}
+.season-planner-shell .sp-admin-support .sp-section-heading { margin-bottom: 7px; }
+.season-planner-shell .sp-menu-item { padding: 11px 3px; }
+.season-planner-shell .sp-menu-item strong { font-size: 12px; }
+.season-planner-shell .sp-menu-item small { margin-top: 2px; font-size: 9px; }
+.season-planner-shell .sp-page-intro {
+    margin: 0 0 13px;
+    font-size: 11px;
+    line-height: 1.45;
+}
+.season-planner-shell .sp-form-panel {
+    margin: 0 0 15px;
+    padding: 14px;
+    border-radius: 13px;
+}
+.season-planner-shell .sp-form-panel h3 {
+    margin: 0 0 11px;
+    font-size: 15px;
+}
+.season-planner-shell .sp-form-panel p {
+    margin: 7px 0;
+    font-size: 11px;
+    line-height: 1.45;
+}
+.season-planner-shell .form-group {
+    margin-bottom: 11px;
+}
+.season-planner-shell .form-group label {
+    margin-bottom: 5px;
+    font-size: 10px;
+}
+.season-planner-shell .form-group input,
+.season-planner-shell .form-group select,
+.season-planner-shell .sp-form-panel input,
+.season-planner-shell .sp-form-panel select {
+    min-height: 40px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 12px;
+}
+.season-planner-shell .sp-form-grid {
+    gap: 10px;
+    margin-bottom: 1px;
+}
+.season-planner-shell .sp-group-picker {
+    margin: 0 0 11px;
+    padding: 10px;
+    border-radius: 10px;
+}
+.season-planner-shell .sp-group-choice {
+    min-height: 34px;
+    padding: 7px 8px;
+    font-size: 11px;
+}
+.season-planner-shell .primary-button,
+.season-planner-shell .secondary-button {
+    min-height: 36px;
+    padding: 8px 11px;
+    font-size: 10px;
+}
+.season-planner-shell .sp-existing-section {
+    margin-top: 17px;
+}
+.season-planner-shell .sp-existing-section > h3 {
+    margin: 0 0 10px;
+    font-size: 17px;
+}
+.season-planner-shell .sp-management-row {
+    gap: 10px;
+    margin: 0 0 9px;
+    padding: 11px 12px;
+    border-radius: 11px;
+}
+.season-planner-shell .sp-management-main > strong { font-size: 13px; }
+.season-planner-shell .sp-calendar-toolbar {
+    gap: 9px;
+    margin-bottom: 12px;
+}
+.season-planner-shell .sp-calendar-filter-row {
+    gap: 7px;
+    margin: 0 0 12px;
+}
+.season-planner-shell .sp-calendar-row {
+    margin: 0 0 9px;
+    padding: 11px 12px;
+    border-radius: 11px;
+}
+.season-planner-shell .sp-calendar-main > strong {
+    font-size: 13px;
+    line-height: 1.35;
+}
+.season-planner-shell .sp-calendar-date {
+    margin-bottom: 4px;
+    font-size: 10px;
+    font-weight: 800;
+}
+.season-planner-shell .sp-calendar-actions {
+    gap: 7px;
+    margin-top: 9px;
+}
+.season-planner-shell .sp-calendar-actions .secondary-button {
+    min-height: 32px;
+    padding: 6px 9px;
+}
+.season-planner-shell .sp-available-count { margin-top: 6px; font-size: 10px; }
+.season-planner-shell .sp-empty {
+    margin: 0 0 12px;
+    padding: 13px;
+    font-size: 11px;
+    line-height: 1.45;
+}
+.season-planner-shell .sp-field-hint { font-size: 10px; line-height: 1.4; }
+.season-planner-shell .sp-response-summary-head,
+.season-planner-shell .sp-response-summary {
+    gap: 7px;
+    padding: 8px 9px;
+    font-size: 10px;
+}
+.season-planner-shell .sp-response-parent {
+    margin: 0 0 9px;
+    padding: 11px;
+    border-radius: 11px;
+}
+.season-planner-shell .sp-response-parent-head {
+    gap: 5px;
+    margin-bottom: 7px;
+}
+.season-planner-shell .sp-response-parent-head strong { font-size: 12px; }
+.season-planner-shell .sp-response-parent-head small { font-size: 9px; }
+.season-planner-shell .sp-response-child {
+    gap: 8px;
+    padding: 8px 0;
+}
+.season-planner-shell .sp-response-child-details strong { font-size: 11px; }
+.season-planner-shell .sp-response-child-details small { font-size: 9px; }
+.season-planner-shell .sp-response-actions select {
+    min-height: 32px;
+    padding: 5px 7px;
+    font-size: 10px;
+}
+.season-planner-shell .sp-review-toolbar {
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.season-planner-shell .sp-event-editor-page { gap: 12px; }
+.season-planner-shell .sp-editor-page-heading { margin-bottom: 12px; }
+.season-planner-shell .sp-editor-page-heading h3 { font-size: 17px; }
+.season-planner-shell .sp-availability-setting { padding: 10px 12px; }
+.season-planner-shell .sp-editor-actions {
+    gap: 8px;
+    margin-top: 13px;
+}
+@media (max-width: 560px) {
+    .season-planner-shell { padding: 11px !important; border-radius: 15px; }
+    .season-planner-shell .sp-page-hero { padding: 15px 16px; margin-bottom: 13px; }
+    .season-planner-shell .sp-page-hero h2 { font-size: 21px; }
+    .season-planner-shell .sp-page-hero .subtitle { font-size: 11px; }
+    .season-planner-shell .sp-season-summary {
+        grid-template-columns: 1fr;
+        row-gap: 3px;
+        padding: 12px 13px;
+    }
+    .season-planner-shell .sp-season-dates { text-align: left; font-size: 11px; }
+    .season-planner-shell .sp-section { margin-top: 16px; }
+    .season-planner-shell .sp-section-heading h3 { font-size: 17px; }
+    .season-planner-shell .sp-upcoming-row { padding: 10px 10px 10px 12px; }
+    .season-planner-shell .sp-form-panel { padding: 12px; }
+    .season-planner-shell .sp-form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+    .season-planner-shell .sp-management-row { padding: 10px; }
+    .season-planner-shell .sp-calendar-row { padding: 10px; }
+    .season-planner-shell .sp-response-parent { padding: 9px; }
+    .season-planner-shell .sp-response-child { align-items: flex-start; flex-wrap: wrap; }
+    .season-planner-shell .sp-response-actions { width: 100%; justify-content: flex-end; }
+}

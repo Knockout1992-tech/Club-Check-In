@@ -174,13 +174,24 @@ Deno.serve(async (req) => {
 
       const [reviewsResult, registerResult] = adminId ? await Promise.all([
         db.from("match_parent_registration_reviews")
-          .select("id,submitted_parent_name,rejected_register_id,status,submitted_at,reviewed_at,review_notes")
+          .select("id,submitted_parent_name,rejected_register_id,status,submitted_at,reviewed_at,review_notes,original_parent_access_id,later_parent_access_id,linked_parent_access_id")
           .eq("status", "pending").order("submitted_at", { ascending: false }),
         db.from("match_parent_rejected_register")
           .select("id,parent_name,reason,active,created_at,closed_at")
           .order("created_at", { ascending: false }),
       ]) : [{ data: [], error: null }, { data: [], error: null }];
       if (reviewsResult.error || registerResult.error) throw new Error("Unable to load Admin review records");
+      const accountIds = [...new Set((reviewsResult.data ?? []).flatMap((r: any) => [r.original_parent_access_id, r.later_parent_access_id]).filter((id: any) => Number.isInteger(Number(id))).map(Number))];
+      const accountResult = accountIds.length
+        ? await db.from("match_parent_access").select("id,parent_name,created_at,verification_status").in("id", accountIds)
+        : { data: [], error: null };
+      if (accountResult.error) throw new Error("Unable to load accounts for identity reviews");
+      const accountsById = new Map((accountResult.data ?? []).map((p: any) => [Number(p.id), p]));
+      const registrationReviews = (reviewsResult.data ?? []).map((r: any) => ({
+        ...r,
+        original_parent: accountsById.get(Number(r.original_parent_access_id)) ?? null,
+        later_parent: accountsById.get(Number(r.later_parent_access_id)) ?? null,
+      }));
       const mapParent = (p: any) => ({
         id: p.id, parent_name: p.parent_name, verification_status: p.verification_status || "pending",
         verified_at: p.verified_at, verification_note: p.verification_note,
@@ -192,7 +203,7 @@ Deno.serve(async (req) => {
       const rejectedResult = rejectedParents.map(mapParent);
       return response({
         success: true, actor_role: actorRole, parents: result, rejected_parents: rejectedResult,
-        registration_reviews: reviewsResult.data ?? [],
+        registration_reviews: registrationReviews,
         rejected_register: registerResult.data ?? [],
         summary: {
           total: result.length + rejectedResult.length,

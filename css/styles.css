@@ -3541,3 +3541,18 @@ select {
     .sp-admin-support { padding:13px; }
     .sp-form-panel { padding:14px; }
 }
+
+
+/* Preserve event-type accents on Season Calendar cards.
+   Keep the neutral card border on three sides; the category colour owns the left edge. */
+.season-planner-shell #seasonPlannerContent .sp-calendar-row {
+    border: 1px solid #e5e6e8;
+    border-left-width: 5px;
+    border-left-style: solid;
+}
+.season-planner-shell #seasonPlannerContent .sp-calendar-row.sp-calendar-match-home { border-left-color:#3984bd; }
+.season-planner-shell #seasonPlannerContent .sp-calendar-row.sp-calendar-match-away { border-left-color:#8061b5; }
+.season-planner-shell #seasonPlannerContent .sp-calendar-row.sp-calendar-training { border-left-color:#29945a; }
+.season-planner-shell #seasonPlannerContent .sp-calendar-row.sp-calendar-holiday { border-left-color:#d6a900; }
+.season-planner-shell #seasonPlannerContent .sp-calendar-row.sp-calendar-event { border-left-color:#d98219; }
+.season-planner-shell #seasonPlannerContent .sp-calendar-row.sp-calendar-cancelled { border-left-color:#c64b4b; }

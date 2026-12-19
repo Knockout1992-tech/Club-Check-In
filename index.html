@@ -1107,11 +1107,19 @@ function showCoachAddPlayer(
         `
         : "";
 
+    const ageGroupCaption = groups.map(escapeHTML).join(" + ");
+
     renderShell(`
         <div class="card">
-            <button class="back-button" onclick="${fromRoster ? "showRoster()" : "showRegister()"}">← ${fromRoster ? "Back to Players" : "Back to Attendance"}</button>
-            <h2>Add Player</h2>
-            <div class="subtitle">Add a new player or search the archive for a returning player.</div>
+            <section class="admin-dashboard-hero">
+                <div class="admin-dashboard-hero-label">COACH SQUAD</div>
+                <h2>Add Player</h2>
+                <div class="admin-dashboard-hero-caption">${ageGroupCaption} · Add a new player or restore a returning player.</div>
+            </section>
+
+            <div class="coach-players-toolbar">
+                <button class="back-button" onclick="${fromRoster ? "showRoster()" : "showRegister()"}">← ${fromRoster ? "Back to Players" : "Back to Attendance"}</button>
+            </div>
 
             ${ageGroupSelector}
 
@@ -1126,7 +1134,9 @@ function showCoachAddPlayer(
 
             <div id="archiveSearchResults"></div>
 
-            <button class="green-button" onclick="coachAddPlayer(${fromRoster}, ${JSON.stringify(rosterAgeGroup || "")})">Add as New Player</button>
+            <div class="coach-players-toolbar">
+                <button class="green-button small-button" onclick="coachAddPlayer(${fromRoster}, ${JSON.stringify(rosterAgeGroup || "")})">Add as New Player</button>
+            </div>
         </div>
     `);
 

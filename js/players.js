@@ -831,14 +831,21 @@ async function showChangePlayerName(playerID) {
     renderShell(`
         ${currentRole === "coach" ? `
             <div class="card">
-                <button class="back-button" onclick="showRoster()">← Back to Players</button>
-                <h2>Edit Player Name</h2>
-                <div class="subtitle">Update the player's name shown in your squad and attendance records.</div>
+                <section class="admin-dashboard-hero">
+                    <div class="admin-dashboard-hero-label">COACH SQUAD</div>
+                    <h2>Edit Player Name</h2>
+                    <div class="admin-dashboard-hero-caption">Update the player's name shown in your squad and attendance records.</div>
+                </section>
+                <div class="coach-players-toolbar">
+                    <button class="back-button" onclick="showRoster()">← Back to Players</button>
+                </div>
                 <div class="form-group">
                     <label class="title" for="updatedPlayerName">Player name</label>
                     <input type="text" id="updatedPlayerName" class="text-input" maxlength="100" autocomplete="off" placeholder="Enter player name">
                 </div>
-                <button class="green-button" onclick='savePlayerName(${JSON.stringify(playerID)})'>Save Changes</button>
+                <div class="coach-players-toolbar">
+                    <button class="green-button small-button" onclick='savePlayerName(${JSON.stringify(playerID)})'>Save Changes</button>
+                </div>
                 <div id="changePlayerNameMessage" class="info-box"></div>
             </div>
         ` : `

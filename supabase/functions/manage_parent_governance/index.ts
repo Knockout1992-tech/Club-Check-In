@@ -163,12 +163,40 @@ Deno.serve(async (req) => {
 
     if (action === "dashboard_counts") {
       if (!adminId) return response({ error: "Only an Admin can view club-wide parent access counts." }, 403);
-      const [reviewResult, verificationResult] = await Promise.all([
+      const [reviewResult, parentResult] = await Promise.all([
         db.from("match_parent_registration_reviews").select("id", { count: "exact", head: true }).eq("status", "pending"),
-        db.from("match_parent_access").select("id", { count: "exact", head: true }).is("disabled_at", null).or("verification_status.is.null,verification_status.eq.pending").is("review_blocked_at", null),
+        db.from("match_parent_access").select("id,verification_status,review_blocked_at").is("disabled_at", null),
       ]);
-      if (reviewResult.error || verificationResult.error) throw new Error("Unable to load parent access counts");
-      return response({ success: true, pending_review: reviewResult.count ?? 0, pending_verification: verificationResult.count ?? 0 });
+      if (reviewResult.error || parentResult.error) throw new Error("Unable to load parent access counts");
+      const parentIds = (parentResult.data ?? []).map((p: any) => Number(p.id));
+      const historyResult = parentIds.length
+        ? await db.from("match_parent_verification_history")
+            .select("parent_access_id,action,occurred_at")
+            .in("parent_access_id", parentIds)
+            .order("occurred_at", { ascending: false })
+        : { data: [], error: null };
+      if (historyResult.error) throw new Error("Unable to load parent decision history");
+      const latestAction = new Map<number, string>();
+      for (const item of historyResult.data ?? []) {
+        const id = Number(item.parent_access_id);
+        if (!latestAction.has(id)) latestAction.set(id, item.action);
+      }
+      const reversalIds = new Set((parentResult.data ?? [])
+        .filter((p: any) => latestAction.get(Number(p.id)) === "verification_revoked")
+        .map((p: any) => Number(p.id)));
+      const registrationReviews = reviewResult.count ?? 0;
+      const blockedOrReversed = (parentResult.data ?? []).filter((p: any) =>
+        !!p.review_blocked_at || reversalIds.has(Number(p.id))
+      ).length;
+      const pendingVerification = (parentResult.data ?? []).filter((p: any) =>
+        (p.verification_status === null || p.verification_status === "pending") &&
+        !p.review_blocked_at && !reversalIds.has(Number(p.id))
+      ).length;
+      return response({
+        success: true,
+        pending_review: registrationReviews + blockedOrReversed,
+        pending_verification: pendingVerification
+      });
     }
 
     if (action === "list") {
@@ -182,15 +210,29 @@ Deno.serve(async (req) => {
       const parents = parentRows.filter((p: any) => (p.verification_status || "pending") !== "rejected");
       const rejectedParents = parentRows.filter((p: any) => p.verification_status === "rejected");
 
-      const [reviewsResult, registerResult] = adminId ? await Promise.all([
+      const [reviewsResult, registerResult, historyResult] = adminId ? await Promise.all([
         db.from("match_parent_registration_reviews")
           .select("id,submitted_parent_name,rejected_register_id,status,submitted_at,reviewed_at,review_notes,original_parent_access_id,later_parent_access_id,linked_parent_access_id")
           .eq("status", "pending").order("submitted_at", { ascending: false }),
         db.from("match_parent_rejected_register")
           .select("id,parent_name,reason,active,created_at,closed_at")
           .order("created_at", { ascending: false }),
-      ]) : [{ data: [], error: null }, { data: [], error: null }];
-      if (reviewsResult.error || registerResult.error) throw new Error("Unable to load Admin review records");
+        db.from("match_parent_verification_history")
+          .select("parent_access_id,action,previous_status,new_status,reason,occurred_at")
+          .in("parent_access_id", parentRows.map((p: any) => Number(p.id)))
+          .order("occurred_at", { ascending: false }),
+      ]) : [{ data: [], error: null }, { data: [], error: null }, { data: [], error: null }];
+      if (reviewsResult.error || registerResult.error || historyResult.error) throw new Error("Unable to load Admin review records");
+      const latestParentHistory = new Map<number, any>();
+      for (const item of historyResult.data ?? []) {
+        const id = Number(item.parent_access_id);
+        if (!latestParentHistory.has(id)) latestParentHistory.set(id, item);
+      }
+      const reversalReviewById = new Map<number, any>(
+        [...latestParentHistory.entries()]
+          .filter(([, item]) => item.action === "verification_revoked")
+          .map(([id, item]) => [id, item])
+      );
       const accountIds = [...new Set((reviewsResult.data ?? []).flatMap((r: any) => [r.original_parent_access_id, r.later_parent_access_id]).filter((id: any) => Number.isInteger(Number(id))).map(Number))];
       const accountResult = accountIds.length
         ? await db.from("match_parent_access").select("id,parent_name,created_at,verification_status").in("id", accountIds)
@@ -207,6 +249,9 @@ Deno.serve(async (req) => {
         verified_at: p.verified_at, verification_note: p.verification_note,
         rejected_at: p.rejected_at, rejection_reason: p.rejection_reason,
         review_blocked_at: p.review_blocked_at, review_block_reason: p.review_block_reason,
+        verification_reversal_review: reversalReviewById.has(Number(p.id)),
+        verification_reversal_reason: reversalReviewById.get(Number(p.id))?.reason ||
+          "A previous verification decision was reversed. Admin review is required before treating this as an ordinary pending request.",
         created_at: p.created_at, last_activity_at: p.last_activity_at,
       });
       const result = parents.map(mapParent);
@@ -217,8 +262,8 @@ Deno.serve(async (req) => {
         rejected_register: registerResult.data ?? [],
         summary: {
           total: result.length + rejectedResult.length,
-          pending: result.filter((x: any) => x.verification_status === "pending" && !x.review_blocked_at).length,
-          review: result.filter((x: any) => !!x.review_blocked_at).length + (reviewsResult.data ?? []).length,
+          pending: result.filter((x: any) => x.verification_status === "pending" && !x.review_blocked_at && !x.verification_reversal_review).length,
+          review: result.filter((x: any) => !!x.review_blocked_at || x.verification_reversal_review).length + (reviewsResult.data ?? []).length,
           verified: result.filter((x: any) => x.verification_status === "verified").length,
           rejected: rejectedResult.length,
         },

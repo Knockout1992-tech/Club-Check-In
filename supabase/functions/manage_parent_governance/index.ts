@@ -188,7 +188,7 @@ Deno.serve(async (req) => {
 
       const now = new Date().toISOString();
       const update = decision === "verified"
-        ? { verification_status: "verified", verified_at: now, verified_by_person_id: actorId, verification_note: reason || null, rejected_at: null, rejected_by_person_id: null, rejection_reason: null, review_blocked_at: null, review_block_reason: null, review_register_id: null }
+        ? { verification_status: "verified", verified_at: now, verified_by_person_id: actorId, verification_note: reason || null, rejected_at: null, rejected_by_person_id: null, rejection_reason: null, review_blocked_at: null, review_block_reason: null, review_register_id: null, rejected_name_reviewed_at: now }
         : decision === "rejected"
           ? { verification_status: "rejected", verified_at: null, verified_by_person_id: null, rejected_at: now, rejected_by_person_id: actorId, rejection_reason: reason, review_blocked_at: null, review_block_reason: null, review_register_id: null }
           : { verification_status: "pending", verified_at: null, verified_by_person_id: null, verification_note: reason || null };

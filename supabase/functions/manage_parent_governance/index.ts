@@ -44,21 +44,67 @@ async function getCoachScope(db: any, personId: string) {
 
 async function getParentsForCoach(db: any, ageGroupIds: number[]) {
   if (!ageGroupIds.length) return [];
-  // A Coach sees only the parent who owns an active saved-child record in one
-  // of the Coach's assigned age groups. Fixture activity and family membership
-  // alone do not grant visibility.
-  const { data: savedChildren, error: childrenError } = await db.from("match_parent_saved_children")
-    .select("owner_parent_id").in("age_group_id", ageGroupIds).eq("active", true);
-  if (childrenError) throw new Error("Unable to load saved-child parent links");
 
-  const parentIds = [...new Set((savedChildren ?? [])
-    .map((child: any) => Number(child.owner_parent_id))
+  // Coach scope is based on actual Parent Portal fixture submissions, not
+  // saved-child profiles. A parent with a saved child but no submitted
+  // availability for this age group is not exposed to the Coach.
+  const { data: availability, error: availabilityError } = await db.from("match_availability")
+    .select("submission_id").in("age_group_id", ageGroupIds);
+  if (availabilityError) throw new Error("Unable to load submitted Parent Portal children");
+
+  const submissionIds = [...new Set((availability ?? [])
+    .map((row: any) => Number(row.submission_id))
     .filter((id: number) => Number.isInteger(id) && id > 0))];
-  if (!parentIds.length) return [];
+  if (!submissionIds.length) return [];
 
+  const { data: submissions, error: submissionsError } = await db.from("match_submissions")
+    .select("id,parent_name,family_id,last_updated_by_parent_id")
+    .in("id", submissionIds);
+  if (submissionsError) throw new Error("Unable to load Parent Portal submissions");
+
+  const parentIds = new Set<number>();
+  const familyIds = new Set<number>();
+  const submittedNames = new Set<string>();
+  for (const submission of submissions ?? []) {
+    const parentId = Number(submission.last_updated_by_parent_id);
+    const familyId = Number(submission.family_id);
+    if (Number.isInteger(parentId) && parentId > 0) parentIds.add(parentId);
+    if (Number.isInteger(familyId) && familyId > 0) familyIds.add(familyId);
+    if (typeof submission.parent_name === "string" && submission.parent_name.trim()) {
+      submittedNames.add(normaliseName(submission.parent_name));
+    }
+  }
+
+  if (familyIds.size) {
+    const { data: members, error: membersError } = await db.from("match_parent_family_members")
+      .select("parent_access_id").in("family_id", [...familyIds]);
+    if (membersError) throw new Error("Unable to load Parent Portal family members");
+    for (const member of members ?? []) {
+      const id = Number(member.parent_access_id);
+      if (Number.isInteger(id) && id > 0) parentIds.add(id);
+    }
+  }
+
+  // Older submissions may pre-date the explicit parent/family foreign keys.
+  // Resolve those only by the stored parent name; never link to Club Check-In
+  // player records.
+  let parentsByName: any[] = [];
+  if (submittedNames.size) {
+    const { data, error } = await db.from("match_parent_access")
+      .select("id,parent_name,verification_status,verified_at,verification_note,rejected_at,rejection_reason,review_blocked_at,review_block_reason,created_at,last_activity_at,family_id,disabled_at")
+      .is("disabled_at", null);
+    if (error) throw new Error("Unable to resolve older Parent Portal submissions");
+    parentsByName = (data ?? []).filter((parent: any) => submittedNames.has(normaliseName(parent.parent_name)));
+    for (const parent of parentsByName) {
+      const id = Number(parent.id);
+      if (Number.isInteger(id) && id > 0) parentIds.add(id);
+    }
+  }
+
+  if (!parentIds.size) return [];
   const { data: parents, error } = await db.from("match_parent_access")
     .select("id,parent_name,verification_status,verified_at,verification_note,rejected_at,rejection_reason,review_blocked_at,review_block_reason,created_at,last_activity_at,family_id,disabled_at")
-    .in("id", parentIds).is("disabled_at", null)
+    .in("id", [...parentIds]).is("disabled_at", null)
     .order("created_at", { ascending: false });
   if (error) throw new Error("Unable to load parent accounts");
   return parents ?? [];

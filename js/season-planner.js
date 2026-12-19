@@ -223,16 +223,30 @@ window.showSeasonPlanner = showSeasonPlanner;
 
 async function spLoadSeasonOptions() {
     try {
-        const { data, error } = await supabaseClient
-            .from("seasons")
-            .select("id,season_name,is_current,start_date,end_date")
-            .order("start_date", { ascending: false });
-        if (error) throw error;
-        seasonPlannerSeasons = Array.isArray(data) ? data : [];
-        const currentSeason = seasonPlannerSeasons.find(x => x.is_current === true);
+        // Season end dates live in season_planner_periods, not public.seasons.
+        const [seasonResult, periodResult] = await Promise.all([
+            supabaseClient.from("seasons")
+                .select("id,season_name,is_current,start_date")
+                .order("start_date", { ascending: true }),
+            supabaseClient.from("season_planner_periods")
+                .select("season_id,start_date,end_date")
+        ]);
+        if (seasonResult.error) throw seasonResult.error;
+        if (periodResult.error) throw periodResult.error;
+        const periods = new Map((periodResult.data || []).map(p => [Number(p.season_id), p]));
+        seasonPlannerSeasons = (seasonResult.data || []).map(s => {
+            const period = periods.get(Number(s.id));
+            return {
+                ...s,
+                is_current: s.is_current === true || s.is_current === "true" || s.is_current === 1,
+                start_date: period?.start_date || s.start_date || "",
+                end_date: period?.end_date || ""
+            };
+        });
+        const currentSeason = seasonPlannerSeasons.find(x => x.is_current);
         const currentStart = currentSeason?.start_date || new Date().toISOString().slice(0,10);
         seasonPlannerSeasons.sort((a,b) => {
-            const rank = x => x.is_current === true ? 0 : (String(x.start_date || "") > currentStart ? 1 : 2);
+            const rank = x => x.is_current ? 0 : (String(x.start_date || "") > currentStart ? 1 : 2);
             const rankDiff = rank(a) - rank(b);
             if (rankDiff) return rankDiff;
             return rank(a) === 1
@@ -240,7 +254,9 @@ async function spLoadSeasonOptions() {
                 : String(b.start_date || "").localeCompare(String(a.start_date || ""));
         });
     } catch (error) {
+        seasonPlannerSeasons = [];
         console.warn("Unable to load season choices:", error);
+        window.clubCheckInDiagnostics?.error("Season options load failed", error);
     }
 }
 function spToggleSeasonMenu() {
@@ -614,34 +630,31 @@ async function spUpdateAvailabilityResponse(childId,availability,fixtureId) {
     }
 }
 function spRenderSetup() {
-    const selected=seasonPlannerData.season;
-    const current=seasonPlannerSeasons.find(x=>x.is_current===true) || selected;
-    const currentStart=String(current.start_date||"");
-    const planned=seasonPlannerSeasons
-        .filter(x=>x.is_current!==true && String(x.start_date||"")>currentStart)
-        .sort((a,b)=>String(a.start_date||"").localeCompare(String(b.start_date||"")));
-    const visible=[current,...planned].filter(Boolean);
-    const latest=planned.length?planned[planned.length-1]:current;
-    const nextName=typeof getNextSeason==="function"?getNextSeason(latest.season_name):"";
-    const seasonCards=visible.map(season=>{
-        const isCurrent=season.is_current===true;
-        const status=isCurrent?"CURRENT SEASON":"PLANNED SEASON";
-        const id=Number(season.id);
-        const startId="spSetupStart_"+id;
-        const endId="spSetupEnd_"+id;
+    const current = seasonPlannerSeasons.find(x => x.is_current === true);
+    const planned = current
+        ? seasonPlannerSeasons.filter(x => !x.is_current && String(x.start_date || "") > String(current.start_date || ""))
+        : [];
+    const latest = planned.length ? planned[planned.length - 1] : current;
+    const nextName = typeof getNextSeason === "function" && latest
+        ? getNextSeason(latest.season_name) : "";
+    const seasonCards = (current ? [current] : []).concat(planned).map(season => {
+        const isCurrent = season.is_current === true;
+        const id = Number(season.id);
+        const startId = "spSetupStart_" + id;
+        const endId = "spSetupEnd_" + id;
         return '<section class="sp-setup-season-card '+(isCurrent?'is-current':'is-planned')+'">'+
-            '<div class="sp-setup-season-heading"><div><span class="sp-setup-status">'+status+'</span><h3>'+spEsc(season.season_name)+'</h3></div><span class="sp-setup-season-icon">'+(isCurrent?'●':'◷')+'</span></div>'+
+            '<div class="sp-setup-season-heading"><div><span class="sp-setup-status">'+(isCurrent?'CURRENT SEASON':'PLANNED SEASON')+'</span><h3>'+spEsc(season.season_name)+'</h3></div>'+
+            '<span class="sp-setup-season-dates">'+spDate(season.start_date)+' – '+spDate(season.end_date)+'</span></div>'+
             '<div class="sp-form-grid"><div class="form-group"><label for="'+startId+'">Season starts</label><input id="'+startId+'" type="date" value="'+spEsc(season.start_date||'')+'"></div>'+
             '<div class="form-group"><label for="'+endId+'">Season ends</label><input id="'+endId+'" type="date" value="'+spEsc(season.end_date||'')+'"></div></div>'+
-            '<button class="primary-button" onclick="saveSeasonPlannerSetupDates('+id+')">Save '+(isCurrent?'current':'planned')+' season</button></section>';
+            '<button class="primary-button sp-setup-save-button" onclick="saveSeasonPlannerSetupDates('+id+')">Save dates</button></section>';
     }).join("");
-    return '<div class="sp-page-intro">Manage the active season and fine-tune dates for seasons already planned. Changes here do not trigger player age-group rollover.</div>'+
-        '<div class="sp-setup-season-list">'+seasonCards+'</div>'+
-        '<section class="sp-setup-create-card"><div class="sp-setup-create-heading"><div><span class="sp-setup-status">FUTURE PLANNING</span><h3>Plan another season</h3></div><span class="sp-setup-season-icon">＋</span></div>'+
-        '<p class="sp-field-hint">Create the next season in advance. It will remain planned until separately activated; player age groups will not change.</p>'+
-        '<div class="form-group"><label for="spNewSeasonName">Season name</label><input id="spNewSeasonName" maxlength="20" value="'+spEsc(nextName)+'" placeholder="e.g. 2028/29"></div>'+
-        '<div class="sp-form-grid"><div class="form-group"><label for="spNewSeasonStart">Starts</label><input id="spNewSeasonStart" type="date"></div><div class="form-group"><label for="spNewSeasonEnd">Ends</label><input id="spNewSeasonEnd" type="date"></div></div>'+
-        '<button class="primary-button" onclick="createSeasonPlannerSeason()">Create planned season</button></section>';
+    return '<div class="sp-page-intro sp-setup-intro">Edit the current season and any future seasons already planned. Saving dates never activates a season or moves players between age groups.</div>'+
+        '<div class="sp-setup-season-list">'+(seasonCards || '<div class="info-box">Season details could not be loaded. Please refresh and try again.</div>')+'</div>'+
+        '<section class="sp-setup-create-card"><div class="sp-setup-create-heading"><div><span class="sp-setup-status">FUTURE PLANNING</span><h3>Plan another season</h3></div></div>'+
+        '<div class="sp-form-grid sp-setup-create-grid"><div class="form-group"><label for="spNewSeasonName">Season name</label><input id="spNewSeasonName" maxlength="20" value="'+spEsc(nextName)+'" placeholder="e.g. 2028/29"></div>'+
+        '<div class="form-group"><label for="spNewSeasonStart">Starts</label><input id="spNewSeasonStart" type="date"></div><div class="form-group"><label for="spNewSeasonEnd">Ends</label><input id="spNewSeasonEnd" type="date"></div></div>'+
+        '<button class="primary-button sp-setup-save-button" onclick="createSeasonPlannerSeason()">Create planned season</button></section>';
 }
 async function saveSeasonPlannerSetupDates(seasonId) {
     if (!spSenior()) return;

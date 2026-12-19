@@ -417,8 +417,13 @@ function renderFirstAiderAdditionalGroups() {
     const container = document.getElementById("fa-additional-groups");
     if (!container || !mainGroup) return;
 
-    const selected = new Set(Array.from(container.querySelectorAll("input:checked")).map(input => Number(input.value)));
-    if (firstAiderFormPreviousMainId && firstAiderFormPreviousMainId !== mainGroup) selected.add(firstAiderFormPreviousMainId);
+    const hasRendered = container.dataset.rendered === "true";
+    const selected = hasRendered
+        ? new Set(Array.from(container.querySelectorAll("input:checked")).map(input => Number(input.value)))
+        : new Set(firstAiderFormSelectedGroups);
+    if (hasRendered && firstAiderFormPreviousMainId && firstAiderFormPreviousMainId !== mainGroup) {
+        selected.add(firstAiderFormPreviousMainId);
+    }
     firstAiderFormSelectedGroups = selected;
     firstAiderFormSelectedGroups.delete(mainGroup);
 
@@ -431,6 +436,7 @@ function renderFirstAiderAdditionalGroups() {
             '<span>' + firstAiderEscape(firstAiderGroupLabel(g)) + '</span></label>';
     }).join("") : '<div class="um-create-hint">No other active age groups.</div>';
 
+    container.dataset.rendered = "true";
     firstAiderFormPreviousMainId = mainGroup;
 }
 

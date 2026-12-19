@@ -164,6 +164,64 @@ function userManagementStyles() {
       </style>`;
 }
 
+
+/* Shared modal shell for add/edit forms across club management. */
+function openClubFormModal(config) {
+    const modalId = config.id || "clubFormModal";
+    closeClubFormModal(modalId);
+
+    const overlay = document.createElement("div");
+    overlay.id = modalId;
+    overlay.className = "um-create-overlay";
+    overlay.setAttribute("role", "presentation");
+    overlay.innerHTML = `
+        <section class="um-create-dialog" role="dialog" aria-modal="true" aria-labelledby="${modalId}Title" aria-describedby="${modalId}Description">
+            <header class="um-create-head">
+                <span class="um-create-kicker">${config.kicker || "CLUB MANAGEMENT"}</span>
+                <h2 class="um-create-title" id="${modalId}Title">${config.title || "Details"}</h2>
+                ${config.description ? `<p class="um-create-description" id="${modalId}Description">${config.description}</p>` : ""}
+                <button type="button" class="um-create-close" aria-label="Close" data-close-club-modal>×</button>
+            </header>
+            <div class="um-create-body">${config.body || ""}</div>
+            <footer class="um-create-footer">
+                <button type="button" class="um-create-cancel" data-close-club-modal>Cancel</button>
+                ${config.submitLabel ? `<button type="button" class="um-create-submit" id="${modalId}Submit" onclick="${config.onSubmit}">${config.submitLabel}</button>` : ""}
+            </footer>
+        </section>`;
+
+    document.body.appendChild(overlay);
+
+    const close = () => {
+        overlay.remove();
+        document.removeEventListener("keydown", handleKeydown);
+        if (typeof config.onClose === "function") config.onClose();
+    };
+    const handleKeydown = event => {
+        if (event.key === "Escape") close();
+        if (event.key === "Enter" && config.submitOnEnter && event.target?.tagName === "INPUT") {
+            event.preventDefault();
+            if (typeof config.onEnter === "function") config.onEnter();
+        }
+    };
+
+    overlay.querySelectorAll("[data-close-club-modal]").forEach(button => button.addEventListener("click", close));
+    overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+    document.addEventListener("keydown", handleKeydown);
+    const focus = document.getElementById(config.focusId || "");
+    if (focus) {
+        focus.focus();
+        if (config.selectText && typeof focus.select === "function") focus.select();
+    }
+    return overlay;
+}
+
+function closeClubFormModal(modalId = "clubFormModal") {
+    const overlay = document.getElementById(modalId);
+    if (!overlay) return;
+    overlay.remove();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+}
+
 async function showUserManagement() {
 
     const installationID = getInstallationID();
@@ -677,6 +735,7 @@ async function addCoach() {
     if (name.length > 100) {
         message.textContent = "The name cannot exceed 100 characters.";
         message.classList.add("error");
+        message.classList.add("error");
         input.focus();
         return;
     }
@@ -751,42 +810,27 @@ async function showChangeUserName(personID) {
         return;
     }
 
-    renderShell(`
-        <div class="card">
-
-            <button class="back-button"
-                onclick="showUserManagement()">
-                ← Back to User Management
-            </button>
-
-            <h2>Change Name</h2>
-
-            <label for="updatedUserName">User name</label>
-
-            <input
-                type="text"
-                id="updatedUserName"
-                maxlength="100"
-                autocomplete="off"
-                placeholder="Enter user name">
-
-            <button class="blue-button small-button"
-                onclick="saveUserName('${personID}')">
-                Save Name
-            </button>
-
-            <div id="changeUserNameMessage" class="info-box"></div>
-
-        </div>
-    `);
+    openClubFormModal({
+        id: "umChangeUserNameModal",
+        kicker: "USER MANAGEMENT · ACCOUNT DETAILS",
+        title: "Change name",
+        description: "Update the name displayed for this account.",
+        body: `
+            <div class="um-create-field">
+                <label class="um-create-field-label" for="updatedUserName">User name</label>
+                <input class="um-create-input" type="text" id="updatedUserName" maxlength="100" autocomplete="off" placeholder="Enter user name">
+            </div>
+            <div id="changeUserNameMessage" class="um-create-message" role="alert" aria-live="polite"></div>`,
+        submitLabel: "Save name",
+        onSubmit: "saveUserName(" + JSON.stringify(personID) + ")",
+        focusId: "updatedUserName",
+        selectText: true,
+        submitOnEnter: true,
+        onEnter: () => saveUserName(personID)
+    });
 
     const nameInput = document.getElementById("updatedUserName");
-
-    if (nameInput) {
-        nameInput.value = user.name;
-        nameInput.focus();
-        nameInput.select();
-    }
+    if (nameInput) nameInput.value = user.name;
 }
 
 
@@ -801,6 +845,7 @@ async function saveUserName(personID) {
 
     if (!name) {
         message.textContent = "Please enter a name.";
+        message.classList.add("error");
         return;
     }
 
@@ -821,15 +866,18 @@ async function saveUserName(personID) {
     if (error) {
         console.error("Rename user failed:", error);
         message.textContent = "Unable to change the name. Please try again.";
+        message.classList.add("error");
         return;
     }
 
     if (!data) {
         message.textContent =
             "A user with that name may already exist, or the name could not be changed.";
+        message.classList.add("error");
         return;
     }
 
+    closeClubFormModal("umChangeUserNameModal");
     await showUserManagement();
 }
 

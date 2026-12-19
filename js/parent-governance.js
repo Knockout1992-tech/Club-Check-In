@@ -76,7 +76,7 @@ function parentGovernanceStyles() {
       </style>`;
 }
 
-async async function showParentGovernance() {
+async function showParentGovernance() {
     if (!parentGovernanceCanOpen()) {
         await appAlert("Parent verification is available to Coaches and Admins only.", "Access restricted", "warning");
         return;

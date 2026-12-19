@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "club-check-in-v1580-no-local-player-cache";
+const CACHE_NAME = "club-check-in-v1581-no-local-player-cache";
 
 const APP_SHELL = [
     "./",

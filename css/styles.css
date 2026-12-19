@@ -4225,3 +4225,9 @@ select {
     overscroll-behavior:contain;
     pointer-events:auto;
 }
+
+
+/* Season status colours: current = green, planned = yellow, previous = grey. */
+.season-planner-shell .sp-season-hero .sp-season-status.is-current { border-color:rgba(52,199,89,.58); background:rgba(52,199,89,.16); color:#8be3a3; }
+.season-planner-shell .sp-season-hero .sp-season-status.is-planned { border-color:rgba(218,177,45,.55); background:rgba(218,177,45,.16); color:#ffe08a; }
+.season-planner-shell .sp-season-hero .sp-season-status.is-previous { border-color:rgba(160,160,160,.38); background:rgba(160,160,160,.13); color:#c4c4c4; }

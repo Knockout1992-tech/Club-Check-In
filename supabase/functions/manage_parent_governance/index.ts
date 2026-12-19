@@ -161,6 +161,16 @@ Deno.serve(async (req) => {
     const actorRole = dashboardContext;
     const coachAgeGroupIds = coachId ? await getCoachScope(db, coachId) : [];
 
+    if (action === "dashboard_counts") {
+      if (!adminId) return response({ error: "Only an Admin can view club-wide parent access counts." }, 403);
+      const [reviewResult, verificationResult] = await Promise.all([
+        db.from("match_parent_registration_reviews").select("id", { count: "exact", head: true }).eq("status", "pending"),
+        db.from("match_parent_access").select("id", { count: "exact", head: true }).is("disabled_at", null).or("verification_status.is.null,verification_status.eq.pending").is("review_blocked_at", null),
+      ]);
+      if (reviewResult.error || verificationResult.error) throw new Error("Unable to load parent access counts");
+      return response({ success: true, pending_review: reviewResult.count ?? 0, pending_verification: verificationResult.count ?? 0 });
+    }
+
     if (action === "list") {
       const parentRows = adminId
         ? (await db.from("match_parent_access")

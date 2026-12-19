@@ -2398,6 +2398,8 @@ async function loadAdminPeopleSnapshot() {
     const parentVerificationHost = document.getElementById("adminPeopleParentVerificationCount");
     if (!adminHost || !coachHost || !firstAidHost || !currentSeniorPIN) return;
 
+    // Load Club Check-In staff counts independently. Parent Portal failures
+    // must never blank these established counts.
     try {
         const { data: users, error } = await supabaseClient.rpc(
             "get_user_access_management",
@@ -2416,22 +2418,40 @@ async function loadAdminPeopleSnapshot() {
         adminHost.textContent = countRole("admin").toLocaleString("en-GB");
         coachHost.textContent = countRole("coach").toLocaleString("en-GB");
         firstAidHost.textContent = countRole("first_aider").toLocaleString("en-GB");
-
-        if (parentReviewHost && parentVerificationHost && currentAuthSessionToken) {
-            const { data: parentCounts, error: parentCountsError } = await supabaseClient.functions.invoke("manage_parent_governance", {
-                body: { action: "dashboard_counts", session_token: currentAuthSessionToken, installation_id: installationIDForRequests, dashboard_context: "admin" }
-            });
-            if (parentCountsError || !parentCounts?.success) throw parentCountsError || new Error(parentCounts?.error || "Parent counts unavailable");
-            parentReviewHost.textContent = Number(parentCounts.pending_review || 0).toLocaleString("en-GB");
-            parentVerificationHost.textContent = Number(parentCounts.pending_verification || 0).toLocaleString("en-GB");
-        }
     } catch (error) {
-        console.error("Admin people snapshot load failed:", error);
+        console.error("Admin staff counts load failed:", error);
         adminHost.textContent = "—";
         coachHost.textContent = "—";
         firstAidHost.textContent = "—";
-        if (parentReviewHost) parentReviewHost.textContent = "—";
-        if (parentVerificationHost) parentVerificationHost.textContent = "—";
+    }
+
+    // Parent Portal counts have their own failure boundary.
+    if (!parentReviewHost || !parentVerificationHost) return;
+    if (!currentAuthSessionToken) {
+        console.warn("Parent access counts unavailable: no active Admin session token.");
+        parentReviewHost.textContent = "—";
+        parentVerificationHost.textContent = "—";
+        return;
+    }
+
+    try {
+        const { data: parentCounts, error: parentCountsError } = await supabaseClient.functions.invoke("manage_parent_governance", {
+            body: {
+                action: "dashboard_counts",
+                session_token: currentAuthSessionToken,
+                installation_id: getInstallationID(),
+                dashboard_context: "admin"
+            }
+        });
+        if (parentCountsError || !parentCounts?.success) {
+            throw parentCountsError || new Error(parentCounts?.error || "Parent counts unavailable");
+        }
+        parentReviewHost.textContent = Number(parentCounts.pending_review ?? 0).toLocaleString("en-GB");
+        parentVerificationHost.textContent = Number(parentCounts.pending_verification ?? 0).toLocaleString("en-GB");
+    } catch (error) {
+        console.error("Parent access counts load failed:", error);
+        parentReviewHost.textContent = "—";
+        parentVerificationHost.textContent = "—";
     }
 }
 

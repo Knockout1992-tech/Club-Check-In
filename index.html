@@ -1122,7 +1122,7 @@ function showCoachAddPlayer(
             </div>
             <div id="archiveSearchResults"></div>`,
         submitLabel: "Add as new player",
-        onSubmit: "coachAddPlayer(" + Boolean(fromRoster) + ", " + JSON.stringify(rosterAgeGroup || "") + ")",
+        onSubmit: () => coachAddPlayer(fromRoster, rosterAgeGroup),
         focusId: "coachPlayerName",
         submitOnEnter: true,
         onEnter: () => coachAddPlayer(fromRoster, rosterAgeGroup)
@@ -3016,7 +3016,7 @@ function showSeniorAddPlayer(
                 <p class="um-create-hint">Confirm whether the player is registered on GMS.</p>
             </div>`,
         submitLabel: "Add player",
-        onSubmit: "seniorAddPlayer(" + JSON.stringify(ageGroup) + ")",
+        onSubmit: () => seniorAddPlayer(ageGroup),
         focusId: "seniorPlayerName",
         submitOnEnter: true,
         onEnter: () => seniorAddPlayer(ageGroup)

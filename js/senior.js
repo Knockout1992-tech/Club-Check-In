@@ -112,6 +112,7 @@ function userManagementStyles() {
         .um-dashboard .um-stat:after{content:"";position:absolute;z-index:-1;width:76px;height:76px;right:-15px;top:-19px;border:10px solid rgba(255,255,255,.075);border-radius:50%;box-shadow:0 0 0 9px rgba(255,255,255,.035)}
         .um-dashboard .um-stat strong{position:relative;z-index:1;display:block;color:#fff;font-size:29px;line-height:1;font-weight:850;letter-spacing:-.8px}
         .um-dashboard .um-stat span{position:relative;z-index:1;display:block;color:#c3c3c3;font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+        .um-dashboard .um-stat small{position:relative;z-index:1;display:block;max-width:92%;color:#c3c3c3;font-size:9px;line-height:1.35}
         .um-dashboard .um-section{margin:0 0 18px;padding:15px;border:1px solid #e1e3e6;border-radius:15px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}
         .um-dashboard .um-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
         .um-dashboard .um-section-head h3{margin:0;color:#171717;font-size:16px;line-height:1.2;font-weight:800;letter-spacing:-.25px}
@@ -204,8 +205,6 @@ async function showUserManagement() {
         groupNames[Number(group.id)] = group.display_name || group.age_group;
     });
 
-    const activeUsers = users.filter(user => user.active).length;
-    const inactiveUsers = users.length - activeUsers;
     const activeUsersWithoutRole = users.filter(user =>
         user.active && (!Array.isArray(user.roles) || user.roles.length === 0)
     ).length;
@@ -215,7 +214,6 @@ async function showUserManagement() {
         user.roles.includes("coach") &&
         (!Array.isArray(user.age_group_ids) || user.age_group_ids.length === 0)
     ).length;
-    const needsAttention = activeUsersWithoutRole + activeCoachesWithoutAgeGroup;
 
     const formatLastSeen = value => {
         if (!value) return "Not available";
@@ -228,7 +226,7 @@ async function showUserManagement() {
     renderShell(`
       ${userManagementStyles()}
       <div class="card admin-dashboard um-dashboard">
-        <button class="back-button" onclick="showSeniorDashboard()">← Back to Dashboard</button>
+        <button class="back-button" onclick="showSeniorDashboard();setTimeout(()=>showAdminDashboardSection('people'),0)">← Back to People &amp; access</button>
         <header class="fa-hero admin-panel-hero um-hero">
           <div>
             <span class="fa-hero-kicker">CLUB MANAGEMENT · ACCESS</span>
@@ -237,11 +235,17 @@ async function showUserManagement() {
           </div>
         </header>
 
-        <div class="um-summary" aria-label="User account summary">
-          <div class="um-stat"><strong>${users.length}</strong><span>Total accounts</span></div>
-          <div class="um-stat"><strong>${activeUsers}</strong><span>Active accounts</span></div>
-          <div class="um-stat"><strong>${inactiveUsers}</strong><span>Inactive accounts</span></div>
-          <div class="um-stat"><strong>${needsAttention}</strong><span>Access assignments to check</span></div>
+        <div class="um-summary" aria-label="Access assignment checks">
+          <div class="um-stat">
+            <strong>${activeUsersWithoutRole}</strong>
+            <span>Active users without a role</span>
+            <small>account(s) need a role assignment review.</small>
+          </div>
+          <div class="um-stat">
+            <strong>${activeCoachesWithoutAgeGroup}</strong>
+            <span>Active Coaches without an age group</span>
+            <small>Coach account(s) need team access assigned.</small>
+          </div>
         </div>
 
         <section class="um-section">
@@ -285,15 +289,6 @@ async function showUserManagement() {
           </div>
         </section>
 
-        <section class="um-section">
-          <div class="um-section-head">
-            <div><span class="um-kicker">ASSIGNMENT CHECKS</span><h3>Access requiring attention</h3><p>Existing PIN access is retained when roles are assigned. Missing roles do not grant access automatically.</p></div>
-          </div>
-          <div class="um-list">
-            <div class="um-row"><div class="um-name">Active users without a role</div><div class="um-meta">${activeUsersWithoutRole} account(s) need a role assignment review.</div></div>
-            <div class="um-row"><div class="um-name">Active Coaches without an age group</div><div class="um-meta">${activeCoachesWithoutAgeGroup} Coach account(s) need team access assigned.</div></div>
-          </div>
-        </section>
       </div>
     `);
 

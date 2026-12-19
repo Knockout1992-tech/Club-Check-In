@@ -715,7 +715,6 @@ async function addCoach() {
     if (name.length > 100) {
         message.textContent = "The name cannot exceed 100 characters.";
         message.classList.add("error");
-        message.classList.add("error");
         input.focus();
         return;
     }
@@ -810,7 +809,11 @@ async function showChangeUserName(personID) {
     });
 
     const nameInput = document.getElementById("updatedUserName");
-    if (nameInput) nameInput.value = user.name;
+    if (nameInput) {
+        nameInput.value = user.name;
+        nameInput.focus();
+        nameInput.select();
+    }
 }
 
 
@@ -831,6 +834,7 @@ async function saveUserName(personID) {
 
     if (name.length > 100) {
         message.textContent = "The name cannot exceed 100 characters.";
+        message.classList.add("error");
         return;
     }
 

@@ -3333,7 +3333,9 @@ select {
     }
     .admin-dashboard .admin-people-summary .fa-summary-card:last-child {
         grid-column: 1 / -1 !important;
-        width: calc(50% - 4px);
+        width: calc((100% - 8px) / 2);
+        max-width: none;
+        box-sizing: border-box;
         justify-self: center;
     }
     .admin-dashboard .admin-people-summary .fa-summary-card span {

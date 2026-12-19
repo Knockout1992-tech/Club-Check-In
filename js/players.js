@@ -830,7 +830,7 @@ async function showChangePlayerName(playerID) {
 
     renderShell(`
 
-        <div class="card">
+        <div class="${currentRole === "coach" ? "coach-player-form-page coach-edit-name-card" : "card"}">
 
             <button
                 class="back-button"
@@ -842,7 +842,7 @@ async function showChangePlayerName(playerID) {
 
             </button>
 
-            <h2>Change Player Name</h2>
+            <h2>${currentRole === "coach" ? "Edit Player Name" : "Change Player Name"}</h2>
 
             <label for="updatedPlayerName">
                 Player name
@@ -857,7 +857,7 @@ async function showChangePlayerName(playerID) {
             >
 
             <button
-                class="blue-button small-button"
+                class="${currentRole === "coach" ? "green-button coach-edit-save" : "blue-button small-button"}"
                 onclick='savePlayerName(
                     ${JSON.stringify(playerID)}
                 )'>

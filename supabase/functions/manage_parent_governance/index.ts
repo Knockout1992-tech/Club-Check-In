@@ -261,10 +261,13 @@ Deno.serve(async (req) => {
       if (!adminId) return response({ error: "Only an Admin can review possible rejected-parent matches." }, 403);
       const reviewId = Number(body?.review_id);
       const decision = body?.decision;
-      const notes = typeof body?.notes === "string" ? body.notes.trim() : "";
-      if (!Number.isInteger(reviewId) || reviewId <= 0 || !["cleared", "rejected"].includes(decision) || notes.length < 5 || notes.length > 2000) {
-        return response({ error: "Choose a decision and provide review notes." }, 400);
+      const suppliedNotes = typeof body?.notes === "string" ? body.notes.trim() : "";
+      if (!Number.isInteger(reviewId) || reviewId <= 0 || !["cleared", "rejected"].includes(decision) || suppliedNotes.length > 2000) {
+        return response({ error: "Choose a valid review decision and keep notes under 2,000 characters." }, 400);
       }
+      const notes = suppliedNotes || (decision === "cleared"
+        ? "Admin decision: Different people — allow the later registration."
+        : "Admin decision: Same person — reject the later registration.");
       const { data: reviewResult, error: reviewError } = await db.rpc("record_parent_registration_review_decision", {
         p_review_id: reviewId,
         p_decision: decision,

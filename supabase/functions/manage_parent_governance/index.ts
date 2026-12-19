@@ -224,27 +224,20 @@ Deno.serve(async (req) => {
         status: decision, reviewed_at: new Date().toISOString(), reviewed_by_person_id: actorId, review_notes: notes,
       }).eq("id", reviewId).eq("status", "pending").select("id").maybeSingle();
       if (updateError || !savedReview) return response({ error: "This registration review has already been decided or could not be saved." }, 409);
-      if (decision === "cleared") {
-        const { data: existingClearance, error: clearanceLookupError } = await db.from("match_parent_registration_name_clearances")
-          .select("id").eq("normalised_name", normaliseName(review.submitted_parent_name)).maybeSingle();
-        if (clearanceLookupError) throw new Error("Unable to check registration clearance");
-        const clearancePayload = {
-          normalised_name: normaliseName(review.submitted_parent_name),
-          cleared_by_person_id: actorId,
-          clearance_reason: notes,
-          created_at: new Date().toISOString(),
-          expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-        };
-        const clearanceWrite = existingClearance
-          ? await db.from("match_parent_registration_name_clearances").update(clearancePayload).eq("id", existingClearance.id)
-          : await db.from("match_parent_registration_name_clearances").insert(clearancePayload);
-        if (clearanceWrite.error) throw new Error("Unable to record the registration clearance");
-      }
       if (review.linked_parent_access_id) {
         if (decision === "cleared") {
-          await db.from("match_parent_access").update({ review_blocked_at: null, review_block_reason: null, review_register_id: null }).eq("id", review.linked_parent_access_id);
+          const { error: parentClearError } = await db.from("match_parent_access").update({
+            review_blocked_at: null, review_block_reason: null, review_register_id: null,
+            rejected_name_reviewed_at: new Date().toISOString(),
+          }).eq("id", review.linked_parent_access_id);
+          if (parentClearError) throw new Error("Unable to clear the parent review block");
         } else {
-          await db.from("match_parent_access").update({ verification_status: "rejected", rejected_at: new Date().toISOString(), rejected_by_person_id: actorId, rejection_reason: notes, review_blocked_at: null, review_block_reason: null, review_register_id: null }).eq("id", review.linked_parent_access_id);
+          const { error: parentRejectError } = await db.from("match_parent_access").update({
+            verification_status: "rejected", rejected_at: new Date().toISOString(),
+            rejected_by_person_id: actorId, rejection_reason: notes,
+            review_blocked_at: null, review_block_reason: null, review_register_id: null,
+          }).eq("id", review.linked_parent_access_id);
+          if (parentRejectError) throw new Error("Unable to reject the parent account");
         }
         await db.from("match_parent_verification_history").insert({
           parent_access_id: review.linked_parent_access_id, parent_name_snapshot: review.submitted_parent_name,
@@ -271,6 +264,7 @@ Deno.serve(async (req) => {
       if (!parent.review_blocked_at) return response({ error: "This parent is not currently review-blocked." }, 409);
       const { data: updated, error: updateError } = await db.from("match_parent_access").update({
         review_blocked_at: null, review_block_reason: null, review_register_id: null,
+        rejected_name_reviewed_at: new Date().toISOString(),
       }).eq("id", parentId).not("review_blocked_at", "is", null).select("id").maybeSingle();
       if (updateError || !updated) return response({ error: "The parent review state changed. Refresh and try again." }, 409);
       const { error: historyError } = await db.from("match_parent_verification_history").insert({

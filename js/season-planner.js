@@ -88,6 +88,10 @@ async function spRPC(name,args) {
 }
 
 function spCoachOrSenior() {
+    // Keep the Admin session valid while System Admin temporarily switches
+    // into First-Aider Management. The active dashboard role may change,
+    // but the verified Admin session remains available.
+    if (currentSeniorPIN && Array.isArray(currentUserRoles) && currentUserRoles.includes("admin")) return true;
     if (currentRole === "senior" && currentSeniorPIN) return true;
     if (currentRole === "coach" && currentAccessPIN && Array.isArray(selectedAgeGroups) && selectedAgeGroups.length) return true;
     appAlert("Please log in again and select your age groups.", "Access denied", "danger");

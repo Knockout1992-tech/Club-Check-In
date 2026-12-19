@@ -828,46 +828,26 @@ async function showChangePlayerName(playerID) {
         return;
     }
 
-    renderShell(`
-        ${currentRole === "coach" ? `
-            <div class="card">
-                <section class="admin-dashboard-hero">
-                    <div class="admin-dashboard-hero-label">COACH SQUAD</div>
-                    <h2>Edit Player Name</h2>
-                    <div class="admin-dashboard-hero-caption">Update the player's name shown in your squad and attendance records.</div>
-                </section>
-                <div class="coach-players-toolbar">
-                    <button class="back-button" onclick="showRoster()">← Back to Players</button>
-                </div>
-                <div class="form-group">
-                    <label class="title" for="updatedPlayerName">Player name</label>
-                    <input type="text" id="updatedPlayerName" class="text-input" maxlength="100" autocomplete="off" placeholder="Enter player name">
-                </div>
-                <div class="coach-players-toolbar coach-players-toolbar--action">
-                    <button class="green-button small-button" onclick='savePlayerName(${JSON.stringify(playerID)})'>Save Changes</button>
-                </div>
-                <div id="changePlayerNameMessage" class="info-box"></div>
+    openClubFormModal({
+        kicker: currentRole === "coach" ? "COACH SQUAD · PLAYER DETAILS" : "PLAYER MANAGEMENT · PLAYER DETAILS",
+        title: "Change player name",
+        description: "Update the player's name shown in squad and attendance records.",
+        body: `
+            <div class="um-create-field">
+                <label class="um-create-field-label" for="updatedPlayerName">Player name</label>
+                <input class="um-create-input" type="text" id="updatedPlayerName" maxlength="100" autocomplete="off" placeholder="Enter player name">
             </div>
-        ` : `
-            <div class="card">
-                <button class="back-button" onclick='showPlayerManagement(${JSON.stringify(player.ageGroup)})'>← Back to Player Management</button>
-                <h2>Change Player Name</h2>
-                <label for="updatedPlayerName">Player name</label>
-                <input type="text" id="updatedPlayerName" maxlength="100" autocomplete="off" placeholder="Enter player name">
-                <button class="blue-button small-button" onclick='savePlayerName(${JSON.stringify(playerID)})'>Save Name</button>
-                <div id="changePlayerNameMessage" class="info-box"></div>
-            </div>
-        `}
-    `);
+            <div id="changePlayerNameMessage" class="um-create-message" role="alert" aria-live="polite"></div>`,
+        submitLabel: "Save changes",
+        onSubmit: "savePlayerName(" + JSON.stringify(playerID) + ")",
+        focusId: "updatedPlayerName",
+        selectText: true,
+        submitOnEnter: true,
+        onEnter: () => savePlayerName(playerID)
+    });
 
-    const nameInput =
-        document.getElementById("updatedPlayerName");
-
-    if (nameInput) {
-        nameInput.value = player.name;
-        nameInput.focus();
-        nameInput.select();
-    }
+    const nameInput = document.getElementById("updatedPlayerName");
+    if (nameInput) nameInput.value = player.name;
 
 }
 
@@ -911,6 +891,7 @@ async function savePlayerName(playerID) {
     }
 
     if (name === player.name) {
+        closeClubFormModal();
         if (currentRole === "senior") {
             showPlayerManagement(player.ageGroup);
         } else {
@@ -939,6 +920,7 @@ async function savePlayerName(playerID) {
         player.name = data.name;
 
         saveData();
+        closeClubFormModal();
 
         if (currentRole === "senior") {
             await showPlayerManagement(player.ageGroup);

@@ -501,7 +501,7 @@ async function showCoachDashboard() {
                         <span class="coach-app-action-arrow" aria-hidden="true">›</span>
                     </button>
                     ${currentPersonID && currentUserRoles.includes("coach") ? `
-                    <button class="coach-app-action" onclick="showParentGovernance()">
+                    <button class="coach-app-action" onclick="showParentGovernance('coach')">
                         <span class="coach-app-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20v-1.2a6.5 6.5 0 0 1 13 0V20M16 5.5a3 3 0 0 1 0 5.8M17 16l2 2 3.5-4"/></svg></span>
                         <span><strong>Parent verification</strong><small>Review parents in your teams</small></span>
                         <span class="coach-app-action-arrow" aria-hidden="true">›</span>
@@ -2163,7 +2163,7 @@ function showSeniorDashboard() {
                         <span class="admin-dashboard-row-copy"><strong>User management</strong><small>Manage staff and permissions</small></span>
                         <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
                     </button>
-                    <button class="admin-dashboard-row" onclick="showParentGovernance()">
+                    <button class="admin-dashboard-row" onclick="showParentGovernance('admin')">
                         <span class="admin-dashboard-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20v-1.2a6.5 6.5 0 0 1 13 0V20M16 5.5a3 3 0 0 1 0 5.8M17 16l2 2 3.5-4"/></svg></span>
                         <span class="admin-dashboard-row-copy"><strong>Parent verification</strong><small>Review parent access, registration matches and club decisions</small></span>
                         <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>

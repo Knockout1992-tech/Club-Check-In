@@ -4963,6 +4963,43 @@ select {
 }
 
 
+/* Coach player screens: explicit compact toolbar and action sizing. */
+.page > .card .coach-players-toolbar {
+    display:flex;
+    width:100%;
+    align-items:center;
+    justify-content:flex-start;
+    gap:8px;
+    margin:10px 0 14px;
+}
+.page > .card .coach-players-toolbar .back-button,
+.page > .card .coach-players-toolbar .green-button {
+    display:inline-flex;
+    width:auto !important;
+    min-width:0;
+    min-height:34px;
+    align-items:center;
+    justify-content:center;
+    margin:0;
+    padding:7px 11px;
+    border-radius:8px;
+    font-size:11px;
+    line-height:1.2;
+    white-space:nowrap;
+}
+.page > .card .coach-players-toolbar .green-button {
+    font-weight:750;
+}
+@media(max-width:380px) {
+    .page > .card .coach-players-toolbar { gap:6px; }
+    .page > .card .coach-players-toolbar .back-button,
+    .page > .card .coach-players-toolbar .green-button {
+        min-height:32px;
+        padding:6px 9px;
+        font-size:10px;
+    }
+}
+
 /* Season Calendar redesign — clear season overview, monthly grouping and explicit match location. */
 .season-planner-shell #seasonPlannerContent .sp-calendar-overview {
     margin:0 0 12px;

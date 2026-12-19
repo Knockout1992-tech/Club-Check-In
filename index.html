@@ -7,7 +7,7 @@
 
 <title>Club Check-In</title>
 
-<link rel="stylesheet" href="css/styles.css?v=season-calendar-redesign-1">
+<link rel="stylesheet" href="css/styles.css?v=shared-charcoal-modals-1">
 <link rel="manifest" href="manifest.json">
 
 <style>
@@ -55,12 +55,12 @@
 <script src="js/storage.js"></script>
 <script src="js/ageGroups.js"></script>
 <script src="js/date-helpers.js"></script>
-<script src="js/players.js"></script>
+<script src="js/players.js?v=shared-charcoal-modals-1"></script>
 <script src="js/attendance.js"></script>
-<script src="js/senior.js?v=first-aider-management-user-list-2"></script>
+<script src="js/senior.js?v=shared-charcoal-modals-1"></script>
 
 <script src="js/retention-admin.js?v=system-admin-retention-13"></script>
-<script src="js/first-aider-admin.js?v=return-context-2"></script>
+<script src="js/first-aider-admin.js?v=shared-charcoal-modals-1"></script>
 <script src="js/first-aid-contents.js?v=first-aid-contents-4"></script>
 <script src="js/dummy-data-admin.js?v=dummy-data-admin-1"></script>
 <script src="js/personal-data-admin.js?v=personal-data-retention-4"></script>
@@ -1109,38 +1109,24 @@ function showCoachAddPlayer(
 
     const ageGroupCaption = groups.map(escapeHTML).join(" + ");
 
-    renderShell(`
-        <div class="card">
-            <section class="admin-dashboard-hero">
-                <div class="admin-dashboard-hero-label">COACH SQUAD</div>
-                <h2>Add Player</h2>
-                <div class="admin-dashboard-hero-caption">${ageGroupCaption} · Add a new player or restore a returning player.</div>
-            </section>
-
-            <div class="coach-players-toolbar">
-                <button class="back-button" onclick="${fromRoster ? "showRoster()" : "showRegister()"}">← ${fromRoster ? "Back to Players" : "Back to Attendance"}</button>
+    openClubFormModal({
+        kicker: "COACH SQUAD · PLAYER REGISTRATION",
+        title: "Add player",
+        description: `${ageGroupCaption} · Add a new player or restore a returning player.`,
+        body: `
+            ${ageGroupSelector ? ageGroupSelector.replace(/form-group/g, "um-create-field").replace(/class="title"/g, 'class="um-create-field-label"').replace(/class="text-input"/g, 'class="um-create-select"') : ""}
+            <div class="um-create-field">
+                <label class="um-create-field-label" for="coachPlayerName">Player name</label>
+                <input id="coachPlayerName" class="um-create-input" maxlength="100" autocomplete="off" placeholder="Enter player name" oninput="searchArchivedPlayers(${fromRoster})">
+                <p class="um-create-hint">If this player has previously been archived, search for them above and restore their existing record instead of creating a duplicate.</p>
             </div>
-
-            ${ageGroupSelector}
-
-            <div class="form-group">
-                <label class="title" for="coachPlayerName">Player Name</label>
-                <input id="coachPlayerName" class="text-input" maxlength="100" autocomplete="off" placeholder="Enter player name" oninput="searchArchivedPlayers(${fromRoster})">
-            </div>
-
-            <div class="info-box">
-                If this player has previously been archived, search for them above and restore their existing record instead of creating a duplicate.
-            </div>
-
-            <div id="archiveSearchResults"></div>
-
-            <div class="coach-players-toolbar coach-players-toolbar--action">
-                <button class="green-button small-button" onclick="coachAddPlayer(${fromRoster}, ${JSON.stringify(rosterAgeGroup || "")})">Add as New Player</button>
-            </div>
-        </div>
-    `);
-
-    document.getElementById("coachPlayerName")?.focus();
+            <div id="archiveSearchResults"></div>`,
+        submitLabel: "Add as new player",
+        onSubmit: () => coachAddPlayer(fromRoster, rosterAgeGroup),
+        focusId: "coachPlayerName",
+        submitOnEnter: true,
+        onEnter: () => coachAddPlayer(fromRoster, rosterAgeGroup)
+    });
 }
 
 async function coachAddPlayer(
@@ -1357,6 +1343,7 @@ async function coachAddPlayer(
             return;
         }
 
+        closeClubFormModal();
         showRoster();
 
         return;
@@ -1426,6 +1413,7 @@ async function coachAddPlayer(
         true
     );
 
+    closeClubFormModal();
     showRegister();
 }
 
@@ -3009,87 +2997,30 @@ function showSeniorAddPlayer(
     currentAgeGroup =
         ageGroup;
 
-    renderShell(`
-
-        <div class="card">
-
-            <button
-                class="back-button"
-                onclick="
-                    showPlayerManagement(
-                        '${ageGroup}'
-                    )
-                ">
-
-                ← Back to Player Management
-
-            </button>
-
-            <h2>
-                Add Player
-            </h2>
-
-            <div class="subtitle">
-                ${ageGroup}
+    openClubFormModal({
+        kicker: "PLAYER MANAGEMENT · NEW REGISTRATION",
+        title: "Add player",
+        description: `Register a new player in ${escapeHTML(ageGroup)}.`,
+        body: `
+            <div class="um-create-field">
+                <label class="um-create-field-label" for="seniorPlayerName">Player name</label>
+                <input id="seniorPlayerName" class="um-create-input" type="text" maxlength="100" autocomplete="off" placeholder="Enter player name">
             </div>
-
-            <div class="form-group">
-
-                <label class="title">
-                    Player Name
-                </label>
-
-                <input
-                    id="seniorPlayerName"
-                    class="text-input"
-                    maxlength="100"
-                    autocomplete="off">
-
-            </div>
-
-            <div class="form-group">
-
-                <label class="title">
-                    GMS Status
-                </label>
-
-                <label
-                    id="newGMSToggle"
-                    class="toggle gms-toggle not-confirmed">
-
-                    <input
-                        id="newGMS"
-                        type="checkbox"
-                        onchange="
-                            updateNewGMSToggle()
-                        ">
-
+            <div class="um-create-field">
+                <label class="um-create-field-label">GMS status</label>
+                <label id="newGMSToggle" class="toggle gms-toggle not-confirmed">
+                    <input id="newGMS" type="checkbox" onchange="updateNewGMSToggle()">
                     <span class="toggle-knob"></span>
                     <span class="toggle-label"></span>
-
                 </label>
-
-            </div>
-
-            <button
-                class="green-button"
-                onclick="
-                    seniorAddPlayer(
-                        '${ageGroup}'
-                    )
-                ">
-
-                Add Player
-
-            </button>
-
-        </div>
-
-    `);
-
-    document.getElementById(
-        "seniorPlayerName"
-    ).focus();
+                <p class="um-create-hint">Confirm whether the player is registered on GMS.</p>
+            </div>`,
+        submitLabel: "Add player",
+        onSubmit: () => seniorAddPlayer(ageGroup),
+        focusId: "seniorPlayerName",
+        submitOnEnter: true,
+        onEnter: () => seniorAddPlayer(ageGroup)
+    });
 
 }
 
@@ -3166,6 +3097,7 @@ async function seniorAddPlayer(
         return;
     }
 
+    closeClubFormModal();
     showPlayerManagement(
         ageGroup
     );

@@ -135,33 +135,73 @@ function userManagementStyles() {
         .um-dashboard .um-btn.primary{background:#222;color:#fff}
         .um-dashboard .um-btn.danger{background:#a72b35;color:#fff}
         .um-dashboard .um-empty{padding:24px 10px;text-align:center;color:#777;font-size:11px}
-        /* Shared create-form modal foundation for staff and club-management flows. */
-        .um-create-overlay{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,12,11,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:umCreateFade .16s ease-out}
-        .um-create-dialog{position:relative;width:100%;max-width:440px;max-height:calc(100dvh - 36px);overflow:auto;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(0,0,0,.32);animation:umCreateRise .2s ease-out}
-        .um-create-head{position:relative;overflow:hidden;padding:22px 22px 20px;background:#222;color:#fff}
-        .um-create-head:after{content:"";position:absolute;width:150px;height:150px;right:-48px;top:-82px;border:18px solid rgba(255,255,255,.055);border-radius:50%;box-shadow:0 0 0 14px rgba(255,255,255,.025)}
-        .um-create-kicker{position:relative;z-index:1;display:block;margin-bottom:8px;color:#c5c5c5;font-size:9px;font-weight:850;letter-spacing:1.35px}
-        .um-create-title{position:relative;z-index:1;margin:0;color:#fff;font-size:23px;line-height:1.15;font-weight:850;letter-spacing:-.45px}
-        .um-create-description{position:relative;z-index:1;margin:7px 0 0;color:#c9c9c9;font-size:11px;line-height:1.5}
-        .um-create-close{position:absolute;z-index:2;right:14px;top:14px;display:flex;width:32px;height:32px;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.18);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font-size:19px;line-height:1}
-        .um-create-body{padding:22px}
-        .um-create-field-label{display:block;margin:0 0 8px;color:#292929;font-size:11px;font-weight:800}
-        .um-create-input{display:block;width:100%;height:48px;padding:0 13px;border:1px solid #d9ddda;border-radius:10px;background:#fafbfa;color:#171717;font:600 15px Arial,Helvetica,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
-        .um-create-input:focus{border-color:#555;box-shadow:0 0 0 3px rgba(0,0,0,.08);background:#fff}
-        .um-create-hint{margin:8px 0 0;color:#818781;font-size:10px;line-height:1.45}
-        .um-create-message{display:none;margin:13px 0 0;padding:10px 11px;border:1px solid #f0d7a0;border-radius:9px;background:#fff8e8;color:#76520a;font-size:11px;line-height:1.45}
-        .um-create-message.error{display:block;border-color:#f0c4c4;background:#fff1f1;color:#9b2525}
-        .um-create-footer{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 22px}
-        .um-create-cancel,.um-create-submit{display:inline-flex;min-height:40px;align-items:center;justify-content:center;padding:0 15px;border:0;border-radius:9px;font-size:11px;font-weight:800}
-        .um-create-cancel{background:#ededed;color:#333}
-        .um-create-submit{background:#222;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.14)}
-        .um-create-submit:disabled{opacity:.55;cursor:wait}
-        @keyframes umCreateFade{from{opacity:0}to{opacity:1}}
-        @keyframes umCreateRise{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-        @media(max-width:560px){.um-create-overlay{align-items:center;padding:10px}.um-create-dialog{max-width:none;border-radius:18px}.um-create-head{padding:20px 18px 18px}.um-create-body{padding:19px 18px}.um-create-footer{padding:0 18px 18px}.um-create-title{font-size:21px}}
-        @media(prefers-reduced-motion:reduce){.um-create-overlay,.um-create-dialog{animation:none}.um-create-input{transition:none}}
         @media(max-width:560px){.um-dashboard{padding:15px;border-radius:16px}.um-dashboard .um-hero{padding:16px;border-radius:15px}.um-dashboard .um-section{padding:13px}.um-dashboard .um-stat{min-height:76px;padding:11px}.um-dashboard .um-stat strong{font-size:26px}.um-dashboard .um-section-head{align-items:flex-start}}
       </style>`;
+}
+
+
+/* Shared modal shell for add/edit forms across club management. */
+function openClubFormModal(config) {
+    const modalId = config.id || "clubFormModal";
+    closeClubFormModal(modalId);
+
+    const overlay = document.createElement("div");
+    overlay.id = modalId;
+    overlay.className = "um-create-overlay";
+    overlay.setAttribute("role", "presentation");
+    overlay.innerHTML = `
+        <section class="um-create-dialog" role="dialog" aria-modal="true" aria-labelledby="${modalId}Title" aria-describedby="${modalId}Description">
+            <header class="um-create-head">
+                <span class="um-create-kicker">${config.kicker || "CLUB MANAGEMENT"}</span>
+                <h2 class="um-create-title" id="${modalId}Title">${config.title || "Details"}</h2>
+                ${config.description ? `<p class="um-create-description" id="${modalId}Description">${config.description}</p>` : ""}
+                <button type="button" class="um-create-close" aria-label="Close" data-close-club-modal>×</button>
+            </header>
+            <div class="um-create-body">${config.body || ""}</div>
+            <footer class="um-create-footer">
+                <button type="button" class="um-create-cancel" data-close-club-modal>Cancel</button>
+                ${config.submitLabel ? `<button type="button" class="um-create-submit" id="${modalId}Submit">${config.submitLabel}</button>` : ""}
+            </footer>
+        </section>`;
+
+    document.body.appendChild(overlay);
+
+    const close = () => {
+        if (!overlay.isConnected) return;
+        overlay.remove();
+        document.removeEventListener("keydown", handleKeydown);
+        if (typeof config.onClose === "function") config.onClose();
+    };
+    overlay.__closeClubFormModal = close;
+    const handleKeydown = event => {
+        if (event.key === "Escape") close();
+        if (event.key === "Enter" && config.submitOnEnter && event.target?.tagName === "INPUT") {
+            event.preventDefault();
+            if (typeof config.onEnter === "function") config.onEnter();
+        }
+    };
+
+    overlay.querySelectorAll("[data-close-club-modal]").forEach(button => button.addEventListener("click", close));
+    const submitButton = document.getElementById(modalId + "Submit");
+    if (submitButton && typeof config.onSubmit === "function") submitButton.addEventListener("click", config.onSubmit);
+    overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+    document.addEventListener("keydown", handleKeydown);
+    const focus = document.getElementById(config.focusId || "");
+    if (focus) {
+        focus.focus();
+        if (config.selectText && typeof focus.select === "function") focus.select();
+    }
+    return overlay;
+}
+
+function closeClubFormModal(modalId = "clubFormModal") {
+    const overlay = document.getElementById(modalId);
+    if (!overlay) return;
+    if (typeof overlay.__closeClubFormModal === "function") {
+        overlay.__closeClubFormModal();
+    } else {
+        overlay.remove();
+    }
 }
 
 async function showUserManagement() {
@@ -751,37 +791,26 @@ async function showChangeUserName(personID) {
         return;
     }
 
-    renderShell(`
-        <div class="card">
-
-            <button class="back-button"
-                onclick="showUserManagement()">
-                ← Back to User Management
-            </button>
-
-            <h2>Change Name</h2>
-
-            <label for="updatedUserName">User name</label>
-
-            <input
-                type="text"
-                id="updatedUserName"
-                maxlength="100"
-                autocomplete="off"
-                placeholder="Enter user name">
-
-            <button class="blue-button small-button"
-                onclick="saveUserName('${personID}')">
-                Save Name
-            </button>
-
-            <div id="changeUserNameMessage" class="info-box"></div>
-
-        </div>
-    `);
+    openClubFormModal({
+        id: "umChangeUserNameModal",
+        kicker: "USER MANAGEMENT · ACCOUNT DETAILS",
+        title: "Change name",
+        description: "Update the name displayed for this account.",
+        body: `
+            <div class="um-create-field">
+                <label class="um-create-field-label" for="updatedUserName">User name</label>
+                <input class="um-create-input" type="text" id="updatedUserName" maxlength="100" autocomplete="off" placeholder="Enter user name">
+            </div>
+            <div id="changeUserNameMessage" class="um-create-message" role="alert" aria-live="polite"></div>`,
+        submitLabel: "Save name",
+        onSubmit: () => saveUserName(personID),
+        focusId: "updatedUserName",
+        selectText: true,
+        submitOnEnter: true,
+        onEnter: () => saveUserName(personID)
+    });
 
     const nameInput = document.getElementById("updatedUserName");
-
     if (nameInput) {
         nameInput.value = user.name;
         nameInput.focus();
@@ -801,11 +830,13 @@ async function saveUserName(personID) {
 
     if (!name) {
         message.textContent = "Please enter a name.";
+        message.classList.add("error");
         return;
     }
 
     if (name.length > 100) {
         message.textContent = "The name cannot exceed 100 characters.";
+        message.classList.add("error");
         return;
     }
 
@@ -821,15 +852,18 @@ async function saveUserName(personID) {
     if (error) {
         console.error("Rename user failed:", error);
         message.textContent = "Unable to change the name. Please try again.";
+        message.classList.add("error");
         return;
     }
 
     if (!data) {
         message.textContent =
             "A user with that name may already exist, or the name could not be changed.";
+        message.classList.add("error");
         return;
     }
 
+    closeClubFormModal("umChangeUserNameModal");
     await showUserManagement();
 }
 

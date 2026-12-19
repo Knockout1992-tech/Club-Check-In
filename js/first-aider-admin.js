@@ -409,6 +409,37 @@ async function saveFirstAidBag(id) {
     renderFirstAiderManagement();
 }
 
+let firstAiderFormSelectedGroups = new Set();
+let firstAiderFormPreviousMainId = null;
+
+function renderFirstAiderAdditionalGroups() {
+    const mainGroup = Number(document.getElementById("fa-main-group")?.value);
+    const container = document.getElementById("fa-additional-groups");
+    if (!container || !mainGroup) return;
+
+    const hasRendered = container.dataset.rendered === "true";
+    const selected = hasRendered
+        ? new Set(Array.from(container.querySelectorAll("input:checked")).map(input => Number(input.value)))
+        : new Set(firstAiderFormSelectedGroups);
+    if (hasRendered && firstAiderFormPreviousMainId && firstAiderFormPreviousMainId !== mainGroup) {
+        selected.add(firstAiderFormPreviousMainId);
+    }
+    firstAiderFormSelectedGroups = selected;
+    firstAiderFormSelectedGroups.delete(mainGroup);
+
+    const groups = (firstAiderAdminData?.age_groups || []).filter(g => g.active && Number(g.id) !== mainGroup);
+    container.innerHTML = groups.length ? groups.map(g => {
+        const id = Number(g.id);
+        return '<label class="um-create-check-row" for="fa-extra-' + id + '">' +
+            '<input type="checkbox" id="fa-extra-' + id + '" value="' + id + '" ' +
+            (firstAiderFormSelectedGroups.has(id) ? "checked" : "") + '>' +
+            '<span>' + firstAiderEscape(firstAiderGroupLabel(g)) + '</span></label>';
+    }).join("") : '<div class="um-create-hint">No other active age groups.</div>';
+
+    container.dataset.rendered = "true";
+    firstAiderFormPreviousMainId = mainGroup;
+}
+
 function showFirstAiderForm(volunteer) {
     if (!requireFirstAiderManagementSession() || !firstAiderAdminData) return;
     const groups = (firstAiderAdminData.age_groups || []).filter(g => g.active);
@@ -416,35 +447,43 @@ function showFirstAiderForm(volunteer) {
         appAlert("There are no active age groups available.", "No age groups", "warning");
         return;
     }
+
     const assignments = volunteer ? (volunteer.assignments || []) : [];
     const main = assignments.find(a => a.is_main);
     const mainId = main ? Number(main.age_group_id) : Number(groups[0].id);
+    firstAiderFormSelectedGroups = new Set(assignments.filter(a => !a.is_main).map(a => Number(a.age_group_id)));
+    firstAiderFormPreviousMainId = mainId;
+
     const options = groups.map(g => '<option value="' + Number(g.id) + '" ' +
         (Number(g.id) === mainId ? "selected" : "") + '>' +
         firstAiderEscape(firstAiderGroupLabel(g)) + '</option>').join("");
-    const additionalRows = groups.filter(g => Number(g.id) !== mainId).map(g => {
-        const existing = assignments.find(a => Number(a.age_group_id) === Number(g.id) && !a.is_main);
-        const groupId = Number(g.id);
-        return '<label class="fa-additional-row" for="fa-extra-' + groupId + '">' +
-            '<input type="checkbox" id="fa-extra-' + groupId + '" ' + (existing ? "checked" : "") + '>' +
-            '<span>' + firstAiderEscape(firstAiderGroupLabel(g)) + '</span></label>';
-    }).join("");
-    renderShell(
-        '<div class="card season-planner-shell sp-event-editor-page fa-editor-page">' +
-        '<button class="back-button" onclick="renderFirstAiderManagement()">← First-Aider Management</button>' +
-        '<div class="sp-editor-page-heading"><div><h2>' + (volunteer ? "Edit first aider" : "Add first aider") +
-        '</h2><p>Set the first aider’s main age group and any additional/shared cover.</p></div></div>' +
-        '<section class="sp-form-panel"><div class="form-group"><label for="fa-name">First aider name</label>' +
-        '<input id="fa-name" type="text" maxlength="80" autocomplete="off" value="' +
-        firstAiderEscape(volunteer ? volunteer.name : "") + '" placeholder="Enter volunteer name"></div>' +
-        '<div class="form-group"><label for="fa-main-group">Main age group</label><select id="fa-main-group">' +
-        options + '</select></div><div class="form-group fa-additional-section"><label>Additional/shared cover</label>' +
-        '<p class="sp-field-hint">Select any additional age groups this first aider can cover.</p>' +
-        '<div class="fa-additional-list">' + (additionalRows || '<div class="sp-empty">No other active age groups.</div>') +
-        '</div></div><div class="sp-editor-actions"><button class="primary-button" onclick="saveFirstAider(' +
-        (volunteer ? Number(volunteer.id) : "null") + ')">Save first aider</button>' +
-        '<button class="secondary-button" onclick="renderFirstAiderManagement()">Cancel</button></div></section></div>'
-    );
+
+    openClubFormModal({
+        id: "firstAiderFormModal",
+        kicker: volunteer ? "FIRST-AIDER MANAGEMENT · UPDATE DETAILS" : "FIRST-AIDER MANAGEMENT · NEW VOLUNTEER",
+        title: volunteer ? "Edit first aider" : "Add first aider",
+        description: "Set the first aider’s name, main age group and any additional/shared cover.",
+        body: `
+            <div class="um-create-field">
+                <label class="um-create-field-label" for="fa-name">First aider name</label>
+                <input class="um-create-input" id="fa-name" type="text" maxlength="80" autocomplete="off" value="${firstAiderEscape(volunteer ? volunteer.name : "")}" placeholder="Enter volunteer name">
+            </div>
+            <div class="um-create-field">
+                <label class="um-create-field-label" for="fa-main-group">Main age group</label>
+                <select class="um-create-select" id="fa-main-group" onchange="renderFirstAiderAdditionalGroups()">${options}</select>
+            </div>
+            <div class="um-create-field">
+                <label class="um-create-field-label">Additional/shared cover</label>
+                <p class="um-create-hint">Select any additional age groups this first aider can cover.</p>
+                <div class="um-create-check-list" id="fa-additional-groups"></div>
+            </div>`,
+        submitLabel: "Save first aider",
+        onSubmit: () => saveFirstAider(volunteer ? Number(volunteer.id) : null),
+        focusId: "fa-name",
+        submitOnEnter: true,
+        onEnter: () => saveFirstAider(volunteer ? Number(volunteer.id) : null)
+    });
+    renderFirstAiderAdditionalGroups();
 }
 
 function editFirstAider(id) {
@@ -481,6 +520,7 @@ async function saveFirstAider(id) {
         await appAlert("The first-aider details could not be saved. Please check the information and try again.", "Save failed", "danger");
         return;
     }
+    closeClubFormModal("firstAiderFormModal");
     await appAlert("First-aider details saved.", "Saved", "success");
     await showFirstAiderManagement();
 }

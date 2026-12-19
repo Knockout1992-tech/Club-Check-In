@@ -337,13 +337,13 @@ function spRenderHome() {
     const currentStart=currentSeason?.start_date || new Date().toISOString().slice(0,10);
     const seasonStatus=selectedSeason?.is_current===true?'CURRENT SEASON':(String(selectedSeason?.start_date || '')>currentStart?'PLANNED SEASON':'PREVIOUS SEASON');
     let html='<section class="sp-page-hero sp-season-hero">'+
-        '<div class="sp-season-hero-heading"><h2 id="spPageTitle">Season Planner</h2>'+
-        '<span class="sp-season-status">'+seasonStatus+'</span></div>'+
+        '<div class="sp-season-hero-heading"><h2 id="spPageTitle">Season Planner</h2></div>'+
+        '<div class="sp-season-status">'+seasonStatus+'</div>'+
         '<div id="spPageDescription" class="subtitle">Plan training, matches, holidays and age-group events across the season.</div>'+
-        '<div class="sp-season-hero-current"><div class="sp-season-name">'+spEsc(s.season_name)+'</div>'+
-        '<div class="sp-season-dates">'+(s.start_date&&s.end_date?spDate(s.start_date)+' – '+spDate(s.end_date):'Season dates not set')+
+        '<div class="sp-season-hero-current"><select id="spSeasonSelect" class="sp-season-name-select" aria-label="Change viewing season" onchange="spSwitchSeason(this.value)">'+
+        seasonPlannerSeasons.map(x=>'<option value="'+Number(x.id)+'" '+(Number(x.id)===Number(s.id)?'selected':'')+'>'+spEsc(x.season_name)+'</option>').join('')+
+        '</select><div class="sp-season-dates">'+(s.start_date&&s.end_date?spDate(s.start_date)+' – '+spDate(s.end_date):'Season dates not set')+
         '</div></div></section>';
-    if(seasonPlannerSeasons.length>1) html+='<section class="sp-season-switcher"><label for="spSeasonSelect">Viewing season</label><select id="spSeasonSelect" onchange="spSwitchSeason(this.value)">'+seasonPlannerSeasons.map(x=>'<option value="'+Number(x.id)+'" '+(Number(x.id)===Number(s.id)?'selected':'')+'>'+spEsc(x.season_name)+(x.is_current?' · Current':(String(x.start_date || '')>currentStart?' · Planned':' · Previous'))+'</option>').join('')+'</select></section>';
     html+='<section class="sp-section sp-next-section"><div class="sp-section-heading"><h3>Up Next</h3>'+
         (nextDate?'<span class="sp-date-chip">'+spDate(nextDate)+'</span>':'')+'</div>';
     if(next.length) {

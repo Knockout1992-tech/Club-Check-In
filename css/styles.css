@@ -740,6 +740,35 @@ h2 {
     padding: 25px 10px;
 }
 
+
+/* Parent governance — use the Club Check-In dashboard visual language. */
+.pg-admin-mount{margin-top:16px;padding-top:16px;border-top:1px solid #e8e8e8}
+.pg-page{width:100%;max-width:100%;margin:0;padding:0}
+.pg-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
+.pg-stat{background:#f2f2f2;border:1px solid #e7e7e7;border-radius:12px;padding:13px 8px;text-align:center}
+.pg-stat strong{display:block;font-size:22px;color:#171717}.pg-stat span{display:block;font-size:10px;color:#666;margin-top:3px;font-weight:700}
+.pg-section{margin:16px 0 0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.pg-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.pg-section h3{font-size:15px;margin:0 0 4px;color:#171717}.pg-section p{font-size:11px;color:#777;margin:0;line-height:1.45}
+.pg-row{padding:13px;margin:0 0 8px;background:#f7f7f7;border:1px solid #e8e8e8;border-radius:12px}
+.pg-row-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pg-name{font-weight:800;font-size:13px;overflow-wrap:anywhere;color:#171717}
+.pg-meta{font-size:10px;color:#707070;margin-top:4px;line-height:1.5}
+.pg-pill{display:inline-flex;align-items:center;border-radius:20px;padding:5px 8px;font-size:9px;font-weight:800;white-space:nowrap}
+.pg-pill.pending{background:#fff2d6;color:#76520a}.pg-pill.verified{background:#e1f2e7;color:#17613a}
+.pg-pill.rejected{background:#fbe4e5;color:#8d2630}.pg-pill.review{background:#fce7d7;color:#8c4312}
+.pg-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.pg-btn{border:0;border-radius:8px;padding:9px 11px;font-size:10px;font-weight:800;background:#e5e5e5;color:#171717}
+.pg-btn.good{background:#198754;color:#fff}.pg-btn.bad{background:#c82333;color:#fff}.pg-btn.dark{background:#111;color:#fff}
+.pg-form{display:grid;gap:8px;margin-top:10px;padding:13px;background:#f7f7f7;border:1px solid #e8e8e8;border-radius:12px}
+.pg-form label{font-size:11px;font-weight:700;color:#333}
+.pg-form input,.pg-form textarea{width:100%;padding:10px;border:1px solid #d3d3d3;border-radius:8px;font:13px Arial,sans-serif;background:#fff}
+.pg-form textarea{min-height:68px;resize:vertical}
+.pg-empty{padding:18px 10px;text-align:center;color:#777;font-size:12px;background:#f7f7f7;border-radius:10px}
+.pg-error{padding:11px;border-radius:8px;background:#fff0ef;color:#922b2b;font-size:12px;margin:10px 0}
+.pg-loading{padding:18px;text-align:center;color:#777;font-size:12px}
+@media(max-width:520px){.pg-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-section{margin-top:14px}}
+
 /* =========================
    SENIOR ALL PLAYERS
    ========================= */

@@ -1019,100 +1019,69 @@ async function showRegister() {
 // Roster ===========================
 
 function showRoster() {
-
     const groups = selectedAgeGroups.length
         ? selectedAgeGroups
         : [currentAgeGroup];
 
     renderShell(`
-        <div class="coach-players-page">
+        <div class="card">
+            <section class="admin-dashboard-hero">
+                <div class="admin-dashboard-hero-label">COACH SQUAD</div>
+                <h2>Players</h2>
+                <div class="admin-dashboard-hero-caption">${groups.map(escapeHTML).join(" + ")} · Review player details and suggest GMS registration.</div>
+            </section>
 
-            <section class="coach-players-hero"><div class="coach-players-eyebrow">SQUAD MANAGEMENT</div><h2>Players</h2><p>Review your squad, update player details and suggest GMS registration.</p><div class="coach-players-season">${groups.join(" + ")}</div></section><div class="coach-players-toolbar"><button class="back-button" onclick="showCoachDashboard()">← Back to Dashboard</button><button class="green-button" onclick="showCoachAddPlayer(true, null)">+ Add Player</button></div>
+            <div class="info-box">
+                Coaches can suggest GMS registration status. Admins confirm registration.
+            </div>
+
+            <div class="coach-players-toolbar">
+                <button class="back-button" onclick="showCoachDashboard()">← Back</button>
+                <button class="green-button" onclick="showCoachAddPlayer(true, null)">+ Add Player</button>
+            </div>
 
             ${
                 groups.map(ageGroup => {
-
                     const active = getActivePlayers(ageGroup);
-
                     return `
-                        <div class="age-section coach-player-group">
-
-                            <div class="age-section-title coach-player-group-heading">
+                        <div class="age-section">
+                            <div class="age-section-title">
                                 <span>${escapeHTML(ageGroup)}</span>
                                 <span class="age-section-count">${active.length}</span>
                             </div>
-
                             ${
                                 active.length === 0
                                     ? `<div class="empty-state">No active players in this age group.</div>`
                                     : active.map(player => {
-
                                         const seniorConfirmed = player.gms === true;
                                         const coachSuggested = player.coachGmsSuggestion === true;
                                         const toggleOn = seniorConfirmed || coachSuggested;
-
                                         return `
-                                            <div class="player-row player-management-row coach-player-row">
-
-                                                <div class="player-info coach-player-identity">
-                                                    <div class="player-name">
-                                                        ${escapeHTML(player.name)}
-                                                    </div>
-
+                                            <div class="player-row player-management-row">
+                                                <div class="player-info">
+                                                    <div class="player-name">${escapeHTML(player.name)}</div>
                                                     ${
                                                         !seniorConfirmed && coachSuggested
                                                             ? `<div class="player-small">GMS registration suggested by coach</div>`
                                                             : ""
                                                     }
                                                 </div>
-
-                                                <div class="row-actions coach-player-actions">
-
-                                                    <button
-                                                        class="secondary-button small-button"
-                                                        onclick='renamePlayer(${JSON.stringify(player.id)})'>
-                                                        Edit Name
-                                                    </button>
-
+                                                <div class="row-actions">
+                                                    <button class="secondary-button small-button" onclick='renamePlayer(${JSON.stringify(player.id)})'>Edit Name</button>
                                                     <label class="toggle gms-toggle ${toggleOn ? "confirmed" : "not-confirmed"} ${seniorConfirmed ? "locked" : ""}">
-
-                                                        <input
-                                                            type="checkbox"
-                                                            ${toggleOn ? "checked" : ""}
-                                                            ${seniorConfirmed ? "disabled" : ""}
-                                                            onchange='setCoachGMSSuggestion(${JSON.stringify(player.id)}, this.checked)'>
-
+                                                        <input type="checkbox" ${toggleOn ? "checked" : ""} ${seniorConfirmed ? "disabled" : ""} onchange='setCoachGMSSuggestion(${JSON.stringify(player.id)}, this.checked)'>
                                                         <span class="toggle-knob"></span>
                                                         <span class="toggle-label"></span>
-
                                                     </label>
-
                                                 </div>
-
                                             </div>
                                         `;
-
                                     }).join("")
                             }
-
-                            <br>
-
-                            <button
-                                class="green-button"
-                                onclick='showCoachAddPlayer(true, ${JSON.stringify(ageGroup)})'>
-                                + ADD PLAYER
-                            </button>
-
                         </div>
                     `;
-
                 }).join("")
             }
-
-            <div class="info-box coach-players-note">
-                Coaches can suggest GMS registration status. Admins confirm registration.
-            </div>
-
         </div>
     `);
 }
@@ -1129,44 +1098,35 @@ function showCoachAddPlayer(
 
     const ageGroupSelector = groups.length > 1
         ? `
-            <div class="coach-form-field">
-                <label for="targetAgeGroup">Age group</label>
+            <div class="form-group">
+                <label class="title" for="targetAgeGroup">Age Group:</label>
                 <select id="targetAgeGroup" class="text-input">
                     ${groups.map((age, index) => `<option value="${escapeHTML(age)}" ${index === 0 ? "selected" : ""}>${escapeHTML(age)}</option>`).join("")}
                 </select>
             </div>
         `
-        : `<div class="coach-form-context"><span>AGE GROUP</span><strong>${escapeHTML(groups[0] || currentAgeGroup)}</strong></div>`;
+        : "";
 
     renderShell(`
-        <div class="coach-player-form-page">
-            <section class="coach-player-form-hero">
-                <div class="coach-players-eyebrow">SQUAD MANAGEMENT</div>
-                <h2>Add Player</h2>
-                <p>Add a new player to your squad or restore an existing player record.</p>
-            </section>
-            <div class="coach-player-form-toolbar">
-                <button class="back-button" onclick="${fromRoster ? "showRoster()" : "showRegister()"}">← ${fromRoster ? "Back to Players" : "Back to Attendance"}</button>
+        <div class="card">
+            <button class="back-button" onclick="${fromRoster ? "showRoster()" : "showRegister()"}">← ${fromRoster ? "Back to Players" : "Back to Attendance"}</button>
+            <h2>Add Player</h2>
+            <div class="subtitle">Add a new player or search the archive for a returning player.</div>
+
+            ${ageGroupSelector}
+
+            <div class="form-group">
+                <label class="title" for="coachPlayerName">Player Name</label>
+                <input id="coachPlayerName" class="text-input" maxlength="100" autocomplete="off" placeholder="Enter player name" oninput="searchArchivedPlayers(${fromRoster})">
             </div>
-            <section class="coach-player-form-card">
-                <div class="coach-form-section-heading">
-                    <span class="coach-form-step">01</span>
-                    <div><h3>Player details</h3><p>Choose the age group and enter the player's name.</p></div>
-                </div>
-                ${ageGroupSelector}
-                <div class="coach-form-field">
-                    <label for="coachPlayerName">Player name</label>
-                    <input id="coachPlayerName" class="text-input" maxlength="100" autocomplete="off" placeholder="Enter full player name" oninput="searchArchivedPlayers(${fromRoster})">
-                </div>
-                <div class="coach-archive-panel">
-                    <div class="coach-archive-panel-title">Returning player?</div>
-                    <p>Start typing their name to check the archive. Restoring an existing record avoids creating a duplicate.</p>
-                    <div id="archiveSearchResults"></div>
-                </div>
-                <div class="coach-player-form-actions">
-                    <button class="green-button" onclick="coachAddPlayer(${fromRoster}, ${JSON.stringify(rosterAgeGroup || "")})">Add as New Player</button>
-                </div>
-            </section>
+
+            <div class="info-box">
+                If this player has previously been archived, search for them above and restore their existing record instead of creating a duplicate.
+            </div>
+
+            <div id="archiveSearchResults"></div>
+
+            <button class="green-button" onclick="coachAddPlayer(${fromRoster}, ${JSON.stringify(rosterAgeGroup || "")})">Add as New Player</button>
         </div>
     `);
 
@@ -1590,7 +1550,7 @@ function searchArchivedPlayers(
             matches.map(
                 match => `
 
-                    <div class="list-row coach-archive-result">
+                    <div class="list-row">
 
                         <div class="list-title">
 

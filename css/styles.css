@@ -3345,3 +3345,199 @@ select {
         font-size: 8px;
     }
 }
+
+
+/* Season Planner refresh — aligned with the Club Management / First Aid visual system */
+.season-planner-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: clamp(14px, 3vw, 26px) !important;
+    border: 1px solid #e5e6e8;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 5px 22px rgba(0,0,0,.055);
+}
+.season-planner-shell > .back-button {
+    min-height: 42px;
+    padding: 10px 15px;
+    border: 1px solid #292929;
+    border-radius: 11px;
+    background: #202020;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 750;
+}
+.sp-page-hero {
+    position: relative;
+    overflow: hidden;
+    margin: 2px 0 22px;
+    padding: 22px;
+    border: 1px solid #292929;
+    border-radius: 17px;
+    background: linear-gradient(135deg,#171717 0%,#303030 100%);
+    color: #fff;
+}
+.sp-page-hero::after {
+    content: "";
+    position: absolute;
+    top: -78px;
+    right: -42px;
+    width: 185px;
+    height: 185px;
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 50%;
+    box-shadow: 0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025);
+    pointer-events: none;
+}
+.sp-page-hero > * { position: relative; z-index: 1; }
+.season-planner-shell .sp-page-hero h2 {
+    margin: 0 0 7px;
+    color: #fff;
+    font-size: clamp(23px,4vw,29px);
+    line-height: 1.12;
+    letter-spacing: -.45px;
+}
+.season-planner-shell .sp-page-hero .subtitle {
+    max-width: 620px;
+    margin: 0;
+    color: #d0d0d0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.sp-season-summary {
+    margin: 0 0 17px;
+    padding: 17px 18px;
+    border: 1px solid #303030;
+    border-radius: 15px;
+    background: linear-gradient(135deg,#171717 0%,#292929 100%);
+    color: #fff;
+}
+.sp-season-summary .sp-eyebrow {
+    margin-bottom: 7px;
+    color: #c2c2c2;
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 1.25px;
+}
+.sp-season-name { color:#fff; font-size:26px; font-weight:850; line-height:1.1; }
+.sp-season-dates { margin-top:7px; color:#d0d0d0; font-size:13px; }
+.sp-season-switcher {
+    margin: 0 0 23px;
+    padding: 14px 15px;
+    border: 1px solid #e3e4e6;
+    border-radius: 14px;
+    background: #f7f7f7;
+}
+.sp-season-switcher label {
+    display:block;
+    margin:0 0 8px;
+    color:#555;
+    font-size:11px;
+    font-weight:800;
+}
+.sp-season-switcher select {
+    min-height:48px;
+    border-radius:10px !important;
+    border-color:#d9dadd !important;
+    background:#fff !important;
+}
+.sp-section { margin-top:25px; }
+.sp-section-heading { margin-bottom:13px; }
+.sp-section-heading h3 { color:#202020; font-size:20px; font-weight:850; letter-spacing:-.3px; }
+.sp-date-chip {
+    padding:7px 11px;
+    border:1px solid #292929;
+    border-radius:9px;
+    background:#202020;
+    color:#fff;
+    font-size:11px;
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+}
+.sp-upcoming-list {
+    display:grid;
+    gap:0;
+    padding:0;
+    overflow:hidden;
+    border:1px solid #e5e6e8;
+    border-radius:15px;
+    background:#fff;
+    box-shadow:0 4px 15px rgba(0,0,0,.045);
+}
+.sp-upcoming-row {
+    position:relative;
+    margin:0;
+    padding:15px 15px 15px 17px;
+    border:0;
+    border-bottom:1px solid #e6e6e6;
+    border-left:5px solid #777;
+    background:#fff;
+}
+.sp-upcoming-row:last-child { border-bottom:0; }
+.sp-event-title { color:#202020; font-size:15px; font-weight:850; line-height:1.4; gap:8px; }
+.sp-event-meta { margin-top:7px; color:#686868; font-size:12px; line-height:1.55; overflow-wrap:anywhere; }
+.sp-type-badge { padding:4px 8px; border-radius:7px; font-size:9px; letter-spacing:.45px; }
+.sp-type-training { color:#246443; background:#e3f2e9; }
+.sp-type-match-home { color:#174f80; background:#e1effb; }
+.sp-type-match-away { color:#6846a0; background:#eee7fb; }
+.sp-type-holiday { color:#795900; background:#fff2c8; }
+.sp-type-event { color:#805019; background:#ffead5; }
+.sp-type-cancelled { color:#8b3030; background:#fbe5e5; }
+.sp-upcoming-training,.sp-calendar-training { border-left-color:#29945a; }
+.sp-upcoming-match-home,.sp-calendar-match-home { border-left-color:#3984bd; }
+.sp-upcoming-match-away,.sp-calendar-match-away { border-left-color:#8061b5; }
+.sp-upcoming-holiday,.sp-calendar-holiday { border-left-color:#d6a900; }
+.sp-upcoming-event,.sp-calendar-event { border-left-color:#d98219; }
+.sp-upcoming-cancelled,.sp-calendar-cancelled { border-left-color:#c64b4b; }
+.sp-season-calendar-launch {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    width:100%;
+    box-sizing:border-box;
+    margin:22px 0 0;
+    padding:16px;
+    border:1px solid #e2e4e7;
+    border-radius:15px;
+    background:#fff;
+    color:#202020;
+    text-align:left;
+    box-shadow:0 4px 14px rgba(0,0,0,.045);
+}
+.sp-season-calendar-icon { display:grid; place-items:center; flex:0 0 54px; width:54px; height:54px; border-radius:13px; background:#e3f2e9; color:#267044; }
+.sp-season-calendar-icon svg { width:29px; height:29px; }
+.sp-season-calendar-copy { display:grid; gap:4px; min-width:0; }
+.sp-season-calendar-copy strong { color:#202020; font-size:16px; font-weight:850; }
+.sp-season-calendar-copy small { color:#777; font-size:11px; line-height:1.4; }
+.sp-season-calendar-arrow { margin-left:auto; color:#777; font-size:27px; font-weight:400; }
+.sp-admin-support { margin-top:25px; padding:16px; border:1px solid #e3e4e6; border-radius:15px; background:#fff; }
+.sp-admin-support .sp-menu-list { border-top:1px solid #e7e7e7; }
+.sp-menu-item { padding:15px 4px; border-bottom-color:#e7e7e7; }
+.sp-menu-item strong { font-size:13px; font-weight:800; }
+.sp-menu-item small { font-size:10px; }
+.sp-form-panel {
+    padding:18px;
+    border:1px solid #e2e4e7;
+    border-radius:15px;
+    background:#fff;
+    box-shadow:0 3px 12px rgba(0,0,0,.035);
+}
+.sp-form-panel h3 { color:#202020; font-size:17px; font-weight:850; }
+.sp-calendar-row,.sp-management-row {
+    border:1px solid #e5e6e8;
+    border-left:4px solid #777;
+    border-radius:12px;
+    background:#fff;
+    box-shadow:0 3px 10px rgba(0,0,0,.035);
+}
+.sp-empty { border:1px dashed #d6d8db; border-radius:12px; background:#f8f8f8; }
+.season-planner-shell .primary-button { border-radius:10px; font-weight:800; }
+.season-planner-shell .secondary-button { border-radius:10px; font-weight:750; }
+@media(max-width:520px) {
+    .season-planner-shell { padding:12px !important; border-radius:16px; }
+    .sp-page-hero { padding:18px; border-radius:15px; }
+    .sp-season-summary { padding:15px; }
+    .sp-season-calendar-launch { padding:13px; }
+    .sp-admin-support { padding:13px; }
+    .sp-form-panel { padding:14px; }
+}

@@ -32,7 +32,7 @@ async function parentGovernanceCall(payload = {}) {
 }
 
 function parentGovernanceStatus(parent) {
-    if (parent.review_blocked_at) return { label: "Review required", cls: "review" };
+    if (parent.review_blocked_at || parent.verification_reversal_review) return { label: "Review required", cls: "review" };
     if (parent.verification_status === "verified") return { label: "Verified", cls: "verified" };
     if (parent.verification_status === "rejected") return { label: "Rejected", cls: "rejected" };
     return { label: "Pending verification", cls: "pending" };
@@ -169,7 +169,9 @@ function parentGovernanceRender() {
 function parentGovernanceParentRow(parent) {
     const status = parentGovernanceStatus(parent);
     const admin = parentGovernanceIsAdmin();
-    const reason = parent.rejection_reason || parent.review_block_reason || parent.verification_note || "";
+    const reason = parent.verification_reversal_review
+        ? (parent.verification_reversal_reason || "A previous verification decision was reversed. Admin review is required.")
+        : (parent.rejection_reason || parent.review_block_reason || parent.verification_note || "");
     return `
       <article class="pg-row">
         <div class="pg-row-top"><div><div class="pg-name">${escapeHTML(parent.parent_name)}</div><div class="pg-meta">Registered ${parentGovernanceDate(parent.created_at)} · Last active ${parentGovernanceDate(parent.last_activity_at)}</div></div><span class="pg-pill ${status.cls}">${status.label}</span></div>

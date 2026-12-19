@@ -635,7 +635,6 @@ BEGIN
      OR p_supplied_hash IS NULL OR p_supplied_hash !~ '^[0-9a-f]{64}$' THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'invalid_request');
   END IF;
-
   SELECT * INTO v_account FROM public.match_parent_access
    WHERE id = p_parent_access_id FOR UPDATE;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'reason', 'account_not_found'); END IF;
@@ -643,7 +642,6 @@ BEGIN
   IF v_account.locked_until IS NOT NULL AND v_account.locked_until > now() THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'account_locked');
   END IF;
-
   IF v_account.pin_hash IS DISTINCT FROM p_supplied_hash THEN
     v_attempts := coalesce(v_account.failed_attempts, 0) + 1;
     IF v_attempts >= 5 THEN
@@ -658,19 +656,16 @@ BEGIN
      WHERE id = v_account.id;
     RETURN jsonb_build_object('ok', false, 'reason', 'incorrect_pin');
   END IF;
-
   UPDATE public.match_parent_access
      SET failed_attempts = 0, locked_until = NULL,
          last_activity_at = now(), updated_at = now()
    WHERE id = v_account.id;
-
   IF v_account.verification_status = 'rejected' THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'parent_rejected');
   END IF;
   IF v_account.review_blocked_at IS NOT NULL THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'parent_review_required');
   END IF;
-
   RETURN jsonb_build_object('ok', true, 'parent_access_id', v_account.id, 'parent_name', v_account.parent_name);
 END;
 $function$;

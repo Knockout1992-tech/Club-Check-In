@@ -192,10 +192,12 @@ function openClubFormModal(config) {
     document.body.appendChild(overlay);
 
     const close = () => {
+        if (!overlay.isConnected) return;
         overlay.remove();
         document.removeEventListener("keydown", handleKeydown);
         if (typeof config.onClose === "function") config.onClose();
     };
+    overlay.__closeClubFormModal = close;
     const handleKeydown = event => {
         if (event.key === "Escape") close();
         if (event.key === "Enter" && config.submitOnEnter && event.target?.tagName === "INPUT") {
@@ -218,8 +220,11 @@ function openClubFormModal(config) {
 function closeClubFormModal(modalId = "clubFormModal") {
     const overlay = document.getElementById(modalId);
     if (!overlay) return;
-    overlay.remove();
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    if (typeof overlay.__closeClubFormModal === "function") {
+        overlay.__closeClubFormModal();
+    } else {
+        overlay.remove();
+    }
 }
 
 async function showUserManagement() {

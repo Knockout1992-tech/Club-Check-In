@@ -156,25 +156,30 @@ async function openDashboardEvent(eventId, role) {
 }
 
 function spRenderDashboardEvent() {
-    const event = (seasonPlannerData?.events || []).find(item => Number(item.id) === Number(seasonPlannerSelectedEventId));
-    if (!event) return '<div class="sp-empty">This event could not be found.</div>';
-    const groups = [...new Set((seasonPlannerData.events || [])
-        .filter(item => spEventGroupKey(item) === spEventGroupKey(event))
-        .map(item => item.display_name || item.age_group).filter(Boolean))];
-    const date = new Date(event.event_date + "T12:00:00").toLocaleDateString("en-GB", {
-        weekday:"long", day:"numeric", month:"long", year:"numeric"
-    });
-    const time = [spTime(event.start_time), spTime(event.end_time)].filter(Boolean).join(" – ");
-    const venue = String(event.venue || "").trim();
-    const notes = String(event.notes || "").trim();
-    const type = spType(event.event_type);
-    return '<section class="sp-form-panel"><h3>' + spEsc(event.title || type) + '</h3>' +
-        '<div class="sp-event-meta">' + spEsc(type) + ' · ' + spEsc(date) + '</div>' +
-        (time ? '<p><strong>Time:</strong> ' + spEsc(time) + '</p>' : '') +
-        (groups.length ? '<p><strong>Age groups:</strong> ' + spEsc(groups.join(" · ")) + '</p>' : '') +
-        (venue ? '<p><strong>Venue:</strong> ' + spEsc(venue) + ' · <a href="' + spEsc(spMapsUrl(venue)) + '" target="_blank" rel="noopener">Directions</a></p>' : '') +
-        (notes ? '<p><strong>Notes:</strong><br>' + spEsc(notes) + '</p>' : '') +
-        '<button class="secondary-button" onclick="' + (currentRole === "senior" ? 'showSeniorDashboard()' : 'showCoachDashboard()') + '">← Back to Dashboard</button></section>';
+    const event=(seasonPlannerData?.events||[]).find(item=>Number(item.id)===Number(seasonPlannerSelectedEventId));
+    if(!event) return '<div class="sp-empty">This event could not be found.</div>';
+    const related=(seasonPlannerData.events||[]).filter(item=>spEventGroupKey(item)===spEventGroupKey(event));
+    const groups=[...new Set(related.map(item=>{const g=(seasonPlannerData.age_groups||[]).find(x=>Number(x.id)===Number(item.age_group_id));return g?(g.display_name||g.age_group):"";}).filter(Boolean))];
+    const date=new Date(event.event_date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    const time=[spTime(event.start_time),spTime(event.end_time)].filter(Boolean).join(" – ");
+    const venue=String(event.venue||"").trim(),notes=String(event.notes||"").trim(),type=spType(event.event_type);
+    const fixtureIds=[...new Set(related.map(item=>seasonPlannerAvailabilityByEvent.get(Number(item.id))).filter(Boolean).map(Number))];
+    const future=event.event_date>spToday(),isMatch=event.event_type==="match";
+    const location=event.match_location==="away"?"AWAY FIXTURE":"HOME FIXTURE";
+    const actions=[];
+    if(future) actions.push('<button class="secondary-button" onclick="editSeasonPlannerEvent('+Number(event.id)+')">Change Event</button>');
+    if(fixtureIds.length) {
+        actions.push('<button class="secondary-button" onclick="spReviewAvailability('+fixtureIds[0]+')">Review Availability</button>');
+        actions.push('<button class="secondary-button" onclick="copyMatchFixtureLink('+fixtureIds[0]+')">Copy Fixture Link</button>');
+    }
+    if(future) actions.push('<button class="secondary-button" onclick="shareSeasonPlannerEventWhatsApp('+Number(event.id)+')">Share via WhatsApp</button>');
+    return '<div class="sp-event-detail-toolbar"><button class="secondary-button" onclick="spSetPage(\'calendar\')">← Back to programme</button></div><section class="sp-form-panel sp-calendar-event-detail"><span class="sp-section-kicker">'+(isMatch?location:spEsc(type).toUpperCase())+'</span><h3>'+spEsc(event.title||type)+'</h3><div class="sp-event-meta">'+spEsc(date)+'</div>'+
+        (time?'<p><strong>Time:</strong> '+spEsc(time)+'</p>':'')+
+        (groups.length?'<p><strong>Age groups:</strong> '+spEsc(groups.join(" · "))+'</p>':'')+
+        (venue?'<p><strong>Venue:</strong> '+spEsc(venue)+' · <a href="'+spEsc(spMapsUrl(venue))+'" target="_blank" rel="noopener">Directions</a></p>':'')+
+        (notes?'<p><strong>Notes:</strong><br>'+spEsc(notes)+'</p>':'')+
+        (event.event_date<spToday()?'<span class="sp-locked-tag">Past event · locked</span>':'')+
+        (actions.length?'<div class="sp-calendar-detail-actions">'+actions.join("")+'</div>':'')+'</section>';
 }
 
 window.openDashboardEvent = openDashboardEvent;
@@ -183,7 +188,7 @@ async function showCoachSeasonPlanner() {
     if (!spCoachOrSenior()) return;
     seasonPlannerPage = "calendar";
     seasonPlannerAgeFilter = "all";
-    renderShell('<div class="card season-planner-shell"><button id="spHeaderBack" class="back-button" onclick="showCoachDashboard()">← Back to Dashboard</button><div class="sp-page-hero"><h2 id="spPageTitle">Fixtures &amp; Events</h2><div id="spPageDescription" class="subtitle">Events for '+spEsc(selectedAgeGroups.join(" + "))+' and club-wide events.</div></div><div id="seasonPlannerContent">Loading...</div></div>');
+    renderShell('<div class="card season-planner-shell"><button id="spHeaderBack" class="back-button" onclick="showCoachDashboard()">← Back to Dashboard</button><div id="seasonPlannerContent">Loading...</div></div>');
     await loadCoachSeasonPlanner();
 }
 
@@ -537,43 +542,43 @@ function spRenderCalendar(){
         (seasonPlannerTypeFilter==="holidays"&&g.event.event_type==="holiday") ||
         (seasonPlannerTypeFilter==="other"&& !["match","training","holiday","cancelled"].includes(g.event.event_type))
     );
-    const toolbar=currentRole==="coach"
-        ?'<div class="sp-calendar-toolbar"><span class="sp-field-hint">Showing '+spEsc((selectedAgeGroups||[]).join(" + "))+' and club-wide events</span><button class="secondary-button" onclick="copyCentralMatchParentLink()">Copy Parent Home Link</button><button class="primary-button" onclick="spSetPage(\'new-event\')">+ Add Event / Fixture</button></div>'
-        :'<div class="sp-calendar-toolbar"><div class="form-group"><label for="spFilter">Age group</label><select id="spFilter" onchange="filterSeasonPlannerCalendar(this.value)"><option value="all">All age groups</option>'+groups.map(g=>'<option value="'+g.id+'" '+(String(seasonPlannerAgeFilter)===String(g.id)?'selected':'')+'>'+spEsc(g.display_name||g.age_group)+'</option>').join("")+'</select></div><button class="secondary-button" onclick="copyCentralMatchParentLink()">Copy Parent Home Link</button><button class="primary-button" onclick="spSetPage(\'new-event\')">+ Add Event / Fixture</button></div>';
-    const typeFilters=[["all","All"],["fixtures","Fixtures"],["training","Training"],["holidays","Holidays"],["other","Other"]].map(([v,l])=>'<button type="button" class="sp-calendar-type-filter '+(seasonPlannerTypeFilter===v?'is-active':'')+'" aria-pressed="'+(seasonPlannerTypeFilter===v?'true':'false')+'" onclick="filterSeasonPlannerType(\''+v+'\')">'+l+'</button>').join("");
-    const filters='<div class="sp-calendar-filters">'+typeFilters+'</div>';
+    const season=seasonPlannerData.season||{};
+    const status=seasonPlannerSeasons.find(x=>Number(x.id)===Number(season.id));
+    const statusLabel=status?.is_current===true?"CURRENT SEASON":(status&&String(status.start_date||"")>String(seasonPlannerSeasons.find(x=>x.is_current)?.start_date||"")?"PLANNED SEASON":"SEASON PROGRAMME");
+    const dates=season.start_date&&season.end_date?spDate(season.start_date)+" – "+spDate(season.end_date):"Season dates not set";
     const counts={fixtures:filtered.filter(g=>g.event.event_type==="match").length,training:filtered.filter(g=>g.event.event_type==="training").length,holidays:filtered.filter(g=>g.event.event_type==="holiday").length};
+    const hero='<section class="session-history-hero sp-calendar-hero"><div class="session-history-hero-top"><div><span class="session-history-kicker">'+statusLabel+'</span><h2 id="spPageTitle">'+(currentRole==="coach"?"Fixtures & Events":"Season Calendar")+'</h2><p id="spPageDescription">'+(currentRole==="coach"?"Training, matches and events for your selected age groups.":"The full programme of training, fixtures and club events.")+'</p></div><span class="session-history-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h3M8 16.5h3M14 13h2.5"/></svg></span></div><div class="sp-calendar-season-line"><strong>'+spEsc(season.season_name||"Selected season")+'</strong><span>'+spEsc(dates)+'</span></div></section>';
+    const ageFilter=currentRole==="coach"?'':'<label class="sp-calendar-age-filter"><span>Age group</span><select id="spFilter" onchange="filterSeasonPlannerCalendar(this.value)"><option value="all">All age groups</option>'+groups.map(g=>'<option value="'+g.id+'" '+(String(seasonPlannerAgeFilter)===String(g.id)?'selected':'')+'>'+spEsc(g.display_name||g.age_group)+'</option>').join("")+'</select></label>';
+    const toolbar='<div class="sp-calendar-toolbar">'+ageFilter+'<div class="sp-calendar-primary-actions"><button class="secondary-button" onclick="copyCentralMatchParentLink()">Parent Home Link</button><button class="primary-button" onclick="spSetPage(\'new-event\')">+ Add Event / Fixture</button></div></div>';
+    const typeFilters=[["all","All"],["fixtures","Fixtures"],["training","Training"],["holidays","Holidays"],["other","Other"]].map(([v,l])=>'<button type="button" class="sp-calendar-type-filter '+(seasonPlannerTypeFilter===v?'is-active':'')+'" aria-pressed="'+(seasonPlannerTypeFilter===v?'true':'false')+'" onclick="filterSeasonPlannerType(\''+v+'\')">'+l+'</button>').join("");
+    const filters='<div class="sp-calendar-filter-row"><div class="sp-calendar-filters">'+typeFilters+'</div><div class="sp-calendar-options"><label><input type="checkbox" '+(seasonPlannerShowPast?'checked':'')+' onchange="toggleSeasonPlannerPast(this.checked)"> Past</label><label><input type="checkbox" '+(seasonPlannerShowCancelled?'checked':'')+' onchange="toggleSeasonPlannerCancelled(this.checked)"> Cancelled</label></div></div>';
     const monthGroups=new Map();
-    filtered.forEach(g=>{
-        const key=String(g.event.event_date||"").slice(0,7);
-        if(!monthGroups.has(key)) monthGroups.set(key,[]);
-        monthGroups.get(key).push(g);
-    });
+    filtered.forEach(g=>{const key=String(g.event.event_date||"").slice(0,7);if(!monthGroups.has(key))monthGroups.set(key,[]);monthGroups.get(key).push(g);});
     const monthLists=[...monthGroups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([key,items])=>{
         const [year,month]=key.split("-").map(Number);
         const label=new Date(year,month-1,1).toLocaleDateString("en-GB",{month:"long",year:"numeric"});
         const rows=items.map(g=>{
-            const x=g.event,past=x.event_date<spToday(),isHoliday=x.event_type==="holiday";
-            const time=isHoliday?"":(x.start_time?spTime(x.start_time)+(x.end_time?" – "+spTime(x.end_time):""):"Time not set");
-            const fixtureIds=[...new Set((g.items||[]).map(item=>seasonPlannerAvailabilityByEvent.get(Number(item.id))).filter(Boolean).map(Number))];
-            const fixtureId=fixtureIds[0]||null;
-            const availableCount=fixtureIds.reduce((n,id)=>n+(seasonPlannerCoachAvailableByFixture.get(id)||0),0);
-            const hasCount=currentRole==="coach"&&fixtureIds.length>0&&fixtureIds.every(id=>seasonPlannerCoachAvailableByFixture.has(id));
+            const x=g.event,past=x.event_date<spToday(),isMatch=x.event_type==="match";
+            const time=x.start_time?spTime(x.start_time)+(x.end_time?" – "+spTime(x.end_time):""):"";
             const location=x.match_location==="away"?"away":"home";
-            const match=x.event_type==="match"?'<span class="sp-match-location sp-match-'+location+'">'+(location==="home"?"⌂ HOME FIXTURE":"↗ AWAY FIXTURE")+'</span>':"";
+            const match=isMatch?'<span class="sp-calendar-match-label sp-match-'+location+'">'+(location==="home"?"⌂ HOME":"↗ AWAY")+'</span>':'<span class="sp-calendar-kind">'+spEsc(spType(x.event_type))+'</span>';
             const dateLabel=new Date(x.event_date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
-            const meta='<div class="sp-event-meta">'+spEsc(g.ageLabel)+(time?' · '+spEsc(time):'')+'</div>'+(x.venue?'<div class="sp-event-meta">Venue: '+spEsc(x.venue)+' · <a href="'+spEsc(spMapsUrl(x.venue))+'" target="_blank" rel="noopener">Map</a></div>':'')+(g.notes?'<div class="sp-event-meta sp-calendar-notes">'+spEsc(g.notes)+'</div>':'');
-            const edit=x.event_date>spToday()?'<button class="secondary-button" onclick="editSeasonPlannerEvent('+x.id+')">Change</button>':"";
-            const holidayEdits=isHoliday?[...new Set((g.items||[]).map(item=>item.event_date))].map(date=>{const item=g.items.find(e=>e.event_date===date);return '<button class="secondary-button" onclick="editSeasonPlannerEvent('+item.id+')">Change</button>';}).join(""):edit;
-            const actions=past?'<span class="sp-locked-tag">Past event · locked</span>':'<div class="sp-calendar-actions">'+(fixtureId?'<button class="secondary-button" onclick="spReviewAvailability('+fixtureId+')">Review availability</button><button class="secondary-button" onclick="copyMatchFixtureLink('+fixtureId+')">Copy Fixture Link</button>':"")+holidayEdits+'<button class="secondary-button" onclick="shareSeasonPlannerEventWhatsApp('+x.id+')">Share via WhatsApp</button></div>';
-            const typeLabel=spType(x.event_type);
-            return '<article class="sp-calendar-row sp-calendar-'+spEventCategory(x.event_type,x.match_location)+(past?' sp-calendar-past':'')+'"><div class="sp-calendar-row-date">'+spEsc(dateLabel)+(time?'<span>'+spEsc(time)+'</span>':'')+'</div><div class="sp-calendar-row-main"><div class="sp-calendar-title-line">'+match+'<strong class="sp-calendar-event-title">'+spEsc(x.title||typeLabel)+'</strong><span class="sp-calendar-kind">'+spEsc(typeLabel)+'</span>'+(past?'<span class="sp-locked-tag">Past</span>':"")+'</div>'+meta+(currentRole==="coach"&&fixtureIds.length?'<div class="sp-available-count">'+(hasCount?'<strong>'+availableCount+' Available</strong>':'<span>Loading availability…</span>')+'</div>':"")+actions+'</div></article>';
+            const fixtureIds=[...new Set((g.items||[]).map(item=>seasonPlannerAvailabilityByEvent.get(Number(item.id))).filter(Boolean).map(Number))];
+            const primaryId=Number((g.items||[])[0]?.id||x.id);
+            return '<button type="button" class="sp-calendar-card sp-calendar-'+spEventCategory(x.event_type,x.match_location)+(past?' sp-calendar-past':'')+'" onclick="spOpenCalendarEvent('+primaryId+')" aria-label="View '+spEsc(x.title||spType(x.event_type))+' on '+spEsc(dateLabel)+'"><span class="sp-calendar-card-date">'+spEsc(dateLabel)+(time?'<small>'+spEsc(time)+'</small>':'')+'</span><span class="sp-calendar-card-content"><span class="sp-calendar-card-heading">'+match+'<strong>'+spEsc(x.title||spType(x.event_type))+'</strong></span><span class="sp-calendar-card-meta">'+spEsc(g.ageLabel||"All age groups")+'</span></span><span class="sp-calendar-card-chevron" aria-hidden="true">›</span></button>';
         }).join("");
         return '<section class="sp-calendar-month-section"><div class="sp-calendar-month-heading"><span>'+spEsc(label)+'</span><small>'+items.length+' '+(items.length===1?'event':'events')+'</small></div><div class="sp-calendar-month-list">'+rows+'</div></section>';
-    }).join("") || '<div class="sp-calendar-no-events">No events match these filters.</div>';
-    const toggles='<div class="sp-calendar-options"><label><input type="checkbox" '+(seasonPlannerShowPast?'checked':'')+' onchange="toggleSeasonPlannerPast(this.checked)"> Show past events</label><label><input type="checkbox" '+(seasonPlannerShowCancelled?'checked':'')+' onchange="toggleSeasonPlannerCancelled(this.checked)"> Show cancelled events</label></div>';
-    return '<section class="sp-calendar-overview"><div class="sp-calendar-overview-heading"><span class="sp-section-kicker">SEASON PROGRAMME</span><strong>'+spEsc(seasonPlannerData.season?.season_name||"Selected season")+'</strong></div><div class="sp-calendar-month-summary"><span><b>'+counts.fixtures+'</b> fixtures</span><span><b>'+counts.training+'</b> training</span><span><b>'+counts.holidays+'</b> holidays</span></div></section>'+toolbar+filters+toggles+monthLists;
+    }).join("")||'<div class="sp-calendar-no-events">No events match these filters.</div>';
+    const stats='<div class="sp-calendar-stats"><span><strong>'+counts.fixtures+'</strong> Fixtures</span><span><strong>'+counts.training+'</strong> Training</span><span><strong>'+counts.holidays+'</strong> Holidays</span></div>';
+    return hero+stats+toolbar+filters+monthLists;
 }
+function spOpenCalendarEvent(eventId) {
+    const event=(seasonPlannerData?.events||[]).find(item=>Number(item.id)===Number(eventId));
+    if(!event) return;
+    seasonPlannerSelectedEventId=Number(eventId);
+    spSetPage("event-detail");
+}
+
 function spStopCoachAvailabilityCounts() {
     if (seasonPlannerCoachCountTimer) clearInterval(seasonPlannerCoachCountTimer);
     seasonPlannerCoachCountTimer = null;

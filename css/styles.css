@@ -5221,3 +5221,95 @@ select {
     .sp-calendar-row-main .sp-calendar-event-title { font-size:12px; }
     .sp-calendar-month-list .sp-calendar-actions button { min-height:34px; }
 }
+
+
+/* Season Calendar — aligned hero and deliberately simple, clickable programme cards. */
+.season-planner-shell .sp-calendar-hero {
+    margin:0 0 12px;
+    padding:16px 17px 13px;
+    border-radius:14px;
+}
+.sp-calendar-hero .session-history-hero-top { align-items:center; gap:10px; }
+.sp-calendar-hero .session-history-kicker { font-size:9px; letter-spacing:1.2px; }
+.sp-calendar-hero h2 { margin:6px 0 5px; font-size:24px; line-height:1.08; }
+.sp-calendar-hero p { max-width:330px; margin:0; font-size:11px; line-height:1.45; }
+.sp-calendar-hero .session-history-hero-icon { flex:0 0 40px; width:40px; height:40px; border-radius:12px; }
+.sp-calendar-hero .session-history-hero-icon svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.sp-calendar-season-line { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-top:11px; padding-top:9px; border-top:1px solid rgba(255,255,255,.16); }
+.sp-calendar-season-line strong { color:#fff; font-size:20px; font-weight:900; letter-spacing:-.4px; }
+.sp-calendar-season-line span { color:#cbd0d3; font-size:9px; text-align:right; }
+.sp-calendar-stats { display:flex; gap:18px; margin:0 2px 12px; padding:0 2px; }
+.sp-calendar-stats span { display:flex; align-items:baseline; gap:5px; color:#777f7a; font-size:10px; font-weight:700; }
+.sp-calendar-stats strong { color:#252a2e; font-size:16px; font-weight:900; }
+.sp-calendar-toolbar { display:flex; align-items:flex-end; justify-content:space-between; gap:10px; margin:0 0 10px; }
+.sp-calendar-age-filter { display:flex; flex-direction:column; gap:3px; min-width:130px; color:#747b76; font-size:9px; font-weight:750; }
+.sp-calendar-age-filter select { min-height:35px; padding:6px 9px; border:1px solid #dedfdf; border-radius:8px; background:#fff; color:#303632; font-size:11px; }
+.sp-calendar-primary-actions { display:flex; justify-content:flex-end; gap:6px; min-width:0; }
+.sp-calendar-primary-actions button { width:auto; min-height:35px; margin:0; padding:7px 10px; font-size:10px; white-space:nowrap; }
+.sp-calendar-filter-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 8px; }
+.sp-calendar-filters { display:flex; flex-wrap:wrap; gap:5px; margin:0; }
+.sp-calendar-type-filter { width:auto; min-height:29px; margin:0; padding:5px 10px; color:#626a65; background:#f3f4f3; border:1px solid #e5e7e5; border-radius:20px; font-size:9px; font-weight:800; box-shadow:none; }
+.sp-calendar-type-filter.is-active { color:#fff; background:#252a2e; border-color:#252a2e; }
+.sp-calendar-options { display:flex; gap:9px; flex:0 0 auto; margin:0; }
+.sp-calendar-options label { display:flex; align-items:center; gap:4px; color:#727a75; font-size:9px; white-space:nowrap; }
+.sp-calendar-options input { margin:0; }
+.sp-calendar-month-section { margin:14px 0 0; }
+.sp-calendar-month-section:first-child { margin-top:10px; }
+.sp-calendar-month-section .sp-calendar-month-heading { display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:0 0 7px; padding:0 2px 6px; border-bottom:1px solid #e5e8e6; }
+.sp-calendar-month-section .sp-calendar-month-heading span { color:#252a2e; font-size:14px; font-weight:850; }
+.sp-calendar-month-section .sp-calendar-month-heading small { color:#858b87; font-size:9px; font-weight:700; }
+.sp-calendar-month-list { display:grid; gap:6px; }
+.sp-calendar-card { display:grid; grid-template-columns:65px minmax(0,1fr) 12px; align-items:center; gap:9px; width:100%; min-width:0; min-height:62px; margin:0; padding:9px 10px; text-align:left; color:#252a2e; background:#fff; border:1px solid #e6e9e7; border-left:3px solid #8a8f8c; border-radius:10px; box-shadow:none; }
+.sp-calendar-card:hover { background:#fbfdfb; border-color:#cbd8cf; }
+.sp-calendar-card.sp-calendar-match-home { border-left-color:#198754; }
+.sp-calendar-card.sp-calendar-match-away { border-left-color:#8061b5; }
+.sp-calendar-card.sp-calendar-training { border-left-color:#2686c7; }
+.sp-calendar-card.sp-calendar-holiday { border-left-color:#d6a900; }
+.sp-calendar-card.sp-calendar-event { border-left-color:#d98219; }
+.sp-calendar-card.sp-calendar-cancelled { border-left-color:#c64b4b; }
+.sp-calendar-card-date { display:flex; flex-direction:column; gap:3px; color:#3b433e; font-size:10px; font-weight:850; line-height:1.2; }
+.sp-calendar-card-date small { color:#7b827d; font-size:9px; font-weight:650; }
+.sp-calendar-card-content { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.sp-calendar-card-heading { display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-width:0; }
+.sp-calendar-card-heading strong { min-width:0; color:#252a2e; font-size:12px; font-weight:850; line-height:1.25; overflow-wrap:anywhere; }
+.sp-calendar-card-meta { color:#777f7a; font-size:10px; line-height:1.2; }
+.sp-calendar-match-label { display:inline-flex; align-items:center; min-height:21px; padding:4px 7px; border-radius:5px; font-size:8px; font-weight:900; letter-spacing:.45px; white-space:nowrap; }
+.sp-calendar-match-label.sp-match-home { color:#176b3a; background:#e8f5ec; }
+.sp-calendar-match-label.sp-match-away { color:#56358b; background:#eee7fa; }
+.sp-calendar-kind { display:inline-flex; align-items:center; min-height:20px; padding:3px 7px; border-radius:5px; color:#56605a; background:#f0f2f1; font-size:8px; font-weight:850; }
+.sp-calendar-training .sp-calendar-kind { color:#17618f; background:#e7f3fa; }
+.sp-calendar-holiday .sp-calendar-kind { color:#805f08; background:#fff4d9; }
+.sp-calendar-event .sp-calendar-kind { color:#8a4c0a; background:#fff0df; }
+.sp-calendar-card-chevron { color:#a0a7a2; font-size:19px; line-height:1; text-align:right; }
+.sp-calendar-card.sp-calendar-past { background:#f8f9f8; }
+.sp-calendar-card.sp-calendar-past .sp-calendar-card-heading strong { color:#737a75; }
+.sp-calendar-no-events { padding:18px 8px; color:#818984; text-align:center; font-size:11px; }
+.sp-event-detail-toolbar { margin:0 0 10px; }
+.sp-event-detail-toolbar button { width:auto; min-height:34px; margin:0; padding:6px 10px; font-size:10px; }
+.sp-calendar-event-detail { margin:0; }
+.sp-calendar-event-detail .sp-section-kicker { display:block; margin-bottom:5px; color:#777f7a; font-size:9px; font-weight:900; letter-spacing:1px; }
+.sp-calendar-event-detail h3 { margin:0 0 5px; font-size:19px; }
+.sp-calendar-detail-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; padding-top:12px; border-top:1px solid #e8eae8; }
+.sp-calendar-detail-actions button { width:auto; min-height:34px; margin:0; padding:6px 10px; font-size:10px; }
+@media(max-width:520px) {
+ .sp-calendar-hero { padding:14px; }
+ .sp-calendar-hero h2 { font-size:22px; }
+ .sp-calendar-hero .session-history-hero-icon { flex-basis:36px; width:36px; height:36px; }
+ .sp-calendar-season-line { align-items:flex-end; }
+ .sp-calendar-season-line strong { font-size:19px; white-space:nowrap; }
+ .sp-calendar-season-line span { max-width:48%; }
+ .sp-calendar-stats { gap:12px; }
+ .sp-calendar-stats span { font-size:9px; }
+ .sp-calendar-stats strong { font-size:15px; }
+ .sp-calendar-toolbar { align-items:stretch; flex-direction:column; }
+ .sp-calendar-age-filter { width:100%; }
+ .sp-calendar-primary-actions { width:100%; }
+ .sp-calendar-primary-actions button { flex:1; min-width:0; padding:7px 6px; font-size:9px; }
+ .sp-calendar-filter-row { align-items:flex-start; flex-direction:column; }
+ .sp-calendar-options { padding-left:2px; }
+ .sp-calendar-card { grid-template-columns:55px minmax(0,1fr) 10px; gap:7px; min-height:59px; padding:8px; }
+ .sp-calendar-card-date { font-size:9px; }
+ .sp-calendar-card-heading strong { font-size:11px; }
+ .sp-calendar-card-meta { font-size:9px; }
+ .sp-calendar-match-label { min-height:20px; padding:4px 6px; font-size:7px; }
+}

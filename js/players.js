@@ -843,7 +843,7 @@ async function showChangePlayerName(playerID) {
                     <label class="title" for="updatedPlayerName">Player name</label>
                     <input type="text" id="updatedPlayerName" class="text-input" maxlength="100" autocomplete="off" placeholder="Enter player name">
                 </div>
-                <div class="coach-players-toolbar">
+                <div class="coach-players-toolbar coach-players-toolbar--action">
                     <button class="green-button small-button" onclick='savePlayerName(${JSON.stringify(playerID)})'>Save Changes</button>
                 </div>
                 <div id="changePlayerNameMessage" class="info-box"></div>

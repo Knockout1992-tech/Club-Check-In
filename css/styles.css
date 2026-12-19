@@ -4963,7 +4963,7 @@ select {
 }
 
 
-/* Coach player screens: explicit compact toolbar and action sizing. */
+/* Coach player screens: compact buttons with consistent edge alignment. */
 .page > .card .coach-players-toolbar {
     display:flex;
     width:100%;
@@ -4972,9 +4972,17 @@ select {
     gap:8px;
     margin:10px 0 14px;
 }
+.page > .card .coach-players-toolbar--split {
+    justify-content:space-between;
+}
+.page > .card .coach-players-toolbar--action {
+    justify-content:flex-end;
+    margin-top:8px;
+}
 .page > .card .coach-players-toolbar .back-button,
 .page > .card .coach-players-toolbar .green-button {
     display:inline-flex;
+    flex:0 0 auto;
     width:auto !important;
     min-width:0;
     min-height:34px;

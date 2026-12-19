@@ -1035,7 +1035,7 @@ function showRoster() {
                 Coaches can suggest GMS registration status. Admins confirm registration.
             </div>
 
-            <div class="coach-players-toolbar">
+            <div class="coach-players-toolbar coach-players-toolbar--split">
                 <button class="back-button" onclick="showCoachDashboard()">← Back</button>
                 <button class="green-button" onclick="showCoachAddPlayer(true, null)">+ Add Player</button>
             </div>
@@ -1134,7 +1134,7 @@ function showCoachAddPlayer(
 
             <div id="archiveSearchResults"></div>
 
-            <div class="coach-players-toolbar">
+            <div class="coach-players-toolbar coach-players-toolbar--action">
                 <button class="green-button small-button" onclick="coachAddPlayer(${fromRoster}, ${JSON.stringify(rosterAgeGroup || "")})">Add as New Player</button>
             </div>
         </div>

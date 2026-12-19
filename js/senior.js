@@ -135,6 +135,31 @@ function userManagementStyles() {
         .um-dashboard .um-btn.primary{background:#222;color:#fff}
         .um-dashboard .um-btn.danger{background:#a72b35;color:#fff}
         .um-dashboard .um-empty{padding:24px 10px;text-align:center;color:#777;font-size:11px}
+        /* Shared create-form modal foundation for staff and club-management flows. */
+        .um-create-overlay{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,12,11,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:umCreateFade .16s ease-out}
+        .um-create-dialog{position:relative;width:100%;max-width:440px;max-height:calc(100dvh - 36px);overflow:auto;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(0,0,0,.32);animation:umCreateRise .2s ease-out}
+        .um-create-head{position:relative;overflow:hidden;padding:22px 22px 20px;background:#222;color:#fff}
+        .um-create-head:after{content:"";position:absolute;width:150px;height:150px;right:-48px;top:-82px;border:18px solid rgba(255,255,255,.055);border-radius:50%;box-shadow:0 0 0 14px rgba(255,255,255,.025)}
+        .um-create-kicker{position:relative;z-index:1;display:block;margin-bottom:8px;color:#b9c7bd;font-size:9px;font-weight:850;letter-spacing:1.35px}
+        .um-create-title{position:relative;z-index:1;margin:0;color:#fff;font-size:23px;line-height:1.15;font-weight:850;letter-spacing:-.45px}
+        .um-create-description{position:relative;z-index:1;margin:7px 0 0;color:#c9c9c9;font-size:11px;line-height:1.5}
+        .um-create-close{position:absolute;z-index:2;right:14px;top:14px;display:flex;width:32px;height:32px;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.18);border-radius:9px;background:rgba(255,255,255,.08);color:#fff;font-size:19px;line-height:1}
+        .um-create-body{padding:22px}
+        .um-create-field-label{display:block;margin:0 0 8px;color:#292929;font-size:11px;font-weight:800}
+        .um-create-input{display:block;width:100%;height:48px;padding:0 13px;border:1px solid #d9ddda;border-radius:10px;background:#fafbfa;color:#171717;font:600 15px Arial,Helvetica,sans-serif;outline:none;transition:border-color .15s,box-shadow .15s}
+        .um-create-input:focus{border-color:#39865a;box-shadow:0 0 0 3px rgba(25,135,84,.13);background:#fff}
+        .um-create-hint{margin:8px 0 0;color:#818781;font-size:10px;line-height:1.45}
+        .um-create-message{display:none;margin:13px 0 0;padding:10px 11px;border:1px solid #f0d7a0;border-radius:9px;background:#fff8e8;color:#76520a;font-size:11px;line-height:1.45}
+        .um-create-message.error{display:block;border-color:#f0c4c4;background:#fff1f1;color:#9b2525}
+        .um-create-footer{display:flex;justify-content:flex-end;gap:8px;padding:0 22px 22px}
+        .um-create-cancel,.um-create-submit{display:inline-flex;min-height:40px;align-items:center;justify-content:center;padding:0 15px;border:0;border-radius:9px;font-size:11px;font-weight:800}
+        .um-create-cancel{background:#ededed;color:#333}
+        .um-create-submit{background:#176b3a;color:#fff;box-shadow:0 3px 8px rgba(23,107,58,.18)}
+        .um-create-submit:disabled{opacity:.55;cursor:wait}
+        @keyframes umCreateFade{from{opacity:0}to{opacity:1}}
+        @keyframes umCreateRise{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+        @media(max-width:560px){.um-create-overlay{align-items:flex-end;padding:10px}.um-create-dialog{max-width:none;border-radius:18px}.um-create-head{padding:20px 18px 18px}.um-create-body{padding:19px 18px}.um-create-footer{padding:0 18px 18px}.um-create-title{font-size:21px}}
+        @media(prefers-reduced-motion:reduce){.um-create-overlay,.um-create-dialog{animation:none}.um-create-input{transition:none}}
         @media(max-width:560px){.um-dashboard{padding:15px;border-radius:16px}.um-dashboard .um-hero{padding:16px;border-radius:15px}.um-dashboard .um-section{padding:13px}.um-dashboard .um-stat{min-height:76px;padding:11px}.um-dashboard .um-stat strong{font-size:26px}.um-dashboard .um-section-head{align-items:flex-start}}
       </style>`;
 }
@@ -573,54 +598,91 @@ async function saveUserAccessAssignments(personID) {
 // =========================================================
 
 function showAddCoach() {
+    if (currentRole !== "senior" || !currentSeniorPIN) {
+        appAlert("Admin access is required to add a coach.", "Access denied", "danger");
+        return;
+    }
 
-    renderShell(`
-        <div class="card">
+    // Keep User Management in place; the create flow is a focused overlay.
+    document.getElementById("umAddCoachOverlay")?.remove();
 
-            <button class="back-button"
-                onclick="showUserManagement()">
-                ← Back to User Management
-            </button>
+    const overlay = document.createElement("div");
+    overlay.id = "umAddCoachOverlay";
+    overlay.className = "um-create-overlay";
+    overlay.setAttribute("role", "presentation");
+    overlay.innerHTML = `
+        <section class="um-create-dialog" role="dialog" aria-modal="true" aria-labelledby="umAddCoachTitle" aria-describedby="umAddCoachDescription">
+            <header class="um-create-head">
+                <span class="um-create-kicker">STAFF ACCOUNTS · NEW MEMBER</span>
+                <h2 class="um-create-title" id="umAddCoachTitle">Add a coach</h2>
+                <p class="um-create-description" id="umAddCoachDescription">Create the staff account first. You can assign roles and age-group access from Manage Access.</p>
+                <button type="button" class="um-create-close" aria-label="Close" data-close-add-coach>×</button>
+            </header>
+            <div class="um-create-body">
+                <label class="um-create-field-label" for="newCoachName">Coach's full name</label>
+                <input class="um-create-input" type="text" id="newCoachName" placeholder="e.g. Alex Smith" maxlength="100" autocomplete="off" autocapitalize="words">
+                <p class="um-create-hint">Use the name the coach will be recognised by when signing in.</p>
+                <div id="addCoachMessage" class="um-create-message" role="alert" aria-live="polite"></div>
+            </div>
+            <footer class="um-create-footer">
+                <button type="button" class="um-create-cancel" data-close-add-coach>Cancel</button>
+                <button type="button" class="um-create-submit" id="addCoachSubmit" onclick="addCoach()">Create coach account</button>
+            </footer>
+        </section>
+    `;
 
-            <h2>Add Coach</h2>
+    document.body.appendChild(overlay);
 
-            <input
-                type="text"
-                id="newCoachName"
-                placeholder="Coach Name"
-                maxlength="100"
-                autocomplete="off">
+    const close = () => {
+        overlay.remove();
+        document.removeEventListener("keydown", handleKeydown);
+    };
+    const handleKeydown = event => {
+        if (event.key === "Escape") close();
+        if (event.key === "Enter" && event.target?.id === "newCoachName") {
+            event.preventDefault();
+            addCoach();
+        }
+    };
 
-            <button class="menu-button blue"
-                onclick="addCoach()">
-                Add Coach
-            </button>
-
-            <div id="addCoachMessage" class="info-box"></div>
-
-        </div>
-    `);
+    overlay.querySelectorAll("[data-close-add-coach]").forEach(button =>
+        button.addEventListener("click", close)
+    );
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) close();
+    });
+    document.addEventListener("keydown", handleKeydown);
+    overlay.querySelector("#newCoachName")?.focus();
 }
-
 
 async function addCoach() {
 
     const input = document.getElementById("newCoachName");
     const message = document.getElementById("addCoachMessage");
+    const submit = document.getElementById("addCoachSubmit");
 
-    if (!input || !message) return;
+    if (!input || !message || !submit) return;
 
     const name = input.value.trim();
+    message.classList.remove("error");
+    message.style.display = "block";
 
     if (!name) {
         message.textContent = "Please enter the coach's name.";
+        message.classList.add("error");
+        input.focus();
         return;
     }
 
     if (name.length > 100) {
         message.textContent = "The name cannot exceed 100 characters.";
+        message.classList.add("error");
+        input.focus();
         return;
     }
+
+    submit.disabled = true;
+    submit.textContent = "Creating account…";
 
     const { data, error } = await supabaseClient.rpc(
         "add_manageable_user",
@@ -633,15 +695,22 @@ async function addCoach() {
     if (error) {
         console.error("Add coach failed:", error);
         message.textContent = "Unable to add coach. Please try again.";
+        message.classList.add("error");
+        submit.disabled = false;
+        submit.textContent = "Create coach account";
         return;
     }
 
     if (!data) {
-        message.textContent =
-            "A user with that name may already exist. Check the name and try again.";
+        message.textContent = "A user with that name may already exist. Check the name and try again.";
+        message.classList.add("error");
+        submit.disabled = false;
+        submit.textContent = "Create coach account";
+        input.focus();
         return;
     }
 
+    document.getElementById("umAddCoachOverlay")?.remove();
     await showUserManagement();
 }
 

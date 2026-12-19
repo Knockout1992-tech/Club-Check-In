@@ -196,6 +196,9 @@ DECLARE
   v_account public.match_parent_access%rowtype;
   v_attempts integer;
   v_locked_until timestamptz;
+  v_register_id bigint;
+  v_register_reason text;
+  v_clearance_id bigint;
 BEGIN
   IF p_parent_access_id IS NULL
      OR p_parent_access_id < 1
@@ -254,6 +257,51 @@ BEGIN
 
   IF v_account.review_blocked_at IS NOT NULL THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'parent_review_required');
+  END IF;
+
+  -- Apply possible rejected-name matches centrally after a valid PIN. This
+  -- protects every parent PIN route, not just the Parent Home endpoint.
+  SELECT id INTO v_clearance_id
+    FROM public.match_parent_registration_name_clearances
+   WHERE normalised_name = v_account.normalised_name
+     AND expires_at > now()
+     AND consumed_at IS NULL
+   LIMIT 1;
+
+  IF v_clearance_id IS NULL THEN
+    SELECT id, reason INTO v_register_id, v_register_reason
+      FROM public.match_parent_rejected_register
+     WHERE normalised_name = v_account.normalised_name
+       AND active = true
+     ORDER BY created_at DESC, id DESC
+     LIMIT 1;
+
+    IF v_register_id IS NOT NULL THEN
+      UPDATE public.match_parent_access
+         SET review_blocked_at = now(),
+             review_block_reason = 'Possible match against the rejected-parent register; Admin review required.',
+             review_register_id = v_register_id,
+             updated_at = now()
+       WHERE id = v_account.id
+         AND review_blocked_at IS NULL;
+
+      INSERT INTO public.match_parent_verification_history
+        (parent_access_id, parent_name_snapshot, action, previous_status, new_status, reason, rejected_register_id, details)
+      VALUES
+        (v_account.id, v_account.parent_name, 'rejected_register_match',
+         coalesce(v_account.verification_status, 'pending'),
+         coalesce(v_account.verification_status, 'pending'),
+         'Possible rejected-parent name match; temporary block pending Admin review.',
+         v_register_id, jsonb_build_object('matched_register_entry_id', v_register_id));
+
+      INSERT INTO public.match_parent_registration_reviews
+        (submitted_parent_name, rejected_register_id, status, linked_parent_access_id)
+      VALUES
+        (v_account.parent_name, v_register_id, 'pending', v_account.id)
+      ON CONFLICT (normalised_name) WHERE status = 'pending' DO NOTHING;
+
+      RETURN jsonb_build_object('ok', false, 'reason', 'parent_review_required');
+    END IF;
   END IF;
 
   RETURN jsonb_build_object(
@@ -419,6 +467,9 @@ CREATE TABLE IF NOT EXISTS public.match_parent_registration_name_clearances (
   expires_at timestamptz NOT NULL DEFAULT (now() + interval '30 days'),
   CONSTRAINT match_parent_registration_name_clearances_expiry_check CHECK (expires_at > created_at)
 );
+
+ALTER TABLE public.match_parent_registration_name_clearances
+  ADD COLUMN IF NOT EXISTS consumed_at timestamptz;
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_match_parent_registration_name_clearances_name
   ON public.match_parent_registration_name_clearances (normalised_name);

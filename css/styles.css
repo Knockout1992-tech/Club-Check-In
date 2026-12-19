@@ -4213,3 +4213,15 @@ select {
     .season-planner-shell .sp-season-hero-heading { gap:6px; }
     .season-planner-shell .sp-season-hero-heading .sp-season-status { padding:4px 6px; font-size:8px; letter-spacing:.6px; }
 }
+
+
+/* Keep the season menu above card/hero stacking and overflow contexts. */
+.season-planner-shell .sp-season-menu {
+    position:fixed !important;
+    z-index:2147483645 !important;
+    max-width:calc(100vw - 24px);
+    max-height:min(280px,calc(100vh - 100px));
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    pointer-events:auto;
+}

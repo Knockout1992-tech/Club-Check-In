@@ -3920,3 +3920,83 @@ select {
         font-size: 9px;
     }
 }
+
+
+/* Season Planner landing header: make the selected season the visual focus. */
+.season-planner-shell .sp-season-hero {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 7px;
+    margin: 2px 0 12px;
+    padding: 15px 18px 13px;
+}
+.season-planner-shell .sp-season-hero-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.season-planner-shell .sp-season-hero-heading h2 {
+    margin: 0;
+    font-size: 19px;
+}
+.season-planner-shell .sp-season-status {
+    flex: 0 0 auto;
+    padding: 4px 7px;
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 6px;
+    color: #f0f0f0;
+    font-size: 8px;
+    font-weight: 850;
+    letter-spacing: .8px;
+}
+.season-planner-shell .sp-season-hero .subtitle {
+    grid-column: 1;
+    margin: 0;
+    font-size: 10px;
+}
+.season-planner-shell .sp-season-hero-current {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,.16);
+}
+.season-planner-shell .sp-season-hero .sp-season-name {
+    color: #fff;
+    font-size: clamp(27px,5vw,34px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -.8px;
+}
+.season-planner-shell .sp-season-hero .sp-season-dates {
+    color: #d0d0d0;
+    font-size: 10px;
+    text-align: right;
+    white-space: nowrap;
+}
+@media(max-width:560px) {
+    .season-planner-shell .sp-season-hero {
+        gap: 6px;
+        padding: 13px 14px 12px;
+        margin-bottom: 10px;
+    }
+    .season-planner-shell .sp-season-hero-heading h2 { font-size: 18px; }
+    .season-planner-shell .sp-season-hero .subtitle { font-size: 9px; }
+    .season-planner-shell .sp-season-hero-current {
+        align-items: flex-end;
+        gap: 8px;
+        margin-top: 3px;
+        padding-top: 9px;
+    }
+    .season-planner-shell .sp-season-hero .sp-season-name {
+        font-size: 29px;
+        white-space: nowrap;
+    }
+    .season-planner-shell .sp-season-hero .sp-season-dates {
+        font-size: 9px;
+        white-space: normal;
+    }
+}

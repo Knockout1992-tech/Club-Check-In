@@ -5313,3 +5313,29 @@ select {
  .sp-calendar-card-meta { font-size:9px; }
  .sp-calendar-match-label { min-height:20px; padding:4px 6px; font-size:7px; }
 }
+
+
+/* Calendar refinement: compact parent link, readable summary counters and inline event expansion. */
+.season-planner-shell .sp-calendar-primary-actions button.secondary-button {
+    width:auto !important;
+    min-width:0;
+    max-width:max-content;
+    flex:0 0 auto;
+    padding:7px 10px;
+    font-size:10px;
+    line-height:1.2;
+}
+.sp-calendar-stats { align-items:center; gap:22px; margin:1px 2px 14px; }
+.sp-calendar-stats span { gap:6px; font-size:12px; line-height:1.3; }
+.sp-calendar-stats strong { font-size:22px; line-height:1; }
+.sp-calendar-card-wrap { min-width:0; }
+.sp-calendar-card.is-expanded { border-bottom-left-radius:0; border-bottom-right-radius:0; border-bottom-color:transparent; }
+.sp-calendar-event-detail { border-top-left-radius:0; border-top-right-radius:0; margin-top:-1px; padding:12px 14px; border-color:#e6e9e7; box-shadow:none; }
+.sp-calendar-event-detail h3 { font-size:16px; }
+.sp-calendar-detail-actions { margin-top:11px; padding-top:10px; }
+@media(max-width:520px) {
+    .season-planner-shell .sp-calendar-primary-actions button.secondary-button { flex:0 0 auto; width:auto !important; }
+    .sp-calendar-stats { gap:15px; margin-bottom:12px; }
+    .sp-calendar-stats span { font-size:11px; }
+    .sp-calendar-stats strong { font-size:21px; }
+}

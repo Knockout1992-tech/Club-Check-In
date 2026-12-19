@@ -4182,3 +4182,21 @@ select {
     .season-planner-shell .sp-season-name-chevron { font-size:19px; }
     .season-planner-shell .sp-season-menu { width:min(245px,calc(100vw - 62px)); }
 }
+
+
+/* Make the season status unmistakable at a glance. */
+.season-planner-shell .sp-season-hero .sp-season-status {
+    justify-self:start;
+    display:inline-flex;
+    align-items:center;
+    min-height:24px;
+    padding:5px 10px;
+    border:1px solid rgba(218,177,45,.55);
+    border-radius:7px;
+    background:rgba(218,177,45,.16);
+    color:#ffe08a;
+    font-size:10px;
+    font-weight:900;
+    letter-spacing:1.15px;
+    line-height:1;
+}

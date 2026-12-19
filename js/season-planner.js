@@ -563,13 +563,10 @@ function spRenderCalendar(){
         const key=date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
         const inMonth=day>=1&&day<=daysInMonth;
         const dayEvents=inMonth?monthEvents.filter(g=>g.event.event_date===key):[];
-        const chips=dayEvents.slice(0,3).map(g=>{
-            const e=g.event,kind=spEventCategory(e.event_type,e.match_location);
-            const homeAway=e.event_type==="match"?(e.match_location==="away"?"AWAY":"HOME"):"";
-            return '<button type="button" class="sp-calendar-chip sp-calendar-chip-'+kind+'" onclick="spCalendarSelectDate(\''+key+'\')" title="'+spEsc(e.title)+'">'+(homeAway?'<b>'+homeAway+'</b> ':'')+spEsc(e.title)+'</button>';
-        }).join("");
-        const more=dayEvents.length>3?'<span class="sp-calendar-more">+'+(dayEvents.length-3)+' more</span>':"";
-        return '<button type="button" class="sp-calendar-day '+(!inMonth?'is-outside':'')+(key===spToday()?' is-today':'')+(key===seasonPlannerCalendarSelectedDate?' is-selected':'')+'" '+(!inMonth?'disabled':'')+' onclick="spCalendarSelectDate(\''+key+'\')" aria-label="'+key+', '+dayEvents.length+' events"><span class="sp-calendar-day-number">'+date.getDate()+'</span><span class="sp-calendar-day-events">'+chips+more+'</span></button>';
+        const kinds=[...new Set(dayEvents.map(g=>"sp-calendar-dot-"+spEventCategory(g.event.event_type,g.event.match_location)))];
+        const dots=kinds.map(kind=>'<span class="sp-calendar-dot '+kind+'"></span>').join("");
+        const more=dayEvents.length>3?'<span class="sp-calendar-more">+'+(dayEvents.length-3)+'</span>':"";
+        return '<button type="button" class="sp-calendar-day '+(!inMonth?'is-outside':'')+(key===spToday()?' is-today':'')+(key===seasonPlannerCalendarSelectedDate?' is-selected':'')+'" '+(!inMonth?'disabled':'')+' onclick="spCalendarSelectDate(\''+key+'\')" aria-label="'+key+', '+dayEvents.length+' events"><span class="sp-calendar-day-number">'+date.getDate()+'</span><span class="sp-calendar-day-events">'+dots+more+'</span></button>';
     }).join("");
     const selected=visibleGroups.filter(g=>g.event.event_date===seasonPlannerCalendarSelectedDate);
     const selectedDateLabel=new Date(seasonPlannerCalendarSelectedDate+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});

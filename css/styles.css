@@ -5130,3 +5130,47 @@ select {
     .sp-calendar-chip { font-size:6px; }
     .sp-calendar-month-summary { gap:10px; }
 }
+
+
+/* Season Calendar refinement: compact date indicators, distinct event colours and stable selection. */
+.sp-calendar-day {
+    box-sizing:border-box;
+    min-width:0;
+    border:2px solid transparent;
+}
+.sp-calendar-day.is-selected {
+    border:2px solid #198754;
+    padding:6px 5px;
+}
+.sp-calendar-day-events {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:4px;
+    min-width:0;
+    min-height:10px;
+    overflow:hidden;
+}
+.sp-calendar-dot {
+    display:inline-block;
+    width:7px;
+    height:7px;
+    flex:0 0 7px;
+    border-radius:50%;
+    background:#29945a;
+}
+.sp-calendar-dot.sp-calendar-dot-match-home { background:#198754; }
+.sp-calendar-dot.sp-calendar-dot-match-away { background:#8061b5; }
+.sp-calendar-dot.sp-calendar-dot-training { background:#2686c7; }
+.sp-calendar-dot.sp-calendar-dot-holiday { background:#d6a900; }
+.sp-calendar-dot.sp-calendar-dot-event { background:#d98219; }
+.sp-calendar-dot.sp-calendar-dot-cancelled { background:#c64b4b; }
+.sp-calendar-more { font-size:8px; line-height:1; }
+.sp-calendar-agenda-item.sp-calendar-training { border-left-color:#2686c7; }
+@media(max-width:600px) {
+    .sp-calendar-day { padding:4px 2px; }
+    .sp-calendar-day.is-selected { padding:4px 2px; }
+    .sp-calendar-day-events { gap:3px; }
+    .sp-calendar-dot { width:6px; height:6px; flex-basis:6px; }
+}

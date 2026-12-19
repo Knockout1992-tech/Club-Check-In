@@ -186,23 +186,24 @@ Deno.serve(async (req) => {
         if (existing.review_blocked_at) return response({ error: "Only an Admin can clear a rejected-register name-match review." }, 403);
       }
 
-      const now = new Date().toISOString();
-      const update = decision === "verified"
-        ? { verification_status: "verified", verified_at: now, verified_by_person_id: actorId, verification_note: reason || null, rejected_at: null, rejected_by_person_id: null, rejection_reason: null, review_blocked_at: null, review_block_reason: null, review_register_id: null, rejected_name_reviewed_at: now }
-        : decision === "rejected"
-          ? { verification_status: "rejected", verified_at: null, verified_by_person_id: null, rejected_at: now, rejected_by_person_id: actorId, rejection_reason: reason, review_blocked_at: null, review_block_reason: null, review_register_id: null }
-          : { verification_status: "pending", verified_at: null, verified_by_person_id: null, verification_note: reason || null };
-      const { data: updatedParent, error: updateError } = await db.from("match_parent_access").update(update)
-        .eq("id", parentId).eq("verification_status", existing.verification_status || "pending")
-        .select("id").maybeSingle();
-      if (updateError || !updatedParent) return response({ error: "The parent record changed. Refresh and try again." }, 409);
-      const { error: historyError } = await db.from("match_parent_verification_history").insert({
-        parent_access_id: parentId, parent_name_snapshot: existing.parent_name,
-        action: decision === "verified" ? "verified" : decision === "rejected" ? "rejected" : "verification_revoked",
-        previous_status: existing.verification_status || "pending", new_status: decision,
-        reason: reason || null, actor_person_id: actorId, actor_role: actorRole,
+      const { data: decisionResult, error: decisionError } = await db.rpc("record_parent_governance_decision", {
+        p_parent_access_id: parentId,
+        p_decision: decision,
+        p_reason: reason,
+        p_actor_person_id: actorId,
+        p_actor_role: actorRole,
+        p_expected_status: existing.verification_status || "pending",
       });
-      if (historyError) throw new Error("Decision saved but history could not be recorded. Contact technical support.");
+      if (decisionError || !decisionResult?.ok) {
+        const reasonCode = decisionResult?.reason;
+        return response({
+          error: reasonCode === "state_changed"
+            ? "The parent record changed. Refresh and try again."
+            : reasonCode === "admin_review_required"
+              ? "Only an Admin can resolve this registration review."
+              : decisionError?.message || "Unable to save the parent decision."
+        }, reasonCode === "state_changed" ? 409 : 400);
+      }
       await audit(db, actorId, decision, parentId, { decision, reason });
       return response({ success: true });
     }
@@ -215,50 +216,21 @@ Deno.serve(async (req) => {
       if (!Number.isInteger(reviewId) || reviewId <= 0 || !["cleared", "rejected"].includes(decision) || notes.length < 5 || notes.length > 2000) {
         return response({ error: "Choose a decision and provide review notes." }, 400);
       }
-      const { data: review, error } = await db.from("match_parent_registration_reviews")
-        .select("id,submitted_parent_name,rejected_register_id,linked_parent_access_id,status")
-        .eq("id", reviewId).maybeSingle();
-      if (error || !review) return response({ error: "Registration review not found." }, 404);
-      if (review.status !== "pending") return response({ error: "This registration review has already been decided." }, 409);
-      const { data: savedReview, error: updateError } = await db.from("match_parent_registration_reviews").update({
-        status: decision, reviewed_at: new Date().toISOString(), reviewed_by_person_id: actorId, review_notes: notes,
-      }).eq("id", reviewId).eq("status", "pending").select("id").maybeSingle();
-      if (updateError || !savedReview) return response({ error: "This registration review has already been decided or could not be saved." }, 409);
-      if (decision === "cleared" && !review.linked_parent_access_id) {
-        const { error: clearanceError } = await db.from("match_parent_registration_name_clearances").upsert({
-          normalised_name: normaliseName(review.submitted_parent_name),
-          cleared_by_person_id: actorId,
-          clearance_reason: notes,
-          created_at: new Date().toISOString(),
-          expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-          consumed_at: null,
-        }, { onConflict: "normalised_name" });
-        if (clearanceError) throw new Error("Unable to record the registration clearance");
+      const { data: reviewResult, error: reviewError } = await db.rpc("record_parent_registration_review_decision", {
+        p_review_id: reviewId,
+        p_decision: decision,
+        p_notes: notes,
+        p_actor_person_id: actorId,
+      });
+      if (reviewError || !reviewResult?.ok) {
+        const reasonCode = reviewResult?.reason;
+        return response({
+          error: reasonCode === "already_decided"
+            ? "This registration review has already been decided."
+            : reviewError?.message || "Unable to save the registration review."
+        }, reasonCode === "already_decided" ? 409 : 400);
       }
-      if (review.linked_parent_access_id) {
-        if (decision === "cleared") {
-          const { error: parentClearError } = await db.from("match_parent_access").update({
-            review_blocked_at: null, review_block_reason: null, review_register_id: null,
-            rejected_name_reviewed_at: new Date().toISOString(),
-          }).eq("id", review.linked_parent_access_id);
-          if (parentClearError) throw new Error("Unable to clear the parent review block");
-        } else {
-          const { error: parentRejectError } = await db.from("match_parent_access").update({
-            verification_status: "rejected", rejected_at: new Date().toISOString(),
-            rejected_by_person_id: actorId, rejection_reason: notes,
-            review_blocked_at: null, review_block_reason: null, review_register_id: null,
-          }).eq("id", review.linked_parent_access_id);
-          if (parentRejectError) throw new Error("Unable to reject the parent account");
-        }
-        await db.from("match_parent_verification_history").insert({
-          parent_access_id: review.linked_parent_access_id, parent_name_snapshot: review.submitted_parent_name,
-          action: decision === "cleared" ? "review_cleared" : "rejected",
-          previous_status: "pending", new_status: decision === "cleared" ? "pending" : "rejected",
-          reason: notes, actor_person_id: actorId, actor_role: "admin",
-          rejected_register_id: review.rejected_register_id,
-        });
-      }
-      await audit(db, actorId, "registration_" + decision, review.linked_parent_access_id ?? null, { review_id: reviewId, notes });
+      await audit(db, actorId, "registration_" + decision, null, { review_id: reviewId, notes });
       return response({ success: true });
     }
 

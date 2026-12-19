@@ -198,30 +198,19 @@ DECLARE
   v_attempts integer;
   v_locked_until timestamptz;
   v_register_id bigint;
-  v_register_reason text;
-  v_clearance_id bigint;
 BEGIN
-  IF p_parent_access_id IS NULL
-     OR p_parent_access_id < 1
-     OR p_supplied_hash IS NULL
-     OR p_supplied_hash !~ '^[0-9a-f]{64}$' THEN
+  IF p_parent_access_id IS NULL OR p_parent_access_id < 1
+     OR p_supplied_hash IS NULL OR p_supplied_hash !~ '^[0-9a-f]{64}$' THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'invalid_request');
   END IF;
 
-  SELECT *
-    INTO v_account
+  SELECT * INTO v_account
     FROM public.match_parent_access
    WHERE id = p_parent_access_id
    FOR UPDATE;
 
-  IF NOT FOUND THEN
-    RETURN jsonb_build_object('ok', false, 'reason', 'account_not_found');
-  END IF;
-
-  IF v_account.disabled_at IS NOT NULL THEN
-    RETURN jsonb_build_object('ok', false, 'reason', 'account_disabled');
-  END IF;
-
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'reason', 'account_not_found'); END IF;
+  IF v_account.disabled_at IS NOT NULL THEN RETURN jsonb_build_object('ok', false, 'reason', 'account_disabled'); END IF;
   IF v_account.locked_until IS NOT NULL AND v_account.locked_until > now() THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'account_locked');
   END IF;
@@ -230,47 +219,59 @@ BEGIN
     v_attempts := coalesce(v_account.failed_attempts, 0) + 1;
     IF v_attempts >= 5 THEN
       v_locked_until := now() + interval '10 minutes';
-      UPDATE public.match_parent_access
-         SET failed_attempts = 0,
-             locked_until = v_locked_until,
-             updated_at = now()
+      UPDATE public.match_parent_access SET failed_attempts = 0, locked_until = v_locked_until, updated_at = now()
        WHERE id = v_account.id;
       RETURN jsonb_build_object('ok', false, 'reason', 'five_failed_attempts');
     END IF;
-
-    UPDATE public.match_parent_access
-       SET failed_attempts = v_attempts,
-           locked_until = NULL,
-           updated_at = now()
+    UPDATE public.match_parent_access SET failed_attempts = v_attempts, locked_until = NULL, updated_at = now()
      WHERE id = v_account.id;
     RETURN jsonb_build_object('ok', false, 'reason', 'incorrect_pin');
   END IF;
 
-  UPDATE public.match_parent_access
-     SET failed_attempts = 0,
-         locked_until = NULL,
-         updated_at = now()
+  UPDATE public.match_parent_access SET failed_attempts = 0, locked_until = NULL, updated_at = now()
    WHERE id = v_account.id;
 
   IF v_account.verification_status = 'rejected' THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'parent_rejected');
   END IF;
-
   IF v_account.review_blocked_at IS NOT NULL THEN
     RETURN jsonb_build_object('ok', false, 'reason', 'parent_review_required');
   END IF;
 
-  -- Rejected-name matching is performed at registration and by the Parent Home
-  -- route after PIN verification. An Admin-cleared existing account must not
-  -- be re-blocked on later logins merely because its name remains in the register.
+  -- Existing accounts not previously cleared by an Admin are checked here,
+  -- protecting every PIN-authenticated Edge Function consistently.
+  IF v_account.rejected_name_reviewed_at IS NULL THEN
+    SELECT id INTO v_register_id
+      FROM public.match_parent_rejected_register
+     WHERE normalised_name = v_account.normalised_name AND active = true
+     ORDER BY created_at DESC, id DESC LIMIT 1;
 
-  RETURN jsonb_build_object('ok', false, 'reason', 'parent_review_required');
+    IF v_register_id IS NOT NULL THEN
+      UPDATE public.match_parent_access
+         SET review_blocked_at = now(),
+             review_block_reason = 'Possible match against the rejected-parent register; Admin review required.',
+             review_register_id = v_register_id, updated_at = now()
+       WHERE id = v_account.id AND review_blocked_at IS NULL;
+
+      INSERT INTO public.match_parent_verification_history
+        (parent_access_id, parent_name_snapshot, action, previous_status, new_status, reason, rejected_register_id, details)
+      VALUES
+        (v_account.id, v_account.parent_name, 'rejected_register_match',
+         coalesce(v_account.verification_status, 'pending'), coalesce(v_account.verification_status, 'pending'),
+         'Possible rejected-parent name match; temporary block pending Admin review.',
+         v_register_id, jsonb_build_object('matched_register_entry_id', v_register_id));
+
+      INSERT INTO public.match_parent_registration_reviews
+        (submitted_parent_name, rejected_register_id, status, linked_parent_access_id)
+      VALUES (v_account.parent_name, v_register_id, 'pending', v_account.id)
+      ON CONFLICT (normalised_name) WHERE status = 'pending' DO NOTHING;
+
+      RETURN jsonb_build_object('ok', false, 'reason', 'parent_review_required');
     END IF;
   END IF;
 
   RETURN jsonb_build_object(
-    'ok', true,
-    'parent_access_id', v_account.id,
+    'ok', true, 'parent_access_id', v_account.id,
     'parent_name', v_account.parent_name,
     'verification_status', v_account.verification_status
   );

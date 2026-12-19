@@ -5990,3 +5990,180 @@ select {
     .pin-modern-card { margin:18px auto; padding:24px 18px 21px; border-radius:16px; }
     .pin-modern-card .back-button { margin-bottom:24px; }
 }
+
+
+/* =========================================================
+   AUTH SCREENS — centred, balanced composition
+   Presentation only; authentication flows remain unchanged.
+   ========================================================= */
+.welcome {
+    min-height:100svh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:clamp(20px,5vh,48px) 16px;
+    background:#f3f4f5;
+}
+.login-modern-card {
+    width:min(100%,410px);
+    margin:auto;
+    padding:30px 28px 24px;
+    border:1px solid #e4e5e7;
+    border-radius:22px;
+    background:
+        radial-gradient(circle at 50% 7%, rgba(0,0,0,.045) 0 52px, transparent 53px),
+        #fff;
+    box-shadow:0 20px 55px rgba(20,24,30,.11);
+    text-align:center;
+}
+.login-modern-card:before {
+    height:5px;
+    margin:-30px -28px 27px;
+    border-radius:22px 22px 0 0;
+    background:#242424;
+}
+.login-modern-card .welcome-logo {
+    display:block;
+    width:100px;
+    height:100px;
+    margin:0 auto 13px;
+}
+.login-modern-card .login-eyebrow {
+    text-align:center;
+    margin:0 0 7px;
+    color:#777;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1.8px;
+}
+.login-modern-card .welcome-title {
+    text-align:center;
+    font-size:28px;
+    line-height:1.12;
+    letter-spacing:-.8px;
+}
+.login-modern-card .welcome-club {
+    margin:8px 0 26px;
+    color:#777;
+    font-size:13px;
+    text-align:center;
+}
+.login-modern-card form { text-align:center; }
+.login-modern-card form > label:first-child {
+    text-align:center !important;
+    margin-bottom:9px !important;
+}
+.login-modern-card .pin-input {
+    text-align:center;
+    margin:8px 0 13px;
+}
+.login-modern-card input[type="checkbox"] { flex:0 0 auto; }
+.login-modern-card form > label:has(#rememberPersonalLogin) {
+    justify-content:center;
+    text-align:center !important;
+    margin:9px 0 15px !important;
+}
+.login-modern-card .primary-button,
+.pin-modern-card .primary-button {
+    width:100%;
+}
+.login-modern-card .policy-link {
+    display:block;
+    text-align:center;
+    margin-top:21px;
+}
+.login-modern-card .welcome-version {
+    text-align:center;
+}
+.pin-auth-page {
+    min-height:calc(100svh - 112px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:clamp(22px,5vh,48px) 16px;
+}
+.pin-modern-card {
+    width:min(100%,410px);
+    margin:0 auto;
+    padding:25px 28px 29px;
+    border-radius:21px;
+    background:
+        radial-gradient(circle at 50% 9%, rgba(0,0,0,.04) 0 55px, transparent 56px),
+        #fff;
+    box-shadow:0 20px 52px rgba(20,24,30,.10);
+}
+.pin-modern-card:before { height:5px; }
+.pin-modern-card .back-button {
+    display:block;
+    width:max-content;
+    margin:0 auto 23px;
+    padding:8px 13px;
+}
+.pin-auth-brand {
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto 22px;
+    text-align:center;
+}
+.pin-auth-logo {
+    display:block;
+    width:86px;
+    height:86px;
+    object-fit:contain;
+    margin:0 auto 11px;
+}
+.pin-auth-eyebrow {
+    color:#777;
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1.7px;
+    margin-bottom:5px;
+}
+.pin-auth-title {
+    color:#222;
+    font-size:20px;
+    line-height:1.15;
+    font-weight:850;
+    letter-spacing:-.5px;
+}
+.pin-modern-card h2 {
+    margin:0 0 8px;
+    text-align:center;
+    font-size:23px;
+}
+.pin-modern-card .subtitle {
+    text-align:center;
+    margin:0 0 19px;
+}
+.pin-modern-card form {
+    width:100%;
+    max-width:310px;
+    margin:0 auto;
+    text-align:center;
+}
+.pin-modern-card .pin-input {
+    text-align:center;
+}
+.pin-modern-card .error {
+    text-align:center;
+}
+@media(max-width:520px) {
+    .welcome { padding:20px 15px; }
+    .login-modern-card {
+        padding:26px 21px 22px;
+        border-radius:19px;
+    }
+    .login-modern-card:before { margin:-26px -21px 23px; }
+    .login-modern-card .welcome-logo { width:88px; height:88px; }
+    .login-modern-card .welcome-title { font-size:25px; }
+    .pin-auth-page {
+        min-height:calc(100svh - 105px);
+        padding:20px 14px;
+    }
+    .pin-modern-card {
+        padding:22px 20px 24px;
+        border-radius:18px;
+    }
+}

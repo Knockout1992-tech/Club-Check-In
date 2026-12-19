@@ -162,13 +162,15 @@ Deno.serve(async (req) => {
     const coachAgeGroupIds = coachId ? await getCoachScope(db, coachId) : [];
 
     if (action === "list") {
-      const parents = adminId
+      const parentRows = adminId
         ? (await db.from("match_parent_access")
             .select("id,parent_name,verification_status,verified_at,verification_note,rejected_at,rejection_reason,review_blocked_at,review_block_reason,created_at,last_activity_at,family_id,disabled_at")
             .is("disabled_at", null)
             .order("created_at", { ascending: false })).data
         : await getParentsForCoach(db, coachAgeGroupIds);
-      if (!parents) throw new Error("Unable to load parent accounts");
+      if (!parentRows) throw new Error("Unable to load parent accounts");
+      const parents = parentRows.filter((p: any) => (p.verification_status || "pending") !== "rejected");
+      const rejectedParents = parentRows.filter((p: any) => p.verification_status === "rejected");
 
       const [reviewsResult, registerResult] = adminId ? await Promise.all([
         db.from("match_parent_registration_reviews")
@@ -179,23 +181,25 @@ Deno.serve(async (req) => {
           .order("created_at", { ascending: false }),
       ]) : [{ data: [], error: null }, { data: [], error: null }];
       if (reviewsResult.error || registerResult.error) throw new Error("Unable to load Admin review records");
-      const result = parents.map((p: any) => ({
+      const mapParent = (p: any) => ({
         id: p.id, parent_name: p.parent_name, verification_status: p.verification_status || "pending",
         verified_at: p.verified_at, verification_note: p.verification_note,
         rejected_at: p.rejected_at, rejection_reason: p.rejection_reason,
         review_blocked_at: p.review_blocked_at, review_block_reason: p.review_block_reason,
         created_at: p.created_at, last_activity_at: p.last_activity_at,
-      }));
+      });
+      const result = parents.map(mapParent);
+      const rejectedResult = rejectedParents.map(mapParent);
       return response({
-        success: true, actor_role: actorRole, parents: result,
+        success: true, actor_role: actorRole, parents: result, rejected_parents: rejectedResult,
         registration_reviews: reviewsResult.data ?? [],
         rejected_register: registerResult.data ?? [],
         summary: {
-          total: result.length,
+          total: result.length + rejectedResult.length,
           pending: result.filter((x: any) => x.verification_status === "pending" && !x.review_blocked_at).length,
           review: result.filter((x: any) => !!x.review_blocked_at).length + (reviewsResult.data ?? []).length,
           verified: result.filter((x: any) => x.verification_status === "verified").length,
-          rejected: result.filter((x: any) => x.verification_status === "rejected").length,
+          rejected: rejectedResult.length,
         },
         coach_age_group_ids: coachAgeGroupIds,
       });

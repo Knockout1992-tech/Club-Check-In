@@ -649,7 +649,8 @@ function spRenderSetup() {
             '<div class="form-group"><label for="'+endId+'">Season ends</label><input id="'+endId+'" type="date" value="'+spEsc(season.end_date||'')+'"></div></div>'+
             '<button class="primary-button sp-setup-save-button" onclick="saveSeasonPlannerSetupDates('+id+')">Save dates</button></section>';
     }).join("");
-    return '<div class="sp-page-intro sp-setup-intro">Edit the current season and any future seasons already planned. Saving dates never activates a season or moves players between age groups.</div>'+
+    return '<div class="attendance-insights-heading sp-setup-page-heading"><div><div class="attendance-insights-eyebrow">SEASON MANAGEMENT</div><h2>Season Setup</h2><div class="subtitle">Manage season dates and plan ahead for future seasons.</div></div></div>'+
+        '<div class="sp-page-intro sp-setup-intro">Edit the current season and any future seasons already planned. Saving dates never activates a season or moves players between age groups.</div>'+
         '<div class="sp-setup-season-list">'+(seasonCards || '<div class="info-box">Season details could not be loaded. Please refresh and try again.</div>')+'</div>'+
         '<section class="sp-setup-create-card"><div class="sp-setup-create-heading"><div><span class="sp-setup-status">FUTURE PLANNING</span><h3>Plan another season</h3></div></div>'+
         '<div class="sp-form-grid sp-setup-create-grid"><div class="form-group"><label for="spNewSeasonName">Season name</label><input id="spNewSeasonName" maxlength="20" value="'+spEsc(nextName)+'" placeholder="e.g. 2028/29"></div>'+

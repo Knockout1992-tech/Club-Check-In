@@ -4375,3 +4375,16 @@ select {
     .season-planner-shell .sp-setup-save-button { width:auto !important; }
     .season-planner-shell .sp-setup-create-grid { gap:9px; }
 }
+
+
+/* Match the standard Club Check-In page heading on Season Setup */
+.season-planner-shell .sp-setup-page-heading {
+    display:flex; align-items:center; justify-content:space-between;
+    margin:5px 0 14px; padding:0;
+}
+.season-planner-shell .sp-setup-page-heading h2 {
+    margin:4px 0 3px; color:#171717; font-size:24px; font-weight:800;
+}
+.season-planner-shell .sp-setup-page-heading .subtitle {
+    margin:0; color:#777; font-size:13px;
+}

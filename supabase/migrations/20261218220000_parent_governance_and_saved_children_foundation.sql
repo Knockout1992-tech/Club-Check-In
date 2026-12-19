@@ -151,7 +151,7 @@ GRANT ALL ON TABLE
   public.match_parent_saved_children
 TO service_role;
 
-DO $
+DO $$
 DECLARE
   sequence_name text;
 BEGIN
@@ -161,7 +161,7 @@ BEGIN
   IF sequence_name IS NOT NULL THEN EXECUTE format('GRANT USAGE, SELECT ON SEQUENCE %s TO service_role', sequence_name); END IF;
   sequence_name := pg_get_serial_sequence('public.match_parent_saved_children', 'id');
   IF sequence_name IS NOT NULL THEN EXECUTE format('GRANT USAGE, SELECT ON SEQUENCE %s TO service_role', sequence_name); END IF;
-END $;
+END $$;
 
 
 -- Keep the decision history tied to the parent account. Retention must not

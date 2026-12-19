@@ -83,8 +83,8 @@ function parentGovernanceStyles() {
       </style>`;
 }
 
-async function showParentGovernance() {
-    const entryContext = currentRole === "senior" ? "admin" : currentRole === "coach" ? "coach" : null;
+async function showParentGovernance(requestedContext) {
+    const entryContext = requestedContext === "admin" || requestedContext === "coach" ? requestedContext : null;
     if (!entryContext || !currentAuthSessionToken ||
         (entryContext === "admin" && !currentUserRoles.includes("admin")) ||
         (entryContext === "coach" && !currentUserRoles.includes("coach"))) {

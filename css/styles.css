@@ -6342,3 +6342,14 @@ body:has(.welcome) {
     display:none;
     content:none;
 }
+
+
+/* Login contrast refinement — background and signed-in account text only. */
+html:has(.welcome),
+body:has(.welcome),
+.welcome {
+    background:#e8e8e8;
+}
+.login-modern-card .subtitle {
+    color:#bdbdbd;
+}

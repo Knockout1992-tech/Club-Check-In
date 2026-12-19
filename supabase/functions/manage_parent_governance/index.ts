@@ -14,7 +14,7 @@ function response(data: unknown, status = 200) {
 }
 
 function normaliseName(value: string) {
-  return value.trim().toLowerCase().replace(/\\s+/g, " ");
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
 async function resolveActor(db: any, token: string, installationId: string, role: "coach" | "senior") {

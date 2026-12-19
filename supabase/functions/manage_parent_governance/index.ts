@@ -24,7 +24,15 @@ async function resolveActor(db: any, token: string, installationId: string, role
     required_access_role: role,
     supplied_installation_id: installationId,
   });
-  return error || !data ? null : String(data);
+  if (error || !data) return null;
+
+  // System Admin accounts can carry technical dual-role assignments in the
+  // legacy role model. They must never inherit club parent-governance authority.
+  const { data: account, error: accountError } = await db.from("approved_users")
+    .select("active,system_admin_authorised")
+    .eq("person_id", String(data)).maybeSingle();
+  if (accountError || !account?.active || account.system_admin_authorised === true) return null;
+  return String(data);
 }
 
 async function getCoachScope(db: any, personId: string) {

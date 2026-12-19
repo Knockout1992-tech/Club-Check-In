@@ -35,6 +35,12 @@ function showPIN(role) {
 
             </button>
 
+            <div class="pin-auth-brand">
+                <img src="RHRFC.jpg" alt="Rushden &amp; Higham RUFC" class="pin-auth-logo">
+                <div class="pin-auth-eyebrow">RUSHDEN &amp; HIGHAM RUFC</div>
+                <div class="pin-auth-title">CLUB CHECK-IN</div>
+            </div>
+
             <h2>
                 ${roleName} Access
             </h2>

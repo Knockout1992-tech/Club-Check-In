@@ -114,14 +114,29 @@
 
         const controls = document.createElement("div");
 
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.textContent = "Copy";
+        copy.onclick = async function () {
+            const report=entries.join("\n\n");
+            try {
+                await navigator.clipboard.writeText(report);
+                copy.textContent="Copied";
+                setTimeout(()=>copy.textContent="Copy",1800);
+            } catch(error) {
+                const field=document.createElement("textarea");
+                field.value=report; field.style.position="fixed"; field.style.opacity="0";
+                document.body.appendChild(field); field.select();
+                const copied=document.execCommand("copy"); field.remove();
+                copy.textContent=copied?"Copied":"Select logs";
+                setTimeout(()=>copy.textContent="Copy",1800);
+            }
+        };
+
         const clear = document.createElement("button");
         clear.type = "button";
         clear.textContent = "Clear";
-
-        clear.onclick = function () {
-            entries.length = 0;
-            render();
-        };
+        clear.onclick = function () { entries.length = 0; render(); };
 
         const hide = document.createElement("button");
         hide.type = "button";
@@ -132,7 +147,7 @@
             element.style.display = "none";
         };
 
-        controls.append(clear, hide);
+        controls.append(copy, clear, hide);
         header.append(heading, controls);
 
         const output = document.createElement("div");

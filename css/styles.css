@@ -4200,3 +4200,16 @@ select {
     letter-spacing:1.15px;
     line-height:1;
 }
+
+
+.season-planner-shell .sp-season-hero-heading {
+    display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
+}
+.season-planner-shell .sp-season-hero-heading h2 { flex:1 1 auto; min-width:0; }
+.season-planner-shell .sp-season-hero-heading .sp-season-status {
+    flex:0 0 auto; justify-self:auto; white-space:nowrap; margin-left:auto;
+}
+@media(max-width:380px) {
+    .season-planner-shell .sp-season-hero-heading { gap:6px; }
+    .season-planner-shell .sp-season-hero-heading .sp-season-status { padding:4px 6px; font-size:8px; letter-spacing:.6px; }
+}

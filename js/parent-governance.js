@@ -51,10 +51,11 @@ function parentGovernanceStyles() {
         .pg-dashboard .pg-hero{margin-bottom:16px}
         .pg-dashboard .pg-hero h2{font-size:24px}
         .pg-dashboard .pg-hero p{max-width:520px}
-        .pg-dashboard .pg-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 18px}
-        .pg-dashboard .pg-stat{display:flex;min-height:82px;flex-direction:column;justify-content:center;gap:5px;padding:13px;border:1px solid #e4e4e4;border-radius:14px;background:linear-gradient(145deg,#fafafa,#f1f1f1)}
-        .pg-dashboard .pg-stat strong{font-size:29px;line-height:1;font-weight:850;letter-spacing:-.8px;color:#171717}
-        .pg-dashboard .pg-stat span{font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#777}
+        .pg-dashboard .fa-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 18px}
+        .pg-dashboard .fa-summary-card{position:relative;isolation:isolate;overflow:hidden;display:flex;min-height:86px;flex-direction:column;justify-content:center;gap:5px;padding:14px;border:1px solid #343434;border-radius:15px;background:#222;color:#fff}
+        .pg-dashboard .fa-summary-card::after{content:"";position:absolute;z-index:-1;width:76px;height:76px;right:-15px;top:-19px;border:10px solid rgba(255,255,255,.075);border-radius:50%;box-shadow:0 0 0 9px rgba(255,255,255,.035)}
+        .pg-dashboard .fa-summary-card strong{position:relative;z-index:1;display:block;color:#fff;font-size:29px;line-height:1;font-weight:850;letter-spacing:-.8px}
+        .pg-dashboard .fa-summary-card span{position:relative;z-index:1;display:block;color:#c3c3c3;font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
         .pg-dashboard .pg-section{margin:0 0 18px;padding:15px;border:1px solid #e1e3e6;border-radius:15px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}
         .pg-dashboard .pg-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;margin:0 0 12px}
         .pg-dashboard .pg-section-head h3{margin:0;color:#171717;font-size:16px;line-height:1.2;font-weight:800;letter-spacing:-.25px}
@@ -84,7 +85,7 @@ function parentGovernanceStyles() {
         .pg-dashboard .pg-error{padding:12px;border-radius:9px;background:#fff0ef;color:#922b2b;font-size:12px;margin:10px 0}
         .pg-dashboard .pg-loading{padding:24px 10px;text-align:center;color:#777;font-size:12px}
         .pg-dashboard .pg-refresh{width:auto;min-height:30px;padding:6px 10px;border:1px solid #ddd;border-radius:8px;background:#f7f7f7;color:#444;font-size:10px;font-weight:750}
-        @media(max-width:560px){.pg-dashboard{padding:15px;border-radius:16px}.pg-dashboard .pg-hero{padding:16px;border-radius:15px}.pg-dashboard .pg-section{padding:13px}.pg-dashboard .pg-stat{min-height:76px;padding:11px}.pg-dashboard .pg-stat strong{font-size:26px}}
+        @media(max-width:560px){.pg-dashboard{padding:15px;border-radius:16px}.pg-dashboard .pg-hero{padding:16px;border-radius:15px}.pg-dashboard .pg-section{padding:13px}.pg-dashboard .fa-summary-card{min-height:76px;padding:11px}.pg-dashboard .fa-summary-card strong{font-size:26px}}
       </style>`;
 }
 
@@ -137,14 +138,14 @@ function parentGovernanceRender() {
     const data = parentGovernanceData;
     const summary = data.summary || {};
     const parents = data.parents || [];
+    const rejectedParents = data.rejected_parents || [];
     const reviews = data.registration_reviews || [];
-    const register = data.rejected_register || [];
     host.innerHTML = `
-      <div class="pg-summary" aria-label="Parent verification summary">
-        <div class="pg-stat"><strong>${summary.total ?? 0}</strong><span>Parents in scope</span></div>
-        <div class="pg-stat"><strong>${summary.pending ?? 0}</strong><span>Pending verification</span></div>
-        <div class="pg-stat"><strong>${summary.review ?? 0}</strong><span>Needs review</span></div>
-        <div class="pg-stat"><strong>${summary.verified ?? 0}</strong><span>Verified</span></div>
+      <div class="fa-summary" aria-label="Parent verification summary">
+        <div class="fa-summary-card"><strong>${summary.total ?? 0}</strong><span>Parents in scope</span></div>
+        <div class="fa-summary-card"><strong>${summary.pending ?? 0}</strong><span>Pending verification</span></div>
+        <div class="fa-summary-card"><strong>${summary.review ?? 0}</strong><span>Needs review</span></div>
+        <div class="fa-summary-card"><strong>${summary.verified ?? 0}</strong><span>Verified</span></div>
       </div>
       <section class="pg-section">
         <div class="pg-section-head">
@@ -153,19 +154,14 @@ function parentGovernanceRender() {
         </div>
         <div class="pg-section-list">${parents.length ? parents.map(parentGovernanceParentRow).join("") : '<div class="pg-empty">No parent accounts found in your access scope.</div>'}</div>
       </section>
+      <section class="pg-section">
+        <div class="pg-section-head"><div><span class="pg-section-kicker">PARENT ACCESS</span><h3>Rejected parents</h3><p>Rejected accounts are kept here, separate from active Parent Accounts.</p></div><span class="pg-pill rejected">${rejectedParents.length} rejected</span></div>
+        <div class="pg-section-list">${rejectedParents.length ? rejectedParents.map(parentGovernanceRejectedRow).join("") : '<div class="pg-empty">No rejected parent accounts.</div>'}</div>
+      </section>
       ${data.actor_role === "admin" ? `
         <section class="pg-section">
-          <div class="pg-section-head"><div><span class="pg-section-kicker">IDENTITY CHECKS</span><h3>Registration reviews</h3><p>Possible matches against the rejected-parent register. A name match is not proof of identity.</p></div><span class="pg-pill ${reviews.length ? "review" : "verified"}">${reviews.length} awaiting review</span></div>
+          <div class="pg-section-head"><div><span class="pg-section-kicker">IDENTITY CHECKS</span><h3>Registration reviews</h3><p>Possible matches against rejected parent accounts. A name match is not proof of identity.</p></div><span class="pg-pill ${reviews.length ? "review" : "verified"}">${reviews.length} awaiting review</span></div>
           <div class="pg-section-list">${reviews.length ? reviews.map(parentGovernanceReviewRow).join("") : '<div class="pg-empty">No registration reviews waiting.</div>'}</div>
-        </section>
-        <section class="pg-section">
-          <div class="pg-section-head"><div><span class="pg-section-kicker">CLUB DECISIONS</span><h3>Rejected-parent register</h3><p>Club-wide entries managed by Admins. Only add a person where the club has made a confirmed decision.</p></div></div>
-          <form class="pg-form" onsubmit="event.preventDefault();parentGovernanceAddRegister()">
-            <label for="pgRegisterName">Parent name</label><input id="pgRegisterName" maxlength="100" required>
-            <label for="pgRegisterReason">Reason for the club decision</label><textarea id="pgRegisterReason" maxlength="2000" required></textarea>
-            <button class="pg-btn dark" type="submit">Add to rejected-parent register</button>
-          </form>
-          <div class="pg-section-list">${register.length ? register.map(parentGovernanceRegisterRow).join("") : '<div class="pg-empty">No rejected-parent register entries.</div>'}</div>
         </section>` : ""}
       `;
 }
@@ -180,9 +176,19 @@ function parentGovernanceParentRow(parent) {
         ${reason ? '<div class="pg-meta">' + escapeHTML(reason) + '</div>' : ""}
         <div class="pg-actions">
           ${parent.verification_status !== "verified" ? '<button class="pg-btn good" onclick="parentGovernanceDecide(' + Number(parent.id) + ',\'verified\')">Verify parent</button>' : '<button class="pg-btn" onclick="parentGovernanceDecide(' + Number(parent.id) + ',\'pending\')">Return to pending</button>'}
-          ${parent.verification_status !== "rejected" ? '<button class="pg-btn bad" onclick="parentGovernanceDecide(' + Number(parent.id) + ',\'rejected\')">Reject access</button>' : ""}
+          <button class="pg-btn bad" onclick="parentGovernanceDecide(${Number(parent.id)},'rejected')">Reject access</button>
           ${parent.review_blocked_at && admin ? '<button class="pg-btn dark" onclick="parentGovernanceClearBlock(' + Number(parent.id) + ')">Clear temporary block</button>' : ""}
         </div>
+      </article>`;
+}
+
+function parentGovernanceRejectedRow(parent) {
+    const reason = parent.rejection_reason || "No rejection reason was recorded.";
+    return `
+      <article class="pg-row">
+        <div class="pg-row-top"><div><div class="pg-name">${escapeHTML(parent.parent_name)}</div><div class="pg-meta">Rejected ${parentGovernanceDate(parent.rejected_at)} · Registered ${parentGovernanceDate(parent.created_at)}</div></div><span class="pg-pill rejected">Access rejected</span></div>
+        <div class="pg-meta">${escapeHTML(reason)}</div>
+        <div class="pg-actions"><button class="pg-btn dark" onclick="parentGovernanceDecide(${Number(parent.id)},'pending')">Restore to pending</button></div>
       </article>`;
 }
 

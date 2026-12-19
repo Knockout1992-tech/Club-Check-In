@@ -8,8 +8,8 @@ let parentGovernanceDashboardContext = null;
 
 function parentGovernanceCanOpen() {
     return !!currentAuthSessionToken &&
-        ((parentGovernanceDashboardContext === "admin" && currentRole === "senior" && currentUserRoles.includes("admin")) ||
-         (parentGovernanceDashboardContext === "coach" && currentRole === "coach" && currentUserRoles.includes("coach")));
+        ((parentGovernanceDashboardContext === "admin" && currentUserRoles.includes("admin")) ||
+         (parentGovernanceDashboardContext === "coach" && currentUserRoles.includes("coach")));
 }
 
 function parentGovernanceIsAdmin() {
@@ -140,13 +140,13 @@ function parentGovernanceRender() {
         <div class="pg-stat"><strong>${summary.verified ?? 0}</strong><span>Verified</span></div>
       </div>
       <section class="pg-section">
-        <div class="pg-section-head"><div><h3>Parent accounts</h3><p>${data.actor_role === "admin" ? "Club-wide parent access and verification." : "Parents connected to your assigned age groups only."}</p></div><button class="pg-btn" onclick="parentGovernanceRefresh()">Refresh</button></div>
-        ${parents.length ? parents.map(parentGovernanceParentRow).join("") : '<div class="pg-empty">No parent accounts found in your access scope.</div>'}
+        <div class="admin-dashboard-section-topline"><div><h3>Parent accounts</h3><p>${data.actor_role === "admin" ? "Club-wide parent access and verification." : "Parents with a submitted child in one of your assigned age groups."}</p></div><button class="pg-btn" onclick="parentGovernanceRefresh()">Refresh</button></div>
+        <div class="admin-dashboard-list">${parents.length ? parents.map(parentGovernanceParentRow).join("") : '<div class="pg-empty">No parent accounts found in your access scope.</div>'}</div>
       </section>
       ${data.actor_role === "admin" ? `
         <section class="pg-section">
-          <div class="pg-section-head"><div><h3>Registration reviews</h3><p>Possible matches against the rejected-parent register. A name match is not proof of identity.</p></div><span class="pg-pill ${reviews.length ? "review" : "verified"}">${reviews.length} awaiting review</span></div>
-          ${reviews.length ? reviews.map(parentGovernanceReviewRow).join("") : '<div class="pg-empty">No registration reviews waiting.</div>'}
+          <div class="admin-dashboard-section-topline"><div><h3>Registration reviews</h3><p>Possible matches against the rejected-parent register. A name match is not proof of identity.</p></div><span class="pg-pill ${reviews.length ? "review" : "verified"}">${reviews.length} awaiting review</span></div>
+          <div class="admin-dashboard-list">${reviews.length ? reviews.map(parentGovernanceReviewRow).join("") : '<div class="pg-empty">No registration reviews waiting.</div>'}</div>
         </section>
         <section class="pg-section">
           <div class="pg-section-head"><div><h3>Rejected-parent register</h3><p>Club-wide entries managed by Admins. Only add a person where the club has made a confirmed decision.</p></div></div>
@@ -155,7 +155,7 @@ function parentGovernanceRender() {
             <label for="pgRegisterReason">Reason for the club decision</label><textarea id="pgRegisterReason" maxlength="2000" required></textarea>
             <button class="pg-btn dark" type="submit">Add to rejected-parent register</button>
           </form>
-          ${register.length ? register.map(parentGovernanceRegisterRow).join("") : '<div class="pg-empty">No rejected-parent register entries.</div>'}
+          <div class="admin-dashboard-list">${register.length ? register.map(parentGovernanceRegisterRow).join("") : '<div class="pg-empty">No rejected-parent register entries.</div>'}</div>
         </section>` : ""}
       `;
 }

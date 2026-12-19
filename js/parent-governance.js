@@ -206,7 +206,7 @@ function parentGovernanceReviewRow(review) {
         </div>
         <div class="pg-meta">The account created later is the only account affected by the decision. The original account will remain unchanged.</div>
         <form class="pg-form" onsubmit="event.preventDefault();parentGovernanceReview(${Number(review.id)},this)">
-          <label>Admin review notes</label><textarea name="notes" minlength="5" maxlength="2000" required></textarea>
+          <label>Admin review notes <span class="pg-meta">(optional)</span></label><textarea name="notes" maxlength="2000" placeholder="Add context if needed. If left blank, the selected decision will be recorded automatically."></textarea>
           <div class="pg-actions"><button class="pg-btn good" name="decision" value="cleared" type="submit">Different people — allow ${escapeHTML(laterName)}</button><button class="pg-btn bad" name="decision" value="rejected" type="submit">Same person — reject ${escapeHTML(laterName)}</button></div>
         </form>
       </article>`;
@@ -243,11 +243,12 @@ async function parentGovernanceReview(reviewId, form) {
     const submitter = form.querySelector('button[type="submit"]:focus') || document.activeElement;
     const decision = submitter?.value;
     const notes = form.elements.notes.value.trim();
-    if (!["cleared", "rejected"].includes(decision) || notes.length < 5) return appAlert("Select a decision and enter review notes.", "Review required", "warning");
+    if (!["cleared", "rejected"].includes(decision)) return appAlert("Select a review decision.", "Review required", "warning");
+    const recordedNotes = notes || (decision === "cleared" ? "Admin decision: Different people — allow the later registration." : "Admin decision: Same person — reject the later registration.");
     const title = decision === "cleared" ? "Clear possible name match" : "Confirm rejected individual";
     if (!await appConfirm(title + "? This decision will be recorded.", title, "Confirm decision")) return;
     try {
-        await parentGovernanceCall({ action: "review_registration", review_id: reviewId, decision, notes });
+        await parentGovernanceCall({ action: "review_registration", review_id: reviewId, decision, notes: recordedNotes });
         await appAlert("Registration review completed.", "Review saved", "success");
         await parentGovernanceRefresh();
     } catch (error) { await appAlert(error.message, "Unable to complete review", "danger"); }

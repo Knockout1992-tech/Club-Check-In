@@ -1123,130 +1123,54 @@ function showCoachAddPlayer(
     fromRoster = false,
     rosterAgeGroup = null
 ) {
-
-    const groups =
-        rosterAgeGroup
+    const groups = rosterAgeGroup
         ? [rosterAgeGroup]
-        : (
-            selectedAgeGroups.length
-            ? selectedAgeGroups
-            : [currentAgeGroup]
-        );
+        : (selectedAgeGroups.length ? selectedAgeGroups : [currentAgeGroup]);
 
-    const ageGroupSelector =
-        groups.length > 1
+    const ageGroupSelector = groups.length > 1
         ? `
-
-            <div class="form-group coach-form-field">
-
-                <label
-                    class="title"
-                    for="targetAgeGroup">
-
-                    Age Group:
-
-                </label>
-
-                <select
-                    id="targetAgeGroup"
-                    class="text-input">
-
-                    ${
-                        groups.map(
-                            (age, index) =>
-                                `<option
-                                    value="${age}"
-                                    ${index === 0 ? "selected" : ""}>
-                                    ${age}
-                                </option>`
-                        ).join("")
-                    }
-
+            <div class="coach-form-field">
+                <label for="targetAgeGroup">Age group</label>
+                <select id="targetAgeGroup" class="text-input">
+                    ${groups.map((age, index) => `<option value="${escapeHTML(age)}" ${index === 0 ? "selected" : ""}>${escapeHTML(age)}</option>`).join("")}
                 </select>
-
             </div>
-
         `
-        : "";
+        : `<div class="coach-form-context"><span>AGE GROUP</span><strong>${escapeHTML(groups[0] || currentAgeGroup)}</strong></div>`;
 
     renderShell(`
-
-        <div class="coach-player-form-page"><section class="coach-player-form-hero"><div class="coach-players-eyebrow">SQUAD MANAGEMENT</div><h2>Add Player</h2><p>Add a new player or restore an existing player record.</p></section><div class="coach-player-form-toolbar">
-
-            <button
-                class="back-button"
-                onclick="
-                    ${
-                        fromRoster
-                        ? "showRoster()"
-                        : "showRegister()"
-                    }
-                ">
-
-                ← ${
-                    fromRoster
-                    ? "Back to Players"
-                    : "Back to Attendance"
-                }
-            </button></div><section class="coach-player-form-card">
-
-            ${ageGroupSelector}
-
-            <div class="info-box coach-archive-panel">
-
-                If this player has previously been archived,
-                search for them below and restore their
-                existing record instead of creating a duplicate.
-
+        <div class="coach-player-form-page">
+            <section class="coach-player-form-hero">
+                <div class="coach-players-eyebrow">SQUAD MANAGEMENT</div>
+                <h2>Add Player</h2>
+                <p>Add a new player to your squad or restore an existing player record.</p>
+            </section>
+            <div class="coach-player-form-toolbar">
+                <button class="back-button" onclick="${fromRoster ? "showRoster()" : "showRegister()"}">← ${fromRoster ? "Back to Players" : "Back to Attendance"}</button>
             </div>
-
-            <div class="form-group">
-
-                <label
-                    class="title">
-
-                    Player Name
-
-                </label>
-
-                <input
-                    id="coachPlayerName"
-                    class="text-input"
-                    maxlength="100"
-                    autocomplete="off"
-                    oninput="
-                        searchArchivedPlayers(
-                            ${fromRoster}
-                        )
-                    ">
-
-            </div>
-
-            <div id="archiveSearchResults"></div>
-
-            <br>
-
-            <div class="coach-player-form-actions"><button
-                class="green-button"
-                onclick="
-                    coachAddPlayer(
-                        ${fromRoster},
-                        '${rosterAgeGroup || ""}'
-                    )
-                ">
-
-                Add as New Player
-
-            </button>
-
+            <section class="coach-player-form-card">
+                <div class="coach-form-section-heading">
+                    <span class="coach-form-step">01</span>
+                    <div><h3>Player details</h3><p>Choose the age group and enter the player's name.</p></div>
+                </div>
+                ${ageGroupSelector}
+                <div class="coach-form-field">
+                    <label for="coachPlayerName">Player name</label>
+                    <input id="coachPlayerName" class="text-input" maxlength="100" autocomplete="off" placeholder="Enter full player name" oninput="searchArchivedPlayers(${fromRoster})">
+                </div>
+                <div class="coach-archive-panel">
+                    <div class="coach-archive-panel-title">Returning player?</div>
+                    <p>Start typing their name to check the archive. Restoring an existing record avoids creating a duplicate.</p>
+                    <div id="archiveSearchResults"></div>
+                </div>
+                <div class="coach-player-form-actions">
+                    <button class="green-button" onclick="coachAddPlayer(${fromRoster}, ${JSON.stringify(rosterAgeGroup || "")})">Add as New Player</button>
+                </div>
+            </section>
         </div>
-
     `);
 
-    document.getElementById(
-        "coachPlayerName"
-    ).focus();
-
+    document.getElementById("coachPlayerName")?.focus();
 }
 
 async function coachAddPlayer(

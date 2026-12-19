@@ -118,7 +118,7 @@
         copy.type = "button";
         copy.textContent = "Copy";
         copy.onclick = async function () {
-            const report=entries.join("\\n\\n");
+            const report=entries.join("\n\n");
             try {
                 await navigator.clipboard.writeText(report);
                 copy.textContent="Copied";

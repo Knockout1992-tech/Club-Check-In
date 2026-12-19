@@ -85,6 +85,13 @@ async function showParentGovernance(accessContext) {
     await parentGovernanceRefresh();
 }
 
+function parentGovernanceCloseAdmin() {
+    const mount = document.getElementById("adminParentGovernanceMount");
+    if (mount) mount.hidden = true;
+    parentGovernanceAccessContext = null;
+    parentGovernanceData = null;
+}
+
 async function parentGovernanceRefresh() {
     const host = document.getElementById(parentGovernanceHostId);
     if (!host || parentGovernanceBusy) return;

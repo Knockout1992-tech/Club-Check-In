@@ -3,6 +3,53 @@ alter table public.match_parent_registration_reviews
   add column if not exists original_parent_access_id bigint references public.match_parent_access(id),
   add column if not exists later_parent_access_id bigint references public.match_parent_access(id);
 
+-- Reconcile pending reviews against the actual account records, not the
+-- manually maintained register row as if it were proof of a rejected account.
+with candidates as (
+  select r.id as review_id, original.id as original_id, later.id as later_id, later.parent_name as later_name
+  from public.match_parent_registration_reviews r
+  join public.match_parent_rejected_register rr on rr.id=r.rejected_register_id
+  join public.match_parent_access later
+    on later.normalised_name=rr.normalised_name
+   and later.disabled_at is null
+  join lateral (
+    select p.id
+    from public.match_parent_access p
+    where p.id<>later.id and p.disabled_at is null
+      and p.created_at<later.created_at
+      and public.parent_names_may_match(p.parent_name,later.parent_name)
+    order by p.created_at,p.id
+    limit 1
+  ) original on true
+  where r.status='pending'
+    and (r.linked_parent_access_id is null or r.linked_parent_access_id<>later.id)
+)
+update public.match_parent_registration_reviews r
+set submitted_parent_name=c.later_name,
+    linked_parent_access_id=c.later_id,
+    original_parent_access_id=c.original_id,
+    later_parent_access_id=c.later_id
+from candidates c
+where r.id=c.review_id;
+
+-- Transfer any temporary hold from the earlier account to the later account.
+update public.match_parent_access earlier
+set review_blocked_at=null,review_block_reason=null,review_register_id=null,updated_at=now()
+where earlier.review_blocked_at is not null
+  and exists (
+    select 1 from public.match_parent_registration_reviews r
+    where r.status='pending' and r.original_parent_access_id=earlier.id
+  );
+
+update public.match_parent_access later
+set review_blocked_at=coalesce(later.review_blocked_at,now()),
+    review_block_reason='Possible name variation with an earlier Parent Portal account. Admin review required; this is not proof of identity.',
+    rejected_name_reviewed_at=null,updated_at=now()
+where exists (
+  select 1 from public.match_parent_registration_reviews r
+  where r.status='pending' and r.later_parent_access_id=later.id
+);
+
 create or replace function public.record_parent_registration_review_decision(
   p_review_id bigint, p_decision text, p_notes text, p_actor_person_id text
 ) returns jsonb

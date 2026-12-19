@@ -4084,3 +4084,101 @@ select {
         text-align: right;
     }
 }
+
+
+/* Season Planner: keep the season year typographic, not a form control. */
+.season-planner-shell .sp-season-picker {
+    position:relative;
+    display:inline-flex;
+    flex:0 1 auto;
+    min-width:0;
+}
+.season-planner-shell .sp-season-name-trigger {
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    max-width:100%;
+    margin:0;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    color:#fff;
+    font:inherit;
+    text-align:left;
+    cursor:pointer;
+    -webkit-appearance:none;
+    appearance:none;
+}
+.season-planner-shell .sp-season-name-trigger:focus-visible {
+    outline:2px solid rgba(255,255,255,.8);
+    outline-offset:5px;
+    border-radius:3px;
+}
+.season-planner-shell .sp-season-name-trigger .sp-season-name {
+    color:#fff;
+    font-size:clamp(27px,5vw,34px);
+    font-weight:900;
+    line-height:1.05;
+    letter-spacing:-.8px;
+    white-space:nowrap;
+}
+.season-planner-shell .sp-season-name-chevron {
+    position:relative;
+    top:-2px;
+    color:#d5d5d5;
+    font-size:21px;
+    font-weight:700;
+    line-height:1;
+}
+.season-planner-shell .sp-season-menu {
+    position:absolute;
+    z-index:30;
+    top:calc(100% + 10px);
+    left:0;
+    width:min(260px,calc(100vw - 76px));
+    max-height:260px;
+    overflow-y:auto;
+    padding:6px;
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:12px;
+    background:#242424;
+    box-shadow:0 12px 30px rgba(0,0,0,.35);
+}
+.season-planner-shell .sp-season-menu[hidden] { display:none !important; }
+.season-planner-shell .sp-season-option {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    width:100%;
+    padding:10px 11px;
+    border:0;
+    border-radius:8px;
+    background:transparent;
+    color:#fff;
+    text-align:left;
+    cursor:pointer;
+}
+.season-planner-shell .sp-season-option + .sp-season-option { margin-top:2px; }
+.season-planner-shell .sp-season-option > span {
+    font-size:14px;
+    font-weight:800;
+    white-space:nowrap;
+}
+.season-planner-shell .sp-season-option small {
+    color:#bdbdbd;
+    font-size:9px;
+    text-align:right;
+}
+.season-planner-shell .sp-season-option:hover,
+.season-planner-shell .sp-season-option:focus-visible { background:#383838; outline:none; }
+.season-planner-shell .sp-season-option.is-selected {
+    background:#3a3a3a;
+    box-shadow:inset 3px 0 #d6a900;
+}
+@media(max-width:560px) {
+    .season-planner-shell .sp-season-name-trigger .sp-season-name { font-size:29px; }
+    .season-planner-shell .sp-season-name-chevron { font-size:19px; }
+    .season-planner-shell .sp-season-menu { width:min(245px,calc(100vw - 62px)); }
+}

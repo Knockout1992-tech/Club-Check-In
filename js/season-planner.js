@@ -507,7 +507,7 @@ function spGroupCalendarEvents(events){
 }
 function spRenderCalendar(){
     const groups=seasonPlannerData.age_groups||[];
-    const allGroups=spGroupCalendarEvents(seasonPlannerData.events||[]);
+    const allGroups=spGroupCalendarEvents((seasonPlannerData.events||[]).filter(event=>seasonPlannerAgeFilter==="all"||String(event.age_group_id)===String(seasonPlannerAgeFilter)));
     const visibleGroups=spGetCalendarGroups().filter(g=>
         seasonPlannerTypeFilter==="all" ||
         (seasonPlannerTypeFilter==="fixtures" && g.event.event_type==="match") ||

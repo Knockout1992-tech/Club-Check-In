@@ -1145,6 +1145,7 @@ begin
         select id,dispatch_attempts
           from public.coach_notification_outbox
          where processed_at is null
+           and created_at >= now() - interval '48 hours'
            and attempts < 5
            and dispatch_attempts < 5
            and (last_dispatch_requested_at is null or

@@ -667,7 +667,7 @@ begin
         (x.milestone='expired' and c.expiry_date <= current_date)
         or
         (x.milestone='remains_expired' and c.expiry_date + 30 <= current_date
-          and coalesce(c.condition_status,'') not in ('replaced','removed','good'))
+          and c.removed_at is null)
       );
 
     -- Cancel only obsolete, not-yet-delivered first-aid events. Delivered

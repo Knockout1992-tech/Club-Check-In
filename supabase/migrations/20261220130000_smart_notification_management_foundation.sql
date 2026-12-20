@@ -921,6 +921,13 @@ begin
         end if;
     end if;
 
+    -- Release dashboard deliveries whose quiet-hours hold has elapsed.
+    update public.notification_deliveries
+       set status='sent',sent_at=coalesce(sent_at,now()),updated_at=now()
+     where channel='dashboard'
+       and status='queued'
+       and scheduled_for<=now();
+
     insert into public.notification_deliveries
         (event_id,recipient_role,recipient_id,channel,status,scheduled_for,dedupe_key)
     select e.id,rec.role_key,rec.person_id,'dashboard','queued',

@@ -359,14 +359,31 @@ async function refreshFirstAiderNotificationInbox() {
         const existing = root.querySelector("#fa-notification-inbox");
         if (existing) existing.remove();
         if (!notifications.length) return;
-        const rows = notifications.map(item => {
-            const payload = item.payload || {};
-            const date = item.scheduled_for ? new Date(item.scheduled_for).toLocaleDateString("en-GB") : "";
-            return '<button type="button" class="fa-notification-row" onclick="openFirstAiderNotification(\'' +
-                firstAiderEscape(item.delivery_id) + '\',' + Number(payload.bag_id || 0) + ')">' +
+        const grouped = new Map();
+        notifications.forEach(item => {
+            const bagId = Number(item.payload?.bag_id || 0);
+            const key = String(item.rule_key) + ":" + bagId;
+            if (!grouped.has(key)) grouped.set(key, { bagId, ruleKey: item.rule_key, items: [] });
+            grouped.get(key).items.push(item);
+        });
+        const rows = [...grouped.values()].map(group => {
+            const first = group.items[0];
+            const count = group.items.length;
+            const deliveryIds = encodeURIComponent(JSON.stringify(group.items.map(item => item.delivery_id)));
+            let title = first.title || "Equipment reminder";
+            let body = first.body || "";
+            if (count > 1) {
+                title = count + (String(group.ruleKey).includes("expired") ? " items expired" :
+                    String(group.ruleKey).includes("expiry_approaching") ? " items approaching expiry" :
+                    " equipment reminders");
+                body = count + " items in first-aid bag " + group.bagId + " require attention.";
+            }
+            const date = first.scheduled_for ? new Date(first.scheduled_for).toLocaleDateString("en-GB") : "";
+            return '<button type="button" class="fa-notification-row" onclick="openFirstAiderNotification(\\'' +
+                deliveryIds + '\\',' + group.bagId + ')">' +
                 '<span class="fa-notification-mark" aria-hidden="true">!</span><span class="fa-notification-copy"><strong>' +
-                firstAiderEscape(item.title || "Equipment reminder") + '</strong><small>' +
-                firstAiderEscape(item.body || "") + (date ? " · " + firstAiderEscape(date) : "") +
+                firstAiderEscape(title) + '</strong><small>' +
+                firstAiderEscape(body) + (date ? " · " + firstAiderEscape(date) : "") +
                 '</small></span><span class="fa-notification-arrow">›</span></button>';
         }).join("");
         const panel = '<section id="fa-notification-inbox" class="fa-notification-inbox" aria-label="Equipment notifications">' +
@@ -390,20 +407,21 @@ async function refreshFirstAiderNotificationInbox() {
     }
 }
 
-async function openFirstAiderNotification(deliveryId, bagId) {
-    if (!currentAuthSessionToken || !deliveryId) return;
+async function openFirstAiderNotification(encodedDeliveryIds, bagId) {
+    if (!currentAuthSessionToken || !encodedDeliveryIds) return;
     try {
-        await supabaseClient.rpc("mark_personal_notification_read", {
-            supplied_session_token: currentAuthSessionToken,
-            supplied_installation_id: getInstallationID(),
-            supplied_delivery_id: deliveryId
-        });
+        const deliveryIds = JSON.parse(decodeURIComponent(encodedDeliveryIds));
+        for (const deliveryId of deliveryIds) {
+            await supabaseClient.rpc("mark_personal_notification_read", {
+                supplied_session_token: currentAuthSessionToken,
+                supplied_installation_id: getInstallationID(),
+                supplied_delivery_id: deliveryId
+            });
+        }
     } catch (error) {
         console.warn("Could not mark equipment notification as read:", error);
     }
-    if (Number(bagId) > 0) {
-        setFirstAiderPanel("equipment");
-    }
+    if (Number(bagId) > 0) setFirstAiderPanel("equipment");
 }
 
 function setFirstAiderEquipmentFilter(filter) {

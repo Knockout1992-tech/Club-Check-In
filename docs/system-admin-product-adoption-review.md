@@ -397,3 +397,31 @@ The Security overview module also calls `get_system_admin_assurance` and uses `m
 This is a proposed parked-work item, not a completed removal. No advanced governance screen has been hidden or removed in this review. The live Ideas & Parked Work register already contains a separate item for club privacy and operational approval (ID 4); this proposed item is distinct and should not replace it.
 
 The live `manage_system_admin_idea` RPC requires a valid System Admin PIN and writes an audit event when an idea is saved. No PIN was supplied for this session, so the live Ideas register has deliberately not been written through an alternate or unaudited route. Add the proposed item through the existing System Admin Ideas & Parked Work screen when an authorised administrator is signed in. This document preserves the exact title, category, status, priority and rationale in the meantime.
+
+### Expanded front-end RPC and governance dependency inventory
+
+A further source pass matched the current System Admin JavaScript call sites to the live public database function inventory. This improves the earlier call-site inventory, but it is still not a complete dependency graph for every indirect caller, trigger or service-role path.
+
+**Direct call sites by module**
+
+- `js/retention-admin.js`: `get_retention_admin_data`, `change_system_admin_pin`, `manage_retention_hold`, `update_retention_policy`, `update_parent_retention_review_period`, `set_retention_enforcement`, `run_retention_admin_check`, `update_club_policy_content`, `get_system_admin_audit_log_page`.
+- `js/security-overview-admin.js`: `get_system_admin_assurance`, `manage_system_admin_idea`.
+- `js/privacy-gdpr-admin.js`: `get_privacy_gdpr_dashboard`, `list_privacy_security_alerts`, `list_privacy_incidents`, `list_personal_data_requests`, `list_privacy_compliance_register`.
+- `js/personal-data-admin.js`: `list_personal_data_requests`, `search_personal_data_subjects`, `create_personal_data_request`, `get_personal_data_request_detail`, `get_personal_data_request_history`, `get_personal_data_subject_bundle`, `preview_personal_data_erasure`, `record_personal_data_erasure_review`, `execute_personal_data_erasure`, `record_personal_data_response`, `update_personal_data_request`.
+- `js/privacy-incident-admin.js` uses the shared privacy workspace action layer rather than direct `.rpc()` calls in that file. Its action identifiers include incident/event listing and saving, alert history and updates, compliance-register updates, governance-register listing, processing-activity saves, processor saves and DPIA saves. The corresponding database functions include `list_privacy_security_alert_history`, `update_privacy_security_alert`, `list_privacy_incident_events`, `add_privacy_incident_event`, `update_privacy_compliance_control`, `list_privacy_governance_registers`, `save_privacy_processing_activity`, `save_privacy_processor` and `save_privacy_dpia`. The shared action dispatcher and all callers still need tracing to complete the end-to-end map.
+
+**Database privilege observation**
+
+The live function inventory confirms that many System Admin `SECURITY DEFINER` RPCs have EXECUTE privileges for `anon` (and, for some functions, `authenticated`). The inspected functions generally perform `_verify_system_admin_pin(...)` internally before returning or changing protected data. This is not, by itself, proof of an authorization bypass; it means the PIN check is a critical server-side boundary and must be tested directly through the API, independently of the front-end session.
+
+The two previously identified policy-update routines, `update_club_policy_content` and `update_parent_retention_review_period`, remain least-privilege review candidates because of their effective PUBLIC/anon/authenticated EXECUTE exposure. No grants or function bodies were changed. Do not revoke or alter privileges until every caller, intended public use and regression path has been confirmed.
+
+**Still required before any screen is hidden**
+
+1. Trace the shared privacy action dispatcher from each UI action to its exact RPC and parameter mapping.
+2. For every PIN-gated RPC, test direct invocation with missing, invalid, locked-out, expired-session and valid PIN states; confirm that UI state alone cannot authorise the call.
+3. Trace each RPC's table reads/writes, triggers, audit events and any Edge Function/service-role callers, including indirect calls.
+4. Only then classify each screen/action as (a) technical safeguard to keep active, (b) club operational workflow to keep available, or (c) optional advanced governance UI to tuck away.
+5. Preserve a discoverable route back to parked capability and verify no hidden workflow is still required by public policy rendering, retention enforcement, incident signal capture or other live app paths.
+
+No production database objects, grants, RLS settings, retention policies, schedules, records or application screens were changed by this investigation.

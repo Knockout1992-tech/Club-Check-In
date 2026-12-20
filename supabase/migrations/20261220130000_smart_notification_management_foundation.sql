@@ -1106,3 +1106,88 @@ begin
     end if;
 end;
 $schedule$;
+
+
+-- Bounded retry support for the existing Coach push outbox.
+-- Retries reuse the existing dispatcher, VAPID configuration and webhook secret.
+alter table public.coach_notification_outbox
+    add column if not exists last_attempt_at timestamptz,
+    add column if not exists dispatch_attempts integer not null default 0,
+    add column if not exists last_dispatch_requested_at timestamptz;
+
+create or replace function public.dispatch_due_coach_notification_retries()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+    v_project_url text;
+    v_publishable_key text;
+    v_webhook_secret text;
+    v_event record;
+    v_count integer := 0;
+    v_backoff_minutes integer;
+begin
+    select decrypted_secret into v_project_url
+      from vault.decrypted_secrets where name='coach_push_project_url';
+    select decrypted_secret into v_publishable_key
+      from vault.decrypted_secrets where name='coach_push_publishable_key';
+    select decrypted_secret into v_webhook_secret
+      from vault.decrypted_secrets where name='coach_push_webhook_secret';
+
+    if v_project_url is null or v_publishable_key is null or v_webhook_secret is null then
+        raise warning 'Coach push retry worker skipped because dispatcher secrets are missing';
+        return 0;
+    end if;
+
+    for v_event in
+        select id,dispatch_attempts
+          from public.coach_notification_outbox
+         where processed_at is null
+           and attempts < 5
+           and dispatch_attempts < 5
+           and (last_dispatch_requested_at is null or
+                last_dispatch_requested_at <= now() - make_interval(mins =>
+                    case dispatch_attempts when 0 then 5 when 1 then 10
+                         when 2 then 20 else 30 end))
+         order by created_at
+         limit 50
+         for update skip locked
+    loop
+        update public.coach_notification_outbox
+           set dispatch_attempts=dispatch_attempts+1,
+               last_dispatch_requested_at=now()
+         where id=v_event.id;
+
+        perform net.http_post(
+            url := v_project_url || '/functions/v1/coach_push_dispatch',
+            body := jsonb_build_object('type','RETRY','table','coach_notification_outbox',
+                                       'schema','public','record',jsonb_build_object('id',v_event.id)),
+            headers := jsonb_build_object(
+                'Content-Type','application/json',
+                'apikey',v_publishable_key,
+                'x-coach-push-secret',v_webhook_secret
+            ),
+            timeout_milliseconds := 5000
+        );
+        v_count := v_count + 1;
+    end loop;
+
+    return v_count;
+end;
+$function$;
+
+revoke all on function public.dispatch_due_coach_notification_retries() from public,anon,authenticated;
+
+do $schedule$
+begin
+    if not exists (select 1 from cron.job where jobname='coach-push-outbox-retry') then
+        perform cron.schedule(
+            'coach-push-outbox-retry',
+            '*/5 * * * *',
+            'select public.dispatch_due_coach_notification_retries();'
+        );
+    end if;
+end;
+$schedule$;

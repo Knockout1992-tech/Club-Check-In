@@ -246,3 +246,68 @@ A follow-up read-only check resolved the earlier policy-query ambiguity for the 
 - `run_retention_job(text)` is executable by `service_role` only in the inspected privilege check. This supports treating retention automation as a backend operational safeguard rather than a club-facing governance screen.
 
 These checks strengthen the case for simplifying the interface while preserving backend safeguards. They do not constitute a full penetration test or approval of all RPC grants.
+
+## Parent Portal privacy and data protection link review (read-only)
+
+The separate Parent Portal repository `Knockout1992-tech/Club-Match-Availability` was inspected read-only because its footer links families to the shared privacy page. No Parent Portal files were changed.
+
+### Link and shared page
+- The Parent Portal footer links to the relative `policies/` route, which resolves to the shared `policies/index.html` page in that application/site repository.
+- The same page is also linked from Club Check-In. Its introduction explicitly covers both Club Check-In and the Mini Section Parent Portal, so it is currently the shared club notice rather than a product-specific notice for either application.
+- The page includes a privacy notice, acceptable-use policy, retention schedule, club responsibilities, suppliers/hosting, and review/contact information. This is more than a simple technical privacy explainer, but the overall content is appropriate as a club-owned notice if the club reviews and approves it.
+
+### Important current adoption state
+The live `club_policy_content` record currently identifies:
+- Document owner: RHRUFC Club Committee.
+- Approval status: `Working draft – for review by the club committee`.
+- Draft notice: the committee must review and approve the notice before it is treated as formally adopted.
+- Controller description: Rushden & Higham Rugby Union Football Club (RHRUFC).
+- Privacy, rights and incident contacts: direct families to the club's usual official contact route.
+- Review frequency: annually and when significant changes occur.
+
+This is a useful adoption safeguard: the page is not currently claiming that the club has approved the notice. The adopting club must replace/confirm these values and record its approval before relying on the notice as its own.
+
+### What is product-supplied versus club-owned on this page
+
+**Product-supplied factual content that should remain accurate and be maintained with the software:**
+- What the Parent Portal and Club Check-In actually collect and do.
+- Parent PIN hashing, family-sharing invitation behaviour, passkey/Remember Me behaviour and session controls.
+- Role/access behaviour and the technical safeguards used by the applications.
+- Technical service categories and the current retention features exposed by the product.
+
+**Club-owned content that must be confirmed by each adopting club:**
+- Controller identity and contact route.
+- Purposes and lawful-basis decisions, including whether legitimate interests applies to each described activity.
+- Which records the club actually uses and why.
+- Retention periods and any manual-review exceptions.
+- Club responsibilities, incident escalation and rights-request handling.
+- Supplier/processor arrangements, data locations and transfer safeguards.
+- Approval status, owner, approval date and review date.
+
+The static page currently contains substantive club assertions (for example, legitimate interests, committee responsibilities, rights handling, retention approach and supplier arrangements). Those must be treated as draft statements requiring club confirmation, not facts guaranteed by the product. The dynamic draft notice is therefore important and must not be removed merely to make the page look finished.
+
+### Live retention configuration observed (read-only)
+The current public policy page loads its retention schedule from the live `public_retention_policy` endpoint. The underlying live settings currently include:
+- Attendance: 2 completed seasons beyond the current season; enforcement enabled.
+- Match availability: 12 months after fixture date; enforcement enabled.
+- Cancelled fixture responses: 12 months after cancellation; enforcement enabled.
+- Parent/family links: 12 months after the account is no longer needed; enforcement enabled.
+- Parent Portal security audit: 24 months; enforcement enabled.
+- Archived players: 2 completed seasons; enforcement enabled.
+- Invitation tokens: immediate cleanup after accepted, revoked or expired; enforcement enabled.
+- Security logs: 12 months; enforcement enabled.
+- First-aider volunteer and equipment records: enabled for tracking, but no automatic retention period/enforcement is configured.
+- Personal-data request case records: 24 months; enforcement enabled.
+
+These are live club-specific settings, not safe universal defaults for every adopting club. A new club must explicitly review and approve its own schedule. The public page currently does not display every configured policy key (for example, first-aider equipment and personal-data request case records), so the public schedule and admin configuration should be reconciled before adoption.
+
+### Recommended Parent Portal treatment
+- Keep a clear, easy-to-find `Privacy & Data Protection` link for parents and guardians. Do not remove it as part of simplifying System Admin.
+- Keep one shared club-owned notice for both applications while they are operated by the same club and use the same data controller; make the two application scopes explicit.
+- Present the page as club information, with a clear working-draft / approval state until the club signs it off.
+- Separate product-generated descriptions of actual data handling from editable club decisions and legal statements. Use labels such as `Product information`, `Club decision required` and `Club approval outstanding` in the adoption workflow, not as legal conclusions on the public notice.
+- Before another club adopts the product, provision a clean club-specific policy profile and retention configuration. Do not reuse RHRUFC's contact details, policy decisions or retention values as another club's defaults.
+- Keep the public notice readable and proportionate. The full governance workflow does not need to be exposed to parents; parents need the current, approved notice and a usable contact route.
+
+### Changes deliberately not made
+No Parent Portal source, shared policy page, live policy content, retention settings, endpoint, database schema or production data was changed. This is a read-only assessment recorded as an adoption dependency for the Club Check-In review.

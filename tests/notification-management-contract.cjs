@@ -53,7 +53,35 @@ assert.match(coachRetryWorker, /for update skip locked/i);
 assert.ok(migration.includes("'coach-push-outbox-retry'") && migration.includes("'*/5 * * * *'"));
 assert.ok(coachDispatcher.includes("processed_at: failed ? null : new Date().toISOString()"));
 assert.ok(coachDispatcher.includes("retry_pending: failed > 0"));
-for (const signal of ["coach_admin_pin_verification","installation_initialisation","parent_access_rejected_login","parent_access_review_required","parent_registration_review_blocked","submission_edit_link"]) {
+// Preserve every existing security-alert pathway while covering the currently observed
+// failed/denied audit event producers and the actor-scoped escalation thresholds.
+for (const signal of [
+  "pin_verification",
+  "parent_pin_verification",
+  "personal_pin_login",
+  "passkey_login",
+  "installation_access_verification",
+  "coach_admin_pin_verification",
+  "installation_initialisation",
+  "parent_access_rejected_login",
+  "parent_access_review_required",
+  "parent_registration_review_blocked",
+  "submission_edit_link",
+  "Installation access denied - installation inactive",
+  "personal_data_bundle_accessed",
+  "user_access_assignments_changed",
+  "personal_data_erasure_executed",
+  "system_admin_pin_changed",
+  "passkey_registration"
+]) {
+  assert.ok(securitySignalCapture.includes(signal), "Security alert capture is missing producer/path: " + signal);
+}
+assert.match(securitySignalCapture, /v_threshold:=case when v_actor is null then 5 else 3 end/);
+assert.match(securitySignalCapture, /occurred_at>=now\(\)-interval '10 minutes'/);
+assert.match(securitySignalCapture, /outcome in \('failed','denied','blocked','locked_out'\)/);
+assert.match(securitySignalCapture, /pg_advisory_xact_lock\(hashtextextended\(v_fingerprint,0\)\)/);
+assert.match(securitySignalCapture, /privacy_security_alerts where fingerprint=v_fingerprint/);
+
   assert.ok(securitySignalCapture.includes(signal), "Security alert capture is missing signal: " + signal);
 }
 

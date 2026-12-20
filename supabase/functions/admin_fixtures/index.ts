@@ -518,10 +518,18 @@ const suppliedCode = requestedRole === "coach" ? coachCode : seniorCode;
         ? allGroups.filter((group: any) => selectedAgeGroupIDs.includes(Number(group.id)))
         : allGroups;
 
-      // Do not expose stale parent response headers after all child entries are deleted.
-      const allSubmissions = (fixture.match_submissions ?? []).filter(
-        (submission: any) => (submission.match_availability ?? []).length > 0,
-      );
+      // Anonymised child rows remain stored for historical retention, but must
+      // not contribute to event availability counts or visible parent responses.
+      const allSubmissions = (fixture.match_submissions ?? [])
+        .map((submission: any) => ({
+          ...submission,
+          match_availability: (submission.match_availability ?? []).filter(
+            (child: any) =>
+              String(child.child_name ?? "").trim().toLowerCase() !== "anonymised child",
+          ),
+        }))
+        .filter((submission: any) => submission.match_availability.length > 0);
+
       const submissions = requestedRole === "coach"
         ? allSubmissions
             .map((submission: any) => ({

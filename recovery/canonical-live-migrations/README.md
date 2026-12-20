@@ -9,13 +9,20 @@
 - Files are version-prefixed because migration names are not all unique.
 - This directory is outside `supabase/migrations` and is not deployable by Supabase CLI.
 
-## Validation required before promotion
+## What the archive represents
+
+These are the 184 migration records held in the live Supabase migration-history table. They are **not a complete bootstrap history for an empty database**. The first clean-room replay attempt stopped because the earliest recovered migration alters `public.season_planner_schedules`, a core table that already exists in the live application baseline but is not created by these 184 recorded migrations.
+
+That failure demonstrates a missing pre-migration baseline, not a reason to skip or rewrite the SQL. The archive remains unchanged and must not be treated as a standalone database installer.
+
+## Validation and safe use
 
 1. Compare recovered SQL against every existing repository migration, including content differences.
-2. Replay in version order in a disposable Supabase-compatible PostgreSQL environment.
-3. Compare schema, functions, policies, grants, extensions, cron jobs and seed data with the isolated backup restore.
-4. Apply the Smart Notification migration only in that disposable environment and run its integration tests.
-5. Verify CLI local/remote history using a local or disposable project only.
-6. Review a separate promotion plan. Do not rewrite production migration history or apply anything to production during recovery.
+2. Preserve the encrypted database backup and its successful isolated restore rehearsal as the known-good schema/data baseline.
+3. For feature validation, restore that backup into a disposable PostgreSQL environment, then apply the exact reviewed feature migration and run its integration/security checks. The separate backup repository contains the full-schema Smart Notification rehearsal workflow for this purpose.
+4. Compare schema, functions, policies, grants, extensions, cron jobs and restored data after feature testing.
+5. Review a separate migration-history promotion plan before any future repository reorganisation.
 
-Live migration records evidence what Supabase recorded as applied; it does not by itself prove that all historical scripts are suitable for clean replay.
+Do not replay this archive against production, rewrite production migration history, or promote these files into `supabase/migrations` without a separately reviewed baseline and reconciliation plan. No recovery test in this PR should connect to or mutate the live project.
+
+The workflow in this PR validates archive completeness, non-empty SQL files and unique version identifiers only. It deliberately does not claim a clean empty-database replay.

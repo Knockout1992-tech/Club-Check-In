@@ -311,3 +311,58 @@ These are live club-specific settings, not safe universal defaults for every ado
 
 ### Changes deliberately not made
 No Parent Portal source, shared policy page, live policy content, retention settings, endpoint, database schema or production data was changed. This is a read-only assessment recorded as an adoption dependency for the Club Check-In review.
+
+
+## RPC, trigger and scheduled-job dependency map — follow-up read-only review
+
+The next dependency pass has confirmed the following live behaviour. This remains a documentation and inspection exercise only.
+
+### Retention execution
+
+- Active Supabase Cron job ID 2 runs as database role `postgres`, daily at `03:15` using `select public.run_retention_job('scheduled');`.
+- `run_retention_job(text)` is a SECURITY DEFINER routine and its effective EXECUTE permissions are limited to the database owner and `service_role`; it is not executable by `anon`, `authenticated` or PUBLIC in the current privilege check.
+- The job snapshots the current retention policies into `retention_runs`, records run outcomes in `retention_audit_log`, and honours active retention holds.
+- The implementation performs several distinct operations, including deletion of aged individual attendance records and match-availability records, cleanup of accepted/revoked/expired invitation rows, deletion of eligible inactive parent access/family records after review conditions, anonymisation of closed personal-data request cases, and anonymisation of archived player/availability names. It preserves specified historical aggregates and relationships.
+- Therefore the retention engine is not simply a generic “delete old data” switch. Any future productisation must make the club-specific schedule and enforcement state explicit, while preserving the engine, holds, run history, audit trail and safeguards.
+
+### Trigger chain confirmed
+
+The following enabled, non-internal triggers were found on the relevant live tables:
+
+- `retention_policies.trg_retention_policy_audit` -> `audit_retention_policy_change()`.
+- `system_admin_audit_log.trg_capture_privacy_security_signal` -> `capture_privacy_security_signal()`.
+- `personal_data_requests.preserve_dummy_pdm_requester_name` and `preserve_dummy_pdm_subject_name` -> `preserve_dummy_identifier_prefix()`.
+
+The first two establish the live policy-change -> audit -> security-signal chain. The personal-data request triggers protect dummy/test identifier prefixes. These should not be removed or bypassed during interface simplification.
+
+### Function permissions and PIN checks
+
+A targeted effective-privilege check was performed for the relevant SECURITY DEFINER routines.
+
+- The System Admin PIN verifier `_verify_system_admin_pin(text)` itself is not executable by `anon`, `authenticated` or PUBLIC.
+- The verifier records successful/failed/blocked attempts, resets failed attempts on success, and locks the System Admin credential for 15 minutes after five failed attempts.
+- The majority of System Admin data and mutation RPCs are executable by `anon` (and some also by `authenticated`) at the database privilege layer, but their function bodies call the PIN verifier. This must be tested directly through the API with missing, incorrect, locked-out and valid PINs; a hidden UI or a client-side ten-minute session is not the security boundary.
+- Two functions, `update_club_policy_content(text,jsonb)` and `update_parent_retention_review_period(text,integer)`, currently have effective EXECUTE permission for PUBLIC as well as `anon` and `authenticated`. Both check the System Admin PIN inside the function before updating. This is not evidence of an authentication bypass, but PUBLIC execution is broader than necessary and should be treated as a specific privilege-hardening candidate. Do not change grants until callers, deployment migration history and regression tests are checked.
+- `get_public_retention_policy()` is executable by `anon` and `authenticated`, but not PUBLIC. It returns enabled retention policy fields and the complete `club_policy_content.content` JSON object. This is an intentional public-facing endpoint used by the policy page; the returned JSON must contain only information suitable for public display. Review every field in that JSON before adding private operational notes or internal-only configuration to it.
+- `setup_system_admin_pin(text,text)` is executable by `anon` and `authenticated` and validates the separate senior access code before it can initialise a System Admin PIN. `initialize_system_admin_pin(text)` is not executable by those roles in the current effective privilege check. The setup path should be tested for one-time initialisation, invalid senior codes and concurrent attempts before onboarding is generalised.
+
+### Frontend-to-RPC call sites confirmed
+
+The current front-end modules call the following groups of database routines:
+
+- `js/retention-admin.js`: `get_retention_admin_data`, `change_system_admin_pin`, `manage_retention_hold`, `update_retention_policy`, `update_parent_retention_review_period`, `set_retention_enforcement`, `run_retention_admin_check`, `update_club_policy_content`, and `get_system_admin_audit_log_page`.
+- `js/privacy-gdpr-admin.js`: `get_privacy_gdpr_dashboard`, `list_privacy_security_alerts`, `list_privacy_incidents`, `list_personal_data_requests`, and `list_privacy_compliance_register`.
+- `js/privacy-incident-admin.js`: alert history, incident/event creation and update, incident listing, compliance register updates, governance register listing and related save routines.
+- `js/personal-data-admin.js`: personal-data request listing/search/detail/history, subject bundle retrieval, request creation/update, erasure preview/review/execution and response recording.
+
+This confirms the existing screens are backed by separate functional workflows rather than one disposable GDPR module. The UI can be reorganised, but each RPC workflow must be classified as product-critical safeguard, club-operated workflow, optional governance tooling or legacy/uncertain before it is moved or retired.
+
+### Outstanding checks
+
+1. Run direct API tests for every PIN-gated RPC, including absent PIN, invalid PIN, locked credential, valid PIN, and attempts after session expiry. Confirm no routine relies on client-side state for authorisation.
+2. Review the two PUBLIC-executable policy update routines and plan least-privilege grants through a tested migration only after confirming all legitimate callers.
+3. Inspect the exact public policy JSON payload and confirm no internal-only information can be exposed.
+4. Trace the setup PIN path, senior-code verification and one-time initialisation against the app's onboarding flow.
+5. Reconcile each front-end RPC call with its function body, target tables, triggers and any Edge Function/service-role caller. This first pass is a call-site inventory, not yet a complete one-to-one dependency graph.
+6. Verify the last successful scheduled retention run, its affected-row summary and failure history. Do not run the retention job manually as part of this review.
+7. Keep all production data, RLS, grants, scheduled jobs and retention settings unchanged until the test plan is agreed and executed safely.

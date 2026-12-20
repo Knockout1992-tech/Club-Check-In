@@ -1,6 +1,8 @@
 name: Recovered migration clean replay
 
 on:
+  push:
+    branches: [recovery/canonical-live-migrations-20261220]
   pull_request:
     branches: [main]
     paths:

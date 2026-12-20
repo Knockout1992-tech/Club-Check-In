@@ -1748,85 +1748,85 @@ select {
 
 
 /* Admin Dashboard — premium mobile club app layout; Admin only */
-.admin-dashboard{padding:20px;border-radius:20px;background:#fff}
-.admin-dashboard-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 20px}
-.admin-dashboard-heading{display:flex;flex-direction:column;gap:4px}
-.admin-dashboard-eyebrow,.admin-dashboard-section-kicker{font-size:9px;font-weight:800;letter-spacing:1.35px;color:#777}
-.admin-dashboard-heading h2{margin:0;font-size:27px;line-height:1.1;letter-spacing:-.7px;color:#111}
-.admin-dashboard-season{display:inline-flex;align-self:flex-start;margin-top:4px;padding:5px 9px;border-radius:20px;background:#f0f0f0;color:#555;font-size:10px;font-weight:700}
-.admin-dashboard-coach{display:flex;align-items:center;gap:9px;width:auto;min-height:38px;padding:8px 11px;border:1px solid #ddd;border-radius:10px;background:#f6f6f6;color:#222;font-size:11px;font-weight:750}
-.admin-dashboard-coach span:last-child{font-size:15px}
-.admin-dashboard-hero{position:relative;overflow:hidden;margin:0 0 21px;padding:19px;border-radius:17px;background:linear-gradient(135deg,#171717 0%,#292929 100%);color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.13)}
-.admin-dashboard-hero:after{position:absolute;top:-58px;right:-50px;width:175px;height:175px;border:1px solid rgba(255,255,255,.07);border-radius:50%;content:""}
-.admin-dashboard-hero-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between}
-.admin-dashboard-hero-label{font-size:9px;font-weight:800;letter-spacing:1.5px;color:#c7c7c7}
-.admin-dashboard-player-count{margin:3px 0 1px;font-size:48px;line-height:1;font-weight:850;letter-spacing:-2px;color:#fff}
-.admin-dashboard-hero-caption{font-size:11px;color:#c5c5c5}
-.admin-dashboard-hero-mark{display:flex;width:58px;height:58px;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.18);border-radius:17px;background:rgba(255,255,255,.07)}
-.admin-dashboard-hero-mark svg{width:33px;height:33px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.admin-dashboard-gms{position:relative;z-index:1;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15)}
-.admin-dashboard-gms-heading,.admin-dashboard-gms-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.admin-dashboard-gms-heading span{font-size:9px;font-weight:800;letter-spacing:1.2px;color:#d1d1d1}
-.admin-dashboard-gms-heading strong{font-size:12px;color:#fff}
-.admin-dashboard-progress{height:6px;margin:9px 0 8px;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.17)}
-.admin-dashboard-progress span{display:block;height:100%;border-radius:20px;background:#55a77c;transition:width .25s ease}
-.admin-dashboard-gms-foot{font-size:10px;color:#c8c8c8}
-.admin-dashboard-gms-foot b{color:#fff;font-size:11px}
-.admin-dashboard-up-next{margin:0 0 21px}
-.admin-dashboard-section{margin:0 0 22px}
-.admin-dashboard-section-topline{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 1px 11px}
-.admin-dashboard-section-topline h3{margin:0;font-size:17px;line-height:1.2;font-weight:800;letter-spacing:-.25px;color:#171717}
-.admin-dashboard-section-kicker{font-size:8px;white-space:nowrap;color:#999}
-.admin-dashboard-up-next .coach-upcoming-summary{margin:0}
-.admin-dashboard-review-alert{display:flex;align-items:center;gap:11px;width:100%;margin:0 0 20px;padding:12px 13px;border:1px solid #ead9b6;border-radius:12px;background:#fffaf0;color:#222;text-align:left}
-.admin-dashboard-alert-icon{display:flex;width:28px;height:28px;flex:0 0 28px;align-items:center;justify-content:center;border-radius:50%;background:#f3dfb7;color:#76551b;font-weight:900}
-.admin-dashboard-review-alert>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px}
-.admin-dashboard-review-alert strong{font-size:12px}
-.admin-dashboard-review-alert small{font-size:10px;color:#777}
-.admin-dashboard-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.admin-dashboard-feature{position:relative;display:flex;min-height:132px;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;padding:14px;border:1px solid #e0e0e0;border-radius:15px;background:linear-gradient(145deg,#fafafa,#f0f0f0);color:#171717;text-align:left;box-shadow:0 3px 9px rgba(0,0,0,.045);transition:transform .15s,box-shadow .15s}
-.admin-dashboard-feature:active,.admin-dashboard-row:active,.admin-dashboard-season-grid button:active{transform:scale(.985)}
-.admin-dashboard-feature-icon{position:absolute;top:13px;left:13px;display:flex;width:38px;height:38px;align-items:center;justify-content:center;border-radius:12px;background:#202020;color:#fff}
-.admin-dashboard-feature-icon svg,.admin-dashboard-row-icon svg,.admin-dashboard-insights-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.admin-dashboard-feature strong{font-size:15px;line-height:1.15;font-weight:800}
-.admin-dashboard-feature small{font-size:10px;color:#777}
-.admin-dashboard-feature-arrow{position:absolute;top:17px;right:15px;color:#999;font-size:15px}
-.admin-dashboard-list{overflow:hidden;border:1px solid #e8e8e8;border-radius:14px;background:#fff}
-.admin-dashboard-row{display:flex;align-items:center;gap:11px;width:100%;min-height:65px;padding:10px 12px;border:0;border-bottom:1px solid #ededed;border-radius:0;background:#fff;color:#171717;text-align:left;transition:background .15s,transform .15s}
-.admin-dashboard-row:last-child{border-bottom:0}
-.admin-dashboard-row-icon{display:flex;width:35px;height:35px;flex:0 0 35px;align-items:center;justify-content:center;border-radius:10px;background:#f0f0f0;color:#333}
-.admin-dashboard-row-icon svg{width:19px;height:19px}
-.admin-dashboard-row-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
-.admin-dashboard-row-copy strong{font-size:12px;font-weight:750}
-.admin-dashboard-row-copy small{font-size:10px;color:#858585}
-.admin-dashboard-row-arrow{margin-left:auto;color:#888;font-size:22px;line-height:1}
-.admin-dashboard-row-count{display:flex;min-width:21px;height:21px;align-items:center;justify-content:center;padding:0 5px;border-radius:20px;background:#222;color:#fff;font-size:10px;font-weight:800}
-.admin-dashboard-season-tools{margin:0 0 20px;padding:14px;border:1px solid #e3e3e3;border-radius:15px;background:#f7f7f7}
-.admin-dashboard-season-tools .admin-dashboard-section-topline{margin-bottom:10px}
-.admin-dashboard-season-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.admin-dashboard-season-grid button{position:relative;display:flex;min-width:0;min-height:94px;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;padding:11px;border:0;border-radius:11px;background:#1268df;color:#fff;text-align:left;transition:transform .15s}
-.admin-dashboard-season-grid button>span{position:absolute;top:10px;left:11px;font-size:20px;line-height:1}
-.admin-dashboard-season-grid button strong{font-size:11px;line-height:1.2}
-.admin-dashboard-season-grid button small{font-size:9px;color:rgba(255,255,255,.8)}
-.admin-dashboard-season-grid button>b{position:absolute;right:10px;bottom:10px;font-size:17px}
-.admin-dashboard-insights{display:flex;align-items:center;gap:11px;width:100%;min-height:66px;margin:0 0 18px;padding:12px 13px;border:1px solid #d8e6dd;border-radius:13px;background:#f4f8f5;color:#171717;text-align:left}
-.admin-dashboard-insights-icon{display:flex;width:37px;height:37px;flex:0 0 37px;align-items:center;justify-content:center;border-radius:11px;background:#e0eee5;color:#27764e}
-.admin-dashboard-insights>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px}
-.admin-dashboard-insights strong{font-size:12px}
-.admin-dashboard-insights small{font-size:10px;color:#777}
-.admin-dashboard-footer{padding-top:12px;border-top:1px solid #eee;text-align:center}
-.admin-dashboard-footer .system-admin-small-button{font-size:10px;color:#888}
+.system-admin-home{padding:20px;border-radius:20px;background:#fff}
+.system-admin-home-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 20px}
+.system-admin-home-heading{display:flex;flex-direction:column;gap:4px}
+.system-admin-home-eyebrow,.system-admin-home-section-kicker{font-size:9px;font-weight:800;letter-spacing:1.35px;color:#777}
+.system-admin-home-heading h2{margin:0;font-size:27px;line-height:1.1;letter-spacing:-.7px;color:#111}
+.system-admin-home-season{display:inline-flex;align-self:flex-start;margin-top:4px;padding:5px 9px;border-radius:20px;background:#f0f0f0;color:#555;font-size:10px;font-weight:700}
+.system-admin-home-coach{display:flex;align-items:center;gap:9px;width:auto;min-height:38px;padding:8px 11px;border:1px solid #ddd;border-radius:10px;background:#f6f6f6;color:#222;font-size:11px;font-weight:750}
+.system-admin-home-coach span:last-child{font-size:15px}
+.system-admin-home-hero{position:relative;overflow:hidden;margin:0 0 21px;padding:19px;border-radius:17px;background:linear-gradient(135deg,#171717 0%,#292929 100%);color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.13)}
+.system-admin-home-hero:after{position:absolute;top:-58px;right:-50px;width:175px;height:175px;border:1px solid rgba(255,255,255,.07);border-radius:50%;content:""}
+.system-admin-home-hero-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between}
+.system-admin-home-hero-label{font-size:9px;font-weight:800;letter-spacing:1.5px;color:#c7c7c7}
+.system-admin-home-player-count{margin:3px 0 1px;font-size:48px;line-height:1;font-weight:850;letter-spacing:-2px;color:#fff}
+.system-admin-home-hero-caption{font-size:11px;color:#c5c5c5}
+.system-admin-home-hero-mark{display:flex;width:58px;height:58px;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.18);border-radius:17px;background:rgba(255,255,255,.07)}
+.system-admin-home-hero-mark svg{width:33px;height:33px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.system-admin-home-gms{position:relative;z-index:1;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.15)}
+.system-admin-home-gms-heading,.system-admin-home-gms-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.system-admin-home-gms-heading span{font-size:9px;font-weight:800;letter-spacing:1.2px;color:#d1d1d1}
+.system-admin-home-gms-heading strong{font-size:12px;color:#fff}
+.system-admin-home-progress{height:6px;margin:9px 0 8px;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.17)}
+.system-admin-home-progress span{display:block;height:100%;border-radius:20px;background:#55a77c;transition:width .25s ease}
+.system-admin-home-gms-foot{font-size:10px;color:#c8c8c8}
+.system-admin-home-gms-foot b{color:#fff;font-size:11px}
+.system-admin-home-up-next{margin:0 0 21px}
+.system-admin-home-section{margin:0 0 22px}
+.system-admin-home-section-topline{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 1px 11px}
+.system-admin-home-section-topline h3{margin:0;font-size:17px;line-height:1.2;font-weight:800;letter-spacing:-.25px;color:#171717}
+.system-admin-home-section-kicker{font-size:8px;white-space:nowrap;color:#999}
+.system-admin-home-up-next .coach-upcoming-summary{margin:0}
+.system-admin-home-review-alert{display:flex;align-items:center;gap:11px;width:100%;margin:0 0 20px;padding:12px 13px;border:1px solid #ead9b6;border-radius:12px;background:#fffaf0;color:#222;text-align:left}
+.system-admin-home-alert-icon{display:flex;width:28px;height:28px;flex:0 0 28px;align-items:center;justify-content:center;border-radius:50%;background:#f3dfb7;color:#76551b;font-weight:900}
+.system-admin-home-review-alert>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px}
+.system-admin-home-review-alert strong{font-size:12px}
+.system-admin-home-review-alert small{font-size:10px;color:#777}
+.system-admin-home-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.system-admin-home-feature{position:relative;display:flex;min-height:132px;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;padding:14px;border:1px solid #e0e0e0;border-radius:15px;background:linear-gradient(145deg,#fafafa,#f0f0f0);color:#171717;text-align:left;box-shadow:0 3px 9px rgba(0,0,0,.045);transition:transform .15s,box-shadow .15s}
+.system-admin-home-feature:active,.system-admin-home-row:active,.system-admin-home-season-grid button:active{transform:scale(.985)}
+.system-admin-home-feature-icon{position:absolute;top:13px;left:13px;display:flex;width:38px;height:38px;align-items:center;justify-content:center;border-radius:12px;background:#202020;color:#fff}
+.system-admin-home-feature-icon svg,.system-admin-home-row-icon svg,.system-admin-home-insights-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.system-admin-home-feature strong{font-size:15px;line-height:1.15;font-weight:800}
+.system-admin-home-feature small{font-size:10px;color:#777}
+.system-admin-home-feature-arrow{position:absolute;top:17px;right:15px;color:#999;font-size:15px}
+.system-admin-home-list{overflow:hidden;border:1px solid #e8e8e8;border-radius:14px;background:#fff}
+.system-admin-home-row{display:flex;align-items:center;gap:11px;width:100%;min-height:65px;padding:10px 12px;border:0;border-bottom:1px solid #ededed;border-radius:0;background:#fff;color:#171717;text-align:left;transition:background .15s,transform .15s}
+.system-admin-home-row:last-child{border-bottom:0}
+.system-admin-home-row-icon{display:flex;width:35px;height:35px;flex:0 0 35px;align-items:center;justify-content:center;border-radius:10px;background:#f0f0f0;color:#333}
+.system-admin-home-row-icon svg{width:19px;height:19px}
+.system-admin-home-row-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.system-admin-home-row-copy strong{font-size:12px;font-weight:750}
+.system-admin-home-row-copy small{font-size:10px;color:#858585}
+.system-admin-home-row-arrow{margin-left:auto;color:#888;font-size:22px;line-height:1}
+.system-admin-home-row-count{display:flex;min-width:21px;height:21px;align-items:center;justify-content:center;padding:0 5px;border-radius:20px;background:#222;color:#fff;font-size:10px;font-weight:800}
+.system-admin-home-season-tools{margin:0 0 20px;padding:14px;border:1px solid #e3e3e3;border-radius:15px;background:#f7f7f7}
+.system-admin-home-season-tools .system-admin-home-section-topline{margin-bottom:10px}
+.system-admin-home-season-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.system-admin-home-season-grid button{position:relative;display:flex;min-width:0;min-height:94px;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;padding:11px;border:0;border-radius:11px;background:#1268df;color:#fff;text-align:left;transition:transform .15s}
+.system-admin-home-season-grid button>span{position:absolute;top:10px;left:11px;font-size:20px;line-height:1}
+.system-admin-home-season-grid button strong{font-size:11px;line-height:1.2}
+.system-admin-home-season-grid button small{font-size:9px;color:rgba(255,255,255,.8)}
+.system-admin-home-season-grid button>b{position:absolute;right:10px;bottom:10px;font-size:17px}
+.system-admin-home-insights{display:flex;align-items:center;gap:11px;width:100%;min-height:66px;margin:0 0 18px;padding:12px 13px;border:1px solid #d8e6dd;border-radius:13px;background:#f4f8f5;color:#171717;text-align:left}
+.system-admin-home-insights-icon{display:flex;width:37px;height:37px;flex:0 0 37px;align-items:center;justify-content:center;border-radius:11px;background:#e0eee5;color:#27764e}
+.system-admin-home-insights>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px}
+.system-admin-home-insights strong{font-size:12px}
+.system-admin-home-insights small{font-size:10px;color:#777}
+.system-admin-home-footer{padding-top:12px;border-top:1px solid #eee;text-align:center}
+.system-admin-home-footer .system-admin-small-button{font-size:10px;color:#888}
 @media(max-width:520px){
- .admin-dashboard{padding:15px;border-radius:16px}
- .admin-dashboard-header{margin-bottom:16px}
- .admin-dashboard-heading h2{font-size:25px}
- .admin-dashboard-hero{padding:16px;border-radius:15px}
- .admin-dashboard-player-count{font-size:44px}
- .admin-dashboard-hero-mark{width:51px;height:51px;border-radius:14px}
- .admin-dashboard-feature{min-height:124px;padding:12px}
- .admin-dashboard-feature-icon{top:11px;left:11px}
- .admin-dashboard-feature strong{font-size:14px}
- .admin-dashboard-season-tools{padding:12px}
+ .system-admin-home{padding:15px;border-radius:16px}
+ .system-admin-home-header{margin-bottom:16px}
+ .system-admin-home-heading h2{font-size:25px}
+ .system-admin-home-hero{padding:16px;border-radius:15px}
+ .system-admin-home-player-count{font-size:44px}
+ .system-admin-home-hero-mark{width:51px;height:51px;border-radius:14px}
+ .system-admin-home-feature{min-height:124px;padding:12px}
+ .system-admin-home-feature-icon{top:11px;left:11px}
+ .system-admin-home-feature strong{font-size:14px}
+ .system-admin-home-season-tools{padding:12px}
 }
 
 
@@ -1877,8 +1877,8 @@ select {
 
 /* Consistent feature icons for coach and admin dashboards */
 .coach-app-action-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.admin-dashboard-season-grid button>.admin-dashboard-season-icon{position:absolute;top:10px;left:11px;display:flex;width:26px;height:26px;align-items:center;justify-content:center;font-size:initial;line-height:1}
-.admin-dashboard-season-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.system-admin-home-season-grid button>.system-admin-home-season-icon{position:absolute;top:10px;left:11px;display:flex;width:26px;height:26px;align-items:center;justify-content:center;font-size:initial;line-height:1}
+.system-admin-home-season-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 /* Coach dashboard role switch and age-group control */
 .coach-app-header .coach-dashboard-admin-button{display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:8px 12px;border:1px solid #414141;border-radius:11px;background:#292929;color:#fff;font-size:11px;font-weight:750;white-space:nowrap}
@@ -1887,42 +1887,42 @@ select {
 .coach-app-change-groups svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 /* Admin dashboard paired player and attendance snapshots */
-.admin-dashboard-snapshot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 21px;align-items:stretch}
-.admin-dashboard-snapshot-grid .admin-dashboard-hero{min-width:0;margin:0;padding:14px;border-radius:16px}
-.admin-dashboard-snapshot-grid .admin-dashboard-player-count{font-size:39px}
-.admin-dashboard-snapshot-grid .admin-dashboard-hero-mark{width:43px;height:43px;border-radius:13px}
-.admin-dashboard-snapshot-grid .admin-dashboard-hero-mark svg{width:26px;height:26px}
-.admin-dashboard-snapshot-grid .admin-dashboard-gms{margin-top:14px;padding-top:11px}
-.admin-dashboard-attendance-snapshot{display:flex;min-width:0;min-height:100%;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:9px;padding:14px;border:1px solid #dedede;border-radius:16px;background:linear-gradient(145deg,#fafafa,#f0f0f0);color:#171717;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.055)}
-.admin-dashboard-attendance-top{display:flex;width:100%;align-items:center;justify-content:space-between;gap:5px;font-size:8px;font-weight:850;letter-spacing:1px;color:#666}
-.admin-dashboard-attendance-top svg{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:#333;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.admin-dashboard-attendance-snapshot>strong{font-size:39px;line-height:1;font-weight:850;letter-spacing:-1.5px;color:#171717}
-.admin-dashboard-attendance-detail{font-size:9px;line-height:1.45;color:#666}
-.admin-dashboard-attendance-foot{display:flex;width:100%;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;padding-top:8px;border-top:1px solid #dedede;font-size:8px;color:#888}
-.admin-dashboard-attendance-foot b{font-size:9px;color:#222}
-@media(max-width:360px){.admin-dashboard-snapshot-grid{gap:7px}.admin-dashboard-snapshot-grid .admin-dashboard-hero,.admin-dashboard-attendance-snapshot{padding:11px}.admin-dashboard-snapshot-grid .admin-dashboard-player-count,.admin-dashboard-attendance-snapshot>strong{font-size:33px}.admin-dashboard-hero-label,.admin-dashboard-attendance-top{font-size:7px}}
+.system-admin-home-snapshot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 21px;align-items:stretch}
+.system-admin-home-snapshot-grid .system-admin-home-hero{min-width:0;margin:0;padding:14px;border-radius:16px}
+.system-admin-home-snapshot-grid .system-admin-home-player-count{font-size:39px}
+.system-admin-home-snapshot-grid .system-admin-home-hero-mark{width:43px;height:43px;border-radius:13px}
+.system-admin-home-snapshot-grid .system-admin-home-hero-mark svg{width:26px;height:26px}
+.system-admin-home-snapshot-grid .system-admin-home-gms{margin-top:14px;padding-top:11px}
+.system-admin-home-attendance-snapshot{display:flex;min-width:0;min-height:100%;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:9px;padding:14px;border:1px solid #dedede;border-radius:16px;background:linear-gradient(145deg,#fafafa,#f0f0f0);color:#171717;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.055)}
+.system-admin-home-attendance-top{display:flex;width:100%;align-items:center;justify-content:space-between;gap:5px;font-size:8px;font-weight:850;letter-spacing:1px;color:#666}
+.system-admin-home-attendance-top svg{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:#333;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.system-admin-home-attendance-snapshot>strong{font-size:39px;line-height:1;font-weight:850;letter-spacing:-1.5px;color:#171717}
+.system-admin-home-attendance-detail{font-size:9px;line-height:1.45;color:#666}
+.system-admin-home-attendance-foot{display:flex;width:100%;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;padding-top:8px;border-top:1px solid #dedede;font-size:8px;color:#888}
+.system-admin-home-attendance-foot b{font-size:9px;color:#222}
+@media(max-width:360px){.system-admin-home-snapshot-grid{gap:7px}.system-admin-home-snapshot-grid .system-admin-home-hero,.system-admin-home-attendance-snapshot{padding:11px}.system-admin-home-snapshot-grid .system-admin-home-player-count,.system-admin-home-attendance-snapshot>strong{font-size:33px}.system-admin-home-hero-label,.system-admin-home-attendance-top{font-size:7px}}
 
 
 /* Admin dashboard paired snapshot cards — cleaner, roomier layout */
-.admin-dashboard-snapshot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 21px;align-items:stretch}
-.admin-dashboard-snapshot-card{display:flex;min-width:0;min-height:190px;flex-direction:column;align-items:flex-start;gap:10px;padding:15px;border:1px solid #dedede;border-radius:16px;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.055);transition:transform .15s,box-shadow .15s}
-.admin-dashboard-snapshot-card:active{transform:scale(.985)}
-.admin-dashboard-player-snapshot{background:linear-gradient(145deg,#171717 0%,#292929 100%);color:#fff;border-color:#292929}
-.admin-dashboard-attendance-snapshot{background:linear-gradient(145deg,#fafafa,#f0f0f0);color:#171717}
-.admin-dashboard-snapshot-card-top{display:flex;width:100%;min-width:0;align-items:center;justify-content:space-between;gap:7px;font-size:8px;font-weight:850;letter-spacing:1px;color:#bdbdbd}
-.admin-dashboard-attendance-snapshot .admin-dashboard-snapshot-card-top{color:#666}
-.admin-dashboard-snapshot-card-top svg{width:23px;height:23px;flex:0 0 23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.admin-dashboard-snapshot-value{display:block;font-size:40px;line-height:1;font-weight:850;letter-spacing:-1.5px;white-space:nowrap}
-.admin-dashboard-snapshot-caption{font-size:10px;line-height:1.35;color:#c6c6c6}
-.admin-dashboard-attendance-snapshot .admin-dashboard-snapshot-caption{color:#666}
-.admin-dashboard-snapshot-extra{width:100%;margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.16)}
-.admin-dashboard-snapshot-extra-top,.admin-dashboard-snapshot-extra-foot{display:flex;align-items:center;justify-content:space-between;gap:5px}
-.admin-dashboard-snapshot-extra-top{font-size:8px;font-weight:800;letter-spacing:.7px;color:#d1d1d1}
-.admin-dashboard-snapshot-extra-top b{font-size:11px;color:#fff}
-.admin-dashboard-snapshot-progress{height:5px;margin:8px 0;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.17)}
-.admin-dashboard-snapshot-progress span{display:block;height:100%;border-radius:20px;background:#55a77c}
-.admin-dashboard-snapshot-extra-foot{font-size:9px;color:#c8c8c8}
-@media(max-width:360px){.admin-dashboard-snapshot-grid{gap:8px}.admin-dashboard-snapshot-card{min-height:184px;padding:12px}.admin-dashboard-snapshot-value{font-size:35px}.admin-dashboard-snapshot-card-top{font-size:7px;letter-spacing:.7px}}
+.system-admin-home-snapshot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 21px;align-items:stretch}
+.system-admin-home-snapshot-card{display:flex;min-width:0;min-height:190px;flex-direction:column;align-items:flex-start;gap:10px;padding:15px;border:1px solid #dedede;border-radius:16px;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.055);transition:transform .15s,box-shadow .15s}
+.system-admin-home-snapshot-card:active{transform:scale(.985)}
+.system-admin-home-player-snapshot{background:linear-gradient(145deg,#171717 0%,#292929 100%);color:#fff;border-color:#292929}
+.system-admin-home-attendance-snapshot{background:linear-gradient(145deg,#fafafa,#f0f0f0);color:#171717}
+.system-admin-home-snapshot-card-top{display:flex;width:100%;min-width:0;align-items:center;justify-content:space-between;gap:7px;font-size:8px;font-weight:850;letter-spacing:1px;color:#bdbdbd}
+.system-admin-home-attendance-snapshot .system-admin-home-snapshot-card-top{color:#666}
+.system-admin-home-snapshot-card-top svg{width:23px;height:23px;flex:0 0 23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.system-admin-home-snapshot-value{display:block;font-size:40px;line-height:1;font-weight:850;letter-spacing:-1.5px;white-space:nowrap}
+.system-admin-home-snapshot-caption{font-size:10px;line-height:1.35;color:#c6c6c6}
+.system-admin-home-attendance-snapshot .system-admin-home-snapshot-caption{color:#666}
+.system-admin-home-snapshot-extra{width:100%;margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.16)}
+.system-admin-home-snapshot-extra-top,.system-admin-home-snapshot-extra-foot{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.system-admin-home-snapshot-extra-top{font-size:8px;font-weight:800;letter-spacing:.7px;color:#d1d1d1}
+.system-admin-home-snapshot-extra-top b{font-size:11px;color:#fff}
+.system-admin-home-snapshot-progress{height:5px;margin:8px 0;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.17)}
+.system-admin-home-snapshot-progress span{display:block;height:100%;border-radius:20px;background:#55a77c}
+.system-admin-home-snapshot-extra-foot{font-size:9px;color:#c8c8c8}
+@media(max-width:360px){.system-admin-home-snapshot-grid{gap:8px}.system-admin-home-snapshot-card{min-height:184px;padding:12px}.system-admin-home-snapshot-value{font-size:35px}.system-admin-home-snapshot-card-top{font-size:7px;letter-spacing:.7px}}
 
 
 /* Season planner season switcher */
@@ -1938,7 +1938,7 @@ select {
    Presentation only: no page logic, navigation or assets changed.
    ========================================================= */
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) {
     padding: 21px;
     border: 1px solid #e8e8e8;
     border-radius: 17px;
@@ -1946,8 +1946,8 @@ select {
     box-shadow: 0 4px 14px rgba(0,0,0,.045);
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) > h1,
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) > h2 {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) > h1,
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) > h2 {
     margin: 2px 0 7px;
     color: #171717;
     font-size: 25px;
@@ -1956,14 +1956,14 @@ select {
     letter-spacing: -.45px;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) > .subtitle {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) > .subtitle {
     margin: 0 0 20px;
     color: #777;
     font-size: 12px;
     line-height: 1.55;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .back-button {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .back-button {
     display: inline-flex;
     align-items: center;
     min-height: 36px;
@@ -1977,7 +1977,7 @@ select {
     font-weight: 750;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-section {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .age-section {
     margin-top: 17px;
     padding: 13px;
     border: 1px solid #e8e8e8;
@@ -1985,7 +1985,7 @@ select {
     background: #fafafa;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-section-title {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .age-section-title {
     min-height: 40px;
     margin: -1px -1px 9px;
     padding: 10px 12px;
@@ -1996,27 +1996,27 @@ select {
     letter-spacing: .1px;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .player-row,
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .list-row {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .player-row,
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .list-row {
     padding: 12px 2px;
     border-bottom-color: #e9e9e9;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .player-name,
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .list-title {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .player-name,
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .list-title {
     color: #202020;
     font-size: 13px;
     font-weight: 750;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .player-small,
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .list-sub {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .player-small,
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .list-sub {
     color: #858585;
     font-size: 10px;
     line-height: 1.45;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .primary-button {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .primary-button {
     min-height: 47px;
     margin-top: 12px;
     padding: 12px 15px;
@@ -2028,12 +2028,12 @@ select {
     font-weight: 800;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .secondary-button,
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .back-button {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .secondary-button,
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .back-button {
     font-weight: 750;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .info-box {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .info-box {
     padding: 13px 14px;
     border: 1px solid #e7e7e7;
     border-radius: 11px;
@@ -2043,22 +2043,22 @@ select {
     line-height: 1.55;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .form-group {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .form-group {
     margin-bottom: 18px;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .form-group label.title,
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .form-group label {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .form-group label.title,
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .form-group label {
     margin-bottom: 7px;
     color: #333;
     font-size: 12px;
     font-weight: 750;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .text-input,
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) input:not([type=checkbox]):not([type=radio]),
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) select,
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) textarea {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .text-input,
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) input:not([type=checkbox]):not([type=radio]),
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) select,
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) textarea {
     min-height: 44px;
     border: 1px solid #dedede;
     border-radius: 9px;
@@ -2067,11 +2067,11 @@ select {
     font: inherit;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-grid {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .age-grid {
     gap: 10px;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-button {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .age-button {
     min-height: 58px;
     border: 1px solid #e2e2e2;
     border-radius: 12px;
@@ -2081,22 +2081,22 @@ select {
     font-weight: 800;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-button.selected-age {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .age-button.selected-age {
     border-color: #222;
     background: #222;
     color: #fff;
 }
 
 @media (max-width: 520px) {
-    .page > .card:not(.coach-app-dashboard):not(.admin-dashboard) {
+    .page > .card:not(.coach-app-dashboard):not(.system-admin-home) {
         padding: 16px;
         border-radius: 15px;
     }
-    .page > .card:not(.coach-app-dashboard):not(.admin-dashboard) > h1,
-    .page > .card:not(.coach-app-dashboard):not(.admin-dashboard) > h2 {
+    .page > .card:not(.coach-app-dashboard):not(.system-admin-home) > h1,
+    .page > .card:not(.coach-app-dashboard):not(.system-admin-home) > h2 {
         font-size: 23px;
     }
-    .page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-section {
+    .page > .card:not(.coach-app-dashboard):not(.system-admin-home) .age-section {
         padding: 10px;
     }
 }
@@ -2108,39 +2108,39 @@ select {
    Dashboards remain excluded from these page-level overrides.
    ========================================================= */
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-section-title.age-section-warning {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .age-section-title.age-section-warning {
     background: #d6a900;
     color: #111;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-button.gms-needs-confirmation {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .age-button.gms-needs-confirmation {
     background: #d6a900;
     border-color: #b58f00;
     color: #111;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .info-box.warning-box,
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .warning-box {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .info-box.warning-box,
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .warning-box {
     background: #fff3cd;
     border: 1px solid #ffe69c;
     color: #664d03;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .info-box.danger-box,
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .danger-box {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .info-box.danger-box,
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .danger-box {
     background: #f8d7da;
     border: 1px solid #f1aeb5;
     color: #842029;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .info-box.success-box,
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .success-box {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .info-box.success-box,
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .success-box {
     background: #d1e7dd;
     border: 1px solid #a3cfbb;
     color: #0f5132;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .archive-due {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .archive-due {
     background: #fff3cd;
     border: 1px solid #ffe69c;
     color: #664d03;
@@ -2148,32 +2148,32 @@ select {
 
 
 /* Preserve the original age-selection palette as well as GMS warnings. */
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-button:not(.gms-needs-confirmation) {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .age-button:not(.gms-needs-confirmation) {
     background: #111;
     border-color: #111;
     color: #fff;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-button.selected-age {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .age-button.selected-age {
     background: #198754;
     border-color: #198754;
     color: #fff;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-button.gms-needs-confirmation {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .age-button.gms-needs-confirmation {
     background: #d6a900;
     border-color: #d6a900;
     color: #111;
 }
 
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .age-section-title.archive-age-title {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .age-section-title.archive-age-title {
     background: #555;
     color: #fff;
 }
 
 
 /* Keep the Season Planner's intentionally dark return action. */
-.page > .card.season-planner-shell:not(.coach-app-dashboard):not(.admin-dashboard) .back-button {
+.page > .card.season-planner-shell:not(.coach-app-dashboard):not(.system-admin-home) .back-button {
     background: #171717;
     border: 1px solid #171717;
     color: #fff;
@@ -2950,7 +2950,7 @@ select {
 /* Shared charcoal scorecard treatment — matched to Attendance History */
 .coach-app-attendance,
 .attendance-overview,
-.admin-dashboard-snapshot-card {
+.system-admin-home-snapshot-card {
     position: relative;
     overflow: hidden;
     border: 1px solid #292929;
@@ -2962,7 +2962,7 @@ select {
 
 .coach-app-attendance::after,
 .attendance-overview::after,
-.admin-dashboard-snapshot-card::after {
+.system-admin-home-snapshot-card::after {
     content: "";
     position: absolute;
     z-index: 0;
@@ -2978,33 +2978,33 @@ select {
 
 .coach-app-attendance > *,
 .attendance-overview > *,
-.admin-dashboard-snapshot-card > * {
+.system-admin-home-snapshot-card > * {
     position: relative;
     z-index: 1;
 }
 
-.admin-dashboard-player-snapshot,
-.admin-dashboard-attendance-snapshot {
+.system-admin-home-player-snapshot,
+.system-admin-home-attendance-snapshot {
     background: linear-gradient(135deg, #171717 0%, #292929 100%);
     color: #fff;
     border-color: #292929;
 }
 
-.admin-dashboard-snapshot-card-top,
-.admin-dashboard-attendance-snapshot .admin-dashboard-snapshot-card-top {
+.system-admin-home-snapshot-card-top,
+.system-admin-home-attendance-snapshot .system-admin-home-snapshot-card-top {
     color: #bdbdbd;
 }
 
-.admin-dashboard-snapshot-card-top svg {
+.system-admin-home-snapshot-card-top svg {
     stroke: currentColor;
 }
 
-.admin-dashboard-snapshot-caption,
-.admin-dashboard-attendance-snapshot .admin-dashboard-snapshot-caption {
+.system-admin-home-snapshot-caption,
+.system-admin-home-attendance-snapshot .system-admin-home-snapshot-caption {
     color: #c6c6c6;
 }
 
-.admin-dashboard-attendance-snapshot > strong {
+.system-admin-home-attendance-snapshot > strong {
     color: #fff;
 }
 
@@ -3124,7 +3124,7 @@ select {
 
 
 /* Role destinations sit together as a single dashboard navigation group. */
-.admin-dashboard-actions,
+.system-admin-home-actions,
 .coach-dashboard-actions {
     display: flex;
     flex: 0 0 auto;
@@ -3134,7 +3134,7 @@ select {
     gap: 8px;
     max-width: 100%;
 }
-.admin-dashboard-actions .admin-dashboard-coach,
+.system-admin-home-actions .system-admin-home-coach,
 .coach-dashboard-actions .coach-dashboard-admin-button {
     flex: 0 0 auto;
     margin: 0;
@@ -3155,165 +3155,165 @@ select {
 }
 .fa-back-dashboard:hover { background: #414141; }
 @media (max-width: 520px) {
-    .admin-dashboard-actions,
+    .system-admin-home-actions,
     .coach-dashboard-actions { flex-direction: column; align-items: flex-end; gap: 6px; }
-    .admin-dashboard-actions .admin-dashboard-coach,
+    .system-admin-home-actions .system-admin-home-coach,
     .coach-dashboard-actions .coach-dashboard-admin-button { min-height: 36px; padding: 7px 10px; font-size: 11px; }
     .system-admin-hero:has(.fa-back-dashboard) { align-items: flex-start; padding: 18px; }
     .fa-back-dashboard { padding: 8px 10px; font-size: 10px; }
 }
 
 /* Club Management dashboard — shared First-Aider visual system */
-.admin-dashboard-panel[hidden] { display: none !important; }
-.admin-dashboard.fa-admin { max-width: 960px; margin: 0 auto; padding: clamp(14px, 3vw, 26px); }
-.admin-dashboard .fa-hero {
+.system-admin-home-panel[hidden] { display: none !important; }
+.system-admin-home.fa-admin { max-width: 960px; margin: 0 auto; padding: clamp(14px, 3vw, 26px); }
+.system-admin-home .fa-hero {
     position: relative; overflow: hidden; padding: 22px; margin: 4px 0 18px;
     border-radius: 17px; background: linear-gradient(135deg, #171717, #303030); color: #fff;
 }
-.admin-dashboard .fa-hero::after {
+.system-admin-home .fa-hero::after {
     content: ""; position: absolute; right: -45px; top: -85px; width: 190px; height: 190px;
     border: 1px solid rgba(255,255,255,.1); border-radius: 50%;
     box-shadow: 0 0 0 22px rgba(255,255,255,.035), 0 0 0 48px rgba(255,255,255,.025);
     pointer-events: none;
 }
-.admin-dashboard .fa-hero-kicker { color: #bdbdbd; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
-.admin-dashboard .fa-hero h2 { position: relative; z-index: 1; margin: 7px 0 5px; color: #fff; font-size: 25px; }
-.admin-dashboard .fa-hero p { position: relative; z-index: 1; margin: 0; color: #d0d0d0; font-size: 13px; line-height: 1.45; }
-.admin-dashboard .fa-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; }
-.admin-dashboard .fa-summary-card {
+.system-admin-home .fa-hero-kicker { color: #bdbdbd; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+.system-admin-home .fa-hero h2 { position: relative; z-index: 1; margin: 7px 0 5px; color: #fff; font-size: 25px; }
+.system-admin-home .fa-hero p { position: relative; z-index: 1; margin: 0; color: #d0d0d0; font-size: 13px; line-height: 1.45; }
+.system-admin-home .fa-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 18px; }
+.system-admin-home .fa-summary-card {
     position: relative; display: block; box-sizing: border-box; min-width: 0; overflow: hidden;
     padding: 14px 12px; border: 1px solid #303030; border-radius: 13px;
     background: #222; color: #fff; text-align: left;
 }
-.admin-dashboard .fa-summary-card::after {
+.system-admin-home .fa-summary-card::after {
     content: ""; position: absolute; top: -72px; right: -38px; width: 170px; height: 170px;
     border: 1.5px solid rgba(255,255,255,.28); border-radius: 50%;
     box-shadow: 0 0 0 18px rgba(255,255,255,.10), 0 0 0 38px rgba(255,255,255,.075);
     pointer-events: none;
 }
-.admin-dashboard .fa-summary-card > * { position: relative; z-index: 1; }
-.admin-dashboard .fa-summary-card strong { display: block; color: #fff; font-size: 27px; font-weight: 850; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.admin-dashboard .fa-summary-card span { display: block; margin-top: 6px; color: #c3c3c3; font-size: 10px; font-weight: 800; letter-spacing: .55px; text-transform: uppercase; }
-.admin-dashboard .fa-summary-card small { display: block; margin-top: 5px; color: #c6c6c6; font-size: 9px; line-height: 1.4; }
-.admin-dashboard .fa-summary-card.is-gap { background: #222; border-color: #303030; color: #fff; }
-.admin-dashboard .fa-summary-card.is-gap span { color: #c3c3c3; }
-.admin-dashboard .fa-admin-nav {
+.system-admin-home .fa-summary-card > * { position: relative; z-index: 1; }
+.system-admin-home .fa-summary-card strong { display: block; color: #fff; font-size: 27px; font-weight: 850; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.system-admin-home .fa-summary-card span { display: block; margin-top: 6px; color: #c3c3c3; font-size: 10px; font-weight: 800; letter-spacing: .55px; text-transform: uppercase; }
+.system-admin-home .fa-summary-card small { display: block; margin-top: 5px; color: #c6c6c6; font-size: 9px; line-height: 1.4; }
+.system-admin-home .fa-summary-card.is-gap { background: #222; border-color: #303030; color: #fff; }
+.system-admin-home .fa-summary-card.is-gap span { color: #c3c3c3; }
+.system-admin-home .fa-admin-nav {
     position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px; width: 100%; box-sizing: border-box; margin: 20px -1px -1px; padding: 9px 8px calc(9px + env(safe-area-inset-bottom, 0px));
     border: 1px solid #dedede; border-radius: 15px; background: rgba(255,255,255,.96);
     box-shadow: 0 -5px 18px rgba(0,0,0,.07); backdrop-filter: blur(12px);
 }
-.admin-dashboard .fa-admin-nav button {
+.system-admin-home .fa-admin-nav button {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
     width: 100%; min-width: 0; min-height: 54px; padding: 7px 3px; border: 1px solid transparent;
     border-radius: 11px; background: transparent; color: #777; font-size: 10px; font-weight: 750; line-height: 1.15;
 }
-.admin-dashboard .fa-admin-nav button svg { width: 19px; height: 19px; flex: 0 0 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.admin-dashboard .fa-admin-nav button.is-active { border-color: #dedede; background: #242424; color: #fff; }
-.admin-dashboard .admin-dashboard-footer { margin-top: 8px; }
-@media (max-width: 600px) { .admin-dashboard .fa-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.system-admin-home .fa-admin-nav button svg { width: 19px; height: 19px; flex: 0 0 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.system-admin-home .fa-admin-nav button.is-active { border-color: #dedede; background: #242424; color: #fff; }
+.system-admin-home .system-admin-home-footer { margin-top: 8px; }
+@media (max-width: 600px) { .system-admin-home .fa-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) {
-    .admin-dashboard .fa-admin-nav { gap: 4px; margin: 16px -1px -1px; padding: 8px 5px calc(8px + env(safe-area-inset-bottom, 0px)); }
-    .admin-dashboard .fa-admin-nav button { min-height: 51px; padding: 6px 2px; font-size: 9px; }
+    .system-admin-home .fa-admin-nav { gap: 4px; margin: 16px -1px -1px; padding: 8px 5px calc(8px + env(safe-area-inset-bottom, 0px)); }
+    .system-admin-home .fa-admin-nav button { min-height: 51px; padding: 6px 2px; font-size: 9px; }
 }
 @media (max-width: 480px) {
-    .admin-dashboard.fa-admin { padding: 12px; }
-    .admin-dashboard .fa-hero { padding: 18px; }
-    .admin-dashboard .fa-summary { gap: 7px; }
-    .admin-dashboard .fa-summary-card { padding: 12px 9px; }
-    .admin-dashboard .fa-summary-card strong { font-size: 23px; }
-    .admin-dashboard .fa-summary-card span { font-size: 8px; }
+    .system-admin-home.fa-admin { padding: 12px; }
+    .system-admin-home .fa-hero { padding: 18px; }
+    .system-admin-home .fa-summary { gap: 7px; }
+    .system-admin-home .fa-summary-card { padding: 12px 9px; }
+    .system-admin-home .fa-summary-card strong { font-size: 23px; }
+    .system-admin-home .fa-summary-card span { font-size: 8px; }
 }
 
 
 /* Compact the main Club Overview hero so the dashboard statistics lead. */
-.admin-dashboard .admin-overview-hero {
+.system-admin-home .admin-overview-hero {
     display:flex; align-items:center; justify-content:space-between; gap:16px;
     padding:15px 19px; margin:2px 0 15px;
 }
-.admin-dashboard .admin-overview-hero::after {
+.system-admin-home .admin-overview-hero::after {
     width:150px; height:150px; right:-48px; top:-78px;
 }
-.admin-dashboard .admin-overview-hero .system-admin-hero-copy {
+.system-admin-home .admin-overview-hero .system-admin-hero-copy {
     position:relative; z-index:1; min-width:0;
 }
-.admin-dashboard .admin-overview-hero .fa-hero-kicker {
+.system-admin-home .admin-overview-hero .fa-hero-kicker {
     font-size:9px; letter-spacing:1.2px;
 }
-.admin-dashboard .admin-overview-hero h2 {
+.system-admin-home .admin-overview-hero h2 {
     margin:4px 0 3px; font-size:21px; line-height:1.15;
 }
-.admin-dashboard .admin-overview-hero p {
+.system-admin-home .admin-overview-hero p {
     max-width:440px; font-size:11px; line-height:1.35;
 }
-.admin-dashboard .admin-overview-actions {
+.system-admin-home .admin-overview-actions {
     display:flex; flex-direction:row; align-items:center; justify-content:flex-end;
     flex-wrap:wrap; gap:8px; margin:-3px 0 16px;
 }
-.admin-dashboard .admin-overview-actions .admin-dashboard-coach {
+.system-admin-home .admin-overview-actions .system-admin-home-coach {
     min-height:36px; padding:8px 12px; font-size:11px;
 }
 @media (max-width:560px) {
-    .admin-dashboard .admin-overview-hero {
+    .system-admin-home .admin-overview-hero {
         align-items:flex-start; gap:9px; padding:14px 15px;
     }
-    .admin-dashboard .admin-overview-hero h2 { font-size:19px; }
-    .admin-dashboard .admin-overview-hero p { font-size:10px; }
-    .admin-dashboard .admin-overview-actions {
+    .system-admin-home .admin-overview-hero h2 { font-size:19px; }
+    .system-admin-home .admin-overview-hero p { font-size:10px; }
+    .system-admin-home .admin-overview-actions {
         flex-direction:row; align-items:center; justify-content:flex-end;
         flex-wrap:wrap; gap:7px; margin:-2px 0 15px;
     }
-    .admin-dashboard .admin-overview-actions .admin-dashboard-coach {
+    .system-admin-home .admin-overview-actions .system-admin-home-coach {
         min-height:34px; padding:7px 10px; font-size:10px;
     }
 }
 
 /* Club Management section pages: consistent First Aid-style page hierarchy */
-.admin-dashboard .admin-panel-hero { margin-bottom: 16px; }
-.admin-dashboard .admin-panel-hero h2 { font-size: 24px; }
-.admin-dashboard .admin-panel-section {
+.system-admin-home .admin-panel-hero { margin-bottom: 16px; }
+.system-admin-home .admin-panel-hero h2 { font-size: 24px; }
+.system-admin-home .admin-panel-section {
     margin: 0 0 18px; padding: 16px; border: 1px solid #e1e3e6;
     border-radius: 15px; background: #fff; box-shadow: 0 3px 10px rgba(0,0,0,.035);
 }
-.admin-dashboard .admin-panel-section .admin-dashboard-section-topline {
+.system-admin-home .admin-panel-section .system-admin-home-section-topline {
     align-items: flex-start; margin: 0 0 13px;
 }
-.admin-dashboard .admin-panel-section .admin-dashboard-section-topline h3 { font-size: 16px; }
-.admin-dashboard .admin-panel-section .admin-dashboard-section-topline p {
+.system-admin-home .admin-panel-section .system-admin-home-section-topline h3 { font-size: 16px; }
+.system-admin-home .admin-panel-section .system-admin-home-section-topline p {
     margin: 4px 0 0; color: #858585; font-size: 10px; line-height: 1.45;
 }
-.admin-dashboard .admin-panel-player-summary {
+.system-admin-home .admin-panel-player-summary {
     grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 16px;
 }
-.admin-dashboard .admin-panel-player-summary .fa-summary-card { min-height: 86px; }
-.admin-dashboard .admin-panel-player-summary button { cursor: pointer; }
-.admin-dashboard .admin-planning-grid .admin-dashboard-feature { min-height: 118px; }
-.admin-dashboard .admin-planning-insight { margin-top: 12px; }
+.system-admin-home .admin-panel-player-summary .fa-summary-card { min-height: 86px; }
+.system-admin-home .admin-panel-player-summary button { cursor: pointer; }
+.system-admin-home .admin-planning-grid .system-admin-home-feature { min-height: 118px; }
+.system-admin-home .admin-planning-insight { margin-top: 12px; }
 @media (max-width: 560px) {
-    .admin-dashboard .admin-panel-section { padding: 13px; }
-    .admin-dashboard .admin-panel-player-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .admin-dashboard .admin-panel-player-summary .fa-summary-card:last-child { grid-column: 1 / -1; }
+    .system-admin-home .admin-panel-section { padding: 13px; }
+    .system-admin-home .admin-panel-player-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .system-admin-home .admin-panel-player-summary .fa-summary-card:last-child { grid-column: 1 / -1; }
 }
 
-.admin-dashboard .admin-people-summary {
+.system-admin-home .admin-people-summary {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     margin: 0 0 16px;
 }
-.admin-dashboard .admin-people-summary .fa-summary-card:nth-child(1),
-.admin-dashboard .admin-people-summary .fa-summary-card:nth-child(2),
-.admin-dashboard .admin-people-summary .fa-summary-card:nth-child(3) {
+.system-admin-home .admin-people-summary .fa-summary-card:nth-child(1),
+.system-admin-home .admin-people-summary .fa-summary-card:nth-child(2),
+.system-admin-home .admin-people-summary .fa-summary-card:nth-child(3) {
     grid-column: span 2;
 }
-.admin-dashboard .admin-people-summary .fa-summary-card:nth-child(4) {
+.system-admin-home .admin-people-summary .fa-summary-card:nth-child(4) {
     grid-column: 2 / span 2;
 }
-.admin-dashboard .admin-people-summary .fa-summary-card:nth-child(5) {
+.system-admin-home .admin-people-summary .fa-summary-card:nth-child(5) {
     grid-column: 4 / span 2;
 }
-.admin-dashboard .admin-people-summary .fa-summary-card {
+.system-admin-home .admin-people-summary .fa-summary-card {
     min-height: 92px;
 }
-.admin-dashboard .admin-people-summary .fa-summary-card::after {
+.system-admin-home .admin-people-summary .fa-summary-card::after {
     width: 126px;
     height: 126px;
     top: -52px;
@@ -3322,26 +3322,26 @@ select {
     box-shadow: 0 0 0 14px rgba(255,255,255,.10), 0 0 0 29px rgba(255,255,255,.075);
 }
 @media (max-width: 560px) {
-    .admin-dashboard .admin-people-summary {
+    .system-admin-home .admin-people-summary {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
     }
-     .admin-dashboard .admin-people-summary .fa-summary-card {
+     .system-admin-home .admin-people-summary .fa-summary-card {
         grid-column: auto !important;
         min-height: 84px;
         padding: 11px 9px;
     }
-    .admin-dashboard .admin-people-summary .fa-summary-card:last-child {
+    .system-admin-home .admin-people-summary .fa-summary-card:last-child {
         grid-column: 1 / -1 !important;
         width: calc((100% - 8px) / 2);
         max-width: none;
         box-sizing: border-box;
         justify-self: center;
     }
-    .admin-dashboard .admin-people-summary .fa-summary-card span {
+    .system-admin-home .admin-people-summary .fa-summary-card span {
         font-size: 9px;
     }
-    .admin-dashboard .admin-people-summary .fa-summary-card small {
+    .system-admin-home .admin-people-summary .fa-summary-card small {
         font-size: 8px;
     }
 }
@@ -4966,7 +4966,7 @@ select {
 /* Coach player screens: equal button height and true vertical centring.
    Match the specificity of the shared page-card button rules so their
    back-button bottom margin cannot push the control out of alignment. */
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .coach-players-toolbar {
     display:flex;
     width:100%;
     align-items:center;
@@ -4974,15 +4974,15 @@ select {
     gap:8px;
     margin:10px 0 14px;
 }
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar--split {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .coach-players-toolbar--split {
     justify-content:space-between;
 }
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar--action {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .coach-players-toolbar--action {
     justify-content:flex-end;
     margin-top:8px;
 }
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar .back-button,
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar .green-button {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .coach-players-toolbar .back-button,
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .coach-players-toolbar .green-button {
     display:inline-flex;
     flex:0 0 auto;
     width:auto !important;
@@ -5001,13 +5001,13 @@ select {
     white-space:nowrap;
     vertical-align:middle;
 }
-.page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar .green-button {
+.page > .card:not(.coach-app-dashboard):not(.system-admin-home) .coach-players-toolbar .green-button {
     font-weight:750;
 }
 @media(max-width:380px) {
-    .page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar { gap:6px; }
-    .page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar .back-button,
-    .page > .card:not(.coach-app-dashboard):not(.admin-dashboard) .coach-players-toolbar .green-button {
+    .page > .card:not(.coach-app-dashboard):not(.system-admin-home) .coach-players-toolbar { gap:6px; }
+    .page > .card:not(.coach-app-dashboard):not(.system-admin-home) .coach-players-toolbar .back-button,
+    .page > .card:not(.coach-app-dashboard):not(.system-admin-home) .coach-players-toolbar .green-button {
         height:32px;
         min-height:32px;
         max-height:32px;
@@ -6425,48 +6425,48 @@ body:has(.welcome),
 
 
 /* System Admin notification management — First-Aider visual language */
-.admin-dashboard .system-admin-nav-notifications{grid-template-columns:repeat(5,minmax(0,1fr))}
-.admin-dashboard .notification-management .fa-section{margin:14px 0 0;padding:16px;border:1px solid #e1e1e1;border-radius:15px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}
-.admin-dashboard .notification-management .fa-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
-.admin-dashboard .notification-management .fa-section-heading h3{margin:5px 0 3px;font-size:16px;color:#222}
-.admin-dashboard .notification-management .fa-section-heading p{margin:0;color:#888;font-size:11px;line-height:1.45}
-.admin-dashboard .notification-management .fa-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 14px}
-.admin-dashboard .notification-management .fa-summary-card{position:relative;overflow:hidden;padding:13px 11px;border:1px solid #303030;border-radius:13px;background:#222;color:#fff;min-width:0}
-.admin-dashboard .notification-management .fa-summary-card:after{content:"";position:absolute;right:-38px;top:-72px;width:145px;height:145px;border:1px solid rgba(255,255,255,.25);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.07),0 0 0 38px rgba(255,255,255,.04);pointer-events:none}
-.admin-dashboard .notification-management .fa-summary-card strong,.admin-dashboard .notification-management .fa-summary-card span{position:relative;z-index:1;display:block}
-.admin-dashboard .notification-management .fa-summary-card strong{font-size:24px;line-height:1.05;font-weight:850;font-variant-numeric:tabular-nums}
-.admin-dashboard .notification-management .fa-summary-card span{margin-top:6px;color:#c3c3c3;font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
-.admin-dashboard .notification-management .notification-filter-label{display:grid;gap:5px;max-width:320px;font-size:11px;font-weight:750;color:#555}
-.admin-dashboard .notification-management select,.admin-dashboard .notification-management input:not([type=checkbox]){box-sizing:border-box;width:100%;min-width:0;padding:9px 10px;border:1px solid #dedede;border-radius:9px;background:#fff;color:#222;font:inherit;font-size:12px}
-.admin-dashboard .notification-management .notification-capability-note,.admin-dashboard .notification-management .notification-protected-note{padding:10px 12px;margin:12px 0 0;border:1px solid #e5e5e5;border-radius:9px;background:#fafafa;color:#666;font-size:11px;line-height:1.5}
-.admin-dashboard .notification-management .notification-protected-note{border-left:3px solid #555}
-.admin-dashboard .notification-management .notification-rule-list{display:grid;gap:9px}
-.admin-dashboard .notification-management .notification-rule-card{border:1px solid #e2e2e2;border-radius:13px;padding:13px;background:#fff}
-.admin-dashboard .notification-management .notification-enabled{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:10px;font-weight:800;color:#555}
-.admin-dashboard .notification-management .notification-enabled input,.admin-dashboard .notification-management .notification-check input{width:17px;height:17px;accent-color:#222}
-.admin-dashboard .notification-management .notification-rule-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
-.admin-dashboard .notification-management .notification-rule-fields>label{display:grid;align-content:start;gap:5px;min-width:0;font-size:10px;font-weight:750;color:#666}
-.admin-dashboard .notification-management .notification-rule-fields select[multiple]{min-height:54px}
-.admin-dashboard .notification-management .notification-rule-fields .notification-check{display:flex;align-items:center;gap:7px}
-.admin-dashboard .notification-management .fa-equipment-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
-.admin-dashboard .notification-management .fa-equipment-footer .primary-button{width:auto}
-@media(max-width:650px){.admin-dashboard .notification-management .fa-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-dashboard .notification-management .notification-rule-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:420px){.admin-dashboard .notification-management .notification-rule-fields{grid-template-columns:1fr}.admin-dashboard .notification-management .fa-section{padding:12px}.admin-dashboard .notification-management .notification-rule-card{padding:11px}}
+.system-admin-home .system-admin-nav-notifications{grid-template-columns:repeat(5,minmax(0,1fr))}
+.system-admin-home .notification-management .fa-section{margin:14px 0 0;padding:16px;border:1px solid #e1e1e1;border-radius:15px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}
+.system-admin-home .notification-management .fa-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.system-admin-home .notification-management .fa-section-heading h3{margin:5px 0 3px;font-size:16px;color:#222}
+.system-admin-home .notification-management .fa-section-heading p{margin:0;color:#888;font-size:11px;line-height:1.45}
+.system-admin-home .notification-management .fa-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 14px}
+.system-admin-home .notification-management .fa-summary-card{position:relative;overflow:hidden;padding:13px 11px;border:1px solid #303030;border-radius:13px;background:#222;color:#fff;min-width:0}
+.system-admin-home .notification-management .fa-summary-card:after{content:"";position:absolute;right:-38px;top:-72px;width:145px;height:145px;border:1px solid rgba(255,255,255,.25);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.07),0 0 0 38px rgba(255,255,255,.04);pointer-events:none}
+.system-admin-home .notification-management .fa-summary-card strong,.system-admin-home .notification-management .fa-summary-card span{position:relative;z-index:1;display:block}
+.system-admin-home .notification-management .fa-summary-card strong{font-size:24px;line-height:1.05;font-weight:850;font-variant-numeric:tabular-nums}
+.system-admin-home .notification-management .fa-summary-card span{margin-top:6px;color:#c3c3c3;font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.system-admin-home .notification-management .notification-filter-label{display:grid;gap:5px;max-width:320px;font-size:11px;font-weight:750;color:#555}
+.system-admin-home .notification-management select,.system-admin-home .notification-management input:not([type=checkbox]){box-sizing:border-box;width:100%;min-width:0;padding:9px 10px;border:1px solid #dedede;border-radius:9px;background:#fff;color:#222;font:inherit;font-size:12px}
+.system-admin-home .notification-management .notification-capability-note,.system-admin-home .notification-management .notification-protected-note{padding:10px 12px;margin:12px 0 0;border:1px solid #e5e5e5;border-radius:9px;background:#fafafa;color:#666;font-size:11px;line-height:1.5}
+.system-admin-home .notification-management .notification-protected-note{border-left:3px solid #555}
+.system-admin-home .notification-management .notification-rule-list{display:grid;gap:9px}
+.system-admin-home .notification-management .notification-rule-card{border:1px solid #e2e2e2;border-radius:13px;padding:13px;background:#fff}
+.system-admin-home .notification-management .notification-enabled{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:10px;font-weight:800;color:#555}
+.system-admin-home .notification-management .notification-enabled input,.system-admin-home .notification-management .notification-check input{width:17px;height:17px;accent-color:#222}
+.system-admin-home .notification-management .notification-rule-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.system-admin-home .notification-management .notification-rule-fields>label{display:grid;align-content:start;gap:5px;min-width:0;font-size:10px;font-weight:750;color:#666}
+.system-admin-home .notification-management .notification-rule-fields select[multiple]{min-height:54px}
+.system-admin-home .notification-management .notification-rule-fields .notification-check{display:flex;align-items:center;gap:7px}
+.system-admin-home .notification-management .fa-equipment-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.system-admin-home .notification-management .fa-equipment-footer .primary-button{width:auto}
+@media(max-width:650px){.system-admin-home .notification-management .fa-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.system-admin-home .notification-management .notification-rule-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.system-admin-home .notification-management .notification-rule-fields{grid-template-columns:1fr}.system-admin-home .notification-management .fa-section{padding:12px}.system-admin-home .notification-management .notification-rule-card{padding:11px}}
 
 
 /* Smart Notification Management — compact rules and shared First-Aider modal */
-.admin-dashboard .notification-management .notification-rule-list-compact{display:grid;gap:0;border:1px solid #e5e5e5;border-radius:12px;overflow:hidden;background:#fff}
-.admin-dashboard .notification-management .notification-rule-row{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:12px 13px;border:0;border-bottom:1px solid #ededed;border-radius:0;background:#fff;color:#252525;text-align:left;cursor:pointer;transition:background .15s ease}
-.admin-dashboard .notification-management .notification-rule-row:last-child{border-bottom:0}
-.admin-dashboard .notification-management .notification-rule-row:hover,.admin-dashboard .notification-management .notification-rule-row:focus-visible{background:#f7f7f7;outline:none}
-.admin-dashboard .notification-management .notification-rule-row:focus-visible{box-shadow:inset 0 0 0 2px #555}
-.admin-dashboard .notification-management .notification-rule-row-copy{display:grid;gap:3px;flex:1;min-width:0}
-.admin-dashboard .notification-management .notification-rule-row-copy strong{overflow:hidden;color:#292929;font-size:12px;font-weight:800;line-height:1.35;text-overflow:ellipsis}
-.admin-dashboard .notification-management .notification-rule-row-copy small{overflow:hidden;color:#858585;font-size:10px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
-.admin-dashboard .notification-management .notification-rule-row-status{flex:none;padding:4px 8px;border:1px solid #e4e4e4;border-radius:20px;background:#f7f7f7;color:#686868;font-size:9px;font-weight:850;letter-spacing:.35px;text-transform:uppercase}
-.admin-dashboard .notification-management .notification-rule-row-status.is-enabled{border-color:#d9e5dc;background:#f2f7f3;color:#48624f}
-.admin-dashboard .notification-management .notification-rule-row-status.is-disabled{background:#f5f5f5;color:#888}
-.admin-dashboard .notification-management .notification-rule-row-chevron{flex:none;color:#999;font-size:22px;line-height:1}
+.system-admin-home .notification-management .notification-rule-list-compact{display:grid;gap:0;border:1px solid #e5e5e5;border-radius:12px;overflow:hidden;background:#fff}
+.system-admin-home .notification-management .notification-rule-row{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:12px 13px;border:0;border-bottom:1px solid #ededed;border-radius:0;background:#fff;color:#252525;text-align:left;cursor:pointer;transition:background .15s ease}
+.system-admin-home .notification-management .notification-rule-row:last-child{border-bottom:0}
+.system-admin-home .notification-management .notification-rule-row:hover,.system-admin-home .notification-management .notification-rule-row:focus-visible{background:#f7f7f7;outline:none}
+.system-admin-home .notification-management .notification-rule-row:focus-visible{box-shadow:inset 0 0 0 2px #555}
+.system-admin-home .notification-management .notification-rule-row-copy{display:grid;gap:3px;flex:1;min-width:0}
+.system-admin-home .notification-management .notification-rule-row-copy strong{overflow:hidden;color:#292929;font-size:12px;font-weight:800;line-height:1.35;text-overflow:ellipsis}
+.system-admin-home .notification-management .notification-rule-row-copy small{overflow:hidden;color:#858585;font-size:10px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+.system-admin-home .notification-management .notification-rule-row-status{flex:none;padding:4px 8px;border:1px solid #e4e4e4;border-radius:20px;background:#f7f7f7;color:#686868;font-size:9px;font-weight:850;letter-spacing:.35px;text-transform:uppercase}
+.system-admin-home .notification-management .notification-rule-row-status.is-enabled{border-color:#d9e5dc;background:#f2f7f3;color:#48624f}
+.system-admin-home .notification-management .notification-rule-row-status.is-disabled{background:#f5f5f5;color:#888}
+.system-admin-home .notification-management .notification-rule-row-chevron{flex:none;color:#999;font-size:22px;line-height:1}
 #notificationRuleModal .um-create-dialog{max-width:560px}
 #notificationRuleModal .um-create-body{display:grid;gap:13px}
 #notificationRuleModal .um-create-field{display:grid;gap:7px;margin:0}
@@ -6476,73 +6476,73 @@ body:has(.welcome),
 #notificationRuleModal .um-create-hint{margin:0;color:#888;font-size:10px;line-height:1.45}
 #notificationRuleModal .notification-modal-time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 #notificationRuleModal .notification-modal-time-grid>label{display:grid;gap:5px}
-@media(max-width:520px){.admin-dashboard .notification-management .notification-rule-row{gap:8px;padding:11px 10px}.admin-dashboard .notification-management .notification-rule-row-copy strong{font-size:11px}.admin-dashboard .notification-management .notification-rule-row-copy small{font-size:9px}.admin-dashboard .notification-management .notification-rule-row-status{padding:4px 6px;font-size:8px}#notificationRuleModal .notification-modal-time-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.system-admin-home .notification-management .notification-rule-row{gap:8px;padding:11px 10px}.system-admin-home .notification-management .notification-rule-row-copy strong{font-size:11px}.system-admin-home .notification-management .notification-rule-row-copy small{font-size:9px}.system-admin-home .notification-management .notification-rule-row-status{padding:4px 6px;font-size:8px}#notificationRuleModal .notification-modal-time-grid{grid-template-columns:1fr}}
 
 /* Notification category accordion and conditional timing fields */
-.admin-dashboard .notification-management .notification-category{padding:0;overflow:hidden}
-.admin-dashboard .notification-management .notification-category-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;margin:0;cursor:pointer;list-style:none}
-.admin-dashboard .notification-management .notification-category-heading::-webkit-details-marker{display:none}
-.admin-dashboard .notification-management .notification-category-heading>div{min-width:0}
-.admin-dashboard .notification-management .notification-category-heading h3{margin:3px 0 0}
-.admin-dashboard .notification-management .notification-category-meta{display:flex;align-items:center;gap:10px;flex:none;color:#888;font-size:10px;font-weight:750}
-.admin-dashboard .notification-management .notification-category-chevron{display:inline-block;color:#777;font-size:18px;transition:transform .15s ease}
-.admin-dashboard .notification-management .notification-category[open] .notification-category-chevron{transform:rotate(180deg)}
-.admin-dashboard .notification-management .notification-category .notification-rule-list{margin:0 12px 12px}
+.system-admin-home .notification-management .notification-category{padding:0;overflow:hidden}
+.system-admin-home .notification-management .notification-category-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;margin:0;cursor:pointer;list-style:none}
+.system-admin-home .notification-management .notification-category-heading::-webkit-details-marker{display:none}
+.system-admin-home .notification-management .notification-category-heading>div{min-width:0}
+.system-admin-home .notification-management .notification-category-heading h3{margin:3px 0 0}
+.system-admin-home .notification-management .notification-category-meta{display:flex;align-items:center;gap:10px;flex:none;color:#888;font-size:10px;font-weight:750}
+.system-admin-home .notification-management .notification-category-chevron{display:inline-block;color:#777;font-size:18px;transition:transform .15s ease}
+.system-admin-home .notification-management .notification-category[open] .notification-category-chevron{transform:rotate(180deg)}
+.system-admin-home .notification-management .notification-category .notification-rule-list{margin:0 12px 12px}
 #notificationRuleModal [hidden]{display:none!important}
 #notificationRuleModal #notification-offset-wrap,#notificationRuleModal #notification-delivery-time-wrap{min-width:0}
 #notificationRuleModal #notification-offset-wrap[hidden],#notificationRuleModal #notification-delivery-time-wrap[hidden]{display:none!important}
-@media(max-width:520px){.admin-dashboard .notification-management .notification-category-heading{padding:13px 12px}}
+@media(max-width:520px){.system-admin-home .notification-management .notification-category-heading{padding:13px 12px}}
 
 
 /* Notification Management refinements: First-Aider charcoal counters and calmer section contrast. */
-.admin-dashboard .notification-management .notification-summary .fa-summary-card{
+.system-admin-home .notification-management .notification-summary .fa-summary-card{
     min-height:82px;
     border:1px solid #292929;
     border-radius:14px;
     background:linear-gradient(145deg,#171717 0%,#303030 100%);
     color:#fff;
 }
-.admin-dashboard .notification-management .notification-summary .fa-summary-card:after{
+.system-admin-home .notification-management .notification-summary .fa-summary-card:after{
     top:-44px;right:-18px;width:82px;height:82px;
     border:1px solid rgba(255,255,255,.28);
     box-shadow:0 0 0 10px rgba(255,255,255,.07),0 0 0 20px rgba(255,255,255,.045);
 }
-.admin-dashboard .notification-management .fa-section{
+.system-admin-home .notification-management .fa-section{
     background:#f1f1f1;
     border-color:#d8d8d8;
     box-shadow:0 2px 8px rgba(0,0,0,.045);
 }
-.admin-dashboard .notification-management .notification-category-heading{
+.system-admin-home .notification-management .notification-category-heading{
     background:linear-gradient(135deg,#242424,#363636);
     color:#fff;
 }
-.admin-dashboard .notification-management .notification-category-heading h3,
-.admin-dashboard .notification-management .notification-category-heading .fa-hero-kicker,
-.admin-dashboard .notification-management .notification-category-heading .notification-category-meta,
-.admin-dashboard .notification-management .notification-category-heading .notification-category-chevron{
+.system-admin-home .notification-management .notification-category-heading h3,
+.system-admin-home .notification-management .notification-category-heading .fa-hero-kicker,
+.system-admin-home .notification-management .notification-category-heading .notification-category-meta,
+.system-admin-home .notification-management .notification-category-heading .notification-category-chevron{
     color:#f1f1f1;
 }
-.admin-dashboard .notification-management .notification-category .notification-rule-list{
+.system-admin-home .notification-management .notification-category .notification-rule-list{
     border-color:#d5d5d5;
     background:#f8f8f8;
 }
-.admin-dashboard .notification-management .notification-rule-row{background:#f8f8f8}
-.admin-dashboard .notification-management .notification-rule-row:hover,
-.admin-dashboard .notification-management .notification-rule-row:focus-visible{background:#ededed}
-.admin-dashboard .notification-management .notification-global-settings{
+.system-admin-home .notification-management .notification-rule-row{background:#f8f8f8}
+.system-admin-home .notification-management .notification-rule-row:hover,
+.system-admin-home .notification-management .notification-rule-row:focus-visible{background:#ededed}
+.system-admin-home .notification-management .notification-global-settings{
     background:#e8e8e8;
     border-color:#cfcfcf;
 }
-.admin-dashboard .notification-management .notification-global-time-grid{
+.system-admin-home .notification-management .notification-global-time-grid{
     display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;
 }
-.admin-dashboard .notification-management .notification-global-time-grid label{
+.system-admin-home .notification-management .notification-global-time-grid label{
     display:grid;gap:5px;color:#555;font-size:11px;font-weight:750;
 }
-.admin-dashboard .notification-management .notification-global-toggle{
+.system-admin-home .notification-management .notification-global-toggle{
     display:flex;align-items:center;gap:8px;margin:4px 0 12px;color:#444;font-size:11px;font-weight:700;
 }
-.admin-dashboard .notification-management .notification-global-toggle input{width:17px;height:17px;accent-color:#222}
+.system-admin-home .notification-management .notification-global-toggle input{width:17px;height:17px;accent-color:#222}
 @media(max-width:480px){
-    .admin-dashboard .notification-management .notification-global-time-grid{grid-template-columns:1fr}
+    .system-admin-home .notification-management .notification-global-time-grid{grid-template-columns:1fr}
 }

@@ -45,6 +45,8 @@ assert.match(html, /js\/notification-inbox\.js/);
 assert.match(html, /refreshAdminNotificationInbox\(\)/);
 assert.match(firstAider, /refreshFirstAiderNotificationInbox\(\)/);
 assert.match(firstAider, /rule_key[\s\S]*startsWith\("first_aid_"/);
+assert.match(firstAider, /const grouped = new Map\(\)/);
+assert.match(firstAider, /group\.items\.map\(item => item\.delivery_id\)/);
 assert.match(management, /Notification event history/);
 assert.match(management, /notificationManagementData\.recent_events/);
 

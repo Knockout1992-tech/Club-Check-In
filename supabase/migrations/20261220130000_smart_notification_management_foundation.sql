@@ -582,6 +582,7 @@ set search_path = ''
 as $function$
 declare
     v_inserted integer := 0;
+    v_today date := (now() at time zone 'Europe/London')::date;
 begin
     create temporary table if not exists pg_temp.first_aid_notification_plan (
         rule_key text not null,
@@ -624,10 +625,9 @@ begin
     where b.issued is true
       and b.next_check_due_date is not null
       and (
-        (x.milestone='due_soon' and b.next_check_due_date >= current_date
-          and b.next_check_due_date <= current_date + 30)
+        (x.milestone='due_soon' and b.next_check_due_date >= v_today + 30)
         or
-        (x.milestone='overdue' and b.next_check_due_date < current_date)
+        (x.milestone='overdue' and b.next_check_due_date < v_today)
       );
 
     -- Expiry milestones for active items only. No expiry date means no alert.
@@ -661,12 +661,11 @@ begin
       and c.removed_at is null
       and c.expiry_date is not null
       and (
-        (x.milestone='expiry_approaching' and c.expiry_date >= current_date
-          and c.expiry_date <= current_date + 30)
+        (x.milestone='expiry_approaching' and c.expiry_date >= v_today + 30)
         or
-        (x.milestone='expired' and c.expiry_date <= current_date)
+        (x.milestone='expired' and c.expiry_date <= v_today)
         or
-        (x.milestone='remains_expired' and c.expiry_date + 30 <= current_date
+        (x.milestone='remains_expired' and c.expiry_date + 30 <= v_today
           and c.removed_at is null)
       );
 

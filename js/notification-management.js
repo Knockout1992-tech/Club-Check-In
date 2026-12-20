@@ -61,6 +61,15 @@ function notificationRuleRow(rule) {
         notificationEscape(summary) + '</small></span><span class="notification-rule-row-status ' +
         (rule.enabled ? 'is-enabled' : 'is-disabled') + '">' + state + '</span><span class="notification-rule-row-chevron" aria-hidden="true">›</span></button>';
 }
+function notificationHelpField(label, key, explanation, control, fullWidth) {
+    return '<div class="um-create-field' + (fullWidth ? ' notification-help-full' : '') + '">' +
+        '<div class="notification-setting-label-row"><label class="um-create-field-label">' + notificationEscape(label) + '</label>' +
+        '<button type="button" class="notification-help-trigger" data-notification-help="' + notificationEscape(key) +
+        '" aria-label="Help with ' + notificationEscape(label) + '" aria-expanded="false" title="Explain this setting">?</button></div>' +
+        control + '<p class="notification-help-text" data-notification-help-text="' + notificationEscape(key) + '" hidden>' +
+        notificationEscape(explanation) + '</p></div>';
+}
+
 function openNotificationRule(ruleKey) {
     if (!requireSystemAdminSession()) return;
     const rule = (notificationManagementData?.rules || []).find(item => item.rule_key === ruleKey);
@@ -84,18 +93,30 @@ function openNotificationRule(ruleKey) {
         id:"notificationRuleModal", kicker:"SYSTEM ADMIN · NOTIFICATION RULE", title:rule.title,
         description:rule.description,
         body:
-            '<div class="um-create-field"><label class="um-create-field-label">Rule status</label><label class="um-create-check-row"><input type="checkbox" data-field="enabled" ' + (rule.enabled ? "checked" : "") + disabled + '> Enable this notification</label></div>' +
-            '<div class="um-create-field"><label class="um-create-field-label">Recipients</label><div class="um-create-check-list">' + roleOptions + '</div><p class="um-create-hint">Recipient choices are restricted to the roles permitted for this notification.</p></div>' +
-            '<div class="um-create-field"><label class="um-create-field-label" for="notification-channel">Delivery method</label><select class="um-create-select" id="notification-channel" data-field="channel"' + disabled + '>' + channelOptions + '</select></div>' +
-            '<div class="um-create-field"><label class="um-create-field-label" for="notification-timing">When should it trigger?</label><select class="um-create-select" id="notification-timing" data-field="timing"' + disabled + '>' + timingOptions + '</select></div>' +
-            '<div class="um-create-field"><label class="um-create-field-label" for="notification-offset">Days before / after</label><input class="um-create-input" id="notification-offset" data-field="offset" type="number" min="0" max="365" value="' + Number(rule.timing_offset_days || 0) + '"' + disabled + '></div>' +
-            '<div class="um-create-field"><label class="um-create-field-label" for="notification-delivery-time">Delivery time</label><input class="um-create-input" id="notification-delivery-time" data-field="delivery-time" type="time" value="' + notificationEscape(String(rule.delivery_time || "08:00").slice(0,5)) + '"' + disabled + '></div>' +
-            '<div class="um-create-field"><label class="um-create-field-label" for="notification-frequency">Frequency</label><select class="um-create-select" id="notification-frequency" data-field="frequency"' + disabled + '>' + frequencyOptions + '</select></div>' +
-            '<div class="um-create-field"><label class="um-create-check-row"><input type="checkbox" data-field="grouping" ' + (rule.grouping_enabled ? "checked" : "") + disabled + '> Group related notifications</label><label class="um-create-field-label" for="notification-group-window" style="margin-top:10px">Grouping window (minutes)</label><input class="um-create-input" id="notification-group-window" data-field="group-window" type="number" min="0" max="120" value="' + Number(rule.grouping_window_minutes || 0) + '"' + disabled + '></div>' +
-            '<div class="um-create-field"><label class="um-create-check-row"><input type="checkbox" data-field="quiet-hours" ' + (rule.quiet_hours_enabled ? "checked" : "") + disabled + '> Apply quiet hours</label><div class="notification-modal-time-grid"><label class="um-create-field-label" for="notification-quiet-start">From<input class="um-create-input" id="notification-quiet-start" data-field="quiet-start" type="time" value="' + notificationEscape(String(rule.quiet_hours_start || "21:00").slice(0,5)) + '"' + disabled + '></label><label class="um-create-field-label" for="notification-quiet-end">Until<input class="um-create-input" id="notification-quiet-end" data-field="quiet-end" type="time" value="' + notificationEscape(String(rule.quiet_hours_end || "08:00").slice(0,5)) + '"' + disabled + '></label></div></div>' +
+            notificationHelpField("Rule status","enabled","Switch this notification on or off. Protected critical security alerts cannot be disabled.",'<label class="um-create-check-row"><input type="checkbox" data-field="enabled" ' + (rule.enabled ? "checked" : "") + disabled + '> Enable this notification</label>',true) +
+            notificationHelpField("Recipients","recipients","Choose who receives the alert. Coach notifications must remain limited to Coaches assigned to the relevant age groups. Security and privacy alerts are restricted to System Admin.",'<div class="um-create-check-list">' + roleOptions + '</div><p class="um-create-hint">Recipient choices are restricted to the roles permitted for this notification.</p>',true) +
+            notificationHelpField("Delivery method","channel","How the alert is delivered. This rule only offers channels currently supported for its category; unavailable channels must not be presented as active.",'<select class="um-create-select" id="notification-channel" data-field="channel"' + disabled + '>' + channelOptions + '</select>') +
+            notificationHelpField("When should it trigger?","timing","The event or date that causes the notification, such as immediately, a set number of days before a due date, on the date itself, or after it.",'<select class="um-create-select" id="notification-timing" data-field="timing"' + disabled + '>' + timingOptions + '</select>') +
+            notificationHelpField("Days before / after","offset","Used with Before event/date or After event/date. For example, 30 means send 30 days before the scheduled date. It has no effect on immediate triggers.",'<input class="um-create-input" id="notification-offset" data-field="offset" type="number" min="0" max="365" value="' + Number(rule.timing_offset_days || 0) + '"' + disabled + '>') +
+            notificationHelpField("Delivery time","delivery-time","The time of day a scheduled notification is sent, using UK local time. For example, 08:00 means a reminder due 30 days before expiry is sent at 08:00 on that date. Immediate alerts, including critical security alerts and new fixture pushes, are sent straight away and ignore this setting.",'<input class="um-create-input" id="notification-delivery-time" data-field="delivery-time" type="time" value="' + notificationEscape(String(rule.delivery_time || "08:00").slice(0,5)) + '"' + disabled + '>') +
+            notificationHelpField("Frequency","frequency","Controls repeat behaviour for the same event: once per event, once at each defined milestone, or a persistent indicator until the issue is resolved.",'<select class="um-create-select" id="notification-frequency" data-field="frequency"' + disabled + '>' + frequencyOptions + '</select>') +
+            notificationHelpField("Notification grouping","grouping","Combine related notifications into one alert, such as several expired items in the same first-aid bag. Grouping must not hide separate incidents or critical security alerts.",'<label class="um-create-check-row"><input type="checkbox" data-field="grouping" ' + (rule.grouping_enabled ? "checked" : "") + disabled + '> Group related notifications</label><label class="um-create-field-label" for="notification-group-window" style="margin-top:10px">Grouping window (minutes)</label><input class="um-create-input" id="notification-group-window" data-field="group-window" type="number" min="0" max="120" value="' + Number(rule.grouping_window_minutes || 0) + '"' + disabled + '>') +
+            notificationHelpField("Quiet hours","quiet-hours","Pause non-urgent notifications during the selected hours. Critical security alerts bypass quiet hours and must never be delayed.",'<label class="um-create-check-row"><input type="checkbox" data-field="quiet-hours" ' + (rule.quiet_hours_enabled ? "checked" : "") + disabled + '> Apply quiet hours</label><div class="notification-modal-time-grid"><label class="um-create-field-label" for="notification-quiet-start">From<input class="um-create-input" id="notification-quiet-start" data-field="quiet-start" type="time" value="' + notificationEscape(String(rule.quiet_hours_start || "21:00").slice(0,5)) + '"' + disabled + '></label><label class="um-create-field-label" for="notification-quiet-end">Until<input class="um-create-input" id="notification-quiet-end" data-field="quiet-end" type="time" value="' + notificationEscape(String(rule.quiet_hours_end || "08:00").slice(0,5)) + '"' + disabled + '></label></div>',true) +
             (rule.protected ? '<p class="notification-protected-note">Protected critical security rule · always enabled · immediate System Admin alert · quiet hours bypassed.</p>' : '') +
             (notificationManagementData?.preview_only ? '<p class="notification-capability-note">Preview only · sample settings cannot be changed or saved.</p>' : ''),
         submitLabel:locked ? "" : "Save notification", onSubmit:() => saveNotificationRule(ruleKey), focusId:"notification-channel"
+    });
+    const modal = document.getElementById("notificationRuleModal");
+    modal?.querySelectorAll("[data-notification-help]").forEach(button => {
+        button.addEventListener("click", () => {
+            const key = button.dataset.notificationHelp;
+            const panel = modal.querySelector('[data-notification-help-text="' + key + '"]');
+            const opening = panel?.hidden;
+            modal.querySelectorAll("[data-notification-help-text]").forEach(item => item.hidden = true);
+            modal.querySelectorAll("[data-notification-help]").forEach(item => item.setAttribute("aria-expanded", "false"));
+            if (panel) panel.hidden = !opening;
+            button.setAttribute("aria-expanded", String(!!opening));
+        });
     });
 }
 

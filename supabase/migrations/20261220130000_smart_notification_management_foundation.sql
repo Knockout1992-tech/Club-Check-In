@@ -622,8 +622,10 @@ begin
                     or exists (
                         select 1
                         from public.user_age_group_assignments uga
-                        join lateral jsonb_array_elements_text(coalesce(b.planned_age_group_ids,'[]'::jsonb)) planned(age_group_id)
-                          on planned.age_group_id::bigint=uga.age_group_id
+                        join public.first_aid_bag_age_group_assignments baga
+                          on baga.age_group_id=uga.age_group_id
+                         and baga.bag_id=b.id
+                         and baga.unassigned_at is null
                         where uga.person_id=ura.person_id
                     )
                   )
@@ -669,8 +671,10 @@ begin
                     or exists (
                         select 1
                         from public.user_age_group_assignments uga
-                        join lateral jsonb_array_elements_text(coalesce(b.planned_age_group_ids,'[]'::jsonb)) planned(age_group_id)
-                          on planned.age_group_id::bigint=uga.age_group_id
+                        join public.first_aid_bag_age_group_assignments baga
+                          on baga.age_group_id=uga.age_group_id
+                         and baga.bag_id=b.id
+                         and baga.unassigned_at is null
                         where uga.person_id=ura.person_id
                     )
                   )

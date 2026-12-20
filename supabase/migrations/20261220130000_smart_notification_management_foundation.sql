@@ -385,7 +385,16 @@ as $function$
 declare
     v_event_key text;
 begin
-    if new.verification_status <> 'pending' then return new; end if;
+    if new.verification_status <> 'pending' then
+        if tg_op='UPDATE' and old.verification_status='pending' then
+            update public.notification_events
+               set status='resolved',resolved_at=now(),updated_at=now()
+             where rule_key='admin_parent_verification'
+               and source_type='match_parent_access' and source_id=new.id::text
+               and status in ('scheduled','pending','dispatched');
+        end if;
+        return new;
+    end if;
     if tg_op='UPDATE' and old.verification_status is not distinct from new.verification_status then
         return new;
     end if;
@@ -429,7 +438,16 @@ as $function$
 declare
     v_event_key text;
 begin
-    if new.status not in ('open','acknowledged') then return new; end if;
+    if new.status not in ('open','acknowledged') then
+        if tg_op='UPDATE' and old.status in ('open','acknowledged') then
+            update public.notification_events
+               set status='resolved',resolved_at=now(),updated_at=now()
+             where rule_key='system_security_incident'
+               and source_type='privacy_security_alerts' and source_id=new.id::text
+               and status in ('scheduled','pending','dispatched');
+        end if;
+        return new;
+    end if;
     if tg_op='UPDATE' and
        old.status is not distinct from new.status and
        old.severity is not distinct from new.severity then
@@ -440,7 +458,10 @@ begin
         where rule_key='system_security_incident' and enabled=true
     ) then return new; end if;
 
-    v_event_key := 'security-alert:' || new.id::text || ':' || lower(new.severity);
+    v_event_key := 'security-alert:' || new.id::text || ':' || lower(new.severity) ||
+        case when tg_op='UPDATE' and old.status in ('resolved','false_positive') then
+            ':reopened:' || to_char(coalesce(new.updated_at,now()) at time zone 'UTC','YYYYMMDDHH24MISSMS')
+        else '' end;
     insert into public.notification_events
         (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,status,scheduled_for,group_key)
     values (

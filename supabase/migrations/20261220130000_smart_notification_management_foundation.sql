@@ -453,6 +453,11 @@ begin
        old.severity is not distinct from new.severity then
         return new;
     end if;
+    if tg_op='UPDATE' and
+       (case lower(new.severity) when 'critical' then 4 when 'high' then 3 when 'medium' then 2 when 'low' then 1 else 0 end) <
+       (case lower(old.severity) when 'critical' then 4 when 'high' then 3 when 'medium' then 2 when 'low' then 1 else 0 end) then
+        return new;
+    end if;
     if not exists (
         select 1 from public.notification_rules
         where rule_key='system_security_incident' and enabled=true

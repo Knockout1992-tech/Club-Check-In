@@ -782,6 +782,19 @@ begin
     ) on commit drop;
     truncate table pg_temp.privacy_notification_plan;
 
+    if not exists (
+        select 1 from public.notification_rules
+        where rule_key='system_privacy_action' and enabled
+    ) then
+        update public.notification_events
+           set status=case when status='dispatched' then 'resolved' else 'cancelled' end,
+               resolved_at=case when status='dispatched' then now() else resolved_at end,
+               updated_at=now()
+         where rule_key='system_privacy_action'
+           and status in ('scheduled','pending','dispatched');
+        return 0;
+    end if;
+
     insert into pg_temp.privacy_notification_plan
     select 'system_privacy_action','personal_data_requests',p.id::text,
         'privacy-pdr-overdue:' || p.id::text || ':' || coalesce(p.extended_due_at,p.due_at)::text,

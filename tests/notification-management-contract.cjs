@@ -39,6 +39,8 @@ assert.match(readRpc, /id=supplied_delivery_id/);
 assert.match(worker, /notification_global_settings/);
 assert.match(worker, /v_quiet_end at time zone 'Europe\/London'/);
 assert.match(worker, /not r\.protected/);
+assert.match(worker, /'system_admin'::text as role_key/);
+assert.match(worker, /'system_admin'=any\(r\.recipient_roles\)/);
 assert.match(worker, /on conflict \(dedupe_key\) do nothing/i);
 assert.ok(worker.includes("status='sent',sent_at=coalesce(sent_at,now())"));
 assert.match(migration, /cron\.schedule\([\s\S]*?'smart-notification-dashboard-delivery'[\s\S]*?'\* \* \* \* \*'/);

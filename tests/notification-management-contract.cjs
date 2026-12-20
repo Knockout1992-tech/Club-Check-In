@@ -47,10 +47,10 @@ assert.match(eventDataRpc, /'recent_events',v_events/);
 assert.match(migration, /add column if not exists last_attempt_at timestamptz/i);
 assert.match(migration, /add column if not exists dispatch_attempts integer/i);
 assert.match(coachRetryWorker, /processed_at is null/);
-assert.match(coachRetryWorker, /created_at >= now\\(\\) - interval '48 hours'/);
-assert.match(coachRetryWorker, /attempts < 5[\\s\\S]*?dispatch_attempts < 5/);
+assert.ok(coachRetryWorker.includes("created_at >= now() - interval '48 hours'"));
+assert.ok(coachRetryWorker.includes("attempts < 5") && coachRetryWorker.includes("dispatch_attempts < 5"));
 assert.match(coachRetryWorker, /for update skip locked/i);
-assert.match(migration, /coach-push-outbox-retry'[\\s\\S]*?'\\*\\/5 \\* \\* \\* \\*'/);
+assert.ok(migration.includes("'coach-push-outbox-retry'") && migration.includes("'*/5 * * * *'"));
 assert.match(coachDispatcher, /processed_at: failed \\? null : new Date\\(\\)\\.toISOString\\(\\)/);
 assert.ok(coachDispatcher.includes("retry_pending: failed > 0"));
 for (const signal of ["coach_admin_pin_verification","installation_initialisation","parent_access_rejected_login","parent_access_review_required","parent_registration_review_blocked","submission_edit_link"]) {

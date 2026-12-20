@@ -630,7 +630,18 @@ const suppliedCode = requestedRole === "coach" ? coachCode : seniorCode;
           }
         }
 
-        result.submissions = submissions.map(
+        // Keep anonymised rows in the underlying data and in the existing
+        // aggregate counts, but never return them in named response lists.
+        const visibleSubmissions = submissions
+          .map((submission: any) => ({
+            ...submission,
+            match_availability: (submission.match_availability ?? []).filter(
+              (child: any) => String(child.child_name ?? "").trim().toLowerCase() !== "anonymised child",
+            ),
+          }))
+          .filter((submission: any) => submission.match_availability.length > 0);
+
+        result.submissions = visibleSubmissions.map(
           (submission: any) => ({
             id: submission.id,
             parent_name: submission.parent_name,

@@ -942,7 +942,8 @@ begin
     insert into public.notification_deliveries
         (event_id,recipient_role,recipient_id,channel,status,scheduled_for,dedupe_key)
     select e.id,rec.role_key,rec.person_id,'dashboard','queued',
-        case when v_quiet_end is not null and not r.protected
+        case when v_quiet_end is not null
+                  and not coalesce((e.payload->>'bypass_quiet_hours')::boolean,false)
              then v_quiet_end at time zone 'Europe/London'
              else greatest(e.scheduled_for,now()) end,
         e.id::text || ':' || rec.role_key || ':' || rec.person_id || ':dashboard'

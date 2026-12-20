@@ -222,9 +222,9 @@ async function saveNotificationRule(ruleKey) {
         p_frequency_interval_days: Number(rule.frequency_interval_days || 0),
         p_grouping_enabled: field("grouping").checked,
         p_grouping_window_minutes: Number(field("group-window").value || 0),
-        p_quiet_hours_enabled: field("quiet-hours").checked,
-        p_quiet_hours_start: field("quiet-start").value || null,
-        p_quiet_hours_end: field("quiet-end").value || null
+        p_quiet_hours_enabled: false,
+        p_quiet_hours_start: null,
+        p_quiet_hours_end: null
     };
     const { data, error } = await supabaseClient.rpc("save_notification_rule", args);
     if (error || !data) {

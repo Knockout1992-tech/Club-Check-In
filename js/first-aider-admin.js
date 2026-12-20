@@ -379,8 +379,7 @@ async function refreshFirstAiderNotificationInbox() {
                 body = count + " items in first-aid bag " + group.bagId + " require attention.";
             }
             const date = first.scheduled_for ? new Date(first.scheduled_for).toLocaleDateString("en-GB") : "";
-            return '<button type="button" class="fa-notification-row" onclick="openFirstAiderNotification(\\'' +
-                deliveryIds + '\\',' + group.bagId + ')">' +
+            return `<button type="button" class="fa-notification-row" onclick="openFirstAiderNotification('${deliveryIds}',${group.bagId})">` +
                 '<span class="fa-notification-mark" aria-hidden="true">!</span><span class="fa-notification-copy"><strong>' +
                 firstAiderEscape(title) + '</strong><small>' +
                 firstAiderEscape(body) + (date ? " · " + firstAiderEscape(date) : "") +

@@ -11,7 +11,7 @@ const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const coachDispatcher = fs.readFileSync(path.join(root, "supabase/functions/coach_push_dispatch/index.ts"), "utf8");
 
 function functionBody(name) {
-  const start = migration.indexOf("create or replace function public." + name);
+  const start = migration.toLowerCase().indexOf("create or replace function public." + name.toLowerCase());
   assert.notEqual(start, -1, "Missing database function: " + name);
   const end = migration.indexOf("$function$;", start);
   assert.notEqual(end, -1, "Unterminated database function: " + name);

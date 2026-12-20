@@ -318,7 +318,7 @@ function showRetentionAdmin() {
        '<button type="button" data-system-admin-nav="assurance" onclick="setSystemAdminTab(\'assurance\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="M8 12h8M12 8v8"/></svg><span>Assurance</span></button>'+
        '<button type="button" data-system-admin-nav="data" onclick="setSystemAdminTab(\'data\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M9 17h6"/><circle cx="8" cy="7" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="11" cy="17" r="1.5"/></svg><span>Privacy settings</span></button>'+
        '<button type="button" data-system-admin-nav="operations" onclick="setSystemAdminTab(\'operations\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z"/></svg><span>Operations</span></button>'+
-       '<button type="button" data-system-admin-nav="notifications" onclick="setSystemAdminTab(\\'notifications\\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></button>'+
+       '<button type="button" data-system-admin-nav="notifications" onclick="setSystemAdminTab(\'notifications\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></button>'+
       '</nav></div>'
     );
     if (typeof showPrivacyGdprCentre === 'function') showPrivacyGdprCentre();

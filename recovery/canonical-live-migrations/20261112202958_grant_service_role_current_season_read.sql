@@ -1,0 +1,1 @@
+grant select on table public.seasons to service_role;

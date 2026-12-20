@@ -1,0 +1,2 @@
+revoke all on function public.issue_user_pin_migration_token(text,text,text) from public, anon, authenticated;
+revoke all on function public.complete_user_pin_migration(text,text,text,text) from public, anon, authenticated;

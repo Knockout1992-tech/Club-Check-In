@@ -8,6 +8,7 @@ const inbox = fs.readFileSync(path.join(root, "js/notification-inbox.js"), "utf8
 const firstAider = fs.readFileSync(path.join(root, "js/first-aider-admin.js"), "utf8");
 const management = fs.readFileSync(path.join(root, "js/notification-management.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const coachDispatcher = fs.readFileSync(path.join(root, "supabase/functions/coach_push_dispatch/index.ts"), "utf8");
 
 function functionBody(name) {
   const start = migration.indexOf("create or replace function public." + name);
@@ -45,11 +46,12 @@ assert.match(eventDataRpc, /'recent_events',v_events/);
 assert.match(migration, /add column if not exists last_attempt_at timestamptz/i);
 assert.match(migration, /add column if not exists dispatch_attempts integer/i);
 assert.match(coachRetryWorker, /processed_at is null/);
+assert.match(coachRetryWorker, /created_at >= now\\(\\) - interval '48 hours'/);
 assert.match(coachRetryWorker, /attempts < 5[\\s\\S]*?dispatch_attempts < 5/);
 assert.match(coachRetryWorker, /for update skip locked/i);
 assert.match(migration, /coach-push-outbox-retry'[\\s\\S]*?'\\*\\/5 \\* \\* \\* \\*'/);
-assert.match(edge, /processed_at: failed \\? null : new Date\\(\\)\\.toISOString\\(\\)/);
-assert.match(edge, /retry_pending: failed > 0/);
+assert.match(coachDispatcher, /processed_at: failed \\? null : new Date\\(\\)\\.toISOString\\(\\)/);
+assert.match(coachDispatcher, /retry_pending: failed > 0/);
 
 assert.match(inbox, /get_personal_notification_inbox/);
 assert.match(inbox, /showParentGovernance\("admin"\)/);

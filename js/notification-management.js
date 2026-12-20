@@ -103,7 +103,6 @@ function openNotificationRule(ruleKey) {
             notificationHelpField("Delivery time","delivery-time","The time of day a scheduled notification is sent, using UK local time. For example, 08:00 means a reminder due 30 days before expiry is sent at 08:00 on that date. Immediate alerts, including critical security alerts and new fixture pushes, are sent straight away and ignore this setting.",'<input class="um-create-input" id="notification-delivery-time" data-field="delivery-time" type="time" value="' + notificationEscape(String(rule.delivery_time || "08:00").slice(0,5)) + '"' + disabled + ">'") + '</div>' +
             notificationHelpField("Frequency","frequency","Controls repeat behaviour for the same event: once per event, once at each defined milestone, or a persistent indicator until the issue is resolved.",'<select class="um-create-select" id="notification-frequency" data-field="frequency"' + disabled + '>' + frequencyOptions + '</select>') +
             notificationHelpField("Notification grouping","grouping","Combine related notifications into one alert, such as several expired items in the same first-aid bag. Grouping must not hide separate incidents or critical security alerts.",'<label class="um-create-check-row"><input type="checkbox" data-field="grouping" ' + (rule.grouping_enabled ? "checked" : "") + disabled + '> Group related notifications</label><label class="um-create-field-label" for="notification-group-window" style="margin-top:10px">Grouping window (minutes)</label><input class="um-create-input" id="notification-group-window" data-field="group-window" type="number" min="0" max="120" value="' + Number(rule.grouping_window_minutes || 0) + '"' + disabled + '>') +
-            notificationHelpField("Quiet hours","quiet-hours","Pause non-urgent notifications during the selected hours. Critical security alerts bypass quiet hours and must never be delayed.",'<label class="um-create-check-row"><input type="checkbox" data-field="quiet-hours" ' + (rule.quiet_hours_enabled ? "checked" : "") + disabled + '> Apply quiet hours</label><div class="notification-modal-time-grid"><label class="um-create-field-label" for="notification-quiet-start">From<input class="um-create-input" id="notification-quiet-start" data-field="quiet-start" type="time" value="' + notificationEscape(String(rule.quiet_hours_start || "21:00").slice(0,5)) + '"' + disabled + '></label><label class="um-create-field-label" for="notification-quiet-end">Until<input class="um-create-input" id="notification-quiet-end" data-field="quiet-end" type="time" value="' + notificationEscape(String(rule.quiet_hours_end || "08:00").slice(0,5)) + '"' + disabled + '></label></div>',true) +
             (rule.protected ? '<p class="notification-protected-note">Protected critical security rule · always enabled · immediate System Admin alert · quiet hours bypassed.</p>' : '') +
             (notificationManagementData?.preview_only ? '<p class="notification-capability-note">Preview only · sample settings cannot be changed or saved.</p>' : ''),
         submitLabel:locked ? "" : "Save notification", onSubmit:() => saveNotificationRule(ruleKey), focusId:"notification-channel"
@@ -151,14 +150,15 @@ function renderNotificationManagement() {
         notificationEscape(item.recipient_role + " · " + item.channel) + '</strong><p>' +
         notificationEscape(item.status + " · " + new Date(item.created_at).toLocaleString("en-GB")) +
         (item.last_error ? " · " + notificationEscape(item.last_error) : "") + '</p></div></div>').join("");
-    const quietRule = rules.find(rule => rule.quiet_hours_enabled && !rule.protected) || {};
-    const quietStart = String(quietRule.quiet_hours_start || "21:00").slice(0,5);
-    const quietEnd = String(quietRule.quiet_hours_end || "08:00").slice(0,5);
+    const globalSettings = notificationManagementData.global_settings || {};
+    const quietEnabled = globalSettings.quiet_hours_enabled !== false;
+    const quietStart = String(globalSettings.quiet_hours_start || "21:00").slice(0,5);
+    const quietEnd = String(globalSettings.quiet_hours_end || "08:00").slice(0,5);
     host.innerHTML =
         (notificationManagementData.preview_only ? '<p class="notification-capability-note">Preview mode · sample settings only. No live notification settings are read or changed.</p>' : '') +
         '<div class="notification-management"><section class="fa-section notification-global-settings"><div class="fa-section-heading"><div><span class="fa-hero-kicker">GLOBAL DELIVERY SETTINGS</span><h3>Quiet hours</h3><p>Hold non-urgent notifications during these hours. Critical security alerts always bypass this setting.</p></div></div>' +
         '<div class="notification-global-time-grid"><label>From<input id="notification-global-quiet-start" type="time" value="' + notificationEscape(quietStart) + '"' + (notificationManagementData.preview_only ? ' disabled' : '') + '></label><label>Until<input id="notification-global-quiet-end" type="time" value="' + notificationEscape(quietEnd) + '"' + (notificationManagementData.preview_only ? ' disabled' : '') + '></label></div>' +
-        '<label class="notification-global-toggle"><input id="notification-global-quiet-enabled" type="checkbox"' + (quietRule.quiet_hours_enabled ? ' checked' : '') + (notificationManagementData.preview_only ? ' disabled' : '') + '> Apply quiet hours to non-critical notifications</label>' +
+        '<label class="notification-global-toggle"><input id="notification-global-quiet-enabled" type="checkbox"' + (quietEnabled ? ' checked' : '') + (notificationManagementData.preview_only ? ' disabled' : '') + '> Apply quiet hours to non-critical notifications</label>' +
         (notificationManagementData.preview_only ? '<p class="notification-capability-note">Preview only · global quiet-hours controls are illustrative.</p>' : '<button type="button" class="primary-button" onclick="saveGlobalNotificationQuietHours()">Save quiet hours</button>') + '</section><div class="fa-summary notification-summary">' +
         '<div class="fa-summary-card"><strong>' + Number(rules.filter(r=>r.enabled).length) + '</strong><span>Rules enabled</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.queued || 0) + '</strong><span>Queued · 30 days</span></div>' +
@@ -187,40 +187,18 @@ async function saveGlobalNotificationQuietHours() {
         await appAlert("Choose a valid start and end time for quiet hours.", "Check quiet hours", "warning");
         return;
     }
-    const rules = (notificationManagementData.rules || []).filter(rule => !rule.protected);
-    for (const rule of rules) {
-        const { error } = await supabaseClient.rpc("save_notification_rule", {
-            p_system_admin_pin: currentSystemAdminPIN,
-            p_rule_key: rule.rule_key,
-            p_enabled: rule.enabled,
-            p_recipient_roles: rule.recipient_roles || [],
-            p_recipient_age_group_ids: rule.recipient_age_group_ids || [],
-            p_channel: rule.channel,
-            p_timing_mode: rule.timing_mode,
-            p_timing_offset_days: Number(rule.timing_offset_days || 0),
-            p_delivery_time: String(rule.delivery_time || "08:00").slice(0,5),
-            p_frequency_mode: rule.frequency_mode,
-            p_frequency_interval_days: Number(rule.frequency_interval_days || 0),
-            p_grouping_enabled: !!rule.grouping_enabled,
-            p_grouping_window_minutes: Number(rule.grouping_window_minutes || 0),
-            p_quiet_hours_enabled: !!enabled,
-            p_quiet_hours_start: enabled ? start : null,
-            p_quiet_hours_end: enabled ? end : null
-        });
-        if (error) {
-            await appAlert("Quiet hours could not be applied to every rule. " + error.message, "Save failed", "danger");
-            await loadNotificationManagement();
-            return;
-        }
+    const { data, error } = await supabaseClient.rpc("save_notification_global_settings", {
+        p_system_admin_pin: currentSystemAdminPIN,
+        p_quiet_hours_enabled: !!enabled,
+        p_quiet_hours_start: start,
+        p_quiet_hours_end: end
+    });
+    if (error || !data) {
+        await appAlert("Quiet hours could not be saved. " + (error?.message || "Check your System Admin session."), "Save failed", "danger");
+        return;
     }
     await loadNotificationManagement();
-    await appAlert("Quiet hours updated for all non-critical notification rules.", "Settings updated", "success");
-}
-
-function setNotificationManagementFilter(value) {
-    if (!["all","coach","admin","security","privacy","first_aid"].includes(value)) return;
-    notificationManagementFilter = value;
-    renderNotificationManagement();
+    await appAlert("Global quiet hours updated.", "Settings updated", "success");
 }
 
 async function saveNotificationRule(ruleKey) {

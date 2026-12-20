@@ -568,3 +568,150 @@ drop trigger if exists trg_apply_coach_notification_rule_switch on public.coach_
 create trigger trg_apply_coach_notification_rule_switch
 before insert on public.coach_notification_outbox
 for each row execute function public.apply_coach_notification_rule_switch();
+
+
+-- First-Aider milestone planner. It only creates ledger events; a separate,
+-- permission-aware delivery worker is required before any recipient is notified.
+-- Date changes replace obsolete pending milestones, and missing expiry dates
+-- never generate expiry events.
+create or replace function public.plan_first_aid_notification_events()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+    v_inserted integer := 0;
+begin
+    create temporary table if not exists pg_temp.first_aid_notification_plan (
+        rule_key text not null,
+        source_type text not null,
+        source_id text not null,
+        event_key text primary key,
+        milestone_key text not null,
+        title text not null,
+        body text not null,
+        payload jsonb not null,
+        scheduled_for timestamptz not null,
+        group_key text not null
+    ) on commit drop;
+    truncate table pg_temp.first_aid_notification_plan;
+
+    -- Bag check due soon and first overdue day.
+    insert into pg_temp.first_aid_notification_plan
+    select
+        x.rule_key, 'first_aid_bag', b.id::text,
+        'first-aid-bag:' || b.id::text || ':' || x.milestone || ':' || b.next_check_due_date::text,
+        x.milestone, x.title, x.body,
+        jsonb_build_object(
+            'bag_id',b.id,
+            'bag_contact_person_id',b.bag_contact_person_id,
+            'planned_age_group_ids',b.planned_age_group_ids,
+            'due_date',b.next_check_due_date,
+            'destination','first-aider-management'
+        ),
+        ((b.next_check_due_date + x.day_offset)::timestamp + time '08:00')
+            at time zone 'Europe/London',
+        'first-aid-bag:' || b.id::text || ':' || b.next_check_due_date::text
+    from public.first_aid_bags b
+    cross join (values
+        ('first_aid_check_due_soon','due_soon','Equipment check due soon',
+         'A first-aid bag check is due in 30 days.',-30),
+        ('first_aid_check_overdue','overdue','Equipment check overdue',
+         'A scheduled first-aid bag check is now overdue.',1)
+    ) as x(rule_key,milestone,title,body,day_offset)
+    join public.notification_rules r on r.rule_key=x.rule_key and r.enabled
+    where b.issued is true
+      and b.next_check_due_date is not null
+      and (
+        (x.milestone='due_soon' and b.next_check_due_date >= current_date
+          and b.next_check_due_date <= current_date + 30)
+        or
+        (x.milestone='overdue' and b.next_check_due_date < current_date)
+      );
+
+    -- Expiry milestones for active items only. No expiry date means no alert.
+    insert into pg_temp.first_aid_notification_plan
+    select
+        x.rule_key, 'first_aid_item', c.id::text,
+        'first-aid-item:' || c.id::text || ':' || x.milestone || ':' || c.expiry_date::text,
+        x.milestone, x.title, x.body,
+        jsonb_build_object(
+            'item_id',c.id,'bag_id',b.id,
+            'bag_contact_person_id',b.bag_contact_person_id,
+            'planned_age_group_ids',b.planned_age_group_ids,
+            'expiry_date',c.expiry_date,
+            'destination','first-aider-management'
+        ),
+        ((c.expiry_date + x.day_offset)::timestamp + time '08:00')
+            at time zone 'Europe/London',
+        'first-aid-bag:' || b.id::text || ':' || c.expiry_date::text
+    from public.first_aid_bag_contents c
+    join public.first_aid_bags b on b.id=c.bag_id
+    cross join (values
+        ('first_aid_expiry_approaching','expiry_approaching','Equipment expiry approaching',
+         'An item in a first-aid bag expires in 30 days.',-30),
+        ('first_aid_item_expired','expired','Equipment item expired',
+         'An item in a first-aid bag has reached its expiry date.',0),
+        ('first_aid_remains_expired','remains_expired','Item remains expired',
+         'An item remains expired 30 days after its expiry date.',30)
+    ) as x(rule_key,milestone,title,body,day_offset)
+    join public.notification_rules r on r.rule_key=x.rule_key and r.enabled
+    where b.issued is true
+      and c.removed_at is null
+      and c.expiry_date is not null
+      and (
+        (x.milestone='expiry_approaching' and c.expiry_date >= current_date
+          and c.expiry_date <= current_date + 30)
+        or
+        (x.milestone='expired' and c.expiry_date <= current_date)
+        or
+        (x.milestone='remains_expired' and c.expiry_date + 30 <= current_date
+          and coalesce(c.condition_status,'') not in ('replaced','removed','good'))
+      );
+
+    -- Cancel only obsolete, not-yet-delivered first-aid events. Delivered
+    -- milestones remain in history for audit purposes.
+    update public.notification_events e
+       set status='cancelled',updated_at=now()
+     where e.rule_key in (
+        'first_aid_check_due_soon','first_aid_check_overdue',
+        'first_aid_expiry_approaching','first_aid_item_expired','first_aid_remains_expired'
+     )
+       and e.status in ('scheduled','pending')
+       and not exists (
+           select 1 from pg_temp.first_aid_notification_plan p
+           where p.event_key=e.event_key
+       );
+
+    insert into public.notification_events
+        (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,
+         status,scheduled_for,group_key)
+    select p.rule_key,p.source_type,p.source_id,p.event_key,p.milestone_key,p.title,p.body,
+           p.payload,
+           case when p.scheduled_for <= now() then 'pending' else 'scheduled' end,
+           p.scheduled_for,p.group_key
+    from pg_temp.first_aid_notification_plan p
+    on conflict (event_key) do nothing;
+
+    get diagnostics v_inserted = row_count;
+    return v_inserted;
+end;
+$function$;
+
+revoke all on function public.plan_first_aid_notification_events() from public, anon, authenticated;
+
+-- Run the planner once daily. This is intentionally separate from delivery:
+-- no notification is sent until recipient resolution and dashboard delivery
+-- are implemented and regression-tested.
+do $schedule$
+begin
+    if not exists (select 1 from cron.job where jobname='smart-notification-first-aid-planner') then
+        perform cron.schedule(
+            'smart-notification-first-aid-planner',
+            '15 0 * * *',
+            'select public.plan_first_aid_notification_events();'
+        );
+    end if;
+end;
+$schedule$;

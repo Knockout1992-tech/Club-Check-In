@@ -6422,3 +6422,33 @@ body:has(.welcome),
         font-size:10px !important;
     }
 }
+
+
+/* System Admin notification management — First-Aider visual language */
+.system-admin-home .system-admin-nav-notifications{grid-template-columns:repeat(5,minmax(0,1fr))}
+.system-admin-home .notification-management .fa-section{margin:14px 0 0;padding:16px;border:1px solid #e1e1e1;border-radius:15px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.035)}
+.system-admin-home .notification-management .fa-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.system-admin-home .notification-management .fa-section-heading h3{margin:5px 0 3px;font-size:16px;color:#222}
+.system-admin-home .notification-management .fa-section-heading p{margin:0;color:#888;font-size:11px;line-height:1.45}
+.system-admin-home .notification-management .fa-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 14px}
+.system-admin-home .notification-management .fa-summary-card{position:relative;overflow:hidden;padding:13px 11px;border:1px solid #303030;border-radius:13px;background:#222;color:#fff;min-width:0}
+.system-admin-home .notification-management .fa-summary-card:after{content:"";position:absolute;right:-38px;top:-72px;width:145px;height:145px;border:1px solid rgba(255,255,255,.25);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.07),0 0 0 38px rgba(255,255,255,.04);pointer-events:none}
+.system-admin-home .notification-management .fa-summary-card strong,.system-admin-home .notification-management .fa-summary-card span{position:relative;z-index:1;display:block}
+.system-admin-home .notification-management .fa-summary-card strong{font-size:24px;line-height:1.05;font-weight:850;font-variant-numeric:tabular-nums}
+.system-admin-home .notification-management .fa-summary-card span{margin-top:6px;color:#c3c3c3;font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.system-admin-home .notification-management .notification-filter-label{display:grid;gap:5px;max-width:320px;font-size:11px;font-weight:750;color:#555}
+.system-admin-home .notification-management select,.system-admin-home .notification-management input:not([type=checkbox]){box-sizing:border-box;width:100%;min-width:0;padding:9px 10px;border:1px solid #dedede;border-radius:9px;background:#fff;color:#222;font:inherit;font-size:12px}
+.system-admin-home .notification-management .notification-capability-note,.system-admin-home .notification-management .notification-protected-note{padding:10px 12px;margin:12px 0 0;border:1px solid #e5e5e5;border-radius:9px;background:#fafafa;color:#666;font-size:11px;line-height:1.5}
+.system-admin-home .notification-management .notification-protected-note{border-left:3px solid #555}
+.system-admin-home .notification-management .notification-rule-list{display:grid;gap:9px}
+.system-admin-home .notification-management .notification-rule-card{border:1px solid #e2e2e2;border-radius:13px;padding:13px;background:#fff}
+.system-admin-home .notification-management .notification-enabled{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:10px;font-weight:800;color:#555}
+.system-admin-home .notification-management .notification-enabled input,.system-admin-home .notification-management .notification-check input{width:17px;height:17px;accent-color:#222}
+.system-admin-home .notification-management .notification-rule-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.system-admin-home .notification-management .notification-rule-fields>label{display:grid;align-content:start;gap:5px;min-width:0;font-size:10px;font-weight:750;color:#666}
+.system-admin-home .notification-management .notification-rule-fields select[multiple]{min-height:54px}
+.system-admin-home .notification-management .notification-rule-fields .notification-check{display:flex;align-items:center;gap:7px}
+.system-admin-home .notification-management .fa-equipment-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.system-admin-home .notification-management .fa-equipment-footer .primary-button{width:auto}
+@media(max-width:650px){.system-admin-home .notification-management .fa-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.system-admin-home .notification-management .notification-rule-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.system-admin-home .notification-management .notification-rule-fields{grid-template-columns:1fr}.system-admin-home .notification-management .fa-section{padding:12px}.system-admin-home .notification-management .notification-rule-card{padding:11px}}

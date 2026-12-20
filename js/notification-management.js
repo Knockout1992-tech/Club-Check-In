@@ -180,6 +180,12 @@ function renderNotificationManagement() {
         sections +
         '<section class="fa-section"><div class="fa-section-heading"><div><h3>Recent delivery activity</h3><p>Delivery history for the notification service.</p></div></div>' +
         '<div class="fa-catalogue-list">' + (deliveryRows || '<p class="fa-empty">No notification deliveries have been recorded yet.</p>') + '</div></section>' +
+        '<section class="fa-section"><div class="fa-section-heading"><div><h3>Notification event history</h3><p>Source events, milestones and current resolution state.</p></div></div>' +
+        '<div class="fa-catalogue-list">' + ((notificationManagementData.recent_events || []).map(item =>
+            '<div class="fa-catalogue-row"><div><strong>' + notificationEscape(item.title || item.rule_key) + '</strong><p>' +
+            notificationEscape(item.rule_key + " · " + item.status + " · " + new Date(item.occurred_at || item.created_at).toLocaleString("en-GB")) +
+            (item.resolved_at ? " · Resolved " + new Date(item.resolved_at).toLocaleString("en-GB") : "") +
+            '</p></div></div>').join("") || '<p class="fa-empty">No notification events have been recorded yet.</p>') + '</div></section>' +
         '<section class="fa-section"><div class="fa-section-heading"><div><h3>Configuration history</h3><p>Recent System Admin rule changes.</p></div></div>' +
         '<div class="fa-catalogue-list">' + ((notificationManagementData.audit || []).map(item =>
             '<div class="fa-catalogue-row"><div><strong>' + notificationEscape(item.rule_key) + '</strong><p>' +

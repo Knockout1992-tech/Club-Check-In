@@ -516,3 +516,50 @@ select
 from public.privacy_security_alerts a
 where a.status in ('open','acknowledged')
 on conflict (event_key) do nothing;
+
+
+-- Respect the configured Coach rule switches at the existing outbox boundary.
+-- This leaves the current outbox schema, dispatcher and delivery logic intact.
+create or replace function public.apply_coach_notification_rule_switch()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+    v_rule_key text;
+    v_enabled boolean;
+begin
+    if new.source_type='match_fixture' then
+        v_rule_key := case new.event_kind
+            when 'published' then 'coach_fixture_published'
+            when 'cancelled' then 'coach_fixture_cancelled'
+            when 'updated' then 'coach_fixture_updated'
+            else null
+        end;
+    elsif new.source_type='season_planner' then
+        v_rule_key := case new.event_kind
+            when 'published' then 'coach_club_event_published'
+            when 'cancelled' then 'coach_club_event_cancelled'
+            when 'updated' then 'coach_club_event_updated'
+            else null
+        end;
+    else
+        return new;
+    end if;
+
+    if v_rule_key is null then return new; end if;
+    select enabled into v_enabled
+      from public.notification_rules
+     where rule_key=v_rule_key;
+    if v_enabled is false then
+        return null;
+    end if;
+    return new;
+end;
+$function$;
+
+drop trigger if exists trg_apply_coach_notification_rule_switch on public.coach_notification_outbox;
+create trigger trg_apply_coach_notification_rule_switch
+before insert on public.coach_notification_outbox
+for each row execute function public.apply_coach_notification_rule_switch();

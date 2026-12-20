@@ -678,7 +678,7 @@ begin
         'first_aid_check_due_soon','first_aid_check_overdue',
         'first_aid_expiry_approaching','first_aid_item_expired','first_aid_remains_expired'
      )
-       and e.status in ('scheduled','pending','dispatched')
+       and e.status in ('scheduled','pending')
        and not exists (
            select 1 from pg_temp.first_aid_notification_plan p
            where p.event_key=e.event_key

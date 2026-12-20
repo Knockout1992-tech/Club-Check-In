@@ -50,7 +50,7 @@ function renderSystemAdminAssurance() {
 #sa-idea-list .sa-idea button{justify-self:end;white-space:nowrap}
 #sa-idea-list .sa-idea-header{display:none!important}
 @media(max-width:560px){#sa-idea-list .sa-idea{align-items:start;padding:9px 10px}#sa-idea-list .sa-idea-select{margin-top:2px}}
-</style><main class="sa-shell"><header class="sa-hero"><div class="sa-hero-top"><span class="sa-eyebrow">◈ Cyber assurance · System Admin</span><span class="sa-live-tag">ON-DEMAND DATABASE CHECKS</span></div><h3>Security &amp; assurance</h3><p class="sa-hero-copy">A clear view of the database security controls protecting Club Check-In, with follow-up work kept in one central register.</p><div class="sa-hero-bottom"><small>Last checked: '+escapeHTML(new Date(systemAdminAssuranceData.checked_at).toLocaleString("en-GB"))+'</small><button class="secondary-button" onclick="loadSystemAdminAssurance()">↻ Run checks again</button></div></header>'+alertCard+'<nav class="sa-tabs" aria-label="Assurance views"><button type="button" class="sa-tab is-active" data-tab="posture" onclick="setSystemAdminAssuranceTab(\'posture\')">◈ Cyber posture</button><button type="button" class="sa-tab" data-tab="ideas" onclick="setSystemAdminAssuranceTab(\'ideas\')">▤ Ideas &amp; parked <span>'+counts.total+'</span></button></nav><section id="sa-posture-panel" class="sa-panel"><div class="sa-panel-head"><div><span class="sa-panel-kicker">Live database posture</span><h4>Security control snapshot</h4><p class="sa-panel-note">Automated catalogue checks from the connected Supabase database.</p></div><span class="sa-live-tag">DATABASE</span></div><div class="sa-grid">'+metrics+'</div></section><section id="sa-ideas-panel" class="sa-panel" hidden><div class="sa-panel-head"><div><span class="sa-panel-kicker">Development pipeline</span><h4>Ideas &amp; parked work</h4><p class="sa-panel-note">Keep future improvements, accepted gaps and dependencies in one managed register.</p></div><button class="secondary-button" onclick="showSystemAdminIdeaForm()">＋ Add item</button></div><div class="sa-grid sa-counts"><article class="sa-metric"><strong>'+counts.total+'</strong><span>Total ideas</span></article><article class="sa-metric"><strong>'+counts.parked+'</strong><span>Parked</span></article><article class="sa-metric"><strong>'+counts.active+'</strong><span>Ready / in progress</span></article><article class="sa-metric"><strong>'+counts.completed+'</strong><span>Completed</span></article></div><p class="sa-panel-note">Search the register and select items to build a structured development brief.</p><div class="sa-register-tools"><div class="sa-form"><label>Search ideas<input id="sa-idea-search" type="search" placeholder="Search title, requirements, limitations…" oninput="filterSystemAdminIdeas()"></label><label>Show status<select id="sa-idea-status-filter" onchange="filterSystemAdminIdeas()"><option value="all">All statuses</option>'+["idea","parked","ready","in_progress","completed","rejected"].map(x=>'<option value="'+x+'">'+x.replace("_"," ")+'</option>').join("")+'</select></label></div></div><div class="sa-actions"><button class="secondary-button" onclick="selectVisibleSystemAdminIdeas(true)">Select visible</button><button class="secondary-button" onclick="selectVisibleSystemAdminIdeas(false)">Clear selection</button></div><div id="sa-idea-list" class="sa-list">'+(rows||'<p class="empty">No ideas recorded yet.</p>')+'</div><div class="sa-actions"><button class="primary-button" onclick="generateSystemAdminIdeaBrief()">Generate selected feature brief ↗</button></div><div id="sa-idea-editor"></div></section></main>';
+</style><main class="sa-shell"><header class="sa-hero"><div class="sa-hero-top"><span class="sa-eyebrow">◈ Cyber assurance · System Admin</span><span class="sa-live-tag">ON-DEMAND DATABASE CHECKS</span></div><h3>Security &amp; assurance</h3><p class="sa-hero-copy">A clear view of the database security controls protecting Club Check-In, with follow-up work kept in one central register.</p><div class="sa-hero-bottom"><small>Last checked: '+escapeHTML(new Date(systemAdminAssuranceData.checked_at).toLocaleString("en-GB"))+'</small><button class="secondary-button" onclick="loadSystemAdminAssurance()">↻ Run checks again</button></div></header>'+alertCard+'<nav class="sa-tabs" aria-label="Assurance views"><button type="button" class="sa-tab is-active" data-tab="posture" onclick="setSystemAdminAssuranceTab(\'posture\')">◈ Cyber posture</button><button type="button" class="sa-tab" data-tab="ideas" onclick="setSystemAdminAssuranceTab(\'ideas\')">▤ Ideas &amp; parked <span>'+counts.total+'</span></button></nav><section id="sa-posture-panel" class="sa-panel"><div class="sa-panel-head"><div><span class="sa-panel-kicker">Live database posture</span><h4>Security control snapshot</h4><p class="sa-panel-note">Automated catalogue checks from the connected Supabase database.</p></div><span class="sa-live-tag">DATABASE</span></div><div class="sa-grid">'+metrics+'</div></section><section id="sa-ideas-panel" class="sa-panel" hidden><div class="sa-panel-head"><div><span class="sa-panel-kicker">Development pipeline</span><h4>Ideas &amp; parked work</h4><p class="sa-panel-note">Keep future improvements, accepted gaps and dependencies in one managed register.</p></div><button class="secondary-button" onclick="showSystemAdminIdeaForm()">＋ Add item</button></div><div class="sa-grid sa-counts"><article class="sa-metric"><strong>'+counts.total+'</strong><span>Total ideas</span></article><article class="sa-metric"><strong>'+counts.parked+'</strong><span>Parked</span></article><article class="sa-metric"><strong>'+counts.active+'</strong><span>Ready / in progress</span></article><article class="sa-metric"><strong>'+counts.completed+'</strong><span>Completed</span></article></div><p class="sa-panel-note">Search the register and select items to build a structured development brief.</p><div class="sa-register-tools"><div class="sa-form"><label>Search ideas<input id="sa-idea-search" type="search" placeholder="Search title, requirements, limitations…" oninput="filterSystemAdminIdeas()"></label><label>Show status<select id="sa-idea-status-filter" onchange="filterSystemAdminIdeas()"><option value="all">All statuses</option>'+["idea","parked","ready","in_progress","completed","rejected"].map(x=>'<option value="'+x+'">'+x.replace("_"," ")+'</option>').join("")+'</select></label></div></div><div class="sa-actions"><button class="secondary-button" onclick="selectVisibleSystemAdminIdeas(true)">Select visible</button><button class="secondary-button" onclick="selectVisibleSystemAdminIdeas(false)">Clear selection</button></div><div id="sa-idea-list" class="sa-list">'+(rows||'<p class="empty">No ideas recorded yet.</p>')+'</div><div class="sa-actions"><button class="primary-button" onclick="generateSystemAdminIdeaBrief()">Hand off selected ideas ↗</button></div><div id="sa-idea-editor"></div></section></main>';
 }
 function showSystemAdminIdeaForm(id) {
  if(!requireSystemAdminSession())return;
@@ -130,22 +130,42 @@ async function deleteSystemAdminIdea(id) {
  systemAdminIdeaEditingId=null;
  await loadSystemAdminAssurance();
 }
-function generateSystemAdminIdeaBrief() {
+async function generateSystemAdminIdeaBrief() {
  const ids=[...document.querySelectorAll(".sa-idea-select:checked")].map(x=>Number(x.value));
  const selected=(systemAdminAssuranceData?.ideas||[]).filter(x=>ids.includes(Number(x.id)));
- if(!selected.length){appAlert("Select at least one idea first.","Nothing selected","warning");return;}
- const prompt=SYSTEM_ADMIN_FEATURE_CONTEXT+"\n\nSelected items:\n"+selected.map((x,i)=>(i+1)+". "+x.title+"\nDescription: "+x.description+"\nStatus/priority: "+x.status+" / "+x.priority+"\nRationale: "+x.rationale+"\nRequirements: "+x.requirements+"\nLimitations: "+x.constraints+"\nDependencies: "+x.dependencies).join("\n\n")+"\n\nInspect the current repository before coding. Implement the smallest safe integrated change, preserve existing behaviour and include tests.";
+ if(!selected.length){await appAlert("Select at least one idea first.","Nothing selected","warning");return;}
+ const prompt=SYSTEM_ADMIN_FEATURE_CONTEXT+"\n\nSelected items:\n"+selected.map((x,i)=>(i+1)+". "+x.title+"\nDescription: "+(x.description||"")+
+  "\nStatus/priority: "+x.status+" / "+x.priority+"\nRationale: "+(x.rationale||"")+"\nRequirements: "+(x.requirements||"")+
+  "\nLimitations: "+(x.constraints||"")+"\nDependencies: "+(x.dependencies||"")).join("\n\n")+
+  "\n\nReview the selected ideas, inspect the current repository and existing functionality, identify dependencies and risks, and produce a practical implementation plan with acceptance criteria. Do not create issues or change code until the user explicitly asks. The user will manually create and track the GitHub work.";
  const chatUrl="https://chatgpt.com/?q="+encodeURIComponent(prompt);
+ let handedOff=false;
  if(chatUrl.length<=7000){
   const chatWindow=window.open(chatUrl,"_blank");
-  if(chatWindow)chatWindow.opener=null;
-  else if(navigator.clipboard?.writeText)navigator.clipboard.writeText(prompt).then(()=>appAlert("Pop-up blocked. The complete brief was copied; open ChatGPT and paste it.","Brief copied","success"));
+  if(chatWindow){chatWindow.opener=null;handedOff=true;}
  } else {
   const chatWindow=window.open("https://chatgpt.com/","_blank");
   if(chatWindow)chatWindow.opener=null;
-  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(prompt).then(()=>appAlert("The brief is too large for a launch link. It has been copied; paste it into the new ChatGPT conversation.","Brief copied","success"));
-  else appAlert("The brief is too large for a launch link and clipboard access is unavailable. Select fewer ideas and try again.","Brief too large","warning");
  }
+ if(!handedOff){
+  if(!navigator.clipboard?.writeText){await appAlert("The hand-off could not be opened and clipboard access is unavailable. No idea statuses were changed.","Hand-off not completed","warning");return;}
+  try{await navigator.clipboard.writeText(prompt);handedOff=true;}
+  catch(e){await appAlert("The brief could not be copied. No idea statuses were changed.","Hand-off not completed","warning");return;}
+ }
+ const failed=[];
+ for(const item of selected){
+  if(item.status==="in_progress")continue;
+  const {data,error}=await supabaseClient.rpc("manage_system_admin_idea",{
+   p_system_admin_pin:currentSystemAdminPIN,p_action:"save",p_id:item.id,p_title:item.title,
+   p_description:item.description||"",p_category:item.category,p_status:"in_progress",p_priority:item.priority,
+   p_rationale:item.rationale||"",p_requirements:item.requirements||"",p_constraints:item.constraints||"",
+   p_dependencies:item.dependencies||""
+  });
+  if(error||!data?.success)failed.push(item.title);
+ }
+ await loadSystemAdminAssurance();
+ if(failed.length)await appAlert("The brief was handed off, but these ideas could not be moved to In Progress: "+failed.join(", ")+". Please update them manually.","Some statuses were not updated","warning");
+ else await appAlert(selected.length+" idea(s) handed off and marked In Progress. Create and track the GitHub work manually when ready.","Hand-off complete","success");
 }
 
 function filterSystemAdminIdeas(){

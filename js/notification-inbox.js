@@ -66,7 +66,7 @@ async function refreshAdminNotificationInbox() {
 async function openAdminParentNotification(deliveryId) {
     await markPersonalNotificationRead(deliveryId);
     if (typeof showParentGovernance === "function") {
-        showParentGovernance();
+        showParentGovernance("admin");
     } else {
         await appAlert("Open Parent Verification from the Admin dashboard to review pending registrations.", "Parent verification");
     }

@@ -97,8 +97,10 @@ function openNotificationRule(ruleKey) {
             notificationHelpField("Recipients","recipients","Choose who receives the alert. Coach notifications must remain limited to Coaches assigned to the relevant age groups. Security and privacy alerts are restricted to System Admin.",'<div class="um-create-check-list">' + roleOptions + '</div><p class="um-create-hint">Recipient choices are restricted to the roles permitted for this notification.</p>',true) +
             notificationHelpField("Delivery method","channel","How the alert is delivered. This rule only offers channels currently supported for its category; unavailable channels must not be presented as active.",'<select class="um-create-select" id="notification-channel" data-field="channel"' + disabled + '>' + channelOptions + '</select>') +
             notificationHelpField("When should it trigger?","timing","The event or date that causes the notification, such as immediately, a set number of days before a due date, on the date itself, or after it.",'<select class="um-create-select" id="notification-timing" data-field="timing"' + disabled + '>' + timingOptions + '</select>') +
-            notificationHelpField("Days before / after","offset","Used with Before event/date or After event/date. For example, 30 means send 30 days before the scheduled date. It has no effect on immediate triggers.",'<input class="um-create-input" id="notification-offset" data-field="offset" type="number" min="0" max="365" value="' + Number(rule.timing_offset_days || 0) + '"' + disabled + '>') +
-            notificationHelpField("Delivery time","delivery-time","The time of day a scheduled notification is sent, using UK local time. For example, 08:00 means a reminder due 30 days before expiry is sent at 08:00 on that date. Immediate alerts, including critical security alerts and new fixture pushes, are sent straight away and ignore this setting.",'<input class="um-create-input" id="notification-delivery-time" data-field="delivery-time" type="time" value="' + notificationEscape(String(rule.delivery_time || "08:00").slice(0,5)) + '"' + disabled + '>') +
+            '<div id="notification-offset-wrap" ' + (["before","after"].includes(rule.timing_mode) ? "" : "hidden") + '>' +
+            notificationHelpField("Days before / after","offset","Used only with Before event/date or After event/date. For example, 30 means send 30 days before the scheduled date.",'<input class="um-create-input" id="notification-offset" data-field="offset" type="number" min="0" max="365" value="' + Number(rule.timing_offset_days || 0) + '"' + disabled + ">'") + '</div>' +
+            '<div id="notification-delivery-time-wrap" ' + (["before","on","after"].includes(rule.timing_mode) ? "" : "hidden") + '>' +
+            notificationHelpField("Delivery time","delivery-time","The time of day a scheduled notification is sent, using UK local time. For example, 08:00 means a reminder due 30 days before expiry is sent at 08:00 on that date. Immediate alerts, including critical security alerts and new fixture pushes, are sent straight away and ignore this setting.",'<input class="um-create-input" id="notification-delivery-time" data-field="delivery-time" type="time" value="' + notificationEscape(String(rule.delivery_time || "08:00").slice(0,5)) + '"' + disabled + ">'") + '</div>' +
             notificationHelpField("Frequency","frequency","Controls repeat behaviour for the same event: once per event, once at each defined milestone, or a persistent indicator until the issue is resolved.",'<select class="um-create-select" id="notification-frequency" data-field="frequency"' + disabled + '>' + frequencyOptions + '</select>') +
             notificationHelpField("Notification grouping","grouping","Combine related notifications into one alert, such as several expired items in the same first-aid bag. Grouping must not hide separate incidents or critical security alerts.",'<label class="um-create-check-row"><input type="checkbox" data-field="grouping" ' + (rule.grouping_enabled ? "checked" : "") + disabled + '> Group related notifications</label><label class="um-create-field-label" for="notification-group-window" style="margin-top:10px">Grouping window (minutes)</label><input class="um-create-input" id="notification-group-window" data-field="group-window" type="number" min="0" max="120" value="' + Number(rule.grouping_window_minutes || 0) + '"' + disabled + '>') +
             notificationHelpField("Quiet hours","quiet-hours","Pause non-urgent notifications during the selected hours. Critical security alerts bypass quiet hours and must never be delayed.",'<label class="um-create-check-row"><input type="checkbox" data-field="quiet-hours" ' + (rule.quiet_hours_enabled ? "checked" : "") + disabled + '> Apply quiet hours</label><div class="notification-modal-time-grid"><label class="um-create-field-label" for="notification-quiet-start">From<input class="um-create-input" id="notification-quiet-start" data-field="quiet-start" type="time" value="' + notificationEscape(String(rule.quiet_hours_start || "21:00").slice(0,5)) + '"' + disabled + '></label><label class="um-create-field-label" for="notification-quiet-end">Until<input class="um-create-input" id="notification-quiet-end" data-field="quiet-end" type="time" value="' + notificationEscape(String(rule.quiet_hours_end || "08:00").slice(0,5)) + '"' + disabled + '></label></div>',true) +
@@ -107,6 +109,14 @@ function openNotificationRule(ruleKey) {
         submitLabel:locked ? "" : "Save notification", onSubmit:() => saveNotificationRule(ruleKey), focusId:"notification-channel"
     });
     const modal = document.getElementById("notificationRuleModal");
+    const timingSelect = modal?.querySelector('[data-field="timing"]');
+    timingSelect?.addEventListener("change", () => {
+        const mode = timingSelect.value;
+        const offset = modal.querySelector("#notification-offset-wrap");
+        const delivery = modal.querySelector("#notification-delivery-time-wrap");
+        if (offset) offset.hidden = !["before","after"].includes(mode);
+        if (delivery) delivery.hidden = !["before","on","after"].includes(mode);
+    });
     modal?.querySelectorAll("[data-notification-help]").forEach(button => {
         button.addEventListener("click", () => {
             const key = button.dataset.notificationHelp;
@@ -131,11 +141,11 @@ function renderNotificationManagement() {
         (category === "all" ? "All notification types" : notificationRuleCategoryLabel(category)) + '</option>').join("");
     const summary = notificationManagementData.delivery_summary || {};
     const groups = [...new Set(filtered.map(rule => rule.category))];
-    const sections = groups.map(category => '<section class="fa-section"><div class="fa-section-heading"><div><span class="fa-hero-kicker">' +
+    const sections = groups.map(category => '<details class="fa-section notification-category" data-notification-category="' + notificationEscape(category) + '"><summary class="fa-section-heading notification-category-heading"><div><span class="fa-hero-kicker">' +
         notificationEscape(notificationRuleCategoryLabel(category)) + '</span><h3>' +
-        notificationEscape(notificationRuleCategoryLabel(category)) + '</h3></div><span>' +
-        filtered.filter(rule => rule.category === category).length + ' rules</span></div><div class="notification-rule-list notification-rule-list-compact">' +
-        filtered.filter(rule => rule.category === category).map(notificationRuleRow).join("") + '</div></section>').join("");
+        notificationEscape(notificationRuleCategoryLabel(category)) + '</h3></div><span class="notification-category-meta">' +
+        filtered.filter(rule => rule.category === category).length + ' rules <span class="notification-category-chevron" aria-hidden="true">⌄</span></span></summary><div class="notification-rule-list notification-rule-list-compact">' +
+        filtered.filter(rule => rule.category === category).map(notificationRuleRow).join("") + '</div></details>').join("");
     const recent = (notificationManagementData.recent_deliveries || []).slice(0,10);
     const deliveryRows = recent.map(item => '<div class="fa-catalogue-row"><div><strong>' +
         notificationEscape(item.recipient_role + " · " + item.channel) + '</strong><p>' +

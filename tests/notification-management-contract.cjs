@@ -38,7 +38,7 @@ assert.match(readRpc, /ura\.role_key=d\.recipient_role/);
 assert.match(readRpc, /id=supplied_delivery_id/);
 assert.match(worker, /notification_global_settings/);
 assert.match(worker, /v_quiet_end at time zone 'Europe\/London'/);
-assert.match(worker, /not r\.protected/);
+assert.match(worker, /not coalesce\(\(e\.payload->>'bypass_quiet_hours'\)::boolean,false\)/);
 assert.match(worker, /'system_admin'::text as role_key/);
 assert.match(worker, /'system_admin'=any\(r\.recipient_roles\)/);
 assert.match(worker, /on conflict \(dedupe_key\) do nothing/i);
@@ -97,4 +97,4 @@ assert.match(firstAider, /group\.items\.map\(item => item\.delivery_id\)/);
 assert.match(management, /Notification event history/);
 assert.match(management, /notificationManagementData\.recent_events/);
 
-console.log("Notification management contract tests passed: session-bound recipient access, read ownership, quiet-hours delivery, protected-event bypass, deduplication, scheduled worker and dashboard/event-history integration.");
+console.log("Notification management contract tests passed: session-bound recipient access, read ownership, quiet-hours delivery, critical-only protected-event bypass, deduplication, scheduled worker and dashboard/event-history integration.");

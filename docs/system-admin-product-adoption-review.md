@@ -375,3 +375,25 @@ A read-only check of the five most recent retention runs found all five complete
 The current public policy JSON contains club-specific ownership, approval state, draft notice, contact instructions, review wording and responsibility/access-role descriptions. The inspected payload does not currently include internal incident case notes, personal-data request records, PIN credentials or audit log entries. This is a useful separation, but the payload must be rechecked whenever new fields are added to the policy-content record because the public reader returns the complete JSON object.
 
 The Security overview module also calls `get_system_admin_assurance` and uses `manage_system_admin_idea` for the Ideas & Parked Work workflow. This confirms that Ideas is a separate development register backed by a dedicated RPC and should be separated in the interface rather than treated as an assurance control.
+
+
+## Parked-work record: advanced privacy governance workspace
+
+**Proposed Ideas & Parked Work entry**
+
+- **Title:** Optional advanced privacy governance workspace
+- **Category:** compliance
+- **Status:** parked
+- **Priority:** normal
+- **Purpose:** Preserve the existing advanced governance capability for clubs that need it, without making it part of the standard day-to-day setup or operation path for every adopting club.
+- **Scope to retain and document:** DPIA screening/register, processing inventory, processor/supplier register, compliance register, incident case management, security alert history, personal-data request administration and associated evidence/history.
+- **Product boundary:** Keep technical security signals, audit evidence, access controls and technical privacy safeguards active as product responsibilities. The parked status applies to the advanced club governance workspace and its workflows, not to the underlying safeguards or mandatory operational protections.
+- **Reactivation conditions:** A club has a defined need and named owner; its controller/committee has agreed the relevant process; the workflow has been checked against the club's policies; and the feature has passed a technical/security review before being enabled.
+- **Preservation rule:** Do not delete tables, RPCs, triggers, policies, migrations, records, audit history or retention behaviour merely because the corresponding screens are hidden. Keep the dependency map and reactivation notes with the product documentation.
+- **Future adoption experience:** Show a concise explanation that the advanced tools are available when needed, rather than presenting an extensive compliance programme as a prerequisite for using the product.
+
+### Current implementation state
+
+This is a proposed parked-work item, not a completed removal. No advanced governance screen has been hidden or removed in this review. The live Ideas & Parked Work register already contains a separate item for club privacy and operational approval (ID 4); this proposed item is distinct and should not replace it.
+
+The live `manage_system_admin_idea` RPC requires a valid System Admin PIN and writes an audit event when an idea is saved. No PIN was supplied for this session, so the live Ideas register has deliberately not been written through an alternate or unaudited route. Add the proposed item through the existing System Admin Ideas & Parked Work screen when an authorised administrator is signed in. This document preserves the exact title, category, status, priority and rationale in the meantime.

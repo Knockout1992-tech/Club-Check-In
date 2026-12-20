@@ -20,6 +20,14 @@ declare
     v_new_key text;
     v_bag_id bigint;
     v_settings jsonb;
+    v_item_approaching bigint;
+    v_item_expired bigint;
+    v_item_remains_expired bigint;
+    v_item_no_date bigint;
+    v_privacy_pdr bigint;
+    v_privacy_compliance bigint;
+    v_privacy_inventory bigint;
+    v_retry_id uuid;
 begin
     -- Parent-verification adapter: create once, then resolve when source changes.
     insert into public.match_parent_access(parent_name,verification_status)
@@ -226,6 +234,110 @@ begin
     perform public.plan_first_aid_notification_events();
     if (select status from public.notification_events where event_key=v_new_key) <> 'cancelled' then
         raise exception 'First-Aider milestone was not cancelled when the bag became inactive';
+    end if;
+
+    -- First-Aider item expiry milestones: approaching, expired, remains expired,
+    -- and missing expiry dates. Removed items must cancel pending milestones.
+    insert into public.first_aid_bags(issued)
+    values (true) returning id into v_bag_id;
+
+    insert into public.first_aid_bag_contents(bag_id,expiry_date)
+    values
+      (v_bag_id,(now() at time zone 'Europe/London')::date + 45) returning id into v_item_approaching;
+    insert into public.first_aid_bag_contents(bag_id,expiry_date)
+    values (v_bag_id,(now() at time zone 'Europe/London')::date - 1) returning id into v_item_expired;
+    insert into public.first_aid_bag_contents(bag_id,expiry_date)
+    values (v_bag_id,(now() at time zone 'Europe/London')::date - 45) returning id into v_item_remains_expired;
+    insert into public.first_aid_bag_contents(bag_id,expiry_date)
+    values (v_bag_id,null) returning id into v_item_no_date;
+
+    perform public.plan_first_aid_notification_events();
+    if not exists (
+      select 1 from public.notification_events
+       where event_key='first-aid-item:' || v_item_approaching::text || ':expiry_approaching:' ||
+         ((now() at time zone 'Europe/London')::date + 45)::text
+         and status='scheduled'
+    ) then raise exception 'First-Aider approaching-expiry milestone was not scheduled'; end if;
+    if not exists (
+      select 1 from public.notification_events
+       where event_key='first-aid-item:' || v_item_expired::text || ':expired:' ||
+         ((now() at time zone 'Europe/London')::date - 1)::text
+         and status='pending'
+    ) then raise exception 'First-Aider expired-item milestone was not created'; end if;
+    if not exists (
+      select 1 from public.notification_events
+       where event_key='first-aid-item:' || v_item_remains_expired::text || ':remains_expired:' ||
+         ((now() at time zone 'Europe/London')::date - 45)::text
+         and status='pending'
+    ) then raise exception 'First-Aider remains-expired milestone was not created'; end if;
+    if exists (
+      select 1 from public.notification_events
+       where source_type='first_aid_item' and source_id=v_item_no_date::text
+    ) then raise exception 'An item without an expiry date incorrectly generated a notification'; end if;
+
+    update public.first_aid_bag_contents set removed_at=now() where id=v_item_approaching;
+    perform public.plan_first_aid_notification_events();
+    if (select status from public.notification_events
+         where source_type='first_aid_item' and source_id=v_item_approaching::text
+           and rule_key='first_aid_expiry_approaching') <> 'cancelled' then
+      raise exception 'Removed First-Aider item did not cancel its pending expiry notification';
+    end if;
+
+    -- Overdue privacy planners cover all three existing registers and resolve
+    -- notifications as soon as the source item is no longer outstanding.
+    insert into public.personal_data_requests(request_ref,status,due_at)
+    values ('PDR-FIXTURE','in_review',now()-interval '1 day') returning id into v_privacy_pdr;
+    insert into public.privacy_compliance_register(control_key,status,due_at)
+    values ('CONTROL-FIXTURE','in_progress',now()-interval '1 day') returning id into v_privacy_compliance;
+    insert into public.privacy_processing_inventory(processing_key,status,review_due_at)
+    values ('PROCESSING-FIXTURE','needs_review',now()-interval '1 day') returning id into v_privacy_inventory;
+
+    perform public.plan_privacy_action_notification_events();
+    if (select count(*) from public.notification_events
+         where rule_key='system_privacy_action'
+           and source_id in (v_privacy_pdr::text,v_privacy_compliance::text,v_privacy_inventory::text)
+           and status='pending') <> 3 then
+      raise exception 'Overdue privacy planner did not create events for all three source registers';
+    end if;
+    update public.personal_data_requests set status='completed' where id=v_privacy_pdr;
+    perform public.plan_privacy_action_notification_events();
+    if (select status from public.notification_events
+         where source_type='personal_data_requests' and source_id=v_privacy_pdr::text) <> 'resolved' then
+      raise exception 'Privacy request notification did not resolve when the request was completed';
+    end if;
+
+    -- Coach retry worker must reuse the existing dispatcher endpoint, apply
+    -- backoff, and never create an unbounded retry loop.
+    insert into vault.decrypted_secrets(name,decrypted_secret)
+    values
+      ('coach_push_project_url','https://fixture.supabase.co'),
+      ('coach_push_publishable_key','fixture-publishable-key'),
+      ('coach_push_webhook_secret','fixture-webhook-secret')
+    on conflict (name) do update set decrypted_secret=excluded.decrypted_secret;
+
+    insert into public.coach_notification_outbox(source_type,event_kind,age_group_id,created_at)
+    values ('match_fixture','published',1,now())
+    returning id into v_retry_id;
+
+    if public.dispatch_due_coach_notification_retries() <> 1 then
+      raise exception 'Coach retry worker did not dispatch the eligible outbox event';
+    end if;
+    if (select dispatch_attempts from public.coach_notification_outbox where id=v_retry_id) <> 1 then
+      raise exception 'Coach retry attempt was not recorded';
+    end if;
+    if not exists (
+      select 1 from net.http_requests
+       where url='https://fixture.supabase.co/functions/v1/coach_push_dispatch'
+         and body->'record'->>'id'=v_retry_id::text
+         and headers->>'x-coach-push-secret'='fixture-webhook-secret'
+    ) then raise exception 'Coach retry worker did not call the existing dispatcher with its webhook secret'; end if;
+    if public.dispatch_due_coach_notification_retries() <> 0 then
+      raise exception 'Coach retry worker ignored its backoff window';
+    end if;
+    update public.coach_notification_outbox set attempts=5 where id=v_retry_id;
+    update public.coach_notification_outbox set last_dispatch_requested_at=now()-interval '1 hour' where id=v_retry_id;
+    if public.dispatch_due_coach_notification_retries() <> 0 then
+      raise exception 'Coach retry worker exceeded the maximum attempt limit';
     end if;
 
     v_settings := public.get_notification_management_data('4321');

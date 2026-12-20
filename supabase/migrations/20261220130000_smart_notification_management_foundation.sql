@@ -123,6 +123,8 @@ values
 ('first_aid_remains_expired','first_aid','Item remains expired','Notify relevant First Aiders 30 days after an item expires if it remains unresolved.','scheduled','first_aid.item_expiry',array['first_aider','system_admin'],'dashboard','after',30,'once',true,15,350)
 on conflict (rule_key) do nothing;
 
+update public.notification_rules set protected=true, enabled=true, recipient_roles=array['system_admin']::text[], channel='dashboard', timing_mode='immediate', quiet_hours_enabled=false where rule_key='system_security_incident';
+
 create or replace function public.get_notification_management_data(p_system_admin_pin text)
 returns jsonb
 language plpgsql

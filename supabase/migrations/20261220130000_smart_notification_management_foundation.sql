@@ -94,12 +94,30 @@ create table if not exists public.notification_rule_audit (
 create index if not exists notification_rule_audit_rule_idx
     on public.notification_rule_audit(rule_key, changed_at desc);
 
+-- One authoritative quiet-hours setting for the whole notification service.
+create table if not exists public.notification_global_settings (
+    setting_key text primary key check (setting_key = 'quiet_hours'),
+    quiet_hours_enabled boolean not null default true,
+    quiet_hours_start time not null default time '21:00',
+    quiet_hours_end time not null default time '08:00',
+    updated_by text not null default 'system',
+    updated_at timestamptz not null default now(),
+    constraint notification_global_quiet_hours_valid
+        check (quiet_hours_start <> quiet_hours_end)
+);
+insert into public.notification_global_settings
+    (setting_key, quiet_hours_enabled, quiet_hours_start, quiet_hours_end)
+values ('quiet_hours', true, time '21:00', time '08:00')
+on conflict (setting_key) do nothing;
+
 alter table public.notification_rules enable row level security;
 alter table public.notification_events enable row level security;
 alter table public.notification_deliveries enable row level security;
 alter table public.notification_rule_audit enable row level security;
+alter table public.notification_global_settings enable row level security;
 revoke all on public.notification_rules, public.notification_events,
-    public.notification_deliveries, public.notification_rule_audit
+    public.notification_deliveries, public.notification_rule_audit,
+    public.notification_global_settings
     from public, anon, authenticated;
 
 insert into public.notification_rules
@@ -177,6 +195,7 @@ begin
         ('club_check_in','info','notification_management_opened','success','system_admin');
 
     return jsonb_build_object(
+        'global_settings',(select to_jsonb(g) from public.notification_global_settings g where setting_key='quiet_hours'),
         'rules',v_rules,
         'audit',v_audit,
         'recent_deliveries',v_deliveries,
@@ -308,3 +327,48 @@ revoke all on function public.get_notification_management_data(text) from public
 revoke all on function public.save_notification_rule(text,text,boolean,text[],bigint[],text,text,integer,time,text,integer,boolean,integer,boolean,time,time) from public;
 grant execute on function public.get_notification_management_data(text) to anon, authenticated;
 grant execute on function public.save_notification_rule(text,text,boolean,text[],bigint[],text,text,integer,time,text,integer,boolean,integer,boolean,time,time) to anon, authenticated;
+
+
+create or replace function public.save_notification_global_settings(
+    p_system_admin_pin text,
+    p_quiet_hours_enabled boolean,
+    p_quiet_hours_start time,
+    p_quiet_hours_end time
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+    v_old public.notification_global_settings%rowtype;
+    v_new public.notification_global_settings%rowtype;
+begin
+    if not public._verify_system_admin_pin(p_system_admin_pin) then
+        return null;
+    end if;
+    if coalesce(p_quiet_hours_enabled,false) and
+       (p_quiet_hours_start is null or p_quiet_hours_end is null or p_quiet_hours_start=p_quiet_hours_end) then
+        raise exception 'Quiet hours require different start and end times';
+    end if;
+    select * into v_old from public.notification_global_settings
+      where setting_key='quiet_hours' for update;
+    if not found then raise exception 'Global notification settings are unavailable'; end if;
+    update public.notification_global_settings
+       set quiet_hours_enabled=coalesce(p_quiet_hours_enabled,false),
+           quiet_hours_start=coalesce(p_quiet_hours_start,time '21:00'),
+           quiet_hours_end=coalesce(p_quiet_hours_end,time '08:00'),
+           updated_by='system_admin',updated_at=now()
+     where setting_key='quiet_hours'
+     returning * into v_new;
+    insert into public.system_admin_audit_log
+        (source_system,severity,event_type,outcome,actor_type,details)
+    values ('club_check_in','info','notification_global_settings_updated','success','system_admin',
+        jsonb_build_object('setting_key','quiet_hours','enabled',v_new.quiet_hours_enabled,
+          'start',v_new.quiet_hours_start,'end',v_new.quiet_hours_end));
+    return to_jsonb(v_new);
+end;
+$function$;
+
+revoke all on function public.save_notification_global_settings(text,boolean,time,time) from public;
+grant execute on function public.save_notification_global_settings(text,boolean,time,time) to anon, authenticated;

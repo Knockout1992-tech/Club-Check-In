@@ -22,6 +22,24 @@ async function loadNotificationManagement() {
         p_system_admin_pin: currentSystemAdminPIN
     });
     if (error || !data) {
+        const previewMode = new URLSearchParams(window.location.search).get("notificationPreview") === "1";
+        if (previewMode) {
+            notificationManagementData = {
+                preview_only: true,
+                rules: [
+                    {rule_key:"coach_fixture_published",category:"coach",title:"New fixture published",description:"Notify Coaches assigned to the fixture age groups.",enabled:true,recipient_roles:["coach"],channel:"push",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:false,grouping_window_minutes:0},
+                    {rule_key:"admin_parent_verification",category:"admin",title:"Parent verification pending",description:"Notify Admin when a parent registration needs review.",enabled:true,recipient_roles:["admin"],channel:"dashboard",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15},
+                    {rule_key:"system_security_incident",category:"security",title:"Security incident",description:"Protected System Admin alert for suspicious activity.",enabled:true,protected:true,recipient_roles:["system_admin"],channel:"dashboard",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"milestone",grouping_enabled:true,grouping_window_minutes:0},
+                    {rule_key:"system_privacy_action",category:"privacy",title:"Privacy action requires attention",description:"Overdue privacy actions and reviews requiring intervention.",enabled:true,recipient_roles:["system_admin"],channel:"dashboard",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15},
+                    {rule_key:"first_aid_check_due_soon",category:"first_aid",title:"Equipment check due soon",description:"Notify relevant First Aiders 30 days before a scheduled bag check.",enabled:true,recipient_roles:["first_aider","system_admin"],channel:"dashboard",timing_mode:"before",timing_offset_days:30,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15}
+                ],
+                delivery_summary:{queued:2,sent:18,failed:0},
+                recent_deliveries:[],
+                audit:[]
+            };
+            renderNotificationManagement();
+            return;
+        }
         if (host) host.innerHTML = '<section class="fa-section"><h3>Unable to load notification settings</h3><p>Please check your System Admin session and try again.</p></section>';
         console.error("Notification management load failed:", error);
         return;
@@ -102,7 +120,8 @@ function renderNotificationManagement() {
         notificationEscape(item.status + " · " + new Date(item.created_at).toLocaleString("en-GB")) +
         (item.last_error ? " · " + notificationEscape(item.last_error) : "") + '</p></div></div>').join("");
     host.innerHTML =
-        '<div class="fa-summary notification-summary">' +
+        (notificationManagementData.preview_only ? '<p class="notification-capability-note">Preview mode · sample settings only. No live notification settings are read or changed.</p>' : '') +
+        '<div class="notification-management"><div class="fa-summary notification-summary">' +
         '<div class="fa-summary-card"><strong>' + Number(rules.filter(r=>r.enabled).length) + '</strong><span>Rules enabled</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.queued || 0) + '</strong><span>Queued · 30 days</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.sent || 0) + '</strong><span>Sent · 30 days</span></div>' +
@@ -127,7 +146,7 @@ function setNotificationManagementFilter(value) {
 }
 
 async function saveNotificationRule(ruleKey) {
-    if (!requireSystemAdminSession()) return;
+    if (!requireSystemAdminSession() || notificationManagementData?.preview_only) return;
     const rule = (notificationManagementData?.rules || []).find(item => item.rule_key === ruleKey);
     const card = document.querySelector('[data-rule-key="' + CSS.escape(ruleKey) + '"]');
     if (!rule || !card) return;

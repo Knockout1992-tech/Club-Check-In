@@ -36,15 +36,18 @@ async function refreshAdminNotificationInbox() {
     overview.querySelector("#admin-parent-notification-inbox")?.remove();
     if (!notifications.length) return;
 
-    const rows = notifications.map(item =>
-        '<button type="button" class="admin-parent-notification-row" onclick="openAdminParentNotification(\'' +
-        String(item.delivery_id).replace(/[^a-f0-9-]/gi, "") + '\')">' +
+    const deliveryIds = encodeURIComponent(JSON.stringify(notifications.map(item => item.delivery_id)));
+    const count = notifications.length;
+    const title = count === 1 ? "Parent verification pending" : count + " parent registrations pending";
+    const body = count === 1
+        ? (notifications[0].body || "A parent registration needs review.")
+        : count + " parent registrations are awaiting Admin verification. Review the pending list.";
+    const rows = '<button type="button" class="admin-parent-notification-row" onclick="openAdminParentNotification(\\'' +
+        deliveryIds + '\\')">' +
         '<span class="admin-parent-notification-icon" aria-hidden="true">!</span>' +
-        '<span class="admin-parent-notification-copy"><strong>' +
-        escapeHTML(item.title || "Parent verification pending") + '</strong><small>' +
-        escapeHTML(item.body || "A parent registration needs review.") + '</small></span>' +
-        '<span class="admin-parent-notification-arrow" aria-hidden="true">›</span></button>'
-    ).join("");
+        '<span class="admin-parent-notification-copy"><strong>' + escapeHTML(title) +
+        '</strong><small>' + escapeHTML(body) + '</small></span>' +
+        '<span class="admin-parent-notification-arrow" aria-hidden="true">›</span></button>';
 
     summary.insertAdjacentHTML("afterend",
         '<section id="admin-parent-notification-inbox" class="admin-parent-notification-inbox" aria-label="Parent verification notifications">' +
@@ -63,8 +66,13 @@ async function refreshAdminNotificationInbox() {
     );
 }
 
-async function openAdminParentNotification(deliveryId) {
-    await markPersonalNotificationRead(deliveryId);
+async function openAdminParentNotification(encodedDeliveryIds) {
+    try {
+        const deliveryIds = JSON.parse(decodeURIComponent(encodedDeliveryIds));
+        for (const deliveryId of deliveryIds) await markPersonalNotificationRead(deliveryId);
+    } catch (error) {
+        console.warn("Could not mark parent verification notifications as read:", error);
+    }
     if (typeof showParentGovernance === "function") {
         showParentGovernance("admin");
     } else {

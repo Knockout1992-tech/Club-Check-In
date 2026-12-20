@@ -961,6 +961,12 @@ begin
                select 1 from public.user_role_assignments ura
                 where ura.person_id=ids.person_id and ura.role_key='first_aider'
            )
+        union
+        -- System Admin is a PIN-protected workspace, not a personal role
+        -- assignment. Record its dashboard delivery for the protected workspace
+        -- feed without exposing security alerts to ordinary Admin accounts.
+        select 'system_admin'::text as role_key,'system_admin'::text as person_id
+         where 'system_admin'=any(r.recipient_roles)
     ) rec
     where e.status in ('pending','scheduled')
       and e.scheduled_for <= now()

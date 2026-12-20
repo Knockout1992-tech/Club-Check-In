@@ -755,3 +755,103 @@ begin
     end if;
 end;
 $schedule$;
+
+
+-- Daily privacy-action scan over existing governance registers. Existing source
+-- records remain authoritative; event keys are tied to each record and due date.
+create or replace function public.plan_privacy_action_notification_events()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+    v_today date := (now() at time zone 'Europe/London')::date;
+    v_inserted integer := 0;
+begin
+    create temporary table if not exists pg_temp.privacy_notification_plan (
+        rule_key text not null,
+        source_type text not null,
+        source_id text not null,
+        event_key text primary key,
+        title text not null,
+        body text not null,
+        payload jsonb not null,
+        scheduled_for timestamptz not null,
+        group_key text not null
+    ) on commit drop;
+    truncate table pg_temp.privacy_notification_plan;
+
+    insert into pg_temp.privacy_notification_plan
+    select 'system_privacy_action','personal_data_requests',p.id::text,
+        'privacy-pdr-overdue:' || p.id::text || ':' || coalesce(p.extended_due_at,p.due_at)::text,
+        'Privacy request overdue',
+        'A personal data request has passed its response deadline and remains in review.',
+        jsonb_build_object('request_id',p.id,'request_ref',p.request_ref,'destination','privacy-gdpr'),
+        now(),'privacy-overdue:' || to_char(v_today,'YYYYMMDD')
+    from public.personal_data_requests p
+    where p.status='in_review'
+      and coalesce(p.extended_due_at,p.due_at) is not null
+      and coalesce(p.extended_due_at,p.due_at) < now();
+
+    insert into pg_temp.privacy_notification_plan
+    select 'system_privacy_action','privacy_compliance_register',p.id::text,
+        'privacy-compliance-overdue:' || p.id::text || ':' || p.due_at::text,
+        'Privacy compliance action overdue',
+        'A privacy compliance control is overdue for review or completion.',
+        jsonb_build_object('record_id',p.id,'control_key',p.control_key,'destination','privacy-gdpr'),
+        now(),'privacy-overdue:' || to_char(v_today,'YYYYMMDD')
+    from public.privacy_compliance_register p
+    where p.status in ('needs_review','in_progress')
+      and p.due_at is not null
+      and p.due_at < now();
+
+    insert into pg_temp.privacy_notification_plan
+    select 'system_privacy_action','privacy_processing_inventory',p.id::text,
+        'privacy-processing-review-overdue:' || p.id::text || ':' || p.review_due_at::text,
+        'Processing record review overdue',
+        'A processing inventory record is overdue for its scheduled privacy review.',
+        jsonb_build_object('record_id',p.id,'processing_key',p.processing_key,'destination','privacy-gdpr'),
+        now(),'privacy-overdue:' || to_char(v_today,'YYYYMMDD')
+    from public.privacy_processing_inventory p
+    where p.status='needs_review'
+      and p.review_due_at is not null
+      and p.review_due_at < now();
+
+    -- Pending events whose source is no longer overdue are resolved. Sent
+    -- records remain auditable and are marked resolved rather than repeated.
+    update public.notification_events e
+       set status='resolved',resolved_at=now(),updated_at=now()
+     where e.rule_key='system_privacy_action'
+       and e.source_type in ('personal_data_requests','privacy_compliance_register','privacy_processing_inventory')
+       and e.status in ('scheduled','pending','dispatched')
+       and not exists (
+           select 1 from pg_temp.privacy_notification_plan p where p.event_key=e.event_key
+       );
+
+    insert into public.notification_events
+        (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,
+         status,scheduled_for,group_key)
+    select p.rule_key,p.source_type,p.source_id,p.event_key,'overdue',p.title,p.body,p.payload,
+           'pending',p.scheduled_for,p.group_key
+    from pg_temp.privacy_notification_plan p
+    on conflict (event_key) do nothing;
+
+    get diagnostics v_inserted = row_count;
+    return v_inserted;
+end;
+$function$;
+
+revoke all on function public.plan_privacy_action_notification_events() from public, anon, authenticated;
+
+do $schedule$
+begin
+    if not exists (select 1 from cron.job where jobname='smart-notification-privacy-action-planner') then
+        perform cron.schedule(
+            'smart-notification-privacy-action-planner',
+            '25 0 * * *',
+            'select public.plan_privacy_action_notification_events();'
+        );
+    end if;
+end;
+$schedule$;

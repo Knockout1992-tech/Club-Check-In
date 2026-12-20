@@ -1258,6 +1258,4 @@ begin
  if v_existing is not null then update public.privacy_security_alerts set severity=case when v_severity='critical' or (v_severity='high' and severity='medium') then v_severity else severity end,event_count=greatest(event_count,v_count),source_event_ids=(select coalesce(array_agg(distinct z),'{}') from unnest(source_event_ids||coalesce(v_ids,'{}')) z),last_seen_at=now(),updated_at=now() where id=v_existing;
  else insert into public.privacy_security_alerts(fingerprint,alert_type,severity,title,summary,source_system,source_event_type,actor_reference,event_count,source_event_ids) values(v_fingerprint,v_type,v_severity,v_title,v_summary,NEW.source_system,NEW.event_type,v_actor,v_count,coalesce(v_ids,array[NEW.id]));end if;
  return NEW;
-end; $function$
-
-
+end; $function$;

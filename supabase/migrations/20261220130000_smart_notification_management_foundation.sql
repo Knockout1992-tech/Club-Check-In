@@ -878,3 +878,205 @@ begin
     end if;
 end;
 $schedule$;
+
+
+-- Authenticated dashboard delivery for personal Admin and First-Aider accounts.
+-- The browser never supplies a recipient person_id: it is derived from the
+-- validated personal session token and installation.
+alter table public.notification_deliveries
+    add column if not exists read_at timestamptz;
+
+create or replace function public.materialize_notification_dashboard_deliveries()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+    v_inserted integer := 0;
+    v_global record;
+    v_local_now timestamp without time zone := now() at time zone 'Europe/London';
+    v_local_time time;
+    v_quiet_end timestamp without time zone;
+begin
+    select quiet_hours_enabled,quiet_hours_start,quiet_hours_end
+      into v_global
+      from public.notification_global_settings
+     where setting_key='quiet_hours';
+
+    v_local_time := v_local_now::time;
+
+    if coalesce(v_global.quiet_hours_enabled,false) then
+        if v_global.quiet_hours_start < v_global.quiet_hours_end then
+            if v_local_time >= v_global.quiet_hours_start
+               and v_local_time < v_global.quiet_hours_end then
+                v_quiet_end := date_trunc('day',v_local_now) + v_global.quiet_hours_end;
+            end if;
+        else
+            if v_local_time >= v_global.quiet_hours_start then
+                v_quiet_end := date_trunc('day',v_local_now) + interval '1 day' + v_global.quiet_hours_end;
+            elsif v_local_time < v_global.quiet_hours_end then
+                v_quiet_end := date_trunc('day',v_local_now) + v_global.quiet_hours_end;
+            end if;
+        end if;
+    end if;
+
+    insert into public.notification_deliveries
+        (event_id,recipient_role,recipient_id,channel,status,scheduled_for,dedupe_key)
+    select e.id,rec.role_key,rec.person_id,'dashboard','queued',
+        case when v_quiet_end is not null and not r.protected
+             then v_quiet_end at time zone 'Europe/London'
+             else greatest(e.scheduled_for,now()) end,
+        e.id::text || ':' || rec.role_key || ':' || rec.person_id || ':dashboard'
+    from public.notification_events e
+    join public.notification_rules r on r.rule_key=e.rule_key and r.enabled
+    cross join lateral (
+        select 'admin'::text as role_key,ura.person_id
+          from public.user_role_assignments ura
+         where ura.role_key='admin'
+           and 'admin'=any(r.recipient_roles)
+        union
+        select 'first_aider'::text,ids.person_id
+          from jsonb_array_elements_text(coalesce(e.payload->'recipient_person_ids','[]'::jsonb)) ids(person_id)
+         where 'first_aider'=any(r.recipient_roles)
+           and exists (
+               select 1 from public.user_role_assignments ura
+                where ura.person_id=ids.person_id and ura.role_key='first_aider'
+           )
+    ) rec
+    where e.status in ('pending','scheduled')
+      and e.scheduled_for <= now()
+      and r.channel='dashboard'
+      and cardinality(r.recipient_roles)>0
+      and ('admin'=any(r.recipient_roles) or 'first_aider'=any(r.recipient_roles))
+    on conflict (dedupe_key) do nothing;
+
+    get diagnostics v_inserted = row_count;
+
+    update public.notification_events e
+       set status='dispatched',updated_at=now()
+     where e.status in ('pending','scheduled')
+       and e.scheduled_for <= now()
+       and exists (
+           select 1 from public.notification_deliveries d
+            where d.event_id=e.id and d.channel='dashboard'
+       );
+
+    return v_inserted;
+end;
+$function$;
+
+revoke all on function public.materialize_notification_dashboard_deliveries() from public,anon,authenticated;
+
+create or replace function public.get_personal_notification_inbox(
+    supplied_session_token text,
+    supplied_installation_id text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+    v_person_id text;
+    v_result jsonb;
+begin
+    if supplied_session_token is null or supplied_session_token='' or
+       supplied_installation_id is null or supplied_installation_id='' then
+        return jsonb_build_object('success',false,'message','A valid personal session is required.');
+    end if;
+
+    select s.person_id into v_person_id
+      from public.user_auth_sessions s
+     where s.installation_id=btrim(supplied_installation_id)
+       and s.token_hash=encode(extensions.digest(convert_to(supplied_session_token,'UTF8'),'sha256'),'hex')
+       and s.revoked_at is null
+       and s.expires_at>now()
+     order by s.created_at desc
+     limit 1;
+
+    if v_person_id is null then
+        return jsonb_build_object('success',false,'message','Your session has expired. Please sign in again.');
+    end if;
+
+    update public.user_auth_sessions
+       set last_seen_at=now()
+     where installation_id=btrim(supplied_installation_id)
+       and token_hash=encode(extensions.digest(convert_to(supplied_session_token,'UTF8'),'sha256'),'hex')
+       and revoked_at is null;
+
+    select coalesce(jsonb_agg(jsonb_build_object(
+        'delivery_id',d.id,
+        'event_id',e.id,
+        'rule_key',e.rule_key,
+        'title',e.title,
+        'body',e.body,
+        'payload',e.payload,
+        'delivery_status',d.status,
+        'scheduled_for',d.scheduled_for,
+        'sent_at',d.sent_at,
+        'read_at',d.read_at,
+        'created_at',e.created_at
+    ) order by e.occurred_at desc),'[]'::jsonb)
+      into v_result
+      from public.notification_deliveries d
+      join public.notification_events e on e.id=d.event_id
+     where d.recipient_id=v_person_id
+       and d.channel='dashboard'
+       and d.status in ('queued','sent','failed')
+       and e.status not in ('cancelled','resolved')
+       and d.scheduled_for <= now();
+
+    return jsonb_build_object('success',true,'notifications',v_result);
+end;
+$function$;
+
+create or replace function public.mark_personal_notification_read(
+    supplied_session_token text,
+    supplied_installation_id text,
+    supplied_delivery_id uuid
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+    v_person_id text;
+begin
+    if supplied_session_token is null or supplied_installation_id is null or supplied_delivery_id is null then
+        return false;
+    end if;
+
+    select s.person_id into v_person_id
+      from public.user_auth_sessions s
+     where s.installation_id=btrim(supplied_installation_id)
+       and s.token_hash=encode(extensions.digest(convert_to(supplied_session_token,'UTF8'),'sha256'),'hex')
+       and s.revoked_at is null and s.expires_at>now()
+     order by s.created_at desc limit 1;
+
+    if v_person_id is null then return false; end if;
+
+    update public.notification_deliveries
+       set read_at=coalesce(read_at,now()),updated_at=now()
+     where id=supplied_delivery_id and recipient_id=v_person_id and channel='dashboard';
+    return found;
+end;
+$function$;
+
+revoke all on function public.get_personal_notification_inbox(text,text) from public;
+revoke all on function public.mark_personal_notification_read(text,text,uuid) from public;
+grant execute on function public.get_personal_notification_inbox(text,text) to anon,authenticated;
+grant execute on function public.mark_personal_notification_read(text,text,uuid) to anon,authenticated;
+
+do $schedule$
+begin
+    if not exists (select 1 from cron.job where jobname='smart-notification-dashboard-delivery') then
+        perform cron.schedule(
+            'smart-notification-dashboard-delivery',
+            '* * * * *',
+            'select public.materialize_notification_dashboard_deliveries();'
+        );
+    end if;
+end;
+$schedule$;

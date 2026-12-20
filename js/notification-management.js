@@ -17,30 +17,29 @@ async function loadNotificationManagement() {
     if (!requireSystemAdminSession()) return;
     const host = document.getElementById("notification-management-content");
     if (!host) return;
-    if (host) host.innerHTML = '<section class="fa-section"><p class="subtitle">Loading notification settings…</p></section>';
+    if (new URLSearchParams(window.location.search).get("notificationPreview") === "1") {
+        notificationManagementData = {
+            preview_only: true,
+            rules: [
+                {rule_key:"coach_fixture_published",category:"coach",title:"New fixture published",description:"Notify Coaches assigned to the fixture age groups.",enabled:true,recipient_roles:["coach"],channel:"push",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:false,grouping_window_minutes:0},
+                {rule_key:"admin_parent_verification",category:"admin",title:"Parent verification pending",description:"Notify Admin when a parent registration needs review.",enabled:true,recipient_roles:["admin"],channel:"dashboard",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15},
+                {rule_key:"system_security_incident",category:"security",title:"Security incident",description:"Protected System Admin alert for suspicious activity.",enabled:true,protected:true,recipient_roles:["system_admin"],channel:"dashboard",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"milestone",grouping_enabled:true,grouping_window_minutes:0},
+                {rule_key:"system_privacy_action",category:"privacy",title:"Privacy action requires attention",description:"Overdue privacy actions and reviews requiring intervention.",enabled:true,recipient_roles:["system_admin"],channel:"dashboard",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15},
+                {rule_key:"first_aid_check_due_soon",category:"first_aid",title:"Equipment check due soon",description:"Notify relevant First Aiders 30 days before a scheduled bag check.",enabled:true,recipient_roles:["first_aider","system_admin"],channel:"dashboard",timing_mode:"before",timing_offset_days:30,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15}
+            ],
+            delivery_summary:{queued:2,sent:18,failed:0},
+            recent_deliveries:[],
+            audit:[]
+        };
+        renderNotificationManagement();
+        return;
+    }
+    host.innerHTML = '<section class="fa-section"><p class="subtitle">Loading notification settings…</p></section>';
     const { data, error } = await supabaseClient.rpc("get_notification_management_data", {
         p_system_admin_pin: currentSystemAdminPIN
     });
     if (error || !data) {
-        const previewMode = new URLSearchParams(window.location.search).get("notificationPreview") === "1";
-        if (previewMode) {
-            notificationManagementData = {
-                preview_only: true,
-                rules: [
-                    {rule_key:"coach_fixture_published",category:"coach",title:"New fixture published",description:"Notify Coaches assigned to the fixture age groups.",enabled:true,recipient_roles:["coach"],channel:"push",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:false,grouping_window_minutes:0},
-                    {rule_key:"admin_parent_verification",category:"admin",title:"Parent verification pending",description:"Notify Admin when a parent registration needs review.",enabled:true,recipient_roles:["admin"],channel:"dashboard",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15},
-                    {rule_key:"system_security_incident",category:"security",title:"Security incident",description:"Protected System Admin alert for suspicious activity.",enabled:true,protected:true,recipient_roles:["system_admin"],channel:"dashboard",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"milestone",grouping_enabled:true,grouping_window_minutes:0},
-                    {rule_key:"system_privacy_action",category:"privacy",title:"Privacy action requires attention",description:"Overdue privacy actions and reviews requiring intervention.",enabled:true,recipient_roles:["system_admin"],channel:"dashboard",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15},
-                    {rule_key:"first_aid_check_due_soon",category:"first_aid",title:"Equipment check due soon",description:"Notify relevant First Aiders 30 days before a scheduled bag check.",enabled:true,recipient_roles:["first_aider","system_admin"],channel:"dashboard",timing_mode:"before",timing_offset_days:30,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15}
-                ],
-                delivery_summary:{queued:2,sent:18,failed:0},
-                recent_deliveries:[],
-                audit:[]
-            };
-            renderNotificationManagement();
-            return;
-        }
-        if (host) host.innerHTML = '<section class="fa-section"><h3>Unable to load notification settings</h3><p>Please check your System Admin session and try again.</p></section>';
+        host.innerHTML = '<section class="fa-section"><h3>Unable to load notification settings</h3><p>Please check your System Admin session and try again.</p></section>';
         console.error("Notification management load failed:", error);
         return;
     }

@@ -23,6 +23,7 @@ const readRpc = functionBody("mark_personal_notification_read");
 const worker = functionBody("materialize_notification_dashboard_deliveries");
 const eventDataRpc = functionBody("get_notification_management_data");
 const coachRetryWorker = functionBody("dispatch_due_coach_notification_retries");
+const securitySignalCapture = functionBody("capture_privacy_security_signal");
 
 assert.match(inboxRpc, /security definer[\s\S]*?set search_path = ''/i);
 assert.match(inboxRpc, /user_auth_sessions/);
@@ -52,6 +53,9 @@ assert.match(coachRetryWorker, /for update skip locked/i);
 assert.match(migration, /coach-push-outbox-retry'[\\s\\S]*?'\\*\\/5 \\* \\* \\* \\*'/);
 assert.match(coachDispatcher, /processed_at: failed \\? null : new Date\\(\\)\\.toISOString\\(\\)/);
 assert.ok(coachDispatcher.includes("retry_pending: failed > 0"));
+for (const signal of ["coach_admin_pin_verification","installation_initialisation","parent_access_rejected_login","parent_access_review_required","parent_registration_review_blocked","submission_edit_link"]) {
+  assert.ok(securitySignalCapture.includes(signal), "Security alert capture is missing signal: " + signal);
+}
 
 assert.match(inbox, /get_personal_notification_inbox/);
 assert.match(inbox, /showParentGovernance\("admin"\)/);

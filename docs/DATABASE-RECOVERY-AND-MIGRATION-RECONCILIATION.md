@@ -196,6 +196,25 @@ A further read-only check confirmed:
 No database dump, encrypted off-device copy, or isolated restore has been produced or verified by this review. Backup and recovery therefore remain **unproven**. The local administrator export and isolated restore drill in this document remain required.
 
 
+
+## Application database backup and isolated restore evidence — 20 December 2026
+
+**Status: demonstrated for the application database; not a complete Supabase project recovery.**
+
+- The encrypted database backup artifact from backup workflow run **50606687822** in the private `Club-Check-In-Backups` repository was retrieved and decrypted only inside an ephemeral GitHub Actions runner using the repository's existing encryption secret.
+- Roles, schema and data exports were present and non-empty. The application schema and public data were restored into a disposable Supabase PostgreSQL 17 service container; **68 public application tables** and **68 public data COPY sections** were restored.
+- The exact Smart Notification Management migration from Club Check-In commit `9bf2a1a0fa27f20a335f81bd6bfc740b57bbb3ee` applied successfully to that restored database.
+- The restored-data smoke test passed for the First-Aider planner, privacy-action planner, dashboard delivery materializer, offline Coach retry guard, and rejection of invalid personal-session inbox/read requests. The observed planner counts were zero for First-Aider and privacy actions, and 18 dashboard deliveries were materialised.
+- Post-migration assertions passed for notification tables, RLS, seeded rules, quiet-hours defaults, security/inbox/retry functions and all four scheduled-job registrations.
+- The decrypted backup, extracted database files and migration copy were removed at the end of the job. The disposable PostgreSQL service was stopped; no production database, Supabase branch or paid infrastructure was used.
+
+**Boundary / remaining recovery work:** the rehearsal restored the application/public database schema and data, not Supabase-managed Auth or Storage records. Actual Storage object bytes, Auth configuration, project settings, Edge Function secrets/configuration and a second independently verified encrypted copy were not demonstrated by this rehearsal. The result therefore closes the previously parked gap specifically for **live application database data backup and isolated restore**, but does not satisfy the broader full-project disaster-recovery acceptance checklist.
+
+Evidence:
+- Successful full-schema and migration rehearsal: backup repository Actions run **50689262964**.
+- Successful restored-data smoke test and final assertions: backup repository Actions run **50689946708**.
+- Workflow definition: `.github/workflows/notification-migration-rehearsal.yml` in `Knockout1992-tech/Club-Check-In-Backups`.
+
 ## Parent family unlink boundary — 18 December 2026
 
 A read-only review of the live `manage_parent_family` Edge Function and parent-home query found that unlink explicitly handles a family with zero or one remaining member. It has no corresponding submission-separation branch when two or more members remain. The family invitation flow does not impose a two-member maximum. In a family with three or more parents, unlink therefore removes the departing membership but leaves family-linked submissions attached to the remaining family. The parent-home filter is membership-based for linked accounts and falls back to parent-name matching for unlinked accounts; the effect on historical shared responses is not safely resolved by the current schema because child rows do not carry a submitting-parent owner.

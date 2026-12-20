@@ -21,6 +21,7 @@ const inboxRpc = functionBody("get_personal_notification_inbox");
 const readRpc = functionBody("mark_personal_notification_read");
 const worker = functionBody("materialize_notification_dashboard_deliveries");
 const eventDataRpc = functionBody("get_notification_management_data");
+const coachRetryWorker = functionBody("dispatch_due_coach_notification_retries");
 
 assert.match(inboxRpc, /security definer[\s\S]*?set search_path = ''/i);
 assert.match(inboxRpc, /user_auth_sessions/);
@@ -40,6 +41,15 @@ assert.match(worker, /on conflict \(dedupe_key\) do nothing/i);
 assert.ok(worker.includes("status='sent',sent_at=coalesce(sent_at,now())"));
 assert.match(migration, /cron\.schedule\([\s\S]*?'smart-notification-dashboard-delivery'[\s\S]*?'\* \* \* \* \*'/);
 assert.match(eventDataRpc, /'recent_events',v_events/);
+
+assert.match(migration, /add column if not exists last_attempt_at timestamptz/i);
+assert.match(migration, /add column if not exists dispatch_attempts integer/i);
+assert.match(coachRetryWorker, /processed_at is null/);
+assert.match(coachRetryWorker, /attempts < 5[\\s\\S]*?dispatch_attempts < 5/);
+assert.match(coachRetryWorker, /for update skip locked/i);
+assert.match(migration, /coach-push-outbox-retry'[\\s\\S]*?'\\*\\/5 \\* \\* \\* \\*'/);
+assert.match(edge, /processed_at: failed \\? null : new Date\\(\\)\\.toISOString\\(\\)/);
+assert.match(edge, /retry_pending: failed > 0/);
 
 assert.match(inbox, /get_personal_notification_inbox/);
 assert.match(inbox, /showParentGovernance\("admin"\)/);

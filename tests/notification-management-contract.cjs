@@ -51,7 +51,7 @@ assert.match(coachRetryWorker, /attempts < 5[\\s\\S]*?dispatch_attempts < 5/);
 assert.match(coachRetryWorker, /for update skip locked/i);
 assert.match(migration, /coach-push-outbox-retry'[\\s\\S]*?'\\*\\/5 \\* \\* \\* \\*'/);
 assert.match(coachDispatcher, /processed_at: failed \\? null : new Date\\(\\)\\.toISOString\\(\\)/);
-assert.match(coachDispatcher, /retry_pending: failed > 0/);
+assert.ok(coachDispatcher.includes("retry_pending: failed > 0"));
 
 assert.match(inbox, /get_personal_notification_inbox/);
 assert.match(inbox, /showParentGovernance\("admin"\)/);

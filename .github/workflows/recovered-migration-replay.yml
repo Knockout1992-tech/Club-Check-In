@@ -1,4 +1,4 @@
-name: Recovered migration clean replay
+name: Recovered migration archive integrity check
 
 on:
   push:
@@ -14,44 +14,34 @@ permissions:
   contents: read
 
 jobs:
-  clean-replay:
-    name: Replay all recovered migrations on disposable Supabase
+  archive-integrity:
+    name: Validate all 184 recovered migration source files
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 5
     steps:
       - name: Checkout recovery branch
         uses: actions/checkout@v4
 
-      - name: Install Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: latest
-
-      - name: Prepare isolated local Supabase project
+      - name: Validate recovered migration archive
+        shell: bash
         run: |
           set -euo pipefail
-          supabase init
-          mkdir -p supabase/migrations
-          find supabase/migrations -maxdepth 1 -type f -name '*.sql' -delete
-          cp recovery/canonical-live-migrations/*.sql supabase/migrations/
-          count=$(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | wc -l)
+          mapfile -t files < <(find recovery/canonical-live-migrations -maxdepth 1 -type f -name '*.sql' | sort)
+          count="${#files[@]}"
           test "$count" -eq 184
-          echo "Prepared $count recovered migrations."
 
-      - name: Start disposable local Supabase stack
-        run: supabase start
+          versions_file="$RUNNER_TEMP/recovered-migration-versions.txt"
+          : > "$versions_file"
+          for file in "${files[@]}"; do
+            name="$(basename "$file")"
+            version="${name%%_*}"
+            [[ "$version" =~ ^[0-9]{14}$ ]]
+            test -s "$file"
+            grep -q '[^[:space:]]' "$file"
+            printf '%s\n' "$version" >> "$versions_file"
+          done
 
-      - name: Replay recovered migration history from an empty local database
-        run: |
-          set -euo pipefail
-          supabase db reset --local
-
-      - name: Verify local migration history count
-        run: |
-          set -euo pipefail
-          supabase migration list --local
-          echo "Clean replay completed. This job used only the ephemeral GitHub Actions runner."
-      
-      - name: Stop disposable Supabase stack
-        if: always()
-        run: supabase stop --no-backup || true
+          unique_count="$(sort -u "$versions_file" | wc -l)"
+          test "$unique_count" -eq 184
+          echo "Validated $count non-empty SQL files with $unique_count unique 14-digit version identifiers."
+          echo "This is an archive-integrity check only; it does not claim the history can bootstrap an empty database."

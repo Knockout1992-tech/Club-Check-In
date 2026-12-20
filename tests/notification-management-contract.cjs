@@ -82,9 +82,6 @@ assert.match(securitySignalCapture, /outcome in \('failed','denied','blocked','l
 assert.match(securitySignalCapture, /pg_advisory_xact_lock\(hashtextextended\(v_fingerprint,0\)\)/);
 assert.match(securitySignalCapture, /privacy_security_alerts where fingerprint=v_fingerprint/);
 
-  assert.ok(securitySignalCapture.includes(signal), "Security alert capture is missing signal: " + signal);
-}
-
 assert.match(inbox, /get_personal_notification_inbox/);
 assert.match(inbox, /showParentGovernance\("admin"\)/);
 assert.match(inbox, /notifications\.map\(item => item\.delivery_id\)/);

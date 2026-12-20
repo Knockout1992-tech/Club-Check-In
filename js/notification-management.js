@@ -51,50 +51,53 @@ function notificationRuleCategoryLabel(category) {
     return ({coach:"Coach notifications",admin:"Admin notifications",security:"Security alerts",privacy:"Privacy & GDPR",first_aid:"First-aider equipment"})[category] || "Other";
 }
 
-function notificationRuleCard(rule) {
-    const roles = rule.recipient_roles || [];
-    const allowed = {
-        coach:["coach"], admin:["admin"], security:["system_admin"],
-        privacy:["system_admin"], first_aid:["first_aider","system_admin"]
-    }[rule.category] || [];
-    const roleOptions = allowed.map(role =>
-        '<option value="' + role + '"' + (roles.includes(role) ? ' selected' : '') + '>' +
-        ({coach:"Coaches",admin:"Admins",system_admin:"System Admin",first_aider:"First Aiders"}[role]) + '</option>'
-    ).join("");
-    const channelOptions = (rule.category === "coach" ? ["push"] : ["dashboard"])
-        .map(channel => '<option value="' + channel + '"' + (rule.channel === channel ? ' selected' : '') + '>' +
-            (channel === "push" ? "Push notification" : "Dashboard alert") + '</option>').join("");
+function notificationRuleRow(rule) {
+    const state = rule.protected ? "Protected" : (rule.enabled ? "Enabled" : "Disabled");
+    const summary = rule.protected ? "System Admin · immediate" :
+        (rule.recipient_roles || []).map(role => ({coach:"Coaches",admin:"Admins",system_admin:"System Admin",first_aider:"First Aiders"}[role] || role).join(", ") || "No recipients") +
+        " · " + (rule.channel === "push" ? "Push" : "Dashboard");
+    return '<button type="button" class="notification-rule-row" onclick="openNotificationRule(\'' + notificationEscape(rule.rule_key) + '\')">' +
+        '<span class="notification-rule-row-copy"><strong>' + notificationEscape(rule.title) + '</strong><small>' +
+        notificationEscape(summary) + '</small></span><span class="notification-rule-row-status ' +
+        (rule.enabled ? 'is-enabled' : 'is-disabled') + '">' + state + '</span><span class="notification-rule-row-chevron" aria-hidden="true">›</span></button>';
+}
+
+function openNotificationRule(ruleKey) {
+    if (!requireSystemAdminSession()) return;
+    const rule = (notificationManagementData?.rules || []).find(item => item.rule_key === ruleKey);
+    if (!rule) return;
+    const allowed = {coach:["coach"],admin:["admin"],security:["system_admin"],privacy:["system_admin"],first_aid:["first_aider","system_admin"]}[rule.category] || [];
+    const roleOptions = allowed.map(role => '<label class="um-create-check-row"><input type="checkbox" data-field="role" value="' + role + '"' +
+        ((rule.recipient_roles || []).includes(role) ? ' checked' : '') + (rule.protected ? ' disabled' : '') + '> ' +
+        ({coach:"Coaches",admin:"Admins",system_admin:"System Admin",first_aider:"First Aiders"}[role]) + '</label>').join("");
+    const channelOptions = (rule.category === "coach" ? ["push"] : ["dashboard"]).map(channel =>
+        '<option value="' + channel + '"' + (rule.channel === channel ? ' selected' : '') + '>' +
+        (channel === "push" ? "Push notification" : "Dashboard alert") + '</option>').join("");
     const timingOptions = ["immediate","before","on","after","persistent"].map(value =>
         '<option value="' + value + '"' + (rule.timing_mode === value ? ' selected' : '') + '>' +
-        ({immediate:"Immediately",before:"Before event/date",on:"On event/date",after:"After event/date",persistent:"Persistent indicator"}[value]) +
-        '</option>'
-    ).join("");
+        ({immediate:"Immediately",before:"Before event/date",on:"On event/date",after:"After event/date",persistent:"Persistent indicator"}[value]) + '</option>').join("");
     const frequencyOptions = ["once","milestone","persistent"].map(value =>
         '<option value="' + value + '"' + (rule.frequency_mode === value ? ' selected' : '') + '>' +
-        ({once:"Once per event",milestone:"Once per milestone",persistent:"Remain until resolved"}[value]) +
-        '</option>'
-    ).join("");
-    const disabled = rule.protected ? " disabled" : "";
-    return '<article class="fa-equipment-card notification-rule-card" data-rule-key="' + notificationEscape(rule.rule_key) + '">' +
-        '<div class="fa-equipment-card-head"><div><h4>' + notificationEscape(rule.title) + '</h4><p>' + notificationEscape(rule.description) + '</p></div>' +
-        '<label class="notification-enabled"><input type="checkbox" data-field="enabled" ' + (rule.enabled ? "checked" : "") + disabled + '> <span>' + (rule.enabled ? "ON" : "OFF") + '</span></label></div>' +
-        '<div class="notification-rule-fields">' +
-        '<label>Recipients<select data-field="roles" multiple size="' + Math.max(1, allowed.length) + '"' + disabled + '>' + roleOptions + '</select></label>' +
-        '<label>Delivery<select data-field="channel"' + disabled + '>' + channelOptions + '</select></label>' +
-        '<label>When<select data-field="timing"' + disabled + '>' + timingOptions + '</select></label>' +
-        '<label>Days offset<input data-field="offset" type="number" min="0" max="365" value="' + Number(rule.timing_offset_days || 0) + '"' + disabled + '></label>' +
-        '<label>Delivery time<input data-field="delivery-time" type="time" value="' + notificationEscape(String(rule.delivery_time || "08:00").slice(0,5)) + '"' + disabled + '></label>' +
-        '<label>Frequency<select data-field="frequency"' + disabled + '>' + frequencyOptions + '</select></label>' +
-        '<label class="notification-check"><input type="checkbox" data-field="grouping" ' + (rule.grouping_enabled ? "checked" : "") + disabled + '> Group related alerts</label>' +
-        '<label>Group window (minutes)<input data-field="group-window" type="number" min="0" max="120" value="' + Number(rule.grouping_window_minutes || 0) + '"' + disabled + '></label>' +
-        '<label class="notification-check"><input type="checkbox" data-field="quiet-hours" ' + (rule.quiet_hours_enabled ? "checked" : "") + disabled + '> Apply quiet hours</label>' +
-        '<label>Quiet hours start<input data-field="quiet-start" type="time" value="' + notificationEscape(String(rule.quiet_hours_start || "21:00").slice(0,5)) + '"' + disabled + '></label>' +
-        '<label>Quiet hours end<input data-field="quiet-end" type="time" value="' + notificationEscape(String(rule.quiet_hours_end || "08:00").slice(0,5)) + '"' + disabled + '></label>' +
-        '</div>' +
-        (rule.protected ? '<p class="notification-protected-note">Protected critical security rule · always enabled · immediate System Admin alert · quiet hours bypassed.</p>' : '') +
-        '<div class="fa-equipment-footer"><span class="fa-equipment-state">' + (rule.enabled ? "Enabled" : "Disabled") + '</span>' +
-        '<button class="primary-button small-button" onclick="saveNotificationRule(\'' + notificationEscape(rule.rule_key) + '\')"' + (rule.protected ? ' disabled' : '') + '>Save rule</button></div>' +
-        '</article>';
+        ({once:"Once per event",milestone:"Once per milestone",persistent:"Remain until resolved"}[value]) + '</option>').join("");
+    const locked = rule.protected || notificationManagementData?.preview_only;
+    const disabled = locked ? " disabled" : "";
+    openClubFormModal({
+        id:"notificationRuleModal", kicker:"SYSTEM ADMIN · NOTIFICATION RULE", title:rule.title,
+        description:rule.description,
+        body:
+            '<div class="um-create-field"><label class="um-create-field-label">Rule status</label><label class="um-create-check-row"><input type="checkbox" data-field="enabled" ' + (rule.enabled ? "checked" : "") + disabled + '> Enable this notification</label></div>' +
+            '<div class="um-create-field"><label class="um-create-field-label">Recipients</label><div class="um-create-check-list">' + roleOptions + '</div><p class="um-create-hint">Recipient choices are restricted to the roles permitted for this notification.</p></div>' +
+            '<div class="um-create-field"><label class="um-create-field-label" for="notification-channel">Delivery method</label><select class="um-create-select" id="notification-channel" data-field="channel"' + disabled + '>' + channelOptions + '</select></div>' +
+            '<div class="um-create-field"><label class="um-create-field-label" for="notification-timing">When should it trigger?</label><select class="um-create-select" id="notification-timing" data-field="timing"' + disabled + '>' + timingOptions + '</select></div>' +
+            '<div class="um-create-field"><label class="um-create-field-label" for="notification-offset">Days before / after</label><input class="um-create-input" id="notification-offset" data-field="offset" type="number" min="0" max="365" value="' + Number(rule.timing_offset_days || 0) + '"' + disabled + '></div>' +
+            '<div class="um-create-field"><label class="um-create-field-label" for="notification-delivery-time">Delivery time</label><input class="um-create-input" id="notification-delivery-time" data-field="delivery-time" type="time" value="' + notificationEscape(String(rule.delivery_time || "08:00").slice(0,5)) + '"' + disabled + '></div>' +
+            '<div class="um-create-field"><label class="um-create-field-label" for="notification-frequency">Frequency</label><select class="um-create-select" id="notification-frequency" data-field="frequency"' + disabled + '>' + frequencyOptions + '</select></div>' +
+            '<div class="um-create-field"><label class="um-create-check-row"><input type="checkbox" data-field="grouping" ' + (rule.grouping_enabled ? "checked" : "") + disabled + '> Group related notifications</label><label class="um-create-field-label" for="notification-group-window" style="margin-top:10px">Grouping window (minutes)</label><input class="um-create-input" id="notification-group-window" data-field="group-window" type="number" min="0" max="120" value="' + Number(rule.grouping_window_minutes || 0) + '"' + disabled + '></div>' +
+            '<div class="um-create-field"><label class="um-create-check-row"><input type="checkbox" data-field="quiet-hours" ' + (rule.quiet_hours_enabled ? "checked" : "") + disabled + '> Apply quiet hours</label><div class="notification-modal-time-grid"><label class="um-create-field-label" for="notification-quiet-start">From<input class="um-create-input" id="notification-quiet-start" data-field="quiet-start" type="time" value="' + notificationEscape(String(rule.quiet_hours_start || "21:00").slice(0,5)) + '"' + disabled + '></label><label class="um-create-field-label" for="notification-quiet-end">Until<input class="um-create-input" id="notification-quiet-end" data-field="quiet-end" type="time" value="' + notificationEscape(String(rule.quiet_hours_end || "08:00").slice(0,5)) + '"' + disabled + '></label></div></div>' +
+            (rule.protected ? '<p class="notification-protected-note">Protected critical security rule · always enabled · immediate System Admin alert · quiet hours bypassed.</p>' : '') +
+            (notificationManagementData?.preview_only ? '<p class="notification-capability-note">Preview only · sample settings cannot be changed or saved.</p>' : ''),
+        submitLabel:locked ? "" : "Save notification", onSubmit:() => saveNotificationRule(ruleKey), focusId:"notification-channel"
+    });
 }
 
 function renderNotificationManagement() {
@@ -111,8 +114,8 @@ function renderNotificationManagement() {
     const sections = groups.map(category => '<section class="fa-section"><div class="fa-section-heading"><div><span class="fa-hero-kicker">' +
         notificationEscape(notificationRuleCategoryLabel(category)) + '</span><h3>' +
         notificationEscape(notificationRuleCategoryLabel(category)) + '</h3></div><span>' +
-        filtered.filter(rule => rule.category === category).length + ' rules</span></div><div class="notification-rule-list">' +
-        filtered.filter(rule => rule.category === category).map(notificationRuleCard).join("") + '</div></section>').join("");
+        filtered.filter(rule => rule.category === category).length + ' rules</span></div><div class="notification-rule-list notification-rule-list-compact">' +
+        filtered.filter(rule => rule.category === category).map(notificationRuleRow).join("") + '</div></section>').join("");
     const recent = (notificationManagementData.recent_deliveries || []).slice(0,10);
     const deliveryRows = recent.map(item => '<div class="fa-catalogue-row"><div><strong>' +
         notificationEscape(item.recipient_role + " · " + item.channel) + '</strong><p>' +
@@ -147,10 +150,10 @@ function setNotificationManagementFilter(value) {
 async function saveNotificationRule(ruleKey) {
     if (!requireSystemAdminSession() || notificationManagementData?.preview_only) return;
     const rule = (notificationManagementData?.rules || []).find(item => item.rule_key === ruleKey);
-    const card = document.querySelector('[data-rule-key="' + CSS.escape(ruleKey) + '"]');
+    const card = document.getElementById("notificationRuleModal");
     if (!rule || !card) return;
     const field = name => card.querySelector('[data-field="' + name + '"]');
-    const roles = [...field("roles").selectedOptions].map(option => option.value);
+    const roles = [...card.querySelectorAll("[data-field=\"role\"]:checked")].map(option => option.value);
     const args = {
         p_system_admin_pin: currentSystemAdminPIN,
         p_rule_key: ruleKey,
@@ -174,6 +177,7 @@ async function saveNotificationRule(ruleKey) {
         await appAlert(error?.message || "The notification rule could not be saved.", "Save failed", "danger");
         return;
     }
+    closeClubFormModal("notificationRuleModal");
     await loadNotificationManagement();
     await appAlert("Notification rule saved.", "Settings updated", "success");
 }

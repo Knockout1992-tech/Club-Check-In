@@ -153,6 +153,7 @@ declare
     v_rules jsonb;
     v_audit jsonb;
     v_deliveries jsonb;
+    v_events jsonb;
     v_counts jsonb;
 begin
     if not public._verify_system_admin_pin(p_system_admin_pin) then
@@ -180,6 +181,15 @@ begin
         order by d.created_at desc limit 50
       ) d;
 
+    select coalesce(jsonb_agg(to_jsonb(e) order by e.occurred_at desc),'[]'::jsonb)
+      into v_events
+      from (
+        select id,rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,
+               status,scheduled_for,occurred_at,resolved_at,created_at,updated_at
+        from public.notification_events
+        order by occurred_at desc limit 100
+      ) e;
+
     select jsonb_build_object(
         'total',count(*),
         'queued',count(*) filter (where status='queued'),
@@ -199,6 +209,7 @@ begin
         'rules',v_rules,
         'audit',v_audit,
         'recent_deliveries',v_deliveries,
+        'recent_events',v_events,
         'delivery_summary',coalesce(v_counts,'{}'::jsonb)
     );
 end;

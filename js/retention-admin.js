@@ -284,6 +284,7 @@ function showRetentionAdmin() {
       '<header class="system-admin-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB CHECK-IN · SYSTEM CONTROL</span><h2>System Admin</h2><p>Platform security, privacy and maintenance</p></div><button class="system-admin-pin-button" onclick="showSystemAdminChangePin(false)">Change PIN <span aria-hidden="true">↗</span></button></header>'+
       '<section data-system-admin-panel="security" class="system-admin-section"><div id="system-admin-security-content"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">SECURITY &amp; PRIVACY</span><h3>Loading privacy workspace…</h3><p>Preparing the club’s security and privacy controls.</p></div></div></section>'+
       renderSystemAdminAssurancePanel()+
+      '<section data-system-admin-panel="notifications" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">CLUB NOTIFICATIONS</span><h3>Notification management</h3><p>Configure notification rules, recipients, timing and review delivery history.</p></div><div id="notification-management-content"><p class="subtitle">Open Notifications to load the notification controls.</p></div></section>'+
       '<section data-system-admin-panel="operations" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">CLUB OPERATIONS</span><h3>Operational maintenance</h3><p>Manage specialist club records and demonstration data.</p></div><div class="system-admin-tools system-admin-tools-operations">'+
       '<article class="system-admin-tool"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></div><div class="system-admin-tool-copy"><strong>First-Aider Management</strong><p>Manage volunteer names, main age-group cover, shared cover and pitch allocations.</p></div><button class="primary-button small-button" onclick="showFirstAiderManagement()">Manage first aiders <span aria-hidden="true">→</span></button></article>'+
       '<article class="system-admin-tool system-admin-tool-danger"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></div><div class="system-admin-tool-copy"><strong>DUMMY Data</strong><p>Review and clear demonstration records. Access, security, audit and retention records remain protected.</p></div><button class="red-button small-button" onclick="showDummyDataManagement()">Review DUMMY data <span aria-hidden="true">→</span></button></article>'+
@@ -312,18 +313,19 @@ function showRetentionAdmin() {
       '<details class="admin-collapse"><summary>Previous checks <span>View earlier retention runs</span></summary><div class="admin-collapse-body">'+
       (runs.map(r=>'<div class="retention-history"><strong>'+escapeHTML(retentionFriendlyMode(r.run_mode))+' — '+escapeHTML(retentionFriendlyStatus(r.status))+'</strong><div class="subtitle">'+escapeHTML(retentionFriendlyDate(r.started_at))+'</div>'+renderRetentionRunSummary(r.summary,r.run_mode)+'</div>').join("")||'<div class="empty">No checks have been run yet</div>')+
       '</div></details></section>'+
-      '<nav class="system-admin-nav" aria-label="System Admin sections">'+
+      '<nav class="system-admin-nav system-admin-nav-notifications" aria-label="System Admin sections">'+
       '<button type="button" class="is-active" data-system-admin-nav="security" aria-current="page" onclick="setSystemAdminTab(\'security\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Security</span></button>'+
        '<button type="button" data-system-admin-nav="assurance" onclick="setSystemAdminTab(\'assurance\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z"/><path d="M8 12h8M12 8v8"/></svg><span>Assurance</span></button>'+
        '<button type="button" data-system-admin-nav="data" onclick="setSystemAdminTab(\'data\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M9 17h6"/><circle cx="8" cy="7" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="11" cy="17" r="1.5"/></svg><span>Privacy settings</span></button>'+
        '<button type="button" data-system-admin-nav="operations" onclick="setSystemAdminTab(\'operations\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3 3-3Z"/></svg><span>Operations</span></button>'+
+       '<button type="button" data-system-admin-nav="notifications" onclick="setSystemAdminTab(\\'notifications\\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></button>'+
       '</nav></div>'
     );
     if (typeof showPrivacyGdprCentre === 'function') showPrivacyGdprCentre();
 }
 
 function setSystemAdminTab(tab, preserveSecurityContent = false) {
-    if (!['security','data','operations','assurance'].includes(tab)) return;
+    if (!['security','data','operations','assurance','notifications'].includes(tab)) return;
     const root=document.querySelector('.system-admin-home');
     if (!root) return;
     if (tab === 'security' && !preserveSecurityContent) {
@@ -343,6 +345,7 @@ function setSystemAdminTab(tab, preserveSecurityContent = false) {
     });
     root.scrollIntoView({behavior:'smooth',block:'start'});
     if (tab === 'assurance') loadSystemAdminAssurance();
+    if (tab === 'notifications') showNotificationManagement();
 }
 
 function retentionHoldTargetOptions() {

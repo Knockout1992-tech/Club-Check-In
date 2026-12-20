@@ -34,14 +34,14 @@ create table net.http_requests(
     timeout_milliseconds integer not null
 );
 create or replace function net.http_post(url text,body jsonb,headers jsonb,timeout_milliseconds integer)
-returns bigint language plpgsql as $
+returns bigint language plpgsql as $http$
 declare v_id bigint;
 begin
     insert into net.http_requests(url,body,headers,timeout_milliseconds)
     values ($1,$2,$3,$4) returning id into v_id;
     return v_id;
 end;
-$;
+$http$;
 
 create or replace function public._verify_system_admin_pin(text)
 returns boolean language sql immutable as $$ select $1='4321' $$;

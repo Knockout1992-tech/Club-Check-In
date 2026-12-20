@@ -35,7 +35,7 @@ assert.match(worker, /notification_global_settings/);
 assert.match(worker, /v_quiet_end at time zone 'Europe\/London'/);
 assert.match(worker, /not r\.protected/);
 assert.match(worker, /on conflict \(dedupe_key\) do nothing/i);
-assert.match(worker, /status='sent',sent_at=coalesce\(sent_at,now\(\))/);
+assert.ok(worker.includes("status='sent',sent_at=coalesce(sent_at,now())"));
 assert.match(migration, /cron\.schedule\([\s\S]*?'smart-notification-dashboard-delivery'[\s\S]*?'\* \* \* \* \*'/);
 assert.match(eventDataRpc, /'recent_events',v_events/);
 

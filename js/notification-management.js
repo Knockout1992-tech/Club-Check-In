@@ -61,7 +61,6 @@ function notificationRuleRow(rule) {
         notificationEscape(summary) + '</small></span><span class="notification-rule-row-status ' +
         (rule.enabled ? 'is-enabled' : 'is-disabled') + '">' + state + '</span><span class="notification-rule-row-chevron" aria-hidden="true">›</span></button>';
 }
-
 function openNotificationRule(ruleKey) {
     if (!requireSystemAdminSession()) return;
     const rule = (notificationManagementData?.rules || []).find(item => item.rule_key === ruleKey);

@@ -42,8 +42,7 @@ async function refreshAdminNotificationInbox() {
     const body = count === 1
         ? (notifications[0].body || "A parent registration needs review.")
         : count + " parent registrations are awaiting Admin verification. Review the pending list.";
-    const rows = '<button type="button" class="admin-parent-notification-row" onclick="openAdminParentNotification(\\'' +
-        deliveryIds + '\\')">' +
+    const rows = `<button type="button" class="admin-parent-notification-row" onclick="openAdminParentNotification('${deliveryIds}')">` +
         '<span class="admin-parent-notification-icon" aria-hidden="true">!</span>' +
         '<span class="admin-parent-notification-copy"><strong>' + escapeHTML(title) +
         '</strong><small>' + escapeHTML(body) + '</small></span>' +

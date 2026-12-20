@@ -106,12 +106,15 @@ Deno.serve(async (req: Request) => {
     }
 
     await db.from("coach_notification_outbox").update({
-      processed_at: new Date().toISOString(),
+      // Keep partially failed events open so the scheduled retry worker can
+      // retry them. The stable Web Push tag collapses repeat notifications.
+      processed_at: failed ? null : new Date().toISOString(),
       attempts: Number(event.attempts || 0) + 1,
+      last_attempt_at: new Date().toISOString(),
       last_error: failed ? failed + " delivery attempt(s) failed" : null,
     }).eq("id", outboxId);
 
-    return new Response(JSON.stringify({ success: true, sent, failed }), { headers: corsHeaders });
+    return new Response(JSON.stringify({ success: true, sent, failed, retry_pending: failed > 0 }), { headers: corsHeaders });
   } catch (error) {
     console.error("Coach push dispatch failed:", error);
     return new Response(JSON.stringify({ error: "Push dispatch failed" }), { status: 500, headers: corsHeaders });

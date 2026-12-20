@@ -65,9 +65,10 @@ function openNotificationRule(ruleKey) {
     if (!requireSystemAdminSession()) return;
     const rule = (notificationManagementData?.rules || []).find(item => item.rule_key === ruleKey);
     if (!rule) return;
+    const locked = rule.protected || notificationManagementData?.preview_only;
     const allowed = {coach:["coach"],admin:["admin"],security:["system_admin"],privacy:["system_admin"],first_aid:["first_aider","system_admin"]}[rule.category] || [];
     const roleOptions = allowed.map(role => '<label class="um-create-check-row"><input type="checkbox" data-field="role" value="' + role + '"' +
-        ((rule.recipient_roles || []).includes(role) ? ' checked' : '') + (rule.protected ? ' disabled' : '') + '> ' +
+        ((rule.recipient_roles || []).includes(role) ? ' checked' : '') + (locked ? ' disabled' : '') + '> ' +
         ({coach:"Coaches",admin:"Admins",system_admin:"System Admin",first_aider:"First Aiders"}[role]) + '</label>').join("");
     const channelOptions = (rule.category === "coach" ? ["push"] : ["dashboard"]).map(channel =>
         '<option value="' + channel + '"' + (rule.channel === channel ? ' selected' : '') + '>' +
@@ -78,7 +79,6 @@ function openNotificationRule(ruleKey) {
     const frequencyOptions = ["once","milestone","persistent"].map(value =>
         '<option value="' + value + '"' + (rule.frequency_mode === value ? ' selected' : '') + '>' +
         ({once:"Once per event",milestone:"Once per milestone",persistent:"Remain until resolved"}[value]) + '</option>').join("");
-    const locked = rule.protected || notificationManagementData?.preview_only;
     const disabled = locked ? " disabled" : "";
     openClubFormModal({
         id:"notificationRuleModal", kicker:"SYSTEM ADMIN · NOTIFICATION RULE", title:rule.title,

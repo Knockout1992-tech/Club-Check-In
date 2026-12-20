@@ -9,6 +9,8 @@ do $tests$
 declare
     v_parent_id bigint;
     v_security_event_id uuid;
+    v_critical_security_event_id uuid;
+    v_security_alert_id bigint;
     v_parent_event_id uuid;
     v_admin_a_id uuid;
     v_delivery_id uuid;
@@ -56,18 +58,45 @@ begin
         raise exception 'Expected one deduplicated security alert after three failed Coach Admin PIN checks; got %',v_count;
     end if;
 
+    select id into v_security_alert_id
+      from public.privacy_security_alerts
+     where source_event_type='coach_admin_pin_verification'
+       and actor_reference='fixture-actor'
+     order by id desc limit 1;
+
     select id into v_security_event_id
       from public.notification_events
      where rule_key='system_security_incident'
        and source_type='privacy_security_alerts'
+       and source_id=v_security_alert_id::text
+       and payload->>'severity'='high'
        and status='pending'
      order by created_at desc limit 1;
     if v_security_event_id is null then
-        raise exception 'Security alert did not create a System Admin notification event';
+        raise exception 'High-severity security alert did not create a notification event';
     end if;
 
-    -- Keep global quiet hours active all day. Protected System Admin alerts must
-    -- still be scheduled immediately; normal Admin deliveries must be deferred.
+    -- Escalate the same alert to critical. Only this milestone may bypass quiet hours.
+    insert into public.system_admin_audit_log
+        (source_system,severity,event_type,outcome,actor_type,actor_reference)
+    values
+        ('club_check_in','info','coach_admin_pin_verification','failed','system_admin','fixture-actor'),
+        ('club_check_in','info','coach_admin_pin_verification','failed','system_admin','fixture-actor');
+
+    select id into v_critical_security_event_id
+      from public.notification_events
+     where rule_key='system_security_incident'
+       and source_type='privacy_security_alerts'
+       and source_id=v_security_alert_id::text
+       and payload->>'severity'='critical'
+       and status='pending'
+     order by created_at desc limit 1;
+    if v_critical_security_event_id is null then
+        raise exception 'Critical security escalation did not create its protected notification milestone';
+    end if;
+
+    -- Keep global quiet hours active all day. High-severity alerts are deferred;
+    -- critical System Admin alerts bypass quiet hours immediately.
     update public.notification_global_settings
        set quiet_hours_enabled=true,
            quiet_hours_start=time '00:00',
@@ -85,9 +114,20 @@ begin
        and recipient_role='system_admin'
        and recipient_id='system_admin'
        and channel='dashboard'
+       and scheduled_for>now();
+    if v_count <> 1 then
+        raise exception 'High-severity System Admin alert was not deferred during quiet hours';
+    end if;
+
+    select count(*) into v_count
+      from public.notification_deliveries
+     where event_id=v_critical_security_event_id
+       and recipient_role='system_admin'
+       and recipient_id='system_admin'
+       and channel='dashboard'
        and scheduled_for<=now();
     if v_count <> 1 then
-        raise exception 'Protected System Admin event did not bypass quiet hours into the PIN-protected workspace feed';
+        raise exception 'Critical System Admin alert did not bypass quiet hours into the protected workspace feed';
     end if;
 
     -- Disable quiet hours for a new parent event, then verify role-bound inbox

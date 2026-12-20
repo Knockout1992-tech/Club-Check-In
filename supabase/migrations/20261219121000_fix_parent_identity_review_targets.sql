@@ -58,6 +58,7 @@ as $function$
 declare
   v_review public.match_parent_registration_reviews%rowtype;
   v_parent public.match_parent_access%rowtype;
+  v_target_parent_id bigint;
   v_now timestamptz := now();
 begin
   if p_review_id is null or p_review_id<1 or p_decision not in ('cleared','rejected')
@@ -68,38 +69,50 @@ begin
   select * into v_review from public.match_parent_registration_reviews where id=p_review_id for update;
   if not found then return jsonb_build_object('ok',false,'reason','review_not_found'); end if;
   if v_review.status<>'pending' then return jsonb_build_object('ok',false,'reason','already_decided'); end if;
-  if v_review.later_parent_access_id is null then
-    return jsonb_build_object('ok',false,'reason','missing_later_account');
+
+  -- Use the explicitly linked later account for newer reviews. Older
+  -- pre-account reviews retain their 30-day name-clearance behaviour.
+  v_target_parent_id:=coalesce(v_review.later_parent_access_id,v_review.linked_parent_access_id);
+  if v_target_parent_id is not null then
+    select * into v_parent from public.match_parent_access where id=v_target_parent_id for update;
+    if not found then return jsonb_build_object('ok',false,'reason','parent_not_found'); end if;
+
+    if p_decision='cleared' then
+      update public.match_parent_access set review_blocked_at=null,review_block_reason=null,
+        review_register_id=null,rejected_name_reviewed_at=v_now,updated_at=v_now where id=v_parent.id;
+    else
+      update public.match_parent_access set verification_status='rejected',verified_at=null,verified_by_person_id=null,
+        rejected_at=v_now,rejected_by_person_id=p_actor_person_id,rejection_reason=btrim(p_notes),
+        review_blocked_at=null,review_block_reason=null,review_register_id=null,updated_at=v_now where id=v_parent.id;
+    end if;
+
+    insert into public.match_parent_verification_history
+      (parent_access_id,parent_name_snapshot,action,previous_status,new_status,reason,actor_person_id,actor_role,rejected_register_id,details)
+    values(v_parent.id,v_parent.parent_name,case when p_decision='cleared' then 'review_cleared' else 'rejected' end,
+      coalesce(v_parent.verification_status,'pending'),
+      case when p_decision='cleared' then coalesce(v_parent.verification_status,'pending') else 'rejected' end,
+      btrim(p_notes),p_actor_person_id,'admin',v_review.rejected_register_id,
+      jsonb_build_object('review_id',v_review.id,'original_parent_access_id',v_review.original_parent_access_id,
+        'later_parent_access_id',v_target_parent_id));
+  elsif p_decision='cleared' then
+    insert into public.match_parent_registration_name_clearances
+      (normalised_name,cleared_by_person_id,clearance_reason,created_at,expires_at,consumed_at)
+    values(v_review.normalised_name,p_actor_person_id,btrim(p_notes),v_now,v_now+interval '30 days',null)
+    on conflict(normalised_name) do update
+      set cleared_by_person_id=excluded.cleared_by_person_id,
+          clearance_reason=excluded.clearance_reason,created_at=excluded.created_at,
+          expires_at=excluded.expires_at,consumed_at=null;
   end if;
-  select * into v_parent from public.match_parent_access where id=v_review.later_parent_access_id for update;
-  if not found then return jsonb_build_object('ok',false,'reason','parent_not_found'); end if;
 
   update public.match_parent_registration_reviews
     set status=p_decision,reviewed_at=v_now,reviewed_by_person_id=p_actor_person_id,review_notes=btrim(p_notes)
     where id=p_review_id;
-
-  if p_decision='cleared' then
-    update public.match_parent_access set review_blocked_at=null,review_block_reason=null,
-      review_register_id=null,rejected_name_reviewed_at=v_now,updated_at=v_now where id=v_parent.id;
-  else
-    update public.match_parent_access set verification_status='rejected',verified_at=null,verified_by_person_id=null,
-      rejected_at=v_now,rejected_by_person_id=p_actor_person_id,rejection_reason=btrim(p_notes),
-      review_blocked_at=null,review_block_reason=null,review_register_id=null,updated_at=v_now where id=v_parent.id;
-    insert into public.match_parent_rejected_register(parent_name,reason,created_by_person_id,active,created_at)
-      values(v_parent.parent_name,btrim(p_notes),p_actor_person_id,true,v_now);
-  end if;
-
-  insert into public.match_parent_verification_history
-    (parent_access_id,parent_name_snapshot,action,previous_status,new_status,reason,actor_person_id,actor_role,rejected_register_id,details)
-  values(v_parent.id,v_parent.parent_name,case when p_decision='cleared' then 'review_cleared' else 'rejected' end,
-    coalesce(v_parent.verification_status,'pending'),
-    case when p_decision='cleared' then coalesce(v_parent.verification_status,'pending') else 'rejected' end,
-    btrim(p_notes),p_actor_person_id,'admin',v_review.rejected_register_id,
-    jsonb_build_object('review_id',v_review.id,'original_parent_access_id',v_review.original_parent_access_id,
-      'later_parent_access_id',v_review.later_parent_access_id));
-  return jsonb_build_object('ok',true,'target_parent_access_id',v_parent.id);
+  return jsonb_build_object('ok',true,'target_parent_access_id',v_target_parent_id);
 end;
 $function$;
+
+revoke all on function public.record_parent_registration_review_decision(bigint,text,text,text) from public,anon,authenticated;
+grant execute on function public.record_parent_registration_review_decision(bigint,text,text,text) to service_role;
 
 -- Do not retroactively apply a rejected-register entry to accounts created before it.
 create or replace function public.verify_parent_pin_attempt(p_parent_access_id bigint,p_supplied_hash text)

@@ -210,3 +210,26 @@ Do not describe the product as legally compliant or certify the club's complianc
 - Assurance findings are evidence-led and do not equate a successful check execution with a verified control.
 - Existing operational workflows continue to work after any later UI changes.
 - Changes are delivered through an isolated branch, tests and a preview before production release.
+
+## Live database dependency checks completed in this review
+
+Read-only inspection of the connected production database confirmed the following points. These observations are deliberately not treated as approval to change production:
+
+- The public schema contains dedicated privacy/governance registers, personal-data request records, retention configuration/history/holds, System Admin credentials/audit and the Ideas register alongside the core club application tables.
+- The migration history includes a concentrated set of privacy/GDPR governance additions on 18 December 2026, including the incident/compliance centre, security signal detection, governance registers, processor and DPIA records, and alert history. Earlier migrations added retention automation, personal-data request/erasure workflows, and audit/hold safeguards.
+- Relevant live database routines include PIN-gated System Admin dashboard, privacy register, incident, alert, personal-data request/erasure, and retention operations. The inspected routines are marked SECURITY DEFINER and explicitly set an empty search_path. This is a useful hardening measure, but it does not replace reviewing grants, callers, the PIN guard and the data each routine can expose or change.
+- The System Admin shell currently keeps the PIN in client memory and sets a ten-minute client-side expiry. Server-side verification is also performed by the RPCs; the full access model still needs a separate end-to-end test rather than assuming the client timer is the security boundary.
+- Live triggers connect retention policy changes to an audit log and audit events to privacy/security signal capture. Personal-data request triggers also protect DUMMY identifier prefixes. These dependencies are a direct reason not to delete or casually disable the supporting tables/functions.
+- A targeted query of policies for the privacy/retention/System Admin tables returned no rows. This result needs reconciliation against the existing assurance dashboard's RLS inventory and the live table flags before any conclusion is drawn; it is recorded as an investigation item, not a finding that RLS is absent.
+- The public retention-policy reader is a separate no-argument routine and must be assessed as an intentional public configuration endpoint, including the exact fields it returns.
+
+### Additional investigation required before any simplification
+
+1. Enumerate all relevant functions, grants and effective EXECUTE privileges, including inherited PUBLIC grants; review each SECURITY DEFINER routine individually.
+2. Reconcile RLS-enabled flags, policies and grants for every exposed table and view, especially the privacy/retention tables.
+3. Map each frontend caller to its RPC and map each RPC to tables, triggers and scheduled jobs.
+4. Inspect the retention scheduler/cron configuration and establish which retention actions are active in production.
+5. Confirm the privacy alert trigger is useful as a technical signal without implying that the application makes the club's incident/breach decisions.
+6. Confirm how club-specific policy content and retention defaults are seeded, edited, exported and reset for a new adopting club.
+
+No production schema or data was changed during these checks.

@@ -366,3 +366,12 @@ This confirms the existing screens are backed by separate functional workflows r
 5. Reconcile each front-end RPC call with its function body, target tables, triggers and any Edge Function/service-role caller. This first pass is a call-site inventory, not yet a complete one-to-one dependency graph.
 6. Verify the last successful scheduled retention run, its affected-row summary and failure history. Do not run the retention job manually as part of this review.
 7. Keep all production data, RLS, grants, scheduled jobs and retention settings unchanged until the test plan is agreed and executed safely.
+
+
+### Scheduled-run and public-policy payload verification
+
+A read-only check of the five most recent retention runs found all five completed successfully in enforcement mode. The latest run was 20 December 2026 at 03:15 UTC (run 59). Its summary reported zero eligible/checked/affected records across the tracked retention actions. This is evidence that the scheduled job is completing, not proof that every retention pathway has been exercised with eligible test data.
+
+The current public policy JSON contains club-specific ownership, approval state, draft notice, contact instructions, review wording and responsibility/access-role descriptions. The inspected payload does not currently include internal incident case notes, personal-data request records, PIN credentials or audit log entries. This is a useful separation, but the payload must be rechecked whenever new fields are added to the policy-content record because the public reader returns the complete JSON object.
+
+The Security overview module also calls `get_system_admin_assurance` and uses `manage_system_admin_idea` for the Ideas & Parked Work workflow. This confirms that Ideas is a separate development register backed by a dedicated RPC and should be separated in the interface rather than treated as an assurance control.

@@ -1079,12 +1079,12 @@ begin
 
     if v_person_id is null then return false; end if;
 
-    update public.notification_deliveries
-       set read_at=coalesce(read_at,now()),updated_at=now()
-     where id=supplied_delivery_id and recipient_id=v_person_id and channel='dashboard'
+    update public.notification_deliveries d
+       set read_at=coalesce(d.read_at,now()),updated_at=now()
+     where d.id=supplied_delivery_id and d.recipient_id=v_person_id and d.channel='dashboard'
        and exists (
            select 1 from public.user_role_assignments ura
-            where ura.person_id=v_person_id and ura.role_key=notification_deliveries.recipient_role
+            where ura.person_id=v_person_id and ura.role_key=d.recipient_role
        );
     return found;
 end;

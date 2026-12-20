@@ -420,6 +420,8 @@ begin
 end;
 $function$;
 
+revoke all on function public.queue_parent_verification_notification() from public, anon, authenticated;
+
 drop trigger if exists trg_queue_parent_verification_notification on public.match_parent_access;
 create trigger trg_queue_parent_verification_notification
 after insert or update of verification_status on public.match_parent_access
@@ -486,6 +488,8 @@ begin
     return new;
 end;
 $function$;
+
+revoke all on function public.queue_security_alert_notification() from public, anon, authenticated;
 
 drop trigger if exists trg_queue_security_alert_notification on public.privacy_security_alerts;
 create trigger trg_queue_security_alert_notification
@@ -563,6 +567,8 @@ begin
     return new;
 end;
 $function$;
+
+revoke all on function public.apply_coach_notification_rule_switch() from public, anon, authenticated;
 
 drop trigger if exists trg_apply_coach_notification_rule_switch on public.coach_notification_outbox;
 create trigger trg_apply_coach_notification_rule_switch

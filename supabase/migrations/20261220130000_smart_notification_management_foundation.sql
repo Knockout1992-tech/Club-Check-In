@@ -972,7 +972,8 @@ begin
       and e.scheduled_for <= now()
       and r.channel='dashboard'
       and cardinality(r.recipient_roles)>0
-      and ('admin'=any(r.recipient_roles) or 'first_aider'=any(r.recipient_roles))
+      and ('admin'=any(r.recipient_roles) or 'first_aider'=any(r.recipient_roles)
+           or 'system_admin'=any(r.recipient_roles))
     on conflict (dedupe_key) do nothing;
 
     get diagnostics v_inserted = row_count;

@@ -6492,3 +6492,57 @@ body:has(.welcome),
 #notificationRuleModal #notification-offset-wrap,#notificationRuleModal #notification-delivery-time-wrap{min-width:0}
 #notificationRuleModal #notification-offset-wrap[hidden],#notificationRuleModal #notification-delivery-time-wrap[hidden]{display:none!important}
 @media(max-width:520px){.system-admin-home .notification-management .notification-category-heading{padding:13px 12px}}
+
+
+/* Notification Management refinements: First-Aider charcoal counters and calmer section contrast. */
+.system-admin-home .notification-management .notification-summary .fa-summary-card{
+    min-height:82px;
+    border:1px solid #292929;
+    border-radius:14px;
+    background:linear-gradient(145deg,#171717 0%,#303030 100%);
+    color:#fff;
+}
+.system-admin-home .notification-management .notification-summary .fa-summary-card:after{
+    top:-44px;right:-18px;width:82px;height:82px;
+    border:1px solid rgba(255,255,255,.28);
+    box-shadow:0 0 0 10px rgba(255,255,255,.07),0 0 0 20px rgba(255,255,255,.045);
+}
+.system-admin-home .notification-management .fa-section{
+    background:#f1f1f1;
+    border-color:#d8d8d8;
+    box-shadow:0 2px 8px rgba(0,0,0,.045);
+}
+.system-admin-home .notification-management .notification-category-heading{
+    background:linear-gradient(135deg,#242424,#363636);
+    color:#fff;
+}
+.system-admin-home .notification-management .notification-category-heading h3,
+.system-admin-home .notification-management .notification-category-heading .fa-hero-kicker,
+.system-admin-home .notification-management .notification-category-heading .notification-category-meta,
+.system-admin-home .notification-management .notification-category-heading .notification-category-chevron{
+    color:#f1f1f1;
+}
+.system-admin-home .notification-management .notification-category .notification-rule-list{
+    border-color:#d5d5d5;
+    background:#f8f8f8;
+}
+.system-admin-home .notification-management .notification-rule-row{background:#f8f8f8}
+.system-admin-home .notification-management .notification-rule-row:hover,
+.system-admin-home .notification-management .notification-rule-row:focus-visible{background:#ededed}
+.system-admin-home .notification-management .notification-global-settings{
+    background:#e8e8e8;
+    border-color:#cfcfcf;
+}
+.system-admin-home .notification-management .notification-global-time-grid{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0;
+}
+.system-admin-home .notification-management .notification-global-time-grid label{
+    display:grid;gap:5px;color:#555;font-size:11px;font-weight:750;
+}
+.system-admin-home .notification-management .notification-global-toggle{
+    display:flex;align-items:center;gap:8px;margin:4px 0 12px;color:#444;font-size:11px;font-weight:700;
+}
+.system-admin-home .notification-management .notification-global-toggle input{width:17px;height:17px;accent-color:#222}
+@media(max-width:480px){
+    .system-admin-home .notification-management .notification-global-time-grid{grid-template-columns:1fr}
+}

@@ -372,3 +372,126 @@ $function$;
 
 revoke all on function public.save_notification_global_settings(text,boolean,time,time) from public;
 grant execute on function public.save_notification_global_settings(text,boolean,time,time) to anon, authenticated;
+
+
+-- Queue parent-verification notifications without duplicating or replacing the
+-- existing parent-verification workflow. Delivery is handled by the dispatcher.
+create or replace function public.queue_parent_verification_notification()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+    v_event_key text;
+begin
+    if new.verification_status <> 'pending' then return new; end if;
+    if tg_op='UPDATE' and old.verification_status is not distinct from new.verification_status then
+        return new;
+    end if;
+    if not exists (
+        select 1 from public.notification_rules
+        where rule_key='admin_parent_verification' and enabled=true
+    ) then return new; end if;
+
+    v_event_key := 'parent-verification:' || new.id::text || ':' ||
+        to_char(coalesce(new.updated_at,new.created_at,now()) at time zone 'UTC','YYYYMMDDHH24MISSMS');
+
+    insert into public.notification_events
+        (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,status,scheduled_for,group_key)
+    values (
+        'admin_parent_verification','match_parent_access',new.id::text,v_event_key,'pending',
+        'Parent verification pending',
+        'A parent registration is awaiting Admin verification.',
+        jsonb_build_object('parent_access_id',new.id,'parent_name',new.parent_name,'destination','parent-verification'),
+        'pending',now(),'parent-verification:' || to_char(now() at time zone 'UTC','YYYYMMDDHH24')
+    )
+    on conflict (event_key) do nothing;
+    return new;
+end;
+$function$;
+
+drop trigger if exists trg_queue_parent_verification_notification on public.match_parent_access;
+create trigger trg_queue_parent_verification_notification
+after insert or update of verification_status on public.match_parent_access
+for each row execute function public.queue_parent_verification_notification();
+
+
+-- The existing privacy_security_alerts table remains the source of truth.
+-- This adapter queues one event per alert/severity milestone; it does not
+-- create a second security-alert register or re-notify every time it is viewed.
+create or replace function public.queue_security_alert_notification()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+    v_event_key text;
+begin
+    if new.status not in ('open','acknowledged') then return new; end if;
+    if tg_op='UPDATE' and
+       old.status is not distinct from new.status and
+       old.severity is not distinct from new.severity then
+        return new;
+    end if;
+    if not exists (
+        select 1 from public.notification_rules
+        where rule_key='system_security_incident' and enabled=true
+    ) then return new; end if;
+
+    v_event_key := 'security-alert:' || new.id::text || ':' || lower(new.severity);
+    insert into public.notification_events
+        (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,status,scheduled_for,group_key)
+    values (
+        'system_security_incident','privacy_security_alerts',new.id::text,v_event_key,lower(new.severity),
+        new.title,new.summary,
+        jsonb_build_object(
+            'security_alert_id',new.id,
+            'fingerprint',new.fingerprint,
+            'severity',new.severity,
+            'source_event_type',new.source_event_type,
+            'bypass_quiet_hours',(lower(new.severity)='critical'),
+            'destination','security-alerts'
+        ),
+        'pending',now(),'security:' || new.fingerprint
+    )
+    on conflict (event_key) do nothing;
+    return new;
+end;
+$function$;
+
+drop trigger if exists trg_queue_security_alert_notification on public.privacy_security_alerts;
+create trigger trg_queue_security_alert_notification
+after insert or update of status,severity on public.privacy_security_alerts
+for each row execute function public.queue_security_alert_notification();
+
+
+-- Seed the ledger for already-pending parent registrations and active security
+-- alerts so enabling the feature does not miss existing work.
+insert into public.notification_events
+    (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,status,scheduled_for,group_key)
+select
+    'admin_parent_verification','match_parent_access',p.id::text,
+    'parent-verification:' || p.id::text || ':' ||
+      to_char(coalesce(p.updated_at,p.created_at,now()) at time zone 'UTC','YYYYMMDDHH24MISSMS'),
+    'pending','Parent verification pending','A parent registration is awaiting Admin verification.',
+    jsonb_build_object('parent_access_id',p.id,'parent_name',p.parent_name,'destination','parent-verification'),
+    'pending',now(),'parent-verification:' || to_char(now() at time zone 'UTC','YYYYMMDDHH24')
+from public.match_parent_access p
+where p.verification_status='pending'
+on conflict (event_key) do nothing;
+
+insert into public.notification_events
+    (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,status,scheduled_for,group_key)
+select
+    'system_security_incident','privacy_security_alerts',a.id::text,
+    'security-alert:' || a.id::text || ':' || lower(a.severity),
+    lower(a.severity),a.title,a.summary,
+    jsonb_build_object('security_alert_id',a.id,'fingerprint',a.fingerprint,'severity',a.severity,
+      'source_event_type',a.source_event_type,'bypass_quiet_hours',(lower(a.severity)='critical'),
+      'destination','security-alerts'),
+    'pending',now(),'security:' || a.fingerprint
+from public.privacy_security_alerts a
+where a.status in ('open','acknowledged')
+on conflict (event_key) do nothing;

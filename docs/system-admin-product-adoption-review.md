@@ -233,3 +233,16 @@ Read-only inspection of the connected production database confirmed the followin
 6. Confirm how club-specific policy content and retention defaults are seeded, edited, exported and reset for a new adopting club.
 
 No production schema or data was changed during these checks.
+
+### RLS and function privilege reconciliation
+
+A follow-up read-only check resolved the earlier policy-query ambiguity for the selected System Admin/privacy tables:
+
+- All 18 selected tables have RLS enabled.
+- The selected tables currently have no row policies returned by `pg_policies`; this is consistent with a deliberately closed direct-table access model, provided the intended application access is through the audited RPC/Edge Function paths. It must be tested against real user flows before any policy is added or removed.
+- The selected tables show no direct `anon` or `authenticated` table grants in the inspected role-grant view. `service_role` has narrowly varying table privileges; the exact grants must be preserved and checked against Edge Function callers.
+- Many System Admin SECURITY DEFINER RPCs are executable by `anon` (and some by `authenticated`) at the database privilege layer. This is not by itself proof of unauthorised data access: the inspected functions commonly call `_verify_system_admin_pin` before reading or changing records. Nevertheless, this is a material review point because the RPCs are callable endpoints and must be tested with missing, invalid, locked-out and valid PINs, including direct API calls that bypass the interface.
+- `get_public_retention_policy()` is intentionally executable without a System Admin PIN and must be verified to return only the public-facing retention information intended for parent-facing use.
+- `run_retention_job(text)` is executable by `service_role` only in the inspected privilege check. This supports treating retention automation as a backend operational safeguard rather than a club-facing governance screen.
+
+These checks strengthen the case for simplifying the interface while preserving backend safeguards. They do not constitute a full penetration test or approval of all RPC grants.

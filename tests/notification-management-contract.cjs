@@ -1,0 +1,51 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261220130000_smart_notification_management_foundation.sql"), "utf8");
+const inbox = fs.readFileSync(path.join(root, "js/notification-inbox.js"), "utf8");
+const firstAider = fs.readFileSync(path.join(root, "js/first-aider-admin.js"), "utf8");
+const management = fs.readFileSync(path.join(root, "js/notification-management.js"), "utf8");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+
+function functionBody(name) {
+  const start = migration.indexOf("create or replace function public." + name);
+  assert.notEqual(start, -1, "Missing database function: " + name);
+  const end = migration.indexOf("$function$;", start);
+  assert.notEqual(end, -1, "Unterminated database function: " + name);
+  return migration.slice(start, end);
+}
+
+const inboxRpc = functionBody("get_personal_notification_inbox");
+const readRpc = functionBody("mark_personal_notification_read");
+const worker = functionBody("materialize_notification_dashboard_deliveries");
+const eventDataRpc = functionBody("get_notification_management_data");
+
+assert.match(inboxRpc, /security definer[\s\S]*?set search_path = ''/i);
+assert.match(inboxRpc, /user_auth_sessions/);
+assert.match(inboxRpc, /extensions\.digest\(convert_to\(supplied_session_token/);
+assert.match(inboxRpc, /s\.installation_id=btrim\(supplied_installation_id\)/);
+assert.match(inboxRpc, /s\.revoked_at is null[\s\S]*?s\.expires_at>now\(\)/);
+assert.match(inboxRpc, /d\.recipient_id=v_person_id/);
+assert.doesNotMatch(inboxRpc, /supplied_person_id|p_person_id/i, "Inbox RPC must not trust a browser-supplied recipient ID");
+assert.match(readRpc, /d\.recipient_id=v_person_id/);
+assert.match(readRpc, /id=supplied_delivery_id/);
+assert.match(worker, /notification_global_settings/);
+assert.match(worker, /v_quiet_end at time zone 'Europe\/London'/);
+assert.match(worker, /not r\.protected/);
+assert.match(worker, /on conflict \(dedupe_key\) do nothing/i);
+assert.match(worker, /status='sent',sent_at=coalesce\(sent_at,now\(\))/);
+assert.match(migration, /cron\.schedule\([\s\S]*?'smart-notification-dashboard-delivery'[\s\S]*?'\* \* \* \* \*'/);
+assert.match(eventDataRpc, /'recent_events',v_events/);
+
+assert.match(inbox, /get_personal_notification_inbox/);
+assert.match(inbox, /showParentGovernance\("admin"\)/);
+assert.match(html, /js\/notification-inbox\.js/);
+assert.match(html, /refreshAdminNotificationInbox\(\)/);
+assert.match(firstAider, /refreshFirstAiderNotificationInbox\(\)/);
+assert.match(firstAider, /rule_key[\s\S]*startsWith\("first_aid_"/);
+assert.match(management, /Notification event history/);
+assert.match(management, /notificationManagementData\.recent_events/);
+
+console.log("Notification management contract tests passed: session-bound recipient access, read ownership, quiet-hours delivery, protected-event bypass, deduplication, scheduled worker and dashboard/event-history integration.");

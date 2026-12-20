@@ -1043,7 +1043,11 @@ begin
        and d.channel='dashboard'
        and d.status in ('queued','sent','failed')
        and e.status not in ('cancelled','resolved')
-       and d.scheduled_for <= now();
+       and d.scheduled_for <= now()
+       and exists (
+           select 1 from public.user_role_assignments ura
+            where ura.person_id=v_person_id and ura.role_key=d.recipient_role
+       );
 
     return jsonb_build_object('success',true,'notifications',v_result);
 end;
@@ -1077,7 +1081,11 @@ begin
 
     update public.notification_deliveries
        set read_at=coalesce(read_at,now()),updated_at=now()
-     where id=supplied_delivery_id and recipient_id=v_person_id and channel='dashboard';
+     where id=supplied_delivery_id and recipient_id=v_person_id and channel='dashboard'
+       and exists (
+           select 1 from public.user_role_assignments ura
+            where ura.person_id=v_person_id and ura.role_key=notification_deliveries.recipient_role
+       );
     return found;
 end;
 $function$;

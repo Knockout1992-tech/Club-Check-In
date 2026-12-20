@@ -60,7 +60,7 @@ function showSystemAdminIdeaForm(id) {
   textField("constraints","Limitations / constraints",item.constraints,3)+
   textField("dependencies","Dependencies",item.dependencies,2)+
   (id?'<div class="um-create-field"><button type="button" class="red-button small-button" onclick="deleteSystemAdminIdea('+Number(id)+')">Delete idea</button></div>':"");
- openClubFormModal({
+ const modal=openClubFormModal({
   id:"systemAdminIdeaModal",
   kicker:"SYSTEM ADMIN · IDEAS & PARKED WORK",
   title:id?"Edit idea":"Add idea",
@@ -71,6 +71,33 @@ function showSystemAdminIdeaForm(id) {
   onSubmit:saveSystemAdminIdea,
   onClose:()=>{systemAdminIdeaEditingId=null;}
  });
+ modal.classList.add("sa-idea-modal");
+ const theme=document.createElement("style");
+ theme.textContent=`
+  #systemAdminIdeaModal{background:rgba(4,12,21,.82);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+  #systemAdminIdeaModal .um-create-dialog{max-width:560px;border:1px solid rgba(105,205,224,.34);border-radius:18px;background:linear-gradient(145deg,#1c3044 0%,#142638 100%);color:#eaf5fb;box-shadow:0 24px 70px rgba(0,0,0,.48)}
+  #systemAdminIdeaModal .um-create-head{padding:22px 22px 18px;border-left:4px solid #55d3e3;background:linear-gradient(125deg,#1b2e42 0%,#172a3d 100%);color:#f4fbff}
+  #systemAdminIdeaModal .um-create-head:after{border-color:rgba(93,218,232,.12);box-shadow:0 0 0 14px rgba(93,218,232,.045)}
+  #systemAdminIdeaModal .um-create-kicker{color:#6edeea}
+  #systemAdminIdeaModal .um-create-title{color:#f4fbff}
+  #systemAdminIdeaModal .um-create-description{color:#a9bdcd}
+  #systemAdminIdeaModal .um-create-close{border-color:rgba(126,190,210,.3);background:rgba(65,119,145,.18);color:#eafaff}
+  #systemAdminIdeaModal .um-create-body{display:grid;gap:13px;padding:20px 22px;background:transparent}
+  #systemAdminIdeaModal .um-create-field{display:grid;gap:7px;margin:0}
+  #systemAdminIdeaModal .um-create-field-label{margin:0;color:#b9cedb;font-size:11px;font-weight:800}
+  #systemAdminIdeaModal .um-create-input,#systemAdminIdeaModal .um-create-select{height:46px;padding:10px 12px;border:1px solid rgba(123,169,197,.34);border-radius:9px;background:rgba(7,20,32,.72);color:#eaf6fc;font:600 14px Arial,Helvetica,sans-serif;box-shadow:none}
+  #systemAdminIdeaModal textarea.um-create-input{height:auto;min-height:66px;line-height:1.45}
+  #systemAdminIdeaModal .um-create-input::placeholder{color:#829aaa}
+  #systemAdminIdeaModal .um-create-input:focus,#systemAdminIdeaModal .um-create-select:focus{border-color:#58d5e4;box-shadow:0 0 0 3px rgba(76,205,224,.15);background:rgba(7,20,32,.9);outline:none}
+  #systemAdminIdeaModal .um-create-select option{background:#172b3e;color:#eaf6fc}
+  #systemAdminIdeaModal .um-create-footer{gap:9px;padding:0 22px 22px}
+  #systemAdminIdeaModal .um-create-cancel{border:1px solid rgba(123,190,209,.28);background:rgba(58,105,129,.17);color:#ccebf2}
+  #systemAdminIdeaModal .um-create-submit{border:1px solid rgba(104,225,240,.42);background:linear-gradient(100deg,#167e9a,#3269b8);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+  #systemAdminIdeaModal .um-create-submit:disabled{opacity:.55}
+  #systemAdminIdeaModal .red-button{border:1px solid rgba(255,112,112,.4);border-radius:8px;background:rgba(139,42,51,.25);color:#ffb7b7}
+  @media(max-width:560px){#systemAdminIdeaModal .um-create-dialog{max-width:none;border-radius:17px}#systemAdminIdeaModal .um-create-head{padding:20px 18px 17px}#systemAdminIdeaModal .um-create-body{padding:18px}#systemAdminIdeaModal .um-create-footer{padding:0 18px 18px}}
+ `;
+ modal.appendChild(theme);
 }
 function editSystemAdminIdea(id){showSystemAdminIdeaForm(id);}
 async function saveSystemAdminIdea() {

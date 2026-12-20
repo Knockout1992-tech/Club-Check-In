@@ -151,9 +151,15 @@ function renderNotificationManagement() {
         notificationEscape(item.recipient_role + " · " + item.channel) + '</strong><p>' +
         notificationEscape(item.status + " · " + new Date(item.created_at).toLocaleString("en-GB")) +
         (item.last_error ? " · " + notificationEscape(item.last_error) : "") + '</p></div></div>').join("");
+    const quietRule = rules.find(rule => rule.quiet_hours_enabled && !rule.protected) || {};
+    const quietStart = String(quietRule.quiet_hours_start || "21:00").slice(0,5);
+    const quietEnd = String(quietRule.quiet_hours_end || "08:00").slice(0,5);
     host.innerHTML =
         (notificationManagementData.preview_only ? '<p class="notification-capability-note">Preview mode · sample settings only. No live notification settings are read or changed.</p>' : '') +
-        '<div class="notification-management"><div class="fa-summary notification-summary">' +
+        '<div class="notification-management"><section class="fa-section notification-global-settings"><div class="fa-section-heading"><div><span class="fa-hero-kicker">GLOBAL DELIVERY SETTINGS</span><h3>Quiet hours</h3><p>Hold non-urgent notifications during these hours. Critical security alerts always bypass this setting.</p></div></div>' +
+        '<div class="notification-global-time-grid"><label>From<input id="notification-global-quiet-start" type="time" value="' + notificationEscape(quietStart) + '"' + (notificationManagementData.preview_only ? ' disabled' : '') + '></label><label>Until<input id="notification-global-quiet-end" type="time" value="' + notificationEscape(quietEnd) + '"' + (notificationManagementData.preview_only ? ' disabled' : '') + '></label></div>' +
+        '<label class="notification-global-toggle"><input id="notification-global-quiet-enabled" type="checkbox"' + (quietRule.quiet_hours_enabled ? ' checked' : '') + (notificationManagementData.preview_only ? ' disabled' : '') + '> Apply quiet hours to non-critical notifications</label>' +
+        (notificationManagementData.preview_only ? '<p class="notification-capability-note">Preview only · global quiet-hours controls are illustrative.</p>' : '<button type="button" class="primary-button" onclick="saveGlobalNotificationQuietHours()">Save quiet hours</button>') + '</section><div class="fa-summary notification-summary">' +
         '<div class="fa-summary-card"><strong>' + Number(rules.filter(r=>r.enabled).length) + '</strong><span>Rules enabled</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.queued || 0) + '</strong><span>Queued · 30 days</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.sent || 0) + '</strong><span>Sent · 30 days</span></div>' +
@@ -169,6 +175,46 @@ function renderNotificationManagement() {
             '<div class="fa-catalogue-row"><div><strong>' + notificationEscape(item.rule_key) + '</strong><p>' +
             notificationEscape(item.change_type + " · " + new Date(item.changed_at).toLocaleString("en-GB")) +
             '</p></div></div>').join("") || '<p class="fa-empty">No configuration changes yet.</p>') + '</div></section>';
+}
+
+
+async function saveGlobalNotificationQuietHours() {
+    if (!requireSystemAdminSession() || notificationManagementData?.preview_only) return;
+    const enabled = document.getElementById("notification-global-quiet-enabled")?.checked;
+    const start = document.getElementById("notification-global-quiet-start")?.value || null;
+    const end = document.getElementById("notification-global-quiet-end")?.value || null;
+    if (enabled && (!start || !end || start === end)) {
+        await appAlert("Choose a valid start and end time for quiet hours.", "Check quiet hours", "warning");
+        return;
+    }
+    const rules = (notificationManagementData.rules || []).filter(rule => !rule.protected);
+    for (const rule of rules) {
+        const { error } = await supabaseClient.rpc("save_notification_rule", {
+            p_system_admin_pin: currentSystemAdminPIN,
+            p_rule_key: rule.rule_key,
+            p_enabled: rule.enabled,
+            p_recipient_roles: rule.recipient_roles || [],
+            p_recipient_age_group_ids: rule.recipient_age_group_ids || [],
+            p_channel: rule.channel,
+            p_timing_mode: rule.timing_mode,
+            p_timing_offset_days: Number(rule.timing_offset_days || 0),
+            p_delivery_time: String(rule.delivery_time || "08:00").slice(0,5),
+            p_frequency_mode: rule.frequency_mode,
+            p_frequency_interval_days: Number(rule.frequency_interval_days || 0),
+            p_grouping_enabled: !!rule.grouping_enabled,
+            p_grouping_window_minutes: Number(rule.grouping_window_minutes || 0),
+            p_quiet_hours_enabled: !!enabled,
+            p_quiet_hours_start: enabled ? start : null,
+            p_quiet_hours_end: enabled ? end : null
+        });
+        if (error) {
+            await appAlert("Quiet hours could not be applied to every rule. " + error.message, "Save failed", "danger");
+            await loadNotificationManagement();
+            return;
+        }
+    }
+    await loadNotificationManagement();
+    await appAlert("Quiet hours updated for all non-critical notification rules.", "Settings updated", "success");
 }
 
 function setNotificationManagementFilter(value) {

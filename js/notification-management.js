@@ -10,19 +10,13 @@ function notificationEscape(value) {
 
 async function showNotificationManagement() {
     if (!requireSystemAdminSession()) return;
-    renderShell(
-        '<div class="card retention-admin system-admin-home fa-admin notification-management">' +
-        '<button class="back-button" onclick="showRetentionAdmin()">← System Admin</button>' +
-        '<header class="fa-hero"><div><span class="fa-hero-kicker">CLUB CHECK-IN · SYSTEM CONTROL</span><h2>Notification management</h2><p>Configure notification rules, recipients and delivery timing across the club.</p></div></header>' +
-        '<div id="notification-management-content"><section class="fa-section"><p class="subtitle">Loading notification settings…</p></section></div>' +
-        '</div>'
-    );
     await loadNotificationManagement();
 }
 
 async function loadNotificationManagement() {
     if (!requireSystemAdminSession()) return;
     const host = document.getElementById("notification-management-content");
+    if (!host) return;
     if (host) host.innerHTML = '<section class="fa-section"><p class="subtitle">Loading notification settings…</p></section>';
     const { data, error } = await supabaseClient.rpc("get_notification_management_data", {
         p_system_admin_pin: currentSystemAdminPIN

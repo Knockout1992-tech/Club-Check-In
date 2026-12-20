@@ -425,3 +425,16 @@ The two previously identified policy-update routines, `update_club_policy_conten
 5. Preserve a discoverable route back to parked capability and verify no hidden workflow is still required by public policy rendering, retention enforcement, incident signal capture or other live app paths.
 
 No production database objects, grants, RLS settings, retention policies, schedules, records or application screens were changed by this investigation.
+
+### Shared privacy action-layer trace — first pass
+
+The incident module does not call Supabase directly through `.rpc()`; it uses a small local wrapper `pgRpc(name,args)`. Tracing that wrapper confirms the following additional direct database calls in `js/privacy-incident-admin.js`:
+
+- Monitoring: `list_privacy_security_alerts`, `get_privacy_gdpr_dashboard`, `list_privacy_security_alert_history`, `update_privacy_security_alert`.
+- Incident casework: `save_privacy_incident`, `list_privacy_incidents`, `list_privacy_incident_events`, `add_privacy_incident_event`.
+- Compliance register: `list_privacy_compliance_register`, `update_privacy_compliance_control`.
+- Governance register: `list_privacy_governance_registers`.
+
+The current JavaScript files inspected do not call `save_privacy_processing_activity`, `save_privacy_processor` or `save_privacy_dpia` directly. Those routines exist in the database/migration history, but their current UI caller has not been identified in this source pass. Treat them as potentially dormant or indirectly invoked until repository-wide caller tracing and live function dependency checks are complete; do not remove them.
+
+This also sharpens the screen classification: alert monitoring, audit evidence and incident signal capture are technical security functions and must remain available even if the optional club-governance workspace is tucked away. Incident case administration and compliance-register editing are club governance workflows and can be considered for the parked area only after their operational dependencies and any legal/club process requirements are mapped.

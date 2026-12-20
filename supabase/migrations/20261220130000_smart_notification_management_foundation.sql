@@ -607,6 +607,21 @@ begin
         jsonb_build_object(
             'bag_id',b.id,
             'bag_contact_person_id',b.bag_contact_person_id,
+            'recipient_person_ids',coalesce((
+                select jsonb_agg(distinct ura.person_id)
+                from public.user_role_assignments ura
+                where ura.role_key='first_aider'
+                  and (
+                    ura.person_id=b.bag_contact_person_id
+                    or exists (
+                        select 1
+                        from public.user_age_group_assignments uga
+                        join lateral jsonb_array_elements_text(coalesce(b.planned_age_group_ids,'[]'::jsonb)) planned(age_group_id)
+                          on planned.age_group_id::bigint=uga.age_group_id
+                        where uga.person_id=ura.person_id
+                    )
+                  )
+            ),'[]'::jsonb),
             'planned_age_group_ids',b.planned_age_group_ids,
             'due_date',b.next_check_due_date,
             'destination','first-aider-management'

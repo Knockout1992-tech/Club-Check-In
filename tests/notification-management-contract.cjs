@@ -43,6 +43,8 @@ assert.match(eventDataRpc, /'recent_events',v_events/);
 
 assert.match(inbox, /get_personal_notification_inbox/);
 assert.match(inbox, /showParentGovernance\("admin"\)/);
+assert.match(inbox, /notifications\.map\(item => item\.delivery_id\)/);
+assert.match(inbox, /openAdminParentNotification\(encodedDeliveryIds\)/);
 assert.match(html, /js\/notification-inbox\.js/);
 assert.match(html, /refreshAdminNotificationInbox\(\)/);
 assert.match(firstAider, /refreshFirstAiderNotificationInbox\(\)/);

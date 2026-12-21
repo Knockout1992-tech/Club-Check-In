@@ -79,6 +79,8 @@ assert.match(worker, /on conflict \(dedupe_key\) do nothing/i);
 assert.ok(worker.includes("status='sent',sent_at=coalesce(sent_at,now())"));
 assert.match(migration, /cron\.schedule\([\s\S]*?'smart-notification-dashboard-delivery'[\s\S]*?'\* \* \* \* \*'/);
 assert.match(eventDataRpc, /'recent_events',v_events/);
+assert.doesNotMatch(migration, /admin_players_to_review/,
+  "Do not seed an Admin player-review rule without a notification source adapter");
 
 assert.match(migration, /add column if not exists last_attempt_at timestamptz/i);
 assert.match(migration, /add column if not exists dispatch_attempts integer/i);

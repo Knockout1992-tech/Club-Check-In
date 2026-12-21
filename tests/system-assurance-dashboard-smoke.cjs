@@ -10,7 +10,7 @@ const fs = require("node:fs");
     window.currentSystemAdminPIN = "TEST-PIN";
     window.requireSystemAdminSession = () => true;
     window.APP_VERSION = "V1.5.4";
-    window.retentionAdminData = { runs: [{ run_mode: "scheduled", status: "completed", started_at: new Date().toISOString(), completed_at: new Date().toISOString() }] };
+    window.retentionAdminData = { runs: [{ run_mode: "enforcement", status: "succeeded", started_at: new Date().toISOString(), completed_at: new Date().toISOString() }] };
     window.escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
     window.__mode = "healthy";
     window.__calls = [];
@@ -52,6 +52,8 @@ const fs = require("node:fs");
   assert.equal(await page.locator('[data-assurance-key="retention"] .sa-check-status').innerText(), "Pass");
   for (const key of ["notifications", "backup", "release", "access-boundaries"]) {
     assert.equal(await page.locator('[data-assurance-key="' + key + '"] .sa-check-status').innerText(), "Not verified",
+  assert.match(await page.locator('[data-assurance-key="retention"]').innerText(), /Run mode: enforcement/);
+  assert.match(await page.locator('[data-assurance-key="retention"]').innerText(), /scheduler trigger verification remains separate/);
       key + " must not be reported as healthy without an evidence source.");
   }
   assert.match(await page.locator(".sa-overview").innerText(), /System health: Attention required/);

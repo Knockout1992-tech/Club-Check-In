@@ -328,10 +328,12 @@ function organiseSystemAdminAreas() {
         area.className='system-admin-area';
         area.dataset.systemAdminArea=definition.id;
         area.hidden=index!==0;
-        const heading=document.createElement('div');
-        heading.className='system-admin-section-heading';
-        heading.innerHTML='<span class="system-admin-section-kicker">SYSTEM ADMIN</span><h3>'+definition.title+'</h3><p>'+definition.description+'</p>';
-        area.appendChild(heading);
+        if(definition.id!=='overview'){
+            const heading=document.createElement('div');
+            heading.className='system-admin-section-heading';
+            heading.innerHTML='<span class="system-admin-section-kicker">SYSTEM ADMIN</span><h3>'+definition.title+'</h3><p>'+definition.description+'</p>';
+            area.appendChild(heading);
+        }
         definition.panels.forEach(name=>{
             const panel=root.querySelector('[data-system-admin-panel="'+name+'"]');
             if(panel){panel.hidden=false;panel.removeAttribute('hidden');area.appendChild(panel);}

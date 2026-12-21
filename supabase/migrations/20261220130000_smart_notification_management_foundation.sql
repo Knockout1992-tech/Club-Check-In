@@ -824,7 +824,7 @@ begin
         jsonb_build_object('request_id',p.id,'request_ref',p.request_ref,'destination','privacy-gdpr'),
         now(),'privacy-overdue:' || to_char(v_today,'YYYYMMDD')
     from public.personal_data_requests p
-    where p.status='in_review'
+    where p.status not in ('completed','partially_completed','refused','withdrawn')
       and coalesce(p.extended_due_at,p.due_at) is not null
       and coalesce(p.extended_due_at,p.due_at) < now();
 
@@ -836,7 +836,7 @@ begin
         jsonb_build_object('record_id',p.id,'control_key',p.control_key,'destination','privacy-gdpr'),
         now(),'privacy-overdue:' || to_char(v_today,'YYYYMMDD')
     from public.privacy_compliance_register p
-    where p.status in ('needs_review','in_progress')
+    where p.status in ('needs_review','in_progress','action_required')
       and p.due_at is not null
       and p.due_at < now();
 
@@ -848,7 +848,7 @@ begin
         jsonb_build_object('record_id',p.id,'processing_key',p.processing_key,'destination','privacy-gdpr'),
         now(),'privacy-overdue:' || to_char(v_today,'YYYYMMDD')
     from public.privacy_processing_inventory p
-    where p.status='needs_review'
+    where p.status in ('needs_review','action_required')
       and p.review_due_at is not null
       and p.review_due_at < now();
 

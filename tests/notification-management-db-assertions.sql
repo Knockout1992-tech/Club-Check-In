@@ -225,8 +225,8 @@ begin
     update public.notification_rules set enabled=false
      where rule_key='admin_parent_verification';
     v_inbox := public.get_personal_notification_inbox('token-a','install-a');
-    if jsonb_array_length(v_inbox->'notifications') <> 1 then
-        raise exception 'An unsent queued notification remained visible while its rule was disabled';
+    if jsonb_array_length(v_inbox->'notifications') <> 0 then
+        raise exception 'Unsent queued notifications remained visible while their rule was disabled';
     end if;
     if public.mark_personal_notification_read('token-a','install-a',v_queued_delivery_id) then
         raise exception 'A queued notification could be marked read while its rule was disabled';

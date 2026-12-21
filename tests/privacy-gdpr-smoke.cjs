@@ -56,7 +56,7 @@ const path = require("node:path");
   assert.equal(await page.locator(".pgc-security-workspaces .pgc-security-card").count(), 2, "Security landing should present two distinct app-style workspace cards");
   assert.match(await page.locator(".pgc-attention").innerText(), /No high or critical security alerts/);
   assert.equal(await page.locator(".pgc-kpi").count(), 2, "Security landing should show two live alert indicators");
-  assert.equal(await page.locator(".pgc-security-card").filter({ hasText: "Retention & recovery" }).count(), 1,
+  assert.equal(await page.locator(".pgc-security-card").filter({ hasText: "Data safeguards" }).count(), 1,
     "Security workspace should expose the basic technical retention status route");
   assert.equal(await page.locator(".pgc-security-card").filter({ hasText: "Personal Data Management" }).count(), 0,
     "Detailed personal-data case management must remain parked from the everyday workspace");

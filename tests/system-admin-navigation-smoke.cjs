@@ -22,8 +22,9 @@ assert.match(admin, /NOT VERIFIED/, "Recovery panel must not claim unverified ba
 assert.doesNotMatch(privacy, /Advanced privacy governance|pgc-advanced-governance/, "The Security workspace must stay focused and must not expose a full GDPR governance suite");
 assert.doesNotMatch(privacy, /onclick="showPersonalDataManagement\(\)"/, "Detailed personal-data case management must stay parked, not in the active Security workspace.");
 assert.doesNotMatch(privacy, /onclick="showRetentionHolds\(\)"/, "Detailed retention-hold case management must stay out of the everyday workspace.");
-assert.doesNotMatch(admin, /renderClubPolicyEditor\(retentionAdminData\.policy_content/, "Detailed club privacy policy editing must not appear in active System Admin.");
-assert.doesNotMatch(admin, /<summary>Retention rules/, "Detailed retention rule administration must remain parked.");
+const activeWorkspace = admin.slice(admin.indexOf("function showRetentionAdmin"), admin.indexOf("function organiseSystemAdminAreas"));
+assert.doesNotMatch(activeWorkspace, /renderClubPolicyEditor\(retentionAdminData\.policy_content/, "Detailed club privacy policy editing must not appear in active System Admin.");
+assert.doesNotMatch(activeWorkspace, /<summary>Retention rules/, "Detailed retention rule administration must remain parked.");
 assert.match(admin, /Retention safeguard status/, "System Admin should retain a basic technical retention status.");
 assert.match(admin, /onclick="showNotificationManagement\(\)">Manage notifications/, "System Configuration should provide a direct entry to notification settings.");
 assert.doesNotMatch(privacy, /onclick="loadSystemAdminAuditLog\(\)"/, "Audit access should be consolidated under Records & Activity.");

@@ -85,7 +85,7 @@ async function refreshHeaderNotificationBell() {
     if (!count) return;
     try {
         const isSystemAdmin = !!currentSystemAdminPIN && Date.now() <= systemAdminExpiresAt;
-        if (isSystemAdmin) headerNotificationItems = await fetchSystemAdminNotificationInbox();
+        if (isSystemAdmin) headerNotificationItems = (await fetchSystemAdminNotificationInbox()).filter(item => !["cancelled","resolved"].includes(String(item.event_status || "").toLowerCase()));
         else {
             const role = activePersonalNotificationRole();
             const all = role ? await fetchPersonalNotificationInbox() : [];

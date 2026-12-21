@@ -302,7 +302,7 @@ function showRetentionAdmin() {
       '</div>'
     );
     organiseSystemAdminAreas();
-    setSystemAdminTab('assurance');
+    setSystemAdminTab('overview');
     if (typeof showPrivacyGdprCentre === 'function') showPrivacyGdprCentre();
 }
 
@@ -316,10 +316,11 @@ function organiseSystemAdminAreas() {
         {id:'configuration',title:'System Configuration',description:'Manage notifications and the club-specific tools used to administer the application.',panels:['notifications','operations']},
         {id:'records',title:'Records & Activity',description:'Review the protected history of important system and administrator actions.',panels:['audit']}
     ];
-    const areas=definitions.map(definition=>{
+    const areas=definitions.map((definition,index)=>{
         const area=document.createElement('section');
         area.className='system-admin-area';
         area.dataset.systemAdminArea=definition.id;
+        area.hidden=index!==0;
         const heading=document.createElement('div');
         heading.className='system-admin-section-heading';
         heading.innerHTML='<span class="system-admin-section-kicker">SYSTEM ADMIN</span><h3>'+definition.title+'</h3><p>'+definition.description+'</p>';
@@ -328,25 +329,50 @@ function organiseSystemAdminAreas() {
             const panel=root.querySelector('[data-system-admin-panel="'+name+'"]');
             if(panel){panel.hidden=false;panel.removeAttribute('hidden');area.appendChild(panel);}
         });
+        root.appendChild(area);
         return area;
     });
-    areas.forEach(area=>root.appendChild(area));
+
+    const nav=document.createElement('nav');
+    nav.className='system-admin-nav';
+    nav.setAttribute('aria-label','System Admin sections');
+    nav.innerHTML=
+        '<button type="button" class="is-active" data-system-admin-nav="overview" aria-current="page" onclick="setSystemAdminTab(\'overview\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 12 4l9 8M5 10v10h14V10M9 20v-6h6v6"/></svg><span>Overview</span></button>'+
+        '<button type="button" data-system-admin-nav="security-data" onclick="setSystemAdminTab(\'security-data\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Security</span></button>'+
+        '<button type="button" data-system-admin-nav="configuration" onclick="setSystemAdminTab(\'configuration\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6M16 14v6"/></svg><span>Configure</span></button>'+
+        '<button type="button" data-system-admin-nav="records" onclick="setSystemAdminTab(\'records\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v5h4M10 12h6M10 16h6"/></svg><span>Activity</span></button>';
+    root.appendChild(nav);
 }
 
 function setSystemAdminTab(tab, preserveSecurityContent = false) {
-    const allowed=['security','data','operations','assurance','notifications','recovery','audit'];
-    if(!allowed.includes(tab))return;
+    const areaAliases={
+        overview:'overview',assurance:'overview',recovery:'overview',
+        'security-data':'security-data',security:'security-data',data:'security-data',
+        configuration:'configuration',notifications:'configuration',operations:'configuration',
+        records:'records',audit:'records'
+    };
+    const areaId=areaAliases[tab];
+    if(!areaId)return;
     const root=document.querySelector('.system-admin-home');
     if(!root)return;
-    if(tab==='security'&&!preserveSecurityContent){
+
+    if(areaId==='security-data'&&!preserveSecurityContent){
         const host=root.querySelector('#system-admin-security-content');
         if(host&&!host.querySelector('.privacy-suite')&&typeof showPrivacyGdprCentre==='function')showPrivacyGdprCentre();
     }
-    const panel=root.querySelector('[data-system-admin-panel="'+tab+'"]');
-    if(panel&&!preserveSecurityContent)panel.scrollIntoView({behavior:'smooth',block:'start'});
-    if(tab==='assurance')loadSystemAdminAssurance();
-    if(tab==='recovery'&&typeof loadSystemAdminBackupEvidence==='function')loadSystemAdminBackupEvidence();
-    if(tab==='notifications')showNotificationManagement();
+
+    root.querySelectorAll('[data-system-admin-area]').forEach(area=>{
+        area.hidden=area.dataset.systemAdminArea!==areaId;
+    });
+    root.querySelectorAll('[data-system-admin-nav]').forEach(button=>{
+        const active=button.dataset.systemAdminNav===areaId;
+        button.classList.toggle('is-active',active);
+        if(active)button.setAttribute('aria-current','page');
+        else button.removeAttribute('aria-current');
+    });
+
+    if(areaId==='overview')loadSystemAdminAssurance();
+    if(areaId==='configuration'&&typeof showNotificationManagement==='function')showNotificationManagement();
 }
 
 /* PARKED: detailed privacy policy editing and per-record retention administration.

@@ -57,6 +57,8 @@ assert.match(inboxRpc, /extensions\.digest\(convert_to\(supplied_session_token/)
 assert.match(inboxRpc, /s\.installation_id=btrim\(supplied_installation_id\)/);
 assert.match(inboxRpc, /s\.revoked_at is null[\s\S]*?s\.expires_at>now\(\)/);
 assert.match(inboxRpc, /d\.recipient_id=v_person_id/);
+assert.match(inboxRpc, /e\.payload - 'recipient_person_ids' - 'bag_contact_person_id'/,
+  "First-Aider inbox must not expose other First Aiders' recipient identifiers");
 assert.match(inboxRpc, /ura\.role_key=d\.recipient_role/);
 assert.doesNotMatch(inboxRpc, /supplied_person_id|p_person_id/i, "Inbox RPC must not trust a browser-supplied recipient ID");
 assert.match(readRpc, /recipient_id=v_person_id/);

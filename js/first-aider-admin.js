@@ -339,6 +339,88 @@ function renderFirstAiderManagement() {
             '</section>')) +
         window.renderFirstAiderNavigation(firstAiderActivePanel) + '</div>'
     );
+    refreshFirstAiderNotificationInbox();
+}
+
+
+async function refreshFirstAiderNotificationInbox() {
+    if (!currentAuthSessionToken || !currentPersonID || typeof getInstallationID !== "function") return;
+    const root = document.querySelector(".fa-admin");
+    if (!root) return;
+    try {
+        const { data, error } = await supabaseClient.rpc("get_personal_notification_inbox", {
+            supplied_session_token: currentAuthSessionToken,
+            supplied_installation_id: getInstallationID()
+        });
+        if (error || !data?.success) return;
+        const notifications = (data.notifications || []).filter(item =>
+            String(item.rule_key || "").startsWith("first_aid_")
+        );
+        const existing = root.querySelector("#fa-notification-inbox");
+        if (existing) existing.remove();
+        if (!notifications.length) return;
+        const grouped = new Map();
+        notifications.forEach(item => {
+            const bagId = Number(item.payload?.bag_id || 0);
+            const key = String(item.rule_key) + ":" + bagId;
+            if (!grouped.has(key)) grouped.set(key, { bagId, ruleKey: item.rule_key, items: [] });
+            grouped.get(key).items.push(item);
+        });
+        const rows = [...grouped.values()].map(group => {
+            const first = group.items[0];
+            const count = group.items.length;
+            const deliveryIds = encodeURIComponent(JSON.stringify(group.items.map(item => item.delivery_id)));
+            let title = first.title || "Equipment reminder";
+            let body = first.body || "";
+            if (count > 1) {
+                title = count + (String(group.ruleKey).includes("expired") ? " items expired" :
+                    String(group.ruleKey).includes("expiry_approaching") ? " items approaching expiry" :
+                    " equipment reminders");
+                body = count + " items in first-aid bag " + group.bagId + " require attention.";
+            }
+            const date = first.scheduled_for ? new Date(first.scheduled_for).toLocaleDateString("en-GB") : "";
+            return `<button type="button" class="fa-notification-row" onclick="openFirstAiderNotification('${deliveryIds}',${group.bagId})">` +
+                '<span class="fa-notification-mark" aria-hidden="true">!</span><span class="fa-notification-copy"><strong>' +
+                firstAiderEscape(title) + '</strong><small>' +
+                firstAiderEscape(body) + (date ? " · " + firstAiderEscape(date) : "") +
+                '</small></span><span class="fa-notification-arrow">›</span></button>';
+        }).join("");
+        const panel = '<section id="fa-notification-inbox" class="fa-notification-inbox" aria-label="Equipment notifications">' +
+            '<div class="fa-notification-heading"><div><h3>Equipment notifications</h3><p>' +
+            notifications.length + ' outstanding reminder' + (notifications.length === 1 ? '' : 's') +
+            '</p></div><span class="fa-notification-count">' + notifications.length + '</span></div>' +
+            rows + '</section><style>' +
+            '.fa-admin .fa-notification-inbox{margin:0 0 16px;padding:14px;border:1px solid #d8d8d8;border-radius:14px;background:#f4f4f4}' +
+            '.fa-admin .fa-notification-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}' +
+            '.fa-admin .fa-notification-heading h3{margin:0;color:#222;font-size:15px}.fa-admin .fa-notification-heading p{margin:3px 0 0;color:#777;font-size:10px}' +
+            '.fa-admin .fa-notification-count{display:flex;width:30px;height:30px;align-items:center;justify-content:center;border:2px solid #777;border-radius:50%;font-size:12px;font-weight:850;color:#333}' +
+            '.fa-admin .fa-notification-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 2px;border:0;border-top:1px solid #ddd;background:transparent;text-align:left;cursor:pointer;color:#222}' +
+            '.fa-admin .fa-notification-mark{display:flex;flex:0 0 28px;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;background:#292929;color:#fff;font-weight:900}' +
+            '.fa-admin .fa-notification-copy{display:block;flex:1;min-width:0}.fa-admin .fa-notification-copy strong,.fa-admin .fa-notification-copy small{display:block}.fa-admin .fa-notification-copy strong{font-size:12px}.fa-admin .fa-notification-copy small{margin-top:3px;color:#777;font-size:10px;line-height:1.4}.fa-admin .fa-notification-arrow{font-size:20px;color:#888}' +
+            '</style>';
+        const hero = root.querySelector(".fa-overview-hero");
+        if (hero) hero.insertAdjacentHTML("afterend", panel);
+        else root.insertAdjacentHTML("afterbegin", panel);
+    } catch (error) {
+        console.warn("Could not load First-Aider notification inbox:", error);
+    }
+}
+
+async function openFirstAiderNotification(encodedDeliveryIds, bagId) {
+    if (!currentAuthSessionToken || !encodedDeliveryIds) return;
+    try {
+        const deliveryIds = JSON.parse(decodeURIComponent(encodedDeliveryIds));
+        for (const deliveryId of deliveryIds) {
+            await supabaseClient.rpc("mark_personal_notification_read", {
+                supplied_session_token: currentAuthSessionToken,
+                supplied_installation_id: getInstallationID(),
+                supplied_delivery_id: deliveryId
+            });
+        }
+    } catch (error) {
+        console.warn("Could not mark equipment notification as read:", error);
+    }
+    if (Number(bagId) > 0) setFirstAiderPanel("equipment");
 }
 
 function setFirstAiderEquipmentFilter(filter) {

@@ -65,10 +65,10 @@ function notificationRuleTimingSummary(rule) {
         system_security_incident: "Immediately on a security milestone. Critical incidents bypass quiet hours.",
         system_privacy_action: "Daily planner for overdue personal-data requests, compliance controls and processing reviews.",
         first_aid_check_due_soon: "30 days before the scheduled equipment-bag check. If entered inside that window, the reminder is raised immediately.",
-        first_aid_check_overdue: "On the first day after the scheduled equipment-bag check becomes overdue.",
+        first_aid_check_overdue: "On the first day after the scheduled equipment-bag check becomes overdue; if it is already overdue when recorded, immediately.",
         first_aid_expiry_approaching: "30 days before an item's expiry date. If entered inside that window, the reminder is raised immediately.",
-        first_aid_item_expired: "On the item's expiry date.",
-        first_aid_remains_expired: "30 days after expiry if the item remains serviceable and in the issued bag."
+        first_aid_item_expired: "On the item's expiry date; if it is already expired when recorded, immediately.",
+        first_aid_remains_expired: "30 days after expiry if the item remains serviceable and in the issued bag; if first recorded later, immediately."
     };
     return fixed[rule.rule_key] || "Managed by the source workflow.";
 }

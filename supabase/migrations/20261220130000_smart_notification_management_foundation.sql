@@ -729,7 +729,7 @@ begin
       and (
         (x.milestone='expiry_approaching' and c.expiry_date > v_today)
         or
-        (x.milestone='expired' and c.expiry_date <= v_today)
+        (x.milestone='expired' and c.expiry_date <= v_today and c.expiry_date > v_today - 30)
         or
         (x.milestone='remains_expired' and c.expiry_date + 30 <= v_today
           and c.removed_at is null)

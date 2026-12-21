@@ -18,6 +18,11 @@ const fs = require("node:fs");
       window.__calls.push({ name, args });
       if (name === "get_system_admin_assurance") {
         if (window.__mode === "database-error") return { data: null, error: { message: "synthetic failure" } };
+        if (window.__mode === "database-incomplete") return { data: {
+          checked_at: new Date().toISOString(),
+          database: { public_tables: 40, tables_without_rls: 0 },
+          ideas: []
+        }, error: null };
         return { data: {
           checked_at: new Date().toISOString(),
           database: { public_tables: 40, tables_without_rls: 0, anon_table_grants: 1, definer_without_explicit_search_path: 0, anon_executable_definer_functions: 2, tables: [] },
@@ -62,6 +67,10 @@ const fs = require("node:fs");
   await page.evaluate(() => { window.__mode = "alert-error"; return loadSystemAdminAssurance(); });
   assert.equal(await page.locator('[data-assurance-key="security-alerts"] .sa-check-status').innerText(), "Not verified",
     "An unavailable alert feed must not be represented as zero alerts.");
+
+  await page.evaluate(() => { window.__mode = "database-incomplete"; return loadSystemAdminAssurance(); });
+  assert.equal(await page.locator('[data-assurance-key="database"] .sa-check-status').innerText(), "Not verified",
+    "Missing database metrics must not be treated as zero or Pass.");
 
   await page.evaluate(() => { window.__mode = "database-error"; return loadSystemAdminAssurance(); });
   assert.match(await page.locator("#system-admin-assurance-content").innerText(), /could not be confirmed/,

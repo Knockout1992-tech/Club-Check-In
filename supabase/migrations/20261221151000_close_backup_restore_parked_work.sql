@@ -11,14 +11,6 @@ set status = 'completed',
     updated_at = now()
 where title = 'Database backup and isolated restore verification';
 
-do $function$
-begin
-  if not found then
-    raise exception 'Expected Database backup and isolated restore verification idea was not found.';
-  end if;
-end
-$function$;
-
 create or replace function public.get_system_admin_assurance(p_system_admin_pin text)
 returns jsonb
 language plpgsql

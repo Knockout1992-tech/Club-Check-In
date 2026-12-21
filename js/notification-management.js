@@ -88,7 +88,6 @@ function notificationRuleTimingSummary(rule) {
         coach_fixture_cancelled: "Immediately when the existing Coach dispatcher records a fixture cancellation.",
         coach_club_event_updated: "Immediately when the existing Coach dispatcher records a material club-event update.",
         coach_club_event_cancelled: "Immediately when the existing Coach dispatcher records a club-event cancellation.",
-        admin_players_to_review: "Persistent dashboard indicator while player archive reviews remain outstanding.",
         admin_parent_verification: "Immediately when a parent registration is awaiting Admin verification.",
         system_security_incident: "Immediately on a security milestone. Critical incidents bypass quiet hours.",
         system_privacy_action: "Daily planner for overdue personal-data requests, compliance controls and processing reviews.",
@@ -106,7 +105,6 @@ function notificationRuleFrequencySummary(rule) {
     if (rule.category === "security") return "One event per security milestone; escalation to critical creates a separate protected event.";
     if (rule.category === "privacy") return "One outstanding event per source record and due date; it remains active until the source is resolved or its deadline changes.";
     if (rule.category === "first_aid") return "One event per bag/item milestone. Obsolete pending events are cancelled and completed milestones remain in the audit history.";
-    if (rule.rule_key === "admin_players_to_review") return "Persistent indicator until the underlying review is resolved.";
     return "One event per source record; resolved when the source no longer requires action.";
 }
 

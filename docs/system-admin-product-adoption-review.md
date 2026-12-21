@@ -503,3 +503,13 @@ A read-only scan of the current live PostgreSQL function definitions extracted d
 The advanced governance pages are not isolated from the rest of System Admin: the dashboard aggregates counts from incident, compliance, request, processing, processor, alert and retention-hold tables; security alerts are generated from the central audit log; and the personal-data erasure workflow directly affects core parent, child, attendance and availability records. The safe separation must therefore be by user-facing workflow and navigation, not by disabling or removing shared database objects.
 
 Before hiding any module, confirm whether its underlying RPCs are still called from any other screen, public page, Edge Function, scheduled job or operational workflow. In particular, keep the public policy reader, PIN verifier, audit capture, alert generation, retention engine, retention holds and technical erasure protections independent of whether optional governance screens are visible.
+
+### Public policy Edge Function dependency — live source inspected
+
+The active Supabase Edge Function `public_retention_policy` (version 8, `verify_jwt=false`) was read directly from the live project. It accepts GET/OPTIONS only, uses the service-role key server-side, and returns:
+- Enabled rows from `retention_policies` (policy key, record type, retention value/unit, action and enforcement-enabled flag).
+- The complete `content` JSON object from the singleton `club_policy_content` record.
+
+The response is configured with `Cache-Control: no-store`; errors return a generic failure message. The function does not expose personal-data request cases, incident records, PIN credentials or audit log entries in the inspected implementation. However, because it returns the full policy-content JSON, every field added to that record is part of the public response and must be reviewed before saving.
+
+This endpoint is a live dependency of the shared public Privacy & Data Protection page used by both Club Check-In and Parent Portal. It must remain active and accurate if the System Admin policy editor is moved or tucked away. The public page must continue to receive the approved club notice and published retention schedule; hiding the editor must not disable or alter this read path. No Edge Function or Parent Portal source was changed.

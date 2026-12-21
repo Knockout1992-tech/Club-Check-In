@@ -18,11 +18,10 @@ async function loadSystemAdminAssurance() {
  if(host) host.textContent="Checking database, security alerts and scheduled operations…";
  systemAdminSecurityAlerts = null;
  systemAdminSecurityAlertsError = null;
- const [assuranceResult, alertResult, notificationResult, backupEvidenceResult] = await Promise.all([
+ const [assuranceResult, alertResult, notificationResult] = await Promise.all([
   supabaseClient.rpc("get_system_admin_assurance",{p_system_admin_pin:currentSystemAdminPIN}),
   supabaseClient.rpc("list_privacy_security_alerts",{p_system_admin_pin:currentSystemAdminPIN}),
-  supabaseClient.rpc("get_system_admin_notification_health",{p_system_admin_pin:currentSystemAdminPIN}),
-  supabaseClient.functions.invoke("system-admin-backup-evidence",{body:{system_admin_pin:currentSystemAdminPIN}})
+  supabaseClient.rpc("get_system_admin_notification_health",{p_system_admin_pin:currentSystemAdminPIN})
  ]);
  if(assuranceResult.error||!assuranceResult.data){
   if(host)host.textContent="System assurance could not be confirmed. Check your System Admin session and retry.";
@@ -41,11 +40,44 @@ async function loadSystemAdminAssurance() {
   systemAdminNotificationHealth=notificationResult.data;
   systemAdminNotificationHealthError=null;
  }
- systemAdminBackupEvidence = (!backupEvidenceResult.error && backupEvidenceResult.data?.success === true)
-  ? backupEvidenceResult.data : null;
- systemAdminBackupEvidenceError = backupEvidenceResult.error || (!systemAdminBackupEvidence ? new Error("Backup evidence feed unavailable.") : null);
+ await loadSystemAdminBackupEvidence(false);
  systemAdminAssuranceClientCheckedAt=new Date().toISOString();
  renderSystemAdminAssurance();
+}
+async function loadSystemAdminBackupEvidence(refreshOverview = true) {
+ if (!requireSystemAdminSession()) return;
+ const host=document.getElementById("system-admin-recovery-evidence");
+ if(host) host.textContent="Checking encrypted backup, artifact retention and isolated restore evidence…";
+ try {
+  const result=await supabaseClient.functions.invoke("system-admin-backup-evidence",{body:{system_admin_pin:currentSystemAdminPIN}});
+  if(result.error||result.data?.success!==true) throw result.error||new Error("Backup evidence was incomplete.");
+  systemAdminBackupEvidence=result.data;
+  systemAdminBackupEvidenceError=null;
+ } catch(error) {
+  systemAdminBackupEvidence=null;
+  systemAdminBackupEvidenceError=error||new Error("Backup evidence feed unavailable.");
+ }
+ renderSystemAdminBackupEvidence();
+ if(refreshOverview && systemAdminAssuranceData) renderSystemAdminAssurance();
+}
+function renderSystemAdminBackupEvidence() {
+ const host=document.getElementById("system-admin-recovery-evidence");
+ if(!host) return;
+ if(!systemAdminBackupEvidence) {
+  host.innerHTML='<div class="system-admin-recovery-card"><strong>Recovery evidence unavailable</strong><p>The protected backup feed could not be reached or did not return complete evidence. The configured 30-day retention policy is not proof of recoverability.</p><span class="system-admin-evidence-status">NOT VERIFIED</span></div>';
+  return;
+ }
+ const e=systemAdminBackupEvidence, b=e.backup||{}, r=e.restore||{};
+ const status=b.status||"not-verified";
+ const label=status==="pass"?"VERIFIED":status==="attention"?"ATTENTION REQUIRED":"NOT VERIFIED";
+ const backupLink=b.run_url?'<a href="'+escapeHTML(b.run_url)+'" target="_blank" rel="noopener noreferrer">View backup run #'+escapeHTML(b.run_number)+'</a>':"No backup run link available.";
+ const restoreLink=r.run_url?'<a href="'+escapeHTML(r.run_url)+'" target="_blank" rel="noopener noreferrer">View isolated restore run #'+escapeHTML(r.run_number)+'</a>':"No isolated restore run link available.";
+ const expiry=b.artifact_expires_at?new Date(b.artifact_expires_at).toLocaleString("en-GB"):"Not reported";
+ const retention=Number.isFinite(Number(b.retention_days))?b.retention_days+" days":"Not verified";
+ const integrity=b.integrity_verified?"PASS — encryption and decryption verification steps succeeded.":"NOT VERIFIED — archive integrity steps have not been confirmed.";
+ const restoreStatus=r.verified?"PASS — isolated restore rehearsal completed successfully.":r.conclusion==="failure"?"FAILED — the latest isolated restore rehearsal did not pass.":"NOT VERIFIED — a successful isolated restore rehearsal is not available.";
+ const limitations=Array.isArray(e.limitations)?e.limitations:[];
+ host.innerHTML='<div class="system-admin-recovery-card"><strong>Backup and recovery evidence</strong><p>'+escapeHTML(b.summary||"Backup status could not be confirmed.")+'</p><p><b>Latest backup:</b> '+backupLink+'<br><b>Artifact retention:</b> '+escapeHTML(retention)+'<br><b>Artifact expiry:</b> '+escapeHTML(expiry)+'<br><b>Integrity:</b> '+escapeHTML(integrity)+'<br><b>Isolated restore:</b> '+escapeHTML(restoreStatus)+'<br>'+restoreLink+'</p><p><b>Evidence checked:</b> '+escapeHTML(new Date(e.checked_at).toLocaleString("en-GB"))+'</p><span class="system-admin-evidence-status">'+label+'</span><p><b>Scope limitation:</b> '+escapeHTML(limitations.join(" "))+'</p></div>';
 }
 function systemAdminBackupEvidenceDetail(evidence) {
  const backup=evidence.backup||{}, restore=evidence.restore||{};

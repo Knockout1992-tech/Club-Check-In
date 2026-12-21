@@ -299,10 +299,10 @@ function showRetentionAdmin() {
       '</div></section>'+
       '<section data-system-admin-panel="data" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">ESSENTIAL DATA SAFEGUARDS</span><h3>Retention &amp; data protection</h3><p>A quick status of the technical safeguards configured in Club Check-In.</p></div>'+
       '<div class="system-admin-tools system-admin-data-snapshot">'+
-      '<article class="system-admin-tool"><div class="system-admin-tool-copy"><strong>'+activeRetentionPolicies.length+' / '+policies.length+'</strong><p>Configured retention rules enabled</p></div></article>'+
-      '<article class="system-admin-tool"><div class="system-admin-tool-copy"><strong>'+escapeHTML(retentionRunState)+'</strong><p>Latest processing evidence</p></div></article>'+
-      '<article class="system-admin-tool"><div class="system-admin-tool-copy"><strong>'+escapeHTML(latestRetentionRun?retentionFriendlyDate(latestRetentionRun.completed_at||latestRetentionRun.started_at):'Not recorded')+'</strong><p>Latest processing run</p></div></article>'+
-      '</div><p class="system-admin-overview-note">This confirms the application’s recorded configuration and processing evidence only. It is not a GDPR compliance assessment or approval of the club’s retention decisions.</p></section>'+
+      '<article class="system-admin-tool"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="system-admin-tool-copy"><strong>'+activeRetentionPolicies.length+' / '+policies.length+'</strong><p>Configured retention rules enabled</p></div></article>'+
+      '<article class="system-admin-tool"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="system-admin-tool-copy"><strong>'+escapeHTML(retentionRunState)+'</strong><p>Latest processing evidence</p></div></article>'+
+      '<article class="system-admin-tool"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></div><div class="system-admin-tool-copy"><strong>'+escapeHTML(latestRetentionRun?retentionFriendlyDate(latestRetentionRun.completed_at||latestRetentionRun.started_at):'Not recorded')+'</strong><p>Latest processing run</p></div></article>'+
+      '</div><p class="subtitle">This confirms the application’s recorded configuration and processing evidence only. It is not a GDPR compliance assessment or approval of the club’s retention decisions.</p></section>'+
       '</div>'
     );
     organiseSystemAdminAreas();

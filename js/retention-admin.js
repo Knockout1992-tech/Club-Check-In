@@ -266,7 +266,7 @@ const systemAdminDashboardStyles = `<style>
 }
 
 /* System Admin — compact app-style bottom navigation */
-.system-admin-nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:20px -1px -1px;padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px));border:1px solid #dedede;border-radius:15px;background:rgba(255,255,255,.96);box-shadow:0 -5px 18px rgba(0,0,0,.07);backdrop-filter:blur(12px)}
+.system-admin-nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:20px -1px -1px;padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px));border:1px solid #dedede;border-radius:15px;background:rgba(255,255,255,.96);box-shadow:0 -5px 18px rgba(0,0,0,.07);backdrop-filter:blur(12px)}
 .system-admin-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:54px;padding:7px 4px;border:1px solid transparent;border-radius:11px;background:transparent;color:#777;font-size:10px;font-weight:750}
 .system-admin-nav button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .system-admin-nav button.is-active{border-color:#dedede;background:#242424;color:#fff}
@@ -288,8 +288,10 @@ function showRetentionAdmin() {
       '<div class="card retention-admin system-admin-home">'+systemAdminDashboardStyles+
       '<button class="back-button" onclick="closeSystemAdmin()">← Admin Dashboard</button>'+
       '<header class="system-admin-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB CHECK-IN · SYSTEM CONTROL</span><h2>System Admin</h2><p>One place to monitor and manage Club Check-In</p></div><button class="system-admin-pin-button" onclick="showSystemAdminChangePin(false)">Change PIN <span aria-hidden="true">↗</span></button></header>'+
-      '<section data-system-admin-panel="security" class="system-admin-section"><div id="system-admin-security-content"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">SECURITY &amp; PRIVACY</span><h3>Loading privacy workspace…</h3><p>Preparing the club’s security and privacy controls.</p></div></div></section>'+
+      '<section data-system-admin-panel="security" class="system-admin-section"><div id="system-admin-security-content"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">SECURITY</span><h3>Loading security controls…</h3><p>Preparing access, alerts and data safeguards.</p></div></div></section>'+
       renderSystemAdminAssurancePanel()+
+      '<section data-system-admin-panel="assurance-details" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">SECURITY EVIDENCE</span><h3>Assurance checks</h3><p>Detailed technical check results and evidence.</p></div><div id="system-admin-assurance-details-content"></div></section>'+
+      '<section data-system-admin-panel="ideas" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">MISC · WORK IN PROGRESS</span><h3>Improvement register</h3><p>Parked improvements and follow-up work. This area can be reorganised later.</p></div><div id="system-admin-ideas-content"></div></section>'+
       '<section data-system-admin-panel="notifications" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">CLUB NOTIFICATIONS</span><h3>Notification management</h3><p>Configure notification rules, recipients, timing and review delivery history.</p></div><div id="notification-management-content"><p class="subtitle">Configure notification rules, recipients and delivery behaviour.</p><button type="button" class="primary-button small-button" onclick="showNotificationManagement()">Manage notifications</button></div></section>'+
       '<section data-system-admin-panel="recovery" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">BACKUPS &amp; RECOVERY</span><h3>Backup and restore assurance</h3><p>Review backup coverage, integrity and recovery evidence.</p></div><div id="system-admin-recovery-evidence"><div class="system-admin-recovery-card"><strong>Recovery evidence not yet connected</strong><p>The selected Club Check-In backup retention policy is 30 days. Retention alone does not prove that a backup is complete or recoverable. This area will only show a passing result when backup integrity and an isolated restore have been verified.</p><span class="system-admin-evidence-status">NOT VERIFIED</span></div></div></section>'+
       '<section data-system-admin-panel="audit" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">AUDIT &amp; ACTIVITY</span><h3>System activity history</h3><p>Review recorded security and administrative events with filtering and pagination.</p></div><article class="system-admin-tool system-admin-audit-launch"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v5h4M10 12h6M10 16h6"/></svg></div><div class="system-admin-tool-copy"><strong>Protected audit log</strong><p>Search and review recorded security and administrator events, with filters and pagination. Credentials and authentication tokens must never be recorded.</p></div><button class="primary-button small-button" type="button" onclick="loadSystemAdminAuditLog(null, \'reset\')">Open activity log <span aria-hidden="true">→</span></button></article></section>'+
@@ -315,20 +317,23 @@ function organiseSystemAdminAreas() {
     if(!root)return;
     root.querySelector('.system-admin-nav')?.remove();
     const definitions=[
-        {id:'overview',title:'System Overview',description:'The current condition of the application and its essential safeguards.',panels:['assurance','recovery']},
-        {id:'security-data',title:'Security & Data Protection',description:'Protect access, review security signals and maintain essential data safeguards.',panels:['security','data']},
-        {id:'configuration',title:'System Configuration',description:'Manage notifications and the club-specific tools used to administer the application.',panels:['notifications','operations']},
-        {id:'records',title:'Records & Activity',description:'Review the protected history of important system and administrator actions.',panels:['audit']}
+        {id:'overview',title:'Overview',description:'A concise snapshot of the application and anything needing attention.',panels:['assurance']},
+        {id:'security-data',title:'Security',description:'Access, security signals, data safeguards, backup and recovery evidence.',panels:['security','data','recovery','assurance-details']},
+        {id:'configuration',title:'Configure',description:'Manage notifications and the club-specific tools used to administer the application.',panels:['notifications','operations']},
+        {id:'records',title:'Activity',description:'Review the protected history of important system and administrator actions.',panels:['audit']},
+        {id:'misc',title:'Misc',description:'Temporary home for items still being reviewed and organised.',panels:['ideas']}
     ];
     const areas=definitions.map((definition,index)=>{
         const area=document.createElement('section');
         area.className='system-admin-area';
         area.dataset.systemAdminArea=definition.id;
         area.hidden=index!==0;
-        const heading=document.createElement('div');
-        heading.className='system-admin-section-heading';
-        heading.innerHTML='<span class="system-admin-section-kicker">SYSTEM ADMIN</span><h3>'+definition.title+'</h3><p>'+definition.description+'</p>';
-        area.appendChild(heading);
+        if(definition.id!=='overview'){
+            const heading=document.createElement('div');
+            heading.className='system-admin-section-heading';
+            heading.innerHTML='<span class="system-admin-section-kicker">SYSTEM ADMIN</span><h3>'+definition.title+'</h3><p>'+definition.description+'</p>';
+            area.appendChild(heading);
+        }
         definition.panels.forEach(name=>{
             const panel=root.querySelector('[data-system-admin-panel="'+name+'"]');
             if(panel){panel.hidden=false;panel.removeAttribute('hidden');area.appendChild(panel);}
@@ -344,16 +349,17 @@ function organiseSystemAdminAreas() {
         '<button type="button" class="is-active" data-system-admin-nav="overview" aria-current="page" onclick="setSystemAdminTab(\'overview\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 12 4l9 8M5 10v10h14V10M9 20v-6h6v6"/></svg><span>Overview</span></button>'+
         '<button type="button" data-system-admin-nav="security-data" onclick="setSystemAdminTab(\'security-data\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Security</span></button>'+
         '<button type="button" data-system-admin-nav="configuration" onclick="setSystemAdminTab(\'configuration\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6M16 14v6"/></svg><span>Configure</span></button>'+
-        '<button type="button" data-system-admin-nav="records" onclick="setSystemAdminTab(\'records\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v5h4M10 12h6M10 16h6"/></svg><span>Activity</span></button>';
+        '<button type="button" data-system-admin-nav="records" onclick="setSystemAdminTab(\'records\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v5h4M10 12h6M10 16h6"/></svg><span>Activity</span></button>'+
+        '<button type="button" data-system-admin-nav="misc" onclick="setSystemAdminTab(\'misc\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14M7 7l10 10M17 7 7 17"/></svg><span>Misc</span></button>';
     root.appendChild(nav);
 }
 
 function setSystemAdminTab(tab, preserveSecurityContent = false) {
     const areaAliases={
-        overview:'overview',assurance:'overview',recovery:'overview',
-        'security-data':'security-data',security:'security-data',data:'security-data',
+        overview:'overview',assurance:'overview',
+        'security-data':'security-data',security:'security-data',data:'security-data',recovery:'security-data','assurance-details':'security-data',
         configuration:'configuration',notifications:'configuration',operations:'configuration',
-        records:'records',audit:'records'
+        records:'records',audit:'records',misc:'misc',ideas:'misc'
     };
     const areaId=areaAliases[tab];
     if(!areaId)return;

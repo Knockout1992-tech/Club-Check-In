@@ -513,3 +513,39 @@ The active Supabase Edge Function `public_retention_policy` (version 8, `verify_
 The response is configured with `Cache-Control: no-store`; errors return a generic failure message. The function does not expose personal-data request cases, incident records, PIN credentials or audit log entries in the inspected implementation. However, because it returns the full policy-content JSON, every field added to that record is part of the public response and must be reviewed before saving.
 
 This endpoint is a live dependency of the shared public Privacy & Data Protection page used by both Club Check-In and Parent Portal. It must remain active and accurate if the System Admin policy editor is moved or tucked away. The public page must continue to receive the approved club notice and published retention schedule; hiding the editor must not disable or alter this read path. No Edge Function or Parent Portal source was changed.
+
+
+### Runtime dependency cross-check — triggers, scheduled work and Edge Functions
+
+A further read-only catalog query cross-checked the privacy/System Admin table inventory against enabled triggers, database views and scheduled jobs:
+
+- Four non-internal triggers were found on the reviewed tables. The two triggers on `personal_data_requests` call `preserve_dummy_identifier_prefix()`; the trigger on `retention_policies` calls `audit_retention_policy_change()`; and the trigger on `system_admin_audit_log` calls `capture_privacy_security_signal()`. All four were enabled in the live catalog.
+- The query did not identify any database views or materialized views depending on the selected privacy/System Admin tables. This is a catalog dependency result, not proof that no application, dynamic SQL, Edge Function or external integration reads those tables.
+- One active matching Cron job was found: job 2 runs `public.run_retention_job('scheduled')` daily at 03:15 UTC as database role `postgres`. This reinforces that retention enforcement is a live backend process and must not be coupled to whether its admin screen is prominent or visible.
+- The connected Supabase project currently lists 15 active Edge Functions, all configured with `verify_jwt=false`. That setting alone does not establish public access or an authentication bypass: the function code may implement its own authorisation. The direct System Admin/public-policy dependency identified in this review is `public_retention_policy` (active version 8), which is deliberately used by the public Privacy & Data Protection page. It must remain available and its response fields must be reviewed whenever policy content changes.
+- The remaining Edge Functions serve other application areas (including parent/family, fixture/submission, passkey and coach-push workflows). They are not System Admin screens and are not candidates for removal as part of this review. Their custom authorisation and service-role use require their own endpoint-specific security review; the global `verify_jwt=false` setting must not be treated as a blanket assurance.
+
+### Dependency classification and safe UI boundary
+
+The evidence now supports the following separation:
+
+| Capability | Product treatment | UI treatment |
+|---|---|---|
+| PIN verification, lockout, audit events and System Admin session controls | Preserve as security-critical | Keep in Security |
+| Security audit signal capture and alert history | Preserve technical signal/evidence path | Keep triage visible; label club incident decisions as club-owned |
+| Retention policies, holds, scheduled engine, run/audit history | Preserve operational safeguards and history | Keep essential settings/status accessible; do not imply the screen controls whether backend safeguards exist |
+| Parent/child search, request, export, erasure and anonymisation safeguards | Preserve protected workflows and evidence | Keep an essential, controlled route; do not bury or disable the safeguards |
+| DPIA screening/register, processing inventory, processor register, compliance register and extended incident casework | Preserve records and backend capability pending dependency review | Candidate for a secondary “Advanced governance” area, not the default daily workflow |
+| Ideas & Parked Work | Preserve as development register | Separate from Assurance; retain its existing audited PIN-gated save route |
+| First-Aider and DUMMY Data Management | Preserve operational capability | Keep under Operations |
+
+This is a proposed information-architecture boundary, not an implementation change. No screens, RPCs, tables, triggers, grants, schedules, Edge Functions or records were changed.
+
+### Remaining checks before implementation
+
+1. Complete a call-site-to-function inventory for the System Admin shell and identify any inline or dynamically constructed RPC names not captured by static searches.
+2. Trace the less-used governance save/list RPCs and their table dependencies, including any indirect calls through shared helper functions.
+3. Review the public retention Edge Function response contract against every field in the live `club_policy_content` record and the public policy page's rendering logic.
+4. Reconcile the product's current assurance dashboard with the full RLS/grant inventory, rather than extrapolating from the selected 18 tables.
+5. Test the PIN boundary and sensitive RPCs in an isolated environment. Do not deliberately submit invalid or missing PINs against production because the live verifier writes audit events and can trigger lockout.
+6. Before moving any advanced screen, create a separate feature branch and map all navigation, event handlers, CSS dependencies, lazy-loaded scripts and RPC call paths. Keep the current screens reachable in the preview until regression tests pass.

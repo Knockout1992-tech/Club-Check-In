@@ -432,7 +432,7 @@ begin
     v_event_key := 'parent-verification:' || new.id::text || ':' ||
         to_char(coalesce(new.updated_at,new.created_at,now()) at time zone 'UTC','YYYYMMDDHH24MISSMS');
 
-    insert into public.notification_events
+    insert into public.notification_events as existing_events
         (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,status,scheduled_for,group_key)
     values (
         'admin_parent_verification','match_parent_access',new.id::text,v_event_key,'pending',
@@ -495,7 +495,7 @@ begin
         case when tg_op='UPDATE' and old.status in ('resolved','false_positive') then
             ':reopened:' || to_char(coalesce(new.updated_at,now()) at time zone 'UTC','YYYYMMDDHH24MISSMS')
         else '' end;
-    insert into public.notification_events
+    insert into public.notification_events as existing_events
         (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,status,scheduled_for,group_key)
     values (
         'system_security_incident','privacy_security_alerts',new.id::text,v_event_key,lower(new.severity),
@@ -761,7 +761,7 @@ begin
            where p.event_key=e.event_key
        );
 
-    insert into public.notification_events
+    insert into public.notification_events as existing_events
         (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,
          status,scheduled_for,group_key)
     select p.rule_key,p.source_type,p.source_id,p.event_key,p.milestone_key,p.title,p.body,
@@ -774,7 +774,7 @@ begin
            scheduled_for=excluded.scheduled_for,
            payload=excluded.payload,
            updated_at=now()
-     where public.notification_events.status in ('cancelled','resolved');
+     where existing_events.status in ('cancelled','resolved');
 
     get diagnostics v_inserted = row_count;
     return v_inserted;
@@ -884,7 +884,7 @@ begin
            select 1 from pg_temp.privacy_notification_plan p where p.event_key=e.event_key
        );
 
-    insert into public.notification_events
+    insert into public.notification_events as existing_events
         (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,
          status,scheduled_for,group_key)
     select p.rule_key,p.source_type,p.source_id,p.event_key,'overdue',p.title,p.body,p.payload,
@@ -895,7 +895,7 @@ begin
            scheduled_for=excluded.scheduled_for,
            payload=excluded.payload,
            updated_at=now()
-     where public.notification_events.status in ('cancelled','resolved');
+     where existing_events.status in ('cancelled','resolved');
 
     get diagnostics v_inserted = row_count;
     return v_inserted;

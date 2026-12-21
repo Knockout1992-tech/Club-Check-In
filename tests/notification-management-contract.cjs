@@ -145,6 +145,7 @@ assert.match(securitySignalCapture, /privacy_security_alerts where fingerprint=v
 assert.match(inbox, /get_personal_notification_inbox/);
 assert.match(inbox, /get_system_admin_notification_inbox/);
 assert.match(inbox, /header-notification-test">TEST DATA/);
+assert.match(inbox, /event_status \|\| ""\)\.toLowerCase\(\)/);
 assert.match(inbox, /activePersonalNotificationRole/);
 assert.match(inbox, /notificationRoleForRule/);
 assert.match(inbox, /headerNotificationItems = all\.filter\(item => notificationRoleForRule/);

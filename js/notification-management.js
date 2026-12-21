@@ -31,6 +31,13 @@ async function loadNotificationManagement() {
     renderNotificationHistory();
 }
 
+function setNotificationManagementFilter(value) {
+    const allowed = ["all", "coach", "admin", "security", "privacy", "first_aid"];
+    const next = String(value || "all").trim().toLowerCase();
+    notificationManagementFilter = allowed.includes(next) ? next : "all";
+    renderNotificationManagement();
+}
+
 function notificationRuleCategoryLabel(category) {
     return ({coach:"Coach notifications",admin:"Admin notifications",security:"Security alerts",privacy:"Data protection alerts",first_aid:"First-aider equipment"})[category] || "Other";
 }

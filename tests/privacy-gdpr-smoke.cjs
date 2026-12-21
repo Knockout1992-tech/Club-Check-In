@@ -34,13 +34,13 @@ const path = require("node:path");
   const systemAdmin = fs.readFileSync(path.resolve(__dirname, "../js/retention-admin.js"), "utf8");
   const securityPanel = systemAdmin.slice(systemAdmin.indexOf('data-system-admin-panel="security"'), systemAdmin.indexOf('renderSystemAdminAssurancePanel()'));
   assert.match(securityPanel, /Loading privacy workspace/, "Security landing should mount the Privacy Centre directly");
-  assert.match(systemAdmin, /setSystemAdminTab\('assurance'\);/, "System Admin should open on Overview rather than loading the Security workspace first");
+  assert.match(systemAdmin, /setSystemAdminTab\('overview'\);/, "System Admin should open on Overview rather than loading the Security workspace first");
   assert.match(systemAdmin, /if\(tab==='security'&&!preserveSecurityContent\)/, "System Admin should load the Privacy Centre when Security is selected.");
   assert.ok(systemAdmin.includes("showPrivacyGdprCentre();"), "System Admin should retain the existing Security Centre loader.");
   assert.doesNotMatch(securityPanel, /loadSystemAdminAuditLog\(\)|showPersonalDataManagement\(\)|showRetentionHolds\(\)/,
     "Privacy operations must not be duplicated on the Security landing panel");
   assert.match(systemAdmin, /\.system-admin-nav\{[^}]*position:sticky;bottom:0[^}]*display:grid/, "Existing navigation styling should remain untouched in CSS while the old System Admin tabs are retired");
-  assert.doesNotMatch(systemAdmin, /data-system-admin-nav=/, "System Admin should use the agreed top-to-bottom areas rather than a tab menu");
+  assert.match(systemAdmin, /data-system-admin-nav=\\"overview\\"[\\s\\S]*data-system-admin-nav=\\"security-data\\"[\\s\\S]*data-system-admin-nav=\\"configuration\\"[\\s\\S]*data-system-admin-nav=\\"records\\"/, "System Admin should provide the four agreed areas through its bottom navigation");
   const centre = fs.readFileSync(path.resolve(__dirname, "../js/privacy-gdpr-admin.js"), "utf8");
   const operations = fs.readFileSync(path.resolve(__dirname, "../js/privacy-incident-admin.js"), "utf8");
   await page.evaluate(s => window.eval(s), centre);

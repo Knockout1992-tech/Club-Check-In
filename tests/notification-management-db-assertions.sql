@@ -392,14 +392,22 @@ begin
       raise exception 'Overdue privacy planner did not create events for all three source registers';
     end if;
 
+    update public.notification_events
+       set status='dispatched'
+     where rule_key='system_privacy_action' and source_id=v_privacy_pdr::text;
+
     update public.notification_rules set enabled=false
      where rule_key='system_privacy_action';
     perform public.plan_privacy_action_notification_events();
     if (select count(*) from public.notification_events
          where rule_key='system_privacy_action'
            and source_id in (v_privacy_pdr::text,v_privacy_compliance::text,v_privacy_inventory::text)
-           and status='cancelled') <> 3 then
+           and status='cancelled') <> 2 then
       raise exception 'Disabling privacy alerts did not cancel pending events';
+    end if;
+    if (select status from public.notification_events
+         where rule_key='system_privacy_action' and source_id=v_privacy_pdr::text) <> 'dispatched' then
+      raise exception 'Disabling privacy alerts incorrectly reclassified an already-delivered event';
     end if;
     update public.notification_rules set enabled=true
      where rule_key='system_privacy_action';
@@ -407,8 +415,12 @@ begin
     if (select count(*) from public.notification_events
          where rule_key='system_privacy_action'
            and source_id in (v_privacy_pdr::text,v_privacy_compliance::text,v_privacy_inventory::text)
-           and status='pending') <> 3 then
-      raise exception 'Re-enabling privacy alerts did not restore still-overdue events';
+           and status='pending') <> 2 then
+      raise exception 'Re-enabling privacy alerts did not restore still-overdue pending events';
+    end if;
+    if (select status from public.notification_events
+         where rule_key='system_privacy_action' and source_id=v_privacy_pdr::text) <> 'dispatched' then
+      raise exception 'Re-enabling privacy alerts duplicated an already-delivered event';
     end if;
     update public.personal_data_requests set status='completed' where id=v_privacy_pdr;
     perform public.plan_privacy_action_notification_events();

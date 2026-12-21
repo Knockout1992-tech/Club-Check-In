@@ -28,6 +28,7 @@ async function loadNotificationManagement() {
     }
     notificationManagementData = data;
     renderNotificationManagement();
+    renderNotificationHistory();
 }
 
 function notificationRuleCategoryLabel(category) {
@@ -177,20 +178,37 @@ function renderNotificationManagement() {
         '<section class="fa-section"><div class="fa-section-heading"><div><h3>Notification rules</h3><p>Choose which alerts are enabled and who receives them. Source workflows control the exact trigger schedule.</p></div></div>' +
         '<label class="notification-filter-label">Filter rules<select id="notification-rule-filter" onchange="setNotificationManagementFilter(this.value)">' + options + '</select></label>' +
         '<p class="notification-capability-note">Dashboard alerts and existing Coach push are available. Other push/email channels are not enabled by this foundation.</p></section>' +
-        sections +
-        '<details class="fa-section notification-history"><summary class="fa-section-heading"><div><h3>Recent delivery activity</h3><p>Latest delivery attempts from the notification service.</p></div><span>View history ↓</span></summary>' +
-        '<div class="fa-catalogue-list">' + (deliveryRows || '<p class="fa-empty">No notification deliveries have been recorded yet.</p>') + '</div></details>' +
-        '<details class="fa-section notification-history"><summary class="fa-section-heading"><div><h3>Notification event history</h3><p>Source events, milestones and current resolution state.</p></div><span>View history ↓</span></summary>' +
-        '<div class="fa-catalogue-list">' + ((notificationManagementData.recent_events || []).map(item =>
-            '<div class="fa-catalogue-row"><div><strong>' + notificationEscape(item.title || item.rule_key) + '</strong><p>' +
-            notificationEscape(item.rule_key + " · " + item.status + " · " + new Date(item.occurred_at || item.created_at).toLocaleString("en-GB")) +
-            (item.resolved_at ? " · Resolved " + new Date(item.resolved_at).toLocaleString("en-GB") : "") +
-            '</p></div></div>').join("") || '<p class="fa-empty">No notification events have been recorded yet.</p>') + '</div></details>' +
-        '<details class="fa-section notification-history"><summary class="fa-section-heading"><div><h3>Configuration history</h3><p>Recent System Admin rule changes.</p></div><span>View history ↓</span></summary>' +
-        '<div class="fa-catalogue-list">' + ((notificationManagementData.audit || []).map(item =>
-            '<div class="fa-catalogue-row"><div><strong>' + notificationEscape(item.rule_key) + '</strong><p>' +
-            notificationEscape(item.change_type + " · " + new Date(item.changed_at).toLocaleString("en-GB")) +
-            '</p></div></div>').join("") || '<p class="fa-empty">No configuration changes yet.</p>') + '</div></details>';
+        sections;
+    renderNotificationHistory();
+}
+
+function renderNotificationHistory() {
+    const host = document.getElementById("notification-history-content");
+    if (!host || !notificationManagementData) return;
+    const recent = (notificationManagementData.recent_deliveries || []).slice(0, 10);
+    const deliveryRows = recent.map(item => {
+        const deliveryLabel = item.channel === "dashboard" && item.status === "sent" ? "Available in dashboard inbox" : item.status;
+        return '<div class="fa-catalogue-row"><div><strong>' +
+            notificationEscape(item.recipient_role + " · " + item.channel) + '</strong><p>' +
+            notificationEscape(deliveryLabel + " · " + new Date(item.created_at).toLocaleString("en-GB")) +
+            (item.last_error ? " · " + notificationEscape(item.last_error) : "") + '</p></div></div>';
+    }).join("");
+    const eventRows = (notificationManagementData.recent_events || []).map(item =>
+        '<div class="fa-catalogue-row"><div><strong>' + notificationEscape(item.title || item.rule_key) + '</strong><p>' +
+        notificationEscape(item.rule_key + " · " + item.status + " · " + new Date(item.occurred_at || item.created_at).toLocaleString("en-GB")) +
+        (item.resolved_at ? " · Resolved " + new Date(item.resolved_at).toLocaleString("en-GB") : "") +
+        '</p></div></div>').join("");
+    const auditRows = (notificationManagementData.audit || []).map(item =>
+        '<div class="fa-catalogue-row"><div><strong>' + notificationEscape(item.rule_key) + '</strong><p>' +
+        notificationEscape(item.change_type + " · " + new Date(item.changed_at).toLocaleString("en-GB")) +
+        '</p></div></div>').join("");
+    host.innerHTML =
+        '<details class="fa-section notification-history"><summary class="fa-section-heading"><div><h3>Recent delivery activity</h3><p>Latest delivery attempts from the notification service.</p></div><span>View history ↓</span></summary><div class="fa-catalogue-list">' +
+        (deliveryRows || '<p class="fa-empty">No notification deliveries have been recorded yet.</p>') + '</div></details>' +
+        '<details class="fa-section notification-history"><summary class="fa-section-heading"><div><h3>Notification event history</h3><p>Source events, milestones and current resolution state.</p></div><span>View history ↓</span></summary><div class="fa-catalogue-list">' +
+        (eventRows || '<p class="fa-empty">No notification events have been recorded yet.</p>') + '</div></details>' +
+        '<details class="fa-section notification-history"><summary class="fa-section-heading"><div><h3>Configuration history</h3><p>Recent System Admin rule changes.</p></div><span>View history ↓</span></summary><div class="fa-catalogue-list">' +
+        (auditRows || '<p class="fa-empty">No configuration changes yet.</p>') + '</div></details>';
 }
 
 

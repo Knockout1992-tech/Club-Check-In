@@ -756,6 +756,10 @@ begin
         'first_aid_expiry_approaching','first_aid_item_expired','first_aid_remains_expired'
      )
        and e.status='dispatched'
+       and exists (
+           select 1 from public.notification_rules r
+            where r.rule_key=e.rule_key and r.enabled
+       )
        and not exists (
            select 1 from pg_temp.first_aid_notification_plan p
            where p.event_key=e.event_key
@@ -829,11 +833,9 @@ begin
         where rule_key='system_privacy_action' and enabled
     ) then
         update public.notification_events
-           set status=case when status='dispatched' then 'resolved' else 'cancelled' end,
-               resolved_at=case when status='dispatched' then now() else resolved_at end,
-               updated_at=now()
+           set status='cancelled',updated_at=now()
          where rule_key='system_privacy_action'
-           and status in ('scheduled','pending','dispatched');
+           and status in ('scheduled','pending');
         return 0;
     end if;
 

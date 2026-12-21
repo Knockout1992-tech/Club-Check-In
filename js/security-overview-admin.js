@@ -91,7 +91,7 @@ function buildSystemAssuranceOverview() {
   Number(notificationHealth.pending_event_count||0)+" pending/scheduled events. "+
   "A 15-minute overdue threshold is used for queued deliveries and due events. Last health check: "+
   (notificationHealth.checked_at?new Date(notificationHealth.checked_at).toLocaleString("en-GB"):"not recorded")+". Open Notifications for recipient-level investigation."},
-  {key:"backup",title:"Backups & recovery",status:"not-verified",summary:"An isolated restore has not yet been demonstrated.",detail:"Backup retention, integrity and successful restore are separate checks."},
+  {key:"backup",title:"Backups & recovery",status:"not-verified",summary:"Daily encrypted backups and a successful isolated restore rehearsal are recorded in the separate backup repository; live telemetry is not yet connected to this Overview.",detail:"Evidence checked 21 Dec 2026: successful encrypted backup run #30 and isolated restore rehearsal #28. The backup repository enforces 30-day artifact retention and verifies decryption before upload. This card remains Not verified until live run, expiry and restore-test status are reported here. Full clean-room Supabase rebuild and measured recovery time remain outstanding."},
   {key:"release",title:"Production release",status:"not-verified",summary:"The live release is not checked automatically here.",detail:"Source sync and Cloudflare deployment need a joined, verifiable release signal."},
   {key:"boundaries",title:"Parent, child & role access",status:"not-verified",summary:"Synthetic boundary tests are not connected.",detail:"Existing safeguards remain in place; repeatable isolated end-to-end tests are still needed."}
  ];

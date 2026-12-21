@@ -10,7 +10,7 @@ function notificationEscape(value) {
 
 async function showNotificationManagement() {
     if (!requireSystemAdminSession()) return;
-    await loadNotificationManagement();
+    await Promise.all([loadNotificationManagement(), loadSystemAdminNotificationInbox()]);
 }
 
 async function loadNotificationManagement() {
@@ -247,4 +247,63 @@ async function saveNotificationRule(ruleKey) {
     closeClubFormModal("notificationRuleModal");
     await loadNotificationManagement();
     await appAlert("Notification rule saved.", "Settings updated", "success");
+}
+
+
+// System Admin notification centre — separate from personal-user sessions.
+// The System Admin PIN is the authority for the system_admin recipient stream.
+let systemAdminNotificationItems = [];
+
+async function loadSystemAdminNotificationInbox() {
+    if (!requireSystemAdminSession()) return;
+    const host = document.getElementById("system-admin-notification-inbox");
+    if (!host) return;
+    host.innerHTML = '<p class="subtitle">Loading notifications…</p>';
+    const { data, error } = await supabaseClient.rpc("get_system_admin_notification_inbox", {
+        p_system_admin_pin: currentSystemAdminPIN
+    });
+    if (error || !data?.success) {
+        host.innerHTML = '<p class="notification-inbox-error">Notifications could not be loaded. Check your System Admin session and try again.</p>';
+        console.error("System Admin notification inbox failed:", error || data?.message);
+        return;
+    }
+    systemAdminNotificationItems = Array.isArray(data.notifications) ? data.notifications : [];
+    renderSystemAdminNotificationInbox();
+}
+
+function renderSystemAdminNotificationInbox() {
+    const host = document.getElementById("system-admin-notification-inbox");
+    if (!host) return;
+    const unread = systemAdminNotificationItems.filter(item => !item.read_at).length;
+    const rows = systemAdminNotificationItems.map(item => {
+        const test = item.is_test === true;
+        const severity = String(item.severity || "info").toLowerCase();
+        const date = item.created_at ? new Date(item.created_at).toLocaleString("en-GB") : "";
+        return '<article class="system-admin-notification-row' + (item.read_at ? ' is-read' : '') + '">' +
+            '<div class="system-admin-notification-row-top"><strong>' + notificationEscape(item.title || "System notification") + '</strong>' +
+            '<span class="system-admin-notification-severity">' + notificationEscape(severity) + '</span></div>' +
+            '<p>' + notificationEscape(item.body || "Review the recorded event in Security &amp; Access.") + '</p>' +
+            '<div class="system-admin-notification-meta"><span>' + notificationEscape(date) + '</span>' +
+            (test ? '<span class="system-admin-notification-test">TEST DATA</span>' : '<span>LIVE SOURCE</span>') +
+            '<span>' + (item.read_at ? 'Read' : 'Unread') + '</span></div>' +
+            (!item.read_at ? '<button type="button" class="secondary-button small-button" onclick="markSystemAdminNotificationRead(\'' +
+                notificationEscape(item.delivery_id) + '\')">Mark as read</button>' : '') +
+            '</article>';
+    }).join("");
+    host.innerHTML = '<div class="system-admin-notification-summary"><strong>' + unread +
+        '</strong><span>Unread notifications</span><span>' + systemAdminNotificationItems.length + ' in history</span></div>' +
+        (rows || '<p class="system-admin-notification-empty">No notifications have been recorded.</p>');
+}
+
+async function markSystemAdminNotificationRead(deliveryId) {
+    if (!requireSystemAdminSession() || !deliveryId) return;
+    const { data, error } = await supabaseClient.rpc("mark_system_admin_notifications_read", {
+        p_system_admin_pin: currentSystemAdminPIN,
+        p_delivery_ids: [deliveryId]
+    });
+    if (error || !data?.success) {
+        await appAlert("The notification could not be marked as read. " + (error?.message || ""), "Update failed", "danger");
+        return;
+    }
+    await loadSystemAdminNotificationInbox();
 }

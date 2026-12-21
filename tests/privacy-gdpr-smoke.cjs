@@ -38,7 +38,7 @@ const path = require("node:path");
   assert.ok(systemAdmin.includes("if (tab === 'security' && !preserveSecurityContent)") && systemAdmin.includes("showPrivacyGdprCentre();"), "System Admin should load the Privacy Centre when Security is selected");
   assert.doesNotMatch(securityPanel, /loadSystemAdminAuditLog\(\)|showPersonalDataManagement\(\)|showRetentionHolds\(\)/,
     "Privacy operations must not be duplicated on the Security landing panel");
-  assert.match(systemAdmin, /\.system-admin-nav\{[^}]*display:flex/, "System Admin navigation should use the compact horizontal tab strip");
+  assert.match(systemAdmin, /\.system-admin-nav\{[^}]*position:sticky;bottom:0[^}]*display:grid/, "System Admin navigation should retain the original bottom navigation styling");
   assert.match(systemAdmin, /data-system-admin-nav=\\?"audit\\?"/, "System Admin should retain the Audit & Activity destination");
   const centre = fs.readFileSync(path.resolve(__dirname, "../js/privacy-gdpr-admin.js"), "utf8");
   const operations = fs.readFileSync(path.resolve(__dirname, "../js/privacy-incident-admin.js"), "utf8");

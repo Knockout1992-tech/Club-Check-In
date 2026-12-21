@@ -43,6 +43,7 @@ jobs:
           mkdir -p test-results
           node tests/pdm-browser-smoke.cjs
           node tests/privacy-gdpr-smoke.cjs
+          node tests/system-admin-navigation-smoke.cjs
       - name: Upload rendered PDM screenshots
         if: always()
         uses: actions/upload-artifact@v4

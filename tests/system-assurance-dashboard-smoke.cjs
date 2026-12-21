@@ -139,7 +139,7 @@ const fs = require("node:fs");
     "Failed and overdue notification work must raise an actionable attention state.");
   await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
   await page.locator('[data-assurance-key="notifications"].sa-check-detail').evaluate(element => { element.open = true; });
-  assert.match(await page.locator('[data-assurance-key="notifications"].sa-check-detail').innerText(), /1 failed · 2 overdue deliveries/);
+  assert.match(await page.locator('[data-assurance-key="notifications"].sa-check-detail').evaluate(element => element.textContent), /1 failed · 2 overdue deliveries/);
 
   await page.evaluate(() => { window.__mode = "notification-error"; return loadSystemAdminAssurance(); });
   assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="notifications"] .sa-check-status').innerText(), "Not verified",

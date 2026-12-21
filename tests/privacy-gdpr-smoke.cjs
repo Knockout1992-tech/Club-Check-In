@@ -48,7 +48,8 @@ const path = require("node:path");
   await page.evaluate(s => window.eval(s), operations);
 
   await page.evaluate(() => window.showPrivacyGdprCentre());
-  assert.equal(await page.getByRole("heading", { name: "Security" }).count(), 1, "Security workspace should use its System Admin page hero without a duplicate section heading.");
+  assert.equal(await page.locator(".system-admin-page-hero h2").count(), 1, "Security workspace should use one System Admin page hero.");
+  assert.equal(await page.locator(".system-admin-page-hero h2").innerText(), "Security");
   assert.equal(await page.locator(".privacy-suite > .system-admin-section-heading").count(), 0, "The Security landing should rely on the System Admin tab heading and its single in-panel hero.");
   assert.equal(await page.locator(".pgc-advanced-governance").count(), 0, "The primary Security workspace must not expose a full GDPR governance suite");
   assert.deepEqual(calls.map(x => x.name), ["list_privacy_security_alerts"], "Security landing should not load optional governance or incident registers");

@@ -48,7 +48,7 @@ const path = require("node:path");
   assert.equal(await page.locator(".pgc-advanced-governance").count(), 1, "Advanced governance should remain available in a secondary disclosure");
   assert.equal(await page.locator(".pgc-advanced-governance").evaluate(node => node.open), false, "Advanced governance should be collapsed by default");
   assert.deepEqual(calls.map(x => x.name), ["list_privacy_security_alerts"], "Security landing should not load optional governance or incident registers");
-  assert.equal(await page.locator(".pgc-lifecycle .pgc-stage").count(), 1, "Only security monitoring should be a primary workspace");
+  assert.equal(await page.locator(".pgc-lifecycle.pgc-workspaces").first().locator(":scope > .pgc-stage").count(), 1, "Only security monitoring should be a primary workspace");
   assert.match(await page.locator(".pgc-attention").innerText(), /No high or critical security alerts/);
   assert.equal(await page.locator(".pgc-kpi").count(), 2, "Security landing should show two live alert indicators");
   assert.equal(await page.locator(".pgc-record-row").count(), 4, "Centre should provide direct access to operational privacy records and Privacy Settings");

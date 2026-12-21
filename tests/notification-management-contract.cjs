@@ -86,12 +86,12 @@ assert.match(worker, /on conflict \(dedupe_key\) do nothing/i);
 assert.ok(worker.includes("status='sent',sent_at=coalesce(d.sent_at,now())"));
 assert.match(migration, /cron\.schedule\([\s\S]*?'smart-notification-dashboard-delivery'[\s\S]*?'\* \* \* \* \*'/);
 assert.match(eventDataRpc, /'recent_events',v_events/);
-assert.match(assuranceMigration, /create or replace function public\\.get_system_admin_notification_health\\(p_system_admin_pin text\\)/i);
-assert.match(assuranceMigration, /public\\._verify_system_admin_pin\\(p_system_admin_pin\\)/);
-assert.match(assuranceMigration, /status='queued' and scheduled_for < now\\(\\) - interval '15 minutes'/);
+assert.match(assuranceMigration, /create or replace function public\.get_system_admin_notification_health\(p_system_admin_pin text\)/i);
+assert.match(assuranceMigration, /public\._verify_system_admin_pin\(p_system_admin_pin\)/);
+assert.match(assuranceMigration, /status='queued' and scheduled_for < now\(\) - interval '15 minutes'/);
 assert.match(assuranceMigration, /status='failed'/);
-assert.match(assuranceMigration, /revoke all on function public\\.get_system_admin_notification_health\\(text\\) from public/i);
-assert.match(assuranceMigration, /grant execute on function public\\.get_system_admin_notification_health\\(text\\) to anon, authenticated/i);
+assert.match(assuranceMigration, /revoke all on function public\.get_system_admin_notification_health\(text\) from public/i);
+assert.match(assuranceMigration, /grant execute on function public\.get_system_admin_notification_health\(text\) to anon, authenticated/i);
 assert.doesNotMatch(assuranceMigration, /recipient_id|last_error|payload/i,
   "Overview health RPC must return aggregate counts only, never recipient identifiers, error text or notification payloads");
 assert.doesNotMatch(migration, /admin_players_to_review/,

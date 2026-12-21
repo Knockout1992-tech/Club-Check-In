@@ -144,6 +144,7 @@
             </article>`).join("");
         renderShell(`
           <div class="card system-admin-home fa-admin fa-contents-screen">${contentsScreenStyles}
+            ${(currentUserRoles.includes("coach") || currentUserRoles.includes("admin")) ? '<button type="button" class="back-button fa-return-link" onclick="returnToPrimaryRole()">' + firstAiderReturnLabel() + '</button>' : ""}
             <header class="fa-master-hero"><div class="fa-master-hero-copy"><span class="fa-master-kicker">CLUB OPERATIONS</span><h2>First-Aider Management</h2><p>Manage the shared first-aid catalogue and set expiry requirements for items held in each bag.</p></div></header>
             <section class="fa-master-summary" aria-label="Master contents summary">
               <div class="fa-master-summary-card"><strong>${items.length}</strong><span>Catalogue items</span></div>

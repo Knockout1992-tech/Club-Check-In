@@ -22,4 +22,5 @@ assert.match(admin, /Controller and contact details/, "The modular privacy edito
 assert.match(admin, /Access groups/, "The modular privacy editor should separate access groups.");
 assert.match(admin, /Roles and responsibilities/, "The modular privacy editor should separate responsibilities.");
 assert.match(admin, /Save club privacy information/, "The modular privacy editor should provide one clear save action.");
+assert.match(admin, /<details class="retention-hold-manage"><summary>Review or release this hold<\/summary>/, "Retention hold actions should stay collapsed until needed.");
 console.log("System Admin navigation smoke checks passed.");

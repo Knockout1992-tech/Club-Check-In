@@ -95,7 +95,7 @@ const fs = require("node:fs");
     "Database grants and callable definer functions must remain review items, not be silently marked Pass.");
   assert.equal(await page.locator('[data-assurance-key="alerts"] .sa-check-status').innerText(), "Attention required");
   assert.equal(await page.locator('[data-assurance-key="retention"] .sa-check-status').innerText(), "Pass");
-  await page.locator("[data-assurance-key=retention] details").evaluate(element => { element.open = true; });
+  await page.locator('[data-assurance-key="retention"]').evaluate(element => { element.open = true; });
   assert.match(await page.locator("[data-assurance-key=retention]").innerText(), /Scheduler-trigger verification is separate/);
   for (const key of ["backup", "release", "boundaries"]) {
     assert.equal(await page.locator('[data-assurance-key="' + key + '"] .sa-check-status').innerText(), "Not verified",
@@ -104,16 +104,17 @@ const fs = require("node:fs");
   assert.match(await page.locator(".sa-overview-clean").innerText(), /Attention required/);
   assert.match(await page.locator(".sa-overview-clean").innerText(), /App version V1\.5\.4/);
   assert.equal(await page.locator('[data-assurance-key="notifications"] .sa-check-status').innerText(), "Pass");
-  await page.locator('[data-assurance-key="notifications"] details').evaluate(element => { element.open = true; });
+  await page.locator('[data-assurance-key="notifications"]').evaluate(element => { element.open = true; });
   assert.match(await page.locator('[data-assurance-key="notifications"]').innerText(), /2 queued/);
-  await page.locator('[data-assurance-key="notifications"] button').click();
-  await page.locator('[data-assurance-key="backup"] details').evaluate(element => { element.open = true; });
+  await page.locator(".sa-overview-row").filter({ hasText: "Notifications" }).getByRole("button").click();
+  await page.locator('[data-assurance-key="backup"]').evaluate(element => { element.open = true; });
   assert.equal(await page.locator('[data-assurance-key="backup"] .sa-check-status').innerText(), "Not verified");
   assert.match(await page.locator('[data-assurance-key="backup"]').innerText(), /Artifact retention: 30 days/);
   assert.match(await page.locator('[data-assurance-key="backup"]').innerText(), /isolated restore/);
-  assert.equal(await page.evaluate(() => window.__tab), "notifications",
+  assert.equal(await page.evaluate(() => window.__tab), "configuration",
     "The Overview notification alert must open the existing Notification Management screen.");
-  assert.equal(await page.locator(".sa-overview-row").count(), 7);
+  assert.equal(await page.locator(".sa-overview-row").count(), 4, "Overview should show four concise snapshot cards.");
+  assert.equal(await page.locator(".sa-check-detail").count(), 7, "All seven assurance checks should remain available in the collapsed detail register.");
 
   await page.evaluate(() => { window.__backupStatus = "pass"; return loadSystemAdminBackupEvidence(); });
   assert.equal(await page.locator('[data-assurance-key="backup"] .sa-check-status').innerText(), "Pass",
@@ -123,7 +124,7 @@ const fs = require("node:fs");
   await page.evaluate(() => { window.__backupMode = "error"; return loadSystemAdminBackupEvidence(); });
   assert.equal(await page.locator('[data-assurance-key="backup"] .sa-check-status').innerText(), "Not verified",
     "An unavailable backup feed must fail closed rather than show Pass.");
-  assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /Recovery evidence unavailable/);
+  assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /backup evidence is unavailable/);
   assert.deepEqual(await page.evaluate(() => window.__calls.map(call => call.name)),
     ["get_system_admin_assurance", "list_privacy_security_alerts", "get_system_admin_notification_health"]);
   assert.equal(await page.evaluate(() => window.__calls.every(call => call.args.p_system_admin_pin === "TEST-PIN")), true,

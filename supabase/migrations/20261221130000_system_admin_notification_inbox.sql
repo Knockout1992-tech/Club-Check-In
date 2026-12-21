@@ -38,6 +38,7 @@ begin
            and d.recipient_role='system_admin'
            and d.channel='dashboard'
            and d.status in ('queued','sent','failed','skipped')
+           and d.scheduled_for<=now()
          order by e.occurred_at desc
          limit 200
       ) recent;
@@ -74,7 +75,8 @@ begin
        and d.recipient_id='system_admin'
        and d.recipient_role='system_admin'
        and d.channel='dashboard'
-       and d.status in ('queued','sent','failed','skipped');
+       and d.status in ('queued','sent','failed','skipped')
+       and d.scheduled_for<=now();
     get diagnostics v_updated = row_count;
     return jsonb_build_object('success',true,'updated',v_updated);
 end;

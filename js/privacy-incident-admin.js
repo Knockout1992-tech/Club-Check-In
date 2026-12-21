@@ -10,7 +10,7 @@ function pgRpc(name,args) { return supabaseClient.rpc(name,args); }
 
 async function showPrivacySecurityMonitoring(){
  if(!requireSystemAdminSession())return;
- renderPrivacySuitePage('Security &amp; Privacy Monitoring','DETECT · REVIEW · ESCALATE','Review current alerts, inspect their evidence and retain a searchable outcome history.','monitoring','<div id="psm-content">Loading security signals…</div>');
+ renderPrivacySuitePage('Security Monitoring','SECURITY · DETECT · REVIEW','Review security alerts, inspect their evidence and retain a searchable review history.','monitoring','<div id="psm-content">Loading security signals…</div>');
  const host=document.getElementById("psm-content");if(!host)return;
  const [alerts,dash]=await Promise.all([
   pgRpc("list_privacy_security_alerts",{p_system_admin_pin:currentSystemAdminPIN}),

@@ -15,8 +15,15 @@ for (const panel of ["assurance", "security", "data", "notifications", "recovery
   assert.match(panels, new RegExp('data-system-admin-panel="' + panel + '"'), "missing retained panel: " + panel);
 }
 assert.match(admin, /organiseSystemAdminAreas\(\)/, "System Admin should assemble the four simple areas.");
-assert.doesNotMatch(admin, /data-system-admin-nav=/, "System Admin should not expose the old multi-tab navigation.");
-assert.match(admin, /setSystemAdminTab\('assurance'\)/, "System Admin should open on the Overview area.");
+assert.match(admin, /data-system-admin-nav=/, "System Admin should retain its app-style bottom navigation.");
+assert.match(admin, /setSystemAdminTab\('overview'\)/, "System Admin should open on the Overview area.");
+assert.match(admin, /area\.hidden=index!==0/, "Only the selected System Admin area should be visible.");
+assert.match(admin, /root\.querySelectorAll\('\[data-system-admin-area\]'\)/, "Bottom navigation should switch between the four areas.");
+assert.match(admin, /<span>Overview<\\/span>/, "Bottom navigation should include Overview.");
+assert.match(admin, /<span>Security<\\/span>/, "Bottom navigation should include Security.");
+assert.match(admin, /<span>Configure<\\/span>/, "Bottom navigation should include Configure.");
+assert.match(admin, /<span>Activity<\\/span>/, "Bottom navigation should include Activity.");
+assert.match(admin, /position:sticky;bottom:0/, "System Admin bottom navigation should remain sticky at the bottom.");
 assert.ok(admin.includes("loadSystemAdminAuditLog(null,"), "Audit tab must open the existing protected audit log");
 assert.match(admin, /NOT VERIFIED/, "Recovery panel must not claim unverified backup evidence is healthy");
 assert.doesNotMatch(privacy, /Advanced privacy governance|pgc-advanced-governance/, "The Security workspace must stay focused and must not expose a full GDPR governance suite");

@@ -34,7 +34,8 @@ const path = require("node:path");
   const systemAdmin = fs.readFileSync(path.resolve(__dirname, "../js/retention-admin.js"), "utf8");
   const securityPanel = systemAdmin.slice(systemAdmin.indexOf('data-system-admin-panel="security"'), systemAdmin.indexOf('renderSystemAdminAssurancePanel()'));
   assert.match(securityPanel, /Loading privacy workspace/, "Security landing should mount the Privacy Centre directly");
-  assert.match(systemAdmin, /if \(typeof showPrivacyGdprCentre === 'function'\) showPrivacyGdprCentre\(\)/, "System Admin should load the Privacy Centre immediately after opening");
+  assert.match(systemAdmin, /setSystemAdminTab\('assurance'\);/, "System Admin should open on Overview rather than loading the Security workspace first");
+  assert.ok(systemAdmin.includes("if (tab === 'security' && !preserveSecurityContent)") && systemAdmin.includes("showPrivacyGdprCentre();"), "System Admin should load the Privacy Centre when Security is selected");
   assert.doesNotMatch(securityPanel, /loadSystemAdminAuditLog\(\)|showPersonalDataManagement\(\)|showRetentionHolds\(\)/,
     "Privacy operations must not be duplicated on the Security landing panel");
   assert.match(systemAdmin, /repeat\(4,minmax\(0,1fr\)\)/, "System Admin should retain its four existing navigation destinations");

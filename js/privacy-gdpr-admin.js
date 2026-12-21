@@ -48,7 +48,17 @@ async function showEssentialDataSafeguards(){
   const runState=String(latest?.status||"").toLowerCase();
   const runPass=!!completed&&/complete|success|succeed/.test(runState)&&!/fail|error|cancel|abort/.test(runState);
   const runLabel=!latest?"NOT RECORDED":runPass?"COMPLETED":/fail|error|cancel|abort/.test(runState)?"ATTENTION":"IN PROGRESS / UNCONFIRMED";
-  const rows=policies.map(p=>'<div class="pgc-essential-rule"><span><strong>'+pgcDashEscape(p.record_type||p.policy_key||"Retention rule")+'</strong><small>'+pgcDashEscape(p.action||"Action not recorded")+'</small></span><b class="'+(p.enabled===true?"is-enabled":"is-disabled")+'">'+(p.enabled===true?"ENABLED":"DISABLED")+'</b></div>').join("");
+  const rows=policies.map(p=>{
+    const key=String(p.policy_key||"");
+    const recordType=String(p.record_type||p.policy_key||"Retention rule");
+    const manual=String(p.action||"").toLowerCase()==="review"&&!/archiv|parent|family/i.test(key+" "+recordType);
+    const invitation=/invitation|invite/i.test(key+" "+recordType);
+    const amount=Number(p.retention_value)||0;
+    const unit=String(p.retention_unit||"").replace(/s$/,"")+(amount===1?"":"s");
+    const period=manual?"No approved period":invitation?"Until accepted, cancelled or expired":amount+" "+unit;
+    const review=key==="parent_family_links"?" · "+Number(p.review_period_months||3)+" month review period":"";
+    return '<div class="pgc-essential-rule"><span><strong>'+pgcDashEscape(recordType)+'</strong><small>'+pgcDashEscape("Keep: "+period+review+" · "+(p.action||"Action not recorded"))+'</small></span><b class="'+(p.enabled===true?"is-enabled":"is-disabled")+'">'+(p.enabled===true?"ENABLED":"DISABLED")+'</b></div>';
+}).join("");
   if(status)status.innerHTML='<span class="pgc-status-dot"></span><strong>Technical safeguard data loaded</strong><span>Updated '+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+'</span>';
   if(host)host.innerHTML='<style>.pgc-essential-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}.pgc-essential-metric{padding:16px;border:1px solid #dce4ea;border-radius:13px;background:linear-gradient(145deg,#fff,#f3f7fa)}.pgc-essential-metric strong{display:block;font-size:25px;color:#17364c;line-height:1.1}.pgc-essential-metric span{display:block;margin-top:6px;font-size:10px;font-weight:800;letter-spacing:.6px;color:#647989;text-transform:uppercase}.pgc-essential-run{padding:15px;border:1px solid #dce4ea;border-radius:13px;background:#f7fafc;margin-bottom:16px}.pgc-essential-run strong{display:block;margin-bottom:5px;color:#17364c}.pgc-essential-run p{margin:0;font-size:12px;line-height:1.5;color:#647989}.pgc-essential-rules{display:grid;gap:0;border:1px solid #e0e6eb;border-radius:13px;overflow:hidden}.pgc-essential-rule{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#fff;border-bottom:1px solid #e8edf1}.pgc-essential-rule:last-child{border-bottom:0}.pgc-essential-rule span{display:grid;gap:4px;min-width:0}.pgc-essential-rule strong{font-size:12px;color:#263b4a}.pgc-essential-rule small{font-size:10px;color:#7b8c98}.pgc-essential-rule b{flex:0 0 auto;font-size:9px;letter-spacing:.5px}.pgc-essential-rule .is-enabled{color:#167a60}.pgc-essential-rule .is-disabled{color:#a35d32}.pgc-essential-heading{margin:18px 0 9px;font-size:14px;color:#203849}</style>'+
    '<div class="pgc-essential-summary"><div class="pgc-essential-metric"><strong>'+enabled+' / '+policies.length+'</strong><span>Rules enabled</span></div><div class="pgc-essential-metric"><strong>'+policies.length+'</strong><span>Rules configured</span></div></div>'+

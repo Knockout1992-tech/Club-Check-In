@@ -282,15 +282,18 @@ begin
     insert into public.first_aid_bags(issued)
     values (true) returning id into v_bag_id;
 
-    insert into public.first_aid_bag_contents(bag_id,expiry_date)
-    values
-      (v_bag_id,(now() at time zone 'Europe/London')::date + 45) returning id into v_item_approaching;
-    insert into public.first_aid_bag_contents(bag_id,expiry_date)
-    values (v_bag_id,(now() at time zone 'Europe/London')::date - 1) returning id into v_item_expired;
-    insert into public.first_aid_bag_contents(bag_id,expiry_date)
-    values (v_bag_id,(now() at time zone 'Europe/London')::date - 45) returning id into v_item_remains_expired;
-    insert into public.first_aid_bag_contents(bag_id,expiry_date)
-    values (v_bag_id,null) returning id into v_item_no_date;
+    insert into public.first_aid_bag_contents(bag_id,master_content_id,condition_status,expiry_date)
+    values (v_bag_id,1,'serviceable',(now() at time zone 'Europe/London')::date + 45)
+    returning id into v_item_approaching;
+    insert into public.first_aid_bag_contents(bag_id,master_content_id,condition_status,expiry_date)
+    values (v_bag_id,1,'serviceable',(now() at time zone 'Europe/London')::date - 1)
+    returning id into v_item_expired;
+    insert into public.first_aid_bag_contents(bag_id,master_content_id,condition_status,expiry_date)
+    values (v_bag_id,1,'serviceable',(now() at time zone 'Europe/London')::date - 45)
+    returning id into v_item_remains_expired;
+    insert into public.first_aid_bag_contents(bag_id,master_content_id,condition_status,expiry_date)
+    values (v_bag_id,1,'serviceable',null)
+    returning id into v_item_no_date;
 
     perform public.plan_first_aid_notification_events();
     if not exists (

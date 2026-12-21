@@ -315,43 +315,56 @@ function showRetentionAdmin() {
       '<details class="admin-collapse"><summary>Previous checks <span>View earlier retention runs</span></summary><div class="admin-collapse-body">'+
       (runs.map(r=>'<div class="retention-history"><strong>'+escapeHTML(retentionFriendlyMode(r.run_mode))+' — '+escapeHTML(retentionFriendlyStatus(r.status))+'</strong><div class="subtitle">'+escapeHTML(retentionFriendlyDate(r.started_at))+'</div>'+renderRetentionRunSummary(r.summary,r.run_mode)+'</div>').join("")||'<div class="empty">No checks have been run yet</div>')+
       '</div></details></section>'+
-      '<nav class="system-admin-nav system-admin-nav-notifications" aria-label="System Admin sections">'+
-       '<button type="button" class="is-active" data-system-admin-nav="assurance" aria-current="page" onclick="setSystemAdminTab(\'assurance\')"><span>Overview</span></button>'+
-       '<button type="button" data-system-admin-nav="security" onclick="setSystemAdminTab(\'security\')"><span>Security &amp; Access</span></button>'+
-       '<button type="button" data-system-admin-nav="data" onclick="setSystemAdminTab(\'data\')"><span>Data Protection</span></button>'+
-       '<button type="button" data-system-admin-nav="notifications" onclick="setSystemAdminTab(\'notifications\')"><span>Notifications</span></button>'+
-       '<button type="button" data-system-admin-nav="recovery" onclick="setSystemAdminTab(\'recovery\')"><span>Backups &amp; Recovery</span></button>'+
-       '<button type="button" data-system-admin-nav="operations" onclick="setSystemAdminTab(\'operations\')"><span>System Operations</span></button>'+
-       '<button type="button" data-system-admin-nav="audit" onclick="setSystemAdminTab(\'audit\')"><span>Audit &amp; Activity</span></button>'+
-      '</nav></div>'
+      '</div>'
     );
-    // Keep System Admin navigation in its original bottom-of-layout position.
+
+    );
+    organiseSystemAdminAreas();
     setSystemAdminTab('assurance');
+    if (typeof showPrivacyGdprCentre === 'function') showPrivacyGdprCentre();
+}
+
+function organiseSystemAdminAreas() {
+    const root=document.querySelector('.system-admin-home');
+    if(!root)return;
+    root.querySelector('.system-admin-nav')?.remove();
+    const definitions=[
+        {id:'overview',title:'System Overview',description:'The current condition of the application and its essential safeguards.',panels:['assurance','recovery']},
+        {id:'security-data',title:'Security & Data Protection',description:'Protect access, review security signals and maintain essential data safeguards.',panels:['security','data']},
+        {id:'configuration',title:'System Configuration',description:'Manage notifications and the club-specific tools used to administer the application.',panels:['notifications','operations']},
+        {id:'records',title:'Records & Activity',description:'Review the protected history of important system and administrator actions.',panels:['audit']}
+    ];
+    const areas=definitions.map(definition=>{
+        const area=document.createElement('section');
+        area.className='system-admin-area';
+        area.dataset.systemAdminArea=definition.id;
+        const heading=document.createElement('div');
+        heading.className='system-admin-section-heading';
+        heading.innerHTML='<span class="system-admin-section-kicker">SYSTEM ADMIN</span><h3>'+definition.title+'</h3><p>'+definition.description+'</p>';
+        area.appendChild(heading);
+        definition.panels.forEach(name=>{
+            const panel=root.querySelector('[data-system-admin-panel="'+name+'"]');
+            if(panel){panel.hidden=false;panel.removeAttribute('hidden');area.appendChild(panel);}
+        });
+        return area;
+    });
+    areas.forEach(area=>root.appendChild(area));
 }
 
 function setSystemAdminTab(tab, preserveSecurityContent = false) {
-    if (!['security','data','operations','assurance','notifications','recovery','audit'].includes(tab)) return;
+    const allowed=['security','data','operations','assurance','notifications','recovery','audit'];
+    if(!allowed.includes(tab))return;
     const root=document.querySelector('.system-admin-home');
-    if (!root) return;
-    if (tab === 'security' && !preserveSecurityContent) {
+    if(!root)return;
+    if(tab==='security'&&!preserveSecurityContent){
         const host=root.querySelector('#system-admin-security-content');
-        if (host && !host.querySelector('.privacy-suite') && typeof showPrivacyGdprCentre === 'function') {
-            showPrivacyGdprCentre();
-        }
+        if(host&&!host.querySelector('.privacy-suite')&&typeof showPrivacyGdprCentre==='function')showPrivacyGdprCentre();
     }
-    root.querySelectorAll('[data-system-admin-panel]').forEach(panel=>{
-        panel.hidden=panel.dataset.systemAdminPanel!==tab;
-    });
-    root.querySelectorAll('[data-system-admin-nav]').forEach(button=>{
-        const active=button.dataset.systemAdminNav===tab;
-        button.classList.toggle('is-active',active);
-        if(active) button.setAttribute('aria-current','page');
-        else button.removeAttribute('aria-current');
-    });
-    root.scrollIntoView({behavior:'smooth',block:'start'});
-    if (tab === 'assurance') loadSystemAdminAssurance();
-    if (tab === 'recovery' && typeof loadSystemAdminBackupEvidence === 'function') loadSystemAdminBackupEvidence();
-    if (tab === 'notifications') showNotificationManagement();
+    const panel=root.querySelector('[data-system-admin-panel="'+tab+'"]');
+    if(panel&&!preserveSecurityContent)panel.scrollIntoView({behavior:'smooth',block:'start'});
+    if(tab==='assurance')loadSystemAdminAssurance();
+    if(tab==='recovery'&&typeof loadSystemAdminBackupEvidence==='function')loadSystemAdminBackupEvidence();
+    if(tab==='notifications')showNotificationManagement();
 }
 
 function retentionHoldTargetOptions() {

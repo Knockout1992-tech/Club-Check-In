@@ -31,6 +31,7 @@ declare
     v_privacy_compliance bigint;
     v_privacy_inventory bigint;
     v_retry_id uuid;
+    v_outbox_count integer;
 begin
     -- Parent-verification adapter: create once, then resolve when source changes.
     insert into public.match_parent_access(parent_name,verification_status)
@@ -379,6 +380,18 @@ begin
          where source_type='personal_data_requests' and source_id=v_privacy_pdr::text) <> 'resolved' then
       raise exception 'Privacy request notification did not resolve when the request was completed';
     end if;
+
+    -- Disabling a Coach rule must stop new outbox records at insertion.
+    update public.notification_rules set enabled=false
+     where rule_key='coach_fixture_published';
+    select count(*) into v_outbox_count from public.coach_notification_outbox;
+    insert into public.coach_notification_outbox(source_type,event_kind,age_group_id,created_at)
+    values ('match_fixture','published',1,now());
+    if (select count(*) from public.coach_notification_outbox) <> v_outbox_count then
+      raise exception 'Disabled Coach rule allowed a new outbox event';
+    end if;
+    update public.notification_rules set enabled=true
+     where rule_key='coach_fixture_published';
 
     -- Coach retry worker must reuse the existing dispatcher endpoint, apply
     -- backoff, and never create an unbounded retry loop.

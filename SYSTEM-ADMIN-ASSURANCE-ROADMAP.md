@@ -53,11 +53,11 @@ Each indicator must identify its evidence source and last checked/updated time. 
 - Replace static “Not verified” placeholders only when a safe, reliable source and test exist.
 - Make each Attention item lead to the existing page where it can be investigated.
 - Confirm that notification dashboard alerts have a visible destination and cannot silently disappear.
-- Keep backup/recovery status conservative until restore evidence exists.
+- Keep the Recovery indicator unverified until the separate backup repository reports live telemetry into System Admin. Existing backup and isolated-restore evidence is recorded below.
 
 ### P1 — connect operational monitoring
-- Connect notification queue and delivery health to Overview.
-- Connect backup completion, retention and restore-test evidence.
+- **Implemented on this branch:** connect notification queue and delivery health to Overview through a read-only, PIN-gated aggregate RPC; flag failed/overdue work and link directly to Notifications.
+- Connect backup completion, 30-day artifact expiry, and restore-test evidence from the separate `Knockout1992-tech/Club-Check-In-Backups` repository. Do not duplicate the backup process or store backup secrets in the application.
 - Connect app release/version, Supabase connectivity, Edge Function and scheduled-operation health.
 - Add age/staleness thresholds and clear failure handling.
 - Provide drill-down to existing Operations, Notifications, Recovery and Audit screens.
@@ -67,6 +67,19 @@ Each indicator must identify its evidence source and last checked/updated time. 
 - Confirm retention run outcomes, holds and personal-data request safeguards are visible without exposing sensitive data.
 - Test the full administrator journey for each Attention item, including mobile layout and error states, without changing the design.
 - Maintain a short list of known limitations and next actions.
+
+## Existing backup and recovery evidence
+
+The backup process is maintained separately in `Knockout1992-tech/Club-Check-In-Backups`; it must be treated as the authoritative source, not as a missing capability.
+
+- Canonical workflow: daily encrypted Supabase database backup at 03:15 UTC, with manual dispatch available.
+- Retention: 30 days for encrypted GitHub Actions artifacts.
+- Protection: AES-256 encryption, followed by a decryption/integrity verification before artifact upload.
+- Latest backup evidence checked 21 December 2026: successful run [#30](https://github.com/Knockout1992-tech/Club-Check-In-Backups/actions/runs/50780645054).
+- Latest isolated restore rehearsal checked 21 December 2026: successful run [#28](https://github.com/Knockout1992-tech/Club-Check-In-Backups/actions/runs/50785460210). This verifies the tested current-backup restore path into disposable PostgreSQL 17, not a full replacement Supabase project rebuild or application cutover.
+- Known limitations remain: Auth/Storage platform data and project secrets are outside the database artifact; full clean-room bootstrap and measured RTO remain outstanding.
+
+**System Admin integration gap:** the Recovery panel does not yet receive live run/expiry/restore telemetry from that repository. Until a protected status feed is connected, its status must remain **Not verified** even though backup and restore evidence exists. The next implementation should report only run metadata and health—not database URLs, encryption passphrases, artifact contents or personal data.
 
 ## Parked work — advanced GDPR/privacy governance
 

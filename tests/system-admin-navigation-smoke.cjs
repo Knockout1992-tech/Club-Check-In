@@ -14,7 +14,7 @@ for (const area of areas) {
 for (const panel of ["assurance", "security", "data", "notifications", "recovery", "operations", "audit"]) {
   assert.match(panels, new RegExp('data-system-admin-panel="' + panel + '"'), "missing retained panel: " + panel);
 }
-assert.match(admin, /organiseSystemAdminAreas\(\)/, "System Admin should assemble the four simple areas.");
+assert.match(admin, /organiseSystemAdminAreas\(\)/, "System Admin should assemble five focused destinations.");
 assert.match(admin, /data-system-admin-nav=/, "System Admin should retain its app-style bottom navigation.");
 assert.match(admin, /setSystemAdminTab\('overview'\)/, "System Admin should open on the Overview area.");
 const initialWorkspace = admin.slice(admin.indexOf("function showRetentionAdmin"), admin.indexOf("function organiseSystemAdminAreas"));
@@ -30,14 +30,14 @@ assert.match(admin, /data-system-admin-global-hero/, "The main System Admin hero
 assert.match(admin, /function closeSystemAdminAuditLog\(/, "The activity log should close as a modal without leaving System Admin.");
 assert.match(admin, /system-admin-audit-modal/, "The protected activity log should open in a styled modal.");
 assert.match(admin, /area\.hidden=index!==0/, "Only the selected System Admin area should be visible.");
-assert.match(admin, /root\.querySelectorAll\('\[data-system-admin-area\]'\)/, "Bottom navigation should switch between the four areas.");
+assert.match(admin, /root\.querySelectorAll\('\[data-system-admin-area\]'\)/, "Bottom navigation should switch between the five destinations.");
 assert.ok(admin.includes('<span>Overview</span>'), "Bottom navigation should include Overview.");
 assert.ok(admin.includes('<span>Security</span>'), "Bottom navigation should include Security.");
 assert.ok(admin.includes('<span>Configure</span>'), "Bottom navigation should include Configure.");
 assert.ok(admin.includes('<span>Activity</span>'), "Bottom navigation should include Activity.");
 assert.ok(admin.includes('<span>Improvements</span>'), "Bottom navigation should name the improvement register destination.");
 assert.match(admin, /title:\x27Improvements\x27|title:\x22Improvements\x22/, "The improvement register area should use its proper page title.");
-assert.match(admin, /IMPROVEMENT REGISTER/, "The improvement register should have a clear section label.");
+assert.match(admin, /SYSTEM ADMIN · IMPROVEMENTS/, "The Improvements destination should have its own page hero label.");
 assert.match(admin, /position:sticky;bottom:0/, "System Admin bottom navigation should remain sticky at the bottom.");
 assert.match(admin, /System Admin visual system — one consistent navy\/blue application language/, "System Admin should define one shared visual language.");
 assert.match(admin, /\.system-admin-home \.system-admin-hero\{background:linear-gradient\(125deg,#102b43/, "System Admin hero should use the navy/blue identity.");

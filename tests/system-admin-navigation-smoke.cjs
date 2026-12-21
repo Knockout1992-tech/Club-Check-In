@@ -37,7 +37,8 @@ assert.doesNotMatch(privacy, /onclick="showRetentionHolds\(\)"/, "Detailed reten
 const activeWorkspace = admin.slice(admin.indexOf("function showRetentionAdmin"), admin.indexOf("function organiseSystemAdminAreas"));
 assert.doesNotMatch(activeWorkspace, /renderClubPolicyEditor\(retentionAdminData\.policy_content/, "Detailed club privacy policy editing must not appear in active System Admin.");
 assert.doesNotMatch(activeWorkspace, /<summary>Retention rules/, "Detailed retention rule administration must remain parked.");
-assert.match(admin, /Retention safeguard status/, "System Admin should retain a basic technical retention status.");
+assert.match(admin, /system-admin-data-snapshot/, "System Admin should retain a compact technical data-safeguard snapshot.");
+assert.match(admin, /Configured retention rules enabled/, "The data-safeguard snapshot should show enabled retention rules.");
 assert.match(admin, /onclick="showNotificationManagement\(\)">Manage notifications/, "System Configuration should provide a direct entry to notification settings.");
 assert.doesNotMatch(privacy, /onclick="loadSystemAdminAuditLog\(\)"/, "Audit access should be consolidated under Records & Activity.");
 

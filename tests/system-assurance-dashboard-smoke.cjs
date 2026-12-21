@@ -50,10 +50,10 @@ const fs = require("node:fs");
     "Database grants and callable definer functions must remain review items, not be silently marked Pass.");
   assert.equal(await page.locator('[data-assurance-key="security-alerts"] .sa-check-status').innerText(), "Attention required");
   assert.equal(await page.locator('[data-assurance-key="retention"] .sa-check-status').innerText(), "Pass");
-  for (const key of ["notifications", "backup", "release", "access-boundaries"]) {
-    assert.equal(await page.locator('[data-assurance-key="' + key + '"] .sa-check-status').innerText(), "Not verified",
   assert.match(await page.locator('[data-assurance-key="retention"]').innerText(), /Run mode: enforcement/);
   assert.match(await page.locator('[data-assurance-key="retention"]').innerText(), /scheduler trigger verification remains separate/);
+  for (const key of ["notifications", "backup", "release", "access-boundaries"]) {
+    assert.equal(await page.locator('[data-assurance-key="' + key + '"] .sa-check-status').innerText(), "Not verified",
       key + " must not be reported as healthy without an evidence source.");
   }
   assert.match(await page.locator(".sa-overview").innerText(), /System health: Attention required/);

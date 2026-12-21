@@ -6750,3 +6750,13 @@ body:has(.welcome),
  .club-communication-editor-actions{display:grid;grid-template-columns:1fr 1fr}
  .club-communication-editor-actions button{width:100%}
 }
+
+
+.club-communication-history{padding:17px;border:1px solid #e1e5e8;border-radius:14px;background:#fff}
+.club-communication-history>.back-button{width:auto;margin:0 0 14px;padding:7px 0;border:0;background:transparent;color:#52616b;font-size:11px}
+.club-communication-history h3{margin:0;color:#293944;font-size:19px;font-weight:850}
+.club-communication-history>p{margin:6px 0 15px;color:#74808a;font-size:11px}
+.club-communication-history-row{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-top:1px solid #edf0f2}
+.club-communication-history-row strong{color:#354550;font-size:11px}
+.club-communication-history-row span{color:#74808a;font-size:10px;text-align:right}
+@media(max-width:520px){.club-communication-history-row{flex-direction:column;gap:4px}.club-communication-history-row span{text-align:left}}

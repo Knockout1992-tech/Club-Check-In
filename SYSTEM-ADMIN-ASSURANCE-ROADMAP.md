@@ -1,114 +1,101 @@
-# System Admin — practical assurance and operations roadmap
+# System Admin — simple operational control centre
 
-## Purpose
+## Agreed purpose
 
-System Admin is the operational control centre for Club Check-In. It should let an authorised administrator understand the state of the whole application, see what needs attention, reach the existing management tools and verify that important safeguards are working.
+System Admin is the practical control centre for the Club Check-In application. It protects the application, confirms that essential technical safeguards are working, and provides access to the small number of settings and records needed to administer the system.
 
-This is an operational workspace, not a full GDPR compliance platform. Keep the existing visual design, navigation position, colours, CSS and established workflows unchanged while improving the evidence and usefulness behind them.
+It is **not** a full GDPR compliance-management system. The active experience must stay simple and top-to-bottom, with four main areas and no collection of separate navigation tabs.
 
-## Current System Admin areas to retain
+## Agreed top-to-bottom structure
 
-The existing navigation is the foundation:
+1. **System Overview** — overall application condition, security and assurance warnings, notification health, retention status, and backup/recovery evidence.
+2. **Security & Data Protection** — application access and security monitoring, plus essential technical privacy and data safeguards.
+3. **System Configuration** — notification configuration and club-specific administration/maintenance tools, including First-Aider Management and controlled DUMMY data cleanup.
+4. **Records & Activity** — protected audit history of important security, system and administrator actions.
 
-- **Overview** — one honest whole-system summary, with clear Pass / Attention / Not verified states and a last-checked time.
-- **Security & Access** — authentication and role/access safeguards, security alerts, database/RLS signals and access-related audit activity.
-- **Data** — club privacy information, personal-data handling, retention settings and retention holds.
-- **Notifications** — notification rules, recipients, dispatch/outbox, delivery history, failures and queue backlog.
-- **Recovery** — backup status, retention, integrity and evidence of a successful restore. A configured backup is not proof of recoverability.
-- **Operations** — application/service health, connectivity, scheduled jobs, Edge Function failures, data-processing jobs and operational diagnostics.
-- **Audit** — searchable, protected history of significant administrator and system actions.
+The current implementation is being reorganised to display these four areas vertically. Existing functional panels are retained within their new areas. Specialist tools open only when needed; there must not be a return to a seven-tab System Admin menu.
 
-Keep existing management pages and their safeguards. Improve their visibility and cross-linking rather than replacing them with parallel systems.
+## Visual and technical constraints
 
-## Whole-system overview requirements
+- Keep the existing navy/blue styling, theme, CSS, cards, typography and established visual treatment unchanged.
+- Do not redesign the app shell or move the main Club Check-In navigation.
+- Reuse existing RPCs, tables, audit mechanisms, notification outbox/dispatch, retention jobs and authentication boundaries.
+- Reuse the existing System Admin PIN/session. Do not create parallel authentication.
+- Do not weaken RLS, role checks, PIN/session checks, retention safeguards or audit protections.
+- Do not make production data changes, deploy, or enable Cloudflare previews without explicit approval.
+- Keep Parent Portal out of scope except where existing shared safeguards must remain intact.
 
-The Overview should be useful at a glance and should never imply that an unchecked area is healthy.
+## Active scope: basic technical safeguards only
 
-1. **Security and access:** show the latest verified checks, open security alerts, failed or unusual access signals where available, and the time/source of each check.
-2. **Data and privacy safeguards:** show whether the essential personal-data controls and retention processes are available and whether any holds or unresolved requests need attention. Do not expose personal records in the overview.
-3. **Notifications:** surface queued, overdue, failed and retrying notifications, with a route to the actual queue/history and a clear indication of whether delivery is blocked.
-4. **Backups and recovery:** show the last successful backup evidence, retention coverage, integrity/verification state and latest restore-test evidence. Distinguish backup completion from restore success.
-5. **Application and service health:** show current app version/release evidence, Supabase connectivity, Edge Function/service errors and scheduled-job status where reliable signals exist.
-6. **Audit and administration:** show recent significant events and unresolved administrator actions, with protected drill-down to the audit log.
-7. **Actionable attention list:** consolidate the items that need action, identify their source and age, and link directly to the existing management screen. Avoid duplicate alerts and dead-end dashboard notices.
+Keep the everyday System Admin experience limited to:
 
-Each indicator must identify its evidence source and last checked/updated time. If a source is missing, stale, incomplete or unavailable, show **Not verified** or **Attention**—never a reassuring zero or Pass. Avoid presenting raw catalogue counts as proof of a vulnerability without reviewing the relevant endpoint and intended access.
+- Showing whether key application security checks and alert feeds are available.
+- Reviewing security alerts and important access signals.
+- Showing whether essential retention safeguards are configured and whether the latest recorded processing run completed.
+- Providing essential data handling, deletion and retention protection controls.
+- Showing whether notification delivery is healthy and where failures need review.
+- Showing backup integrity, artifact retention and isolated restore evidence honestly.
+- Keeping protected audit history available.
+
+A configured control is not proof that it ran successfully. Missing, stale or incomplete evidence must remain **Not verified** or **Attention**, never be presented as a pass.
+
+## Parked — detailed GDPR and compliance work
+
+**PARKED — preserve, do not delete or expose in the everyday System Admin journey.**
+
+Anything beyond basic technical safeguards and basic confirmation that they are configured/working is outside the active System Admin scope. This includes:
+
+- DPIA workflows and detailed assessments.
+- Records of processing activities and data-mapping registers.
+- Supplier/processor registers and detailed supplier due diligence.
+- International transfer assessments and safeguards registers.
+- Broad GDPR compliance/control registers and compliance scoring.
+- Detailed privacy governance, expanded case-management workflows and legal-decision tracking.
+
+Existing specialist code, screens, database records, RPCs, migrations and audit history must be preserved. Do not drop tables, migrations, functions or records as part of this simplification. If a specialist route is removed from the everyday interface, retain it as parked functionality for a separately approved future decision.
+
+## Existing functionality placement
+
+| Existing capability | Agreed home |
+|---|---|
+| Whole-system assurance and status | System Overview |
+| Backup and isolated restore evidence | System Overview |
+| Security monitoring and alert review | Security & Data Protection |
+| Essential privacy and retention safeguards | Security & Data Protection |
+| Notification rules, recipients and delivery health | System Configuration |
+| First-Aider Management | System Configuration |
+| DUMMY data preview and controlled cleanup | System Configuration |
+| Protected audit log | Records & Activity |
+| Detailed GDPR registers, assessments and governance | Parked |
 
 ## Delivery approach
 
-- Work in small, isolated changes on feature branches and pull requests.
-- Preserve the current UI/CSS exactly. No restyling, navigation relocation or theme changes as part of this work.
-- Reuse existing RPCs, tables, audit mechanisms, notification outbox/dispatch, retention jobs and authentication boundaries wherever possible.
-- Do not create duplicate queues, registers, credentials or parallel authentication.
-- Do not weaken RLS, role checks, PIN/session checks, retention safeguards or audit protections to make a dashboard easier to populate.
-- Add tests for both positive evidence and unavailable/stale/error states.
-- Do not change production data, deploy, or enable Cloudflare previews without explicit approval.
-- Keep Parent Portal out of scope unless a separately approved change requires a verified integration.
+- Make changes in small, isolated commits on `refactor/system-admin-simple-four-section`.
+- Keep the existing styling and CSS unchanged.
+- Preserve working functions and move them rather than duplicating them.
+- Add/update smoke tests for the four areas, existing protected routes and evidence failure states.
+- Review every active entry point to ensure detailed GDPR/compliance workflows are not presented as everyday System Admin tools.
+- Run the repository's relevant syntax and browser tests before opening a pull request.
+- Do not merge or deploy without explicit approval.
 
-## Prioritised practical work
+## Backup and recovery evidence
 
-### P0 — make the existing System Admin trustworthy
-- Keep the current seven-tab navigation and existing visual presentation.
-- Ensure every Overview status maps to a real, documented evidence source.
-- Replace static “Not verified” placeholders only when a safe, reliable source and test exist.
-- Make each Attention item lead to the existing page where it can be investigated.
-- Confirm that notification dashboard alerts have a visible destination and cannot silently disappear.
-- Keep the Recovery indicator unverified until the separate backup repository reports live telemetry into System Admin. Existing backup and isolated-restore evidence is recorded below.
+The backup process is maintained in `Knockout1992-tech/Club-Check-In-Backups` and remains the authoritative source.
 
-### P1 — connect operational monitoring
-- **Implemented on this branch:** connect notification queue and delivery health to Overview through a read-only, PIN-gated aggregate RPC; flag failed/overdue work and link directly to Notifications.
-- **Merged in PR #122:** connect the Recovery panel and Overview to a protected, read-only Supabase Edge Function that reads the private backup repository's latest canonical backup run, encrypted artifact expiry, encryption/decryption verification steps and isolated restore rehearsal. The endpoint returns metadata only. It reuses the existing PIN-gated notification-health RPC; successful/failed PIN verification continues to be recorded by the existing credential verifier, but opening Recovery does not create a separate recovery-view audit event. Configure `BACKUP_EVIDENCE_GITHUB_TOKEN` as a Supabase Edge Function secret; use a fine-grained, read-only token limited to Actions and Contents read access on `Knockout1992-tech/Club-Check-In-Backups`. Never put it in app JavaScript. The function is not yet deployed.
-- Connect app release/version, Supabase connectivity, Edge Function and scheduled-operation health.
-- Add age/staleness thresholds and clear failure handling.
-- Provide drill-down to existing Operations, Notifications, Recovery and Audit screens.
-
-### P2 — close evidence and usability gaps
-- Review role/access monitoring and significant audit events.
-- Confirm retention run outcomes, holds and personal-data request safeguards are visible without exposing sensitive data.
-- Test the full administrator journey for each Attention item, including mobile layout and error states, without changing the design.
-- Maintain a short list of known limitations and next actions.
-
-## Backup evidence feed setup
-
-The `system-admin-backup-evidence` Edge Function requires one server-side secret: `BACKUP_EVIDENCE_GITHUB_TOKEN`. Create a fine-grained GitHub token scoped only to `Knockout1992-tech/Club-Check-In-Backups` with Actions read and Contents read permissions, then add it to the Supabase project's Edge Function secrets. Do not add it to GitHub Pages variables, `js/config.js`, source control or browser storage. The function calls the existing PIN-gated `get_system_admin_notification_health` RPC before reading GitHub. The underlying credential verifier records PIN verification outcomes in the existing security audit; no separate Recovery-view audit event is created. Deployment must keep JWT verification disabled only because this PWA uses the established System Admin PIN gate rather than a Supabase user session. No token or artifact contents are returned to the browser.
-
-## Existing backup and recovery evidence
-
-The backup process is maintained separately in `Knockout1992-tech/Club-Check-In-Backups`; it must be treated as the authoritative source, not as a missing capability.
-
-- Canonical workflow: daily encrypted Supabase database backup at 03:15 UTC, with manual dispatch available.
-- Retention: 30 days for encrypted GitHub Actions artifacts.
-- Protection: AES-256 encryption, followed by a decryption/integrity verification before artifact upload.
-- Latest backup evidence checked 21 December 2026: successful run [#30](https://github.com/Knockout1992-tech/Club-Check-In-Backups/actions/runs/50780645054).
-- Latest isolated restore rehearsal checked 21 December 2026: successful run [#28](https://github.com/Knockout1992-tech/Club-Check-In-Backups/actions/runs/50785460210). This verifies the tested current-backup restore path into disposable PostgreSQL 17, not a full replacement Supabase project rebuild or application cutover.
-- Known limitations remain: Auth/Storage platform data and project secrets are outside the database artifact; full clean-room bootstrap and measured RTO remain outstanding.
-
-**System Admin integration status:** the live evidence feed is implemented in the merged app code but is not yet deployed. Until its server-side GitHub token is configured and the Edge Function is deployed and verified, the Recovery panel must remain **Not verified**. The endpoint reports only run metadata and health—not database URLs, encryption passphrases, artifact contents or personal data.
-
-## Parked work — advanced GDPR/privacy governance
-
-**Status: PARKED — intentionally deferred, not deleted.**
-
-The following advanced work must be retained for a later, separately scoped decision. It is not part of the normal System Admin workflow or the current practical assurance delivery:
-
-- Data mapping / records of processing activities.
-- Processor and supplier registers.
-- DPIA workflow and records.
-- A broad GDPR compliance/control register.
-- Expanded privacy governance and case-management workflows beyond the essential operational safeguards.
-
-Existing specialist screens, code, database records, RPCs and audit history are to remain preserved unless a future, explicitly approved review decides otherwise. Do not surface this parked suite in the everyday Security workspace. When revisited, assess what the club genuinely needs, avoid duplicating existing records and keep club-owned legal decisions clearly separate from technical system evidence.
+- Encrypted backup artifact retention: 30 days.
+- Backup integrity: encryption/decryption verification.
+- Recovery evidence must distinguish backup completion from successful isolated restore.
+- The System Admin evidence feed uses the protected `system-admin-backup-evidence` Edge Function and must remain **Not verified** if the endpoint, secret or evidence is unavailable.
+- A successful isolated PostgreSQL restore rehearsal does not prove a full replacement Supabase project rebuild, Auth/Storage recovery, Edge Function deployment/cutover or measured recovery time.
 
 ## Acceptance standard
 
-System Admin is useful when an administrator can answer, without guessing:
+An administrator should be able to open System Admin and read it from top to bottom:
 
-- Is the application and its critical services operating?
-- Are access and security safeguards reporting correctly?
-- Are notifications being queued and delivered?
-- Are data retention safeguards operating?
-- Do we have verified backups and a tested recovery route?
-- What needs attention, how long has it been outstanding, and where do I resolve it?
-- What happened recently, and can I trace it in the audit history?
+- Is the application reporting any important problems?
+- Are its essential security and data safeguards working?
+- Are notifications and backup/recovery controls reporting correctly?
+- Where are the small number of club-specific configuration tools?
+- What important administrative or security activity has been recorded?
 
-A green dashboard is not the objective. An honest, actionable and verifiable view of the whole system is.
+The interface should answer those questions without requiring the administrator to navigate a maze of tabs or manage a full GDPR compliance programme.

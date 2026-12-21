@@ -9,6 +9,7 @@ let systemAdminNotificationHealthError = null;
 let systemAdminBackupEvidence = null;
 let systemAdminBackupEvidenceError = null;
 let systemAdminAssuranceClientCheckedAt = null;
+let systemAdminTechnicalChecksStatus = "Not fully verified";
 const SYSTEM_ADMIN_FEATURE_CONTEXT = "Club Check-In PWA for Rushden & Higham RUFC. Static JavaScript PWA hosted on GitHub/Cloudflare Pages with Supabase project muxxlewtqhpckhoqeinn. Source repository Knockout1992-tech/Club-Check-In; production mirror Club-Match-Availability/club-check-in. Reuse existing System Admin session, currentSystemAdminPIN, requireSystemAdminSession(), supabaseClient, escapeHTML(), appAlert() and appConfirm(). Never invent parallel authentication. Never expose service-role keys, PINs, hashes, tokens or secrets. Use feature branches and PRs, migrations, tests and deployment verification. Preserve working functionality; do not alter auth, RLS, JWT, retention or production data without justified review. Parent self-registration is intentional. Record follow-up work and accepted gaps in the central ideas register.";
 function renderSystemAdminAssurancePanel() {
  return '<section data-system-admin-panel="assurance" class="system-admin-section"><div id="system-admin-assurance-content"><p class="subtitle">Checking system assurance…</p></div></section>';
@@ -144,6 +145,7 @@ function buildSystemAssuranceOverview() {
  ];
  const totals=checks.reduce((o,x)=>(o[x.status]++,o),{pass:0,attention:0,"not-verified":0});
  const overall=totals.attention?"Attention required":totals["not-verified"]?"Partially verified":"Checks passed";
+  systemAdminTechnicalChecksStatus=totals.attention?"Attention required":totals["not-verified"]?"Not fully verified":"All OK";
  const copy=totals.attention?"There are items that need an administrator's attention.":totals["not-verified"]?"Some safeguards are checked; other areas still need evidence.":"All checks shown passed within their defined scope.";
  const cardKeys=["database","alerts","notifications"];
  const cards=cardKeys.map(key=>{
@@ -170,7 +172,9 @@ function renderSystemAdminAssurance() {
 function renderSystemAdminAssuranceDetails() {
  const host=document.getElementById("system-admin-assurance-details-content");
  if(!host)return;
- host.innerHTML='<details class="sa-detail-register"><summary class="sa-detail-register-heading"><strong>Technical checks</strong></summary><div class="sa-detail-register-body">'+(systemAdminAssuranceDetailMarkup||'<p class="subtitle">Run system checks to load the assurance detail.</p>')+'</div></details>';
+ const state=systemAdminTechnicalChecksStatus||"Not fully verified";
+  const stateClass=state==="All OK"?"sa-check-status-pass":state==="Attention required"?"sa-check-status-attention":"sa-check-status-not-verified";
+  host.innerHTML='<details class="sa-detail-register"><summary class="sa-detail-register-heading"><strong>Technical checks</strong><span class="sa-check-status '+stateClass+'">'+escapeHTML(state)+'</span></summary><div class="sa-detail-register-body">'+(systemAdminAssuranceDetailMarkup||'<p class="subtitle">Run system checks to load the assurance detail.</p>')+'</div></details>';
 }
 function renderSystemAdminIdeasPanel() {
  const host=document.getElementById("system-admin-ideas-content");

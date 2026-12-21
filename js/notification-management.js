@@ -157,9 +157,9 @@ function renderNotificationManagement() {
     const quietEnd = String(globalSettings.quiet_hours_end || "08:00").slice(0,5);
     host.innerHTML =
         '<div class="notification-management"><section class="fa-section notification-global-settings"><div class="fa-section-heading"><div><span class="fa-hero-kicker">GLOBAL DELIVERY SETTINGS</span><h3>Quiet hours</h3><p>Hold non-urgent notifications during these hours. Critical security alerts always bypass this setting.</p></div></div>' +
-        '<div class="notification-global-time-grid"><label>From<input id="notification-global-quiet-start" type="time" value="' + notificationEscape(quietStart) + '"' + '></label><label>Until<input id="notification-global-quiet-end" type="time" value="' + notificationEscape(quietEnd) + '"' + '></label></div>' +
+        '<div class="notification-global-time-grid"><label>From<input id="notification-global-quiet-start" type="time" value="' + notificationEscape(quietStart) + '"></label><label>Until<input id="notification-global-quiet-end" type="time" value="' + notificationEscape(quietEnd) + '"></label></div>' +
         '<label class="notification-global-toggle"><input id="notification-global-quiet-enabled" type="checkbox"' + (quietEnabled ? ' checked' : '') + '> Apply quiet hours to non-critical notifications</label>' +
-        <button type="button" class="primary-button" onclick="saveGlobalNotificationQuietHours()">Save quiet hours</button> + '</section><div class="fa-summary notification-summary">' +
+        '<button type="button" class="primary-button" onclick="saveGlobalNotificationQuietHours()">Save quiet hours</button></section><div class="fa-summary notification-summary">' +
         '<div class="fa-summary-card"><strong>' + Number(rules.filter(r=>r.enabled).length) + '</strong><span>Rules enabled</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.queued || 0) + '</strong><span>Queued · 30 days</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.sent || 0) + '</strong><span>Sent · 30 days</span></div>' +

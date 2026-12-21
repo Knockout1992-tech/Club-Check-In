@@ -45,11 +45,27 @@
 .fa-contents-screen .fa-master-intro h2{margin:5px 0 4px!important;color:#222!important;font-size:20px!important;font-weight:850!important}
 .fa-contents-screen .fa-master-intro p{max-width:540px!important;margin:0!important;color:#697985!important;font-size:12px!important;line-height:1.5!important}
 .fa-contents-screen .fa-master-intro .primary-button{flex:0 0 auto!important;min-height:40px!important;padding:9px 14px!important;border-radius:9px!important}
-.fa-contents-screen .fa-master-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;margin:0 0 14px!important}
-.fa-contents-screen .fa-master-stats>div{display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0!important;padding:12px!important;border:1px solid #e2e7eb!important;border-radius:12px!important;background:#fff!important}
-.fa-contents-screen .fa-master-stats strong{color:#1c4e70!important;font-size:20px!important;font-weight:850!important}
-.fa-contents-screen .fa-master-stats span{color:#74818b!important;font-size:10px!important;font-weight:750!important}
-@media(max-width:560px){.fa-contents-screen .fa-master-intro{align-items:stretch!important;flex-direction:column!important}.fa-contents-screen .fa-master-intro .primary-button{width:100%!important}.fa-contents-screen .fa-master-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.fa-contents-screen .fa-overview-hero{position:relative!important;overflow:hidden!important;margin:4px 0 18px!important;padding:22px!important;border:0!important;border-radius:19px!important;background:linear-gradient(135deg,#171717 0%,#292929 100%)!important;color:#fff!important}
+.fa-contents-screen .fa-overview-hero:after{content:""!important;position:absolute!important;right:-48px!important;top:-88px!important;width:210px!important;height:210px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:50%!important;box-shadow:0 0 0 22px rgba(255,255,255,.045),0 0 0 48px rgba(255,255,255,.03)!important;pointer-events:none!important}
+.fa-contents-screen .fa-overview-hero .system-admin-hero-copy{position:relative!important;z-index:1!important}
+.fa-contents-screen .fa-overview-hero .system-admin-kicker{color:#bdbdbd!important}
+.fa-contents-screen .fa-overview-hero h2{margin:7px 0 5px!important;color:#fff!important;font-size:25px!important;font-weight:800!important}
+.fa-contents-screen .fa-overview-hero p{margin:0!important;color:#d0d0d0!important;font-size:13px!important;line-height:1.45!important}
+.fa-contents-screen .fa-summary{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;margin:0 0 18px!important}
+.fa-contents-screen .fa-summary-card{display:block!important;position:relative!important;overflow:hidden!important;box-sizing:border-box!important;min-width:0!important;padding:14px 12px!important;border:1px solid #303030!important;border-radius:13px!important;background:#222!important;color:#fff!important;text-align:left!important}
+.fa-contents-screen .fa-summary-card:after{content:""!important;position:absolute!important;right:-38px!important;top:-72px!important;width:170px!important;height:170px!important;border:1.5px solid rgba(255,255,255,.28)!important;border-radius:50%!important;box-shadow:0 0 0 18px rgba(255,255,255,.10),0 0 0 38px rgba(255,255,255,.075)!important;pointer-events:none!important}
+.fa-contents-screen .fa-summary-card strong,.fa-contents-screen .fa-summary-card span{position:relative!important;z-index:1!important;display:block!important}
+.fa-contents-screen .fa-summary-card strong{font-size:27px!important;line-height:1.05!important;font-weight:850!important;font-variant-numeric:tabular-nums!important;color:#fff!important}
+.fa-contents-screen .fa-summary-card span{margin-top:6px!important;color:#c3c3c3!important;font-size:10px!important;font-weight:800!important;letter-spacing:.55px!important;text-transform:uppercase!important}
+@media(max-width:600px){.fa-contents-screen .fa-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}}
+@media(max-width:480px){.fa-contents-screen .fa-summary-card{padding:12px 9px!important}.fa-contents-screen .fa-summary-card strong{font-size:23px!important}.fa-contents-screen .fa-summary-card span{font-size:8px!important}.fa-contents-screen .fa-overview-hero{padding:18px!important}}
+.fa-contents-screen .fa-master-intro{margin-top:0!important}
+.fa-contents-screen .fa-master-expiry-copy{display:block!important;min-width:0!important}
+.fa-contents-screen .fa-master-expiry-copy strong,.fa-contents-screen .fa-master-expiry-copy small{display:block!important;white-space:normal!important}
+.fa-contents-screen .fa-master-expiry-copy small{margin-top:4px!important;line-height:1.4!important}
+.fa-contents-screen .fa-master-edit-actions{padding-top:12px!important;border-top:1px solid #e5e5e5!important}
+.fa-contents-screen .fa-master-edit-actions-row{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
+.fa-contents-screen .fa-master-edit-actions-row button{min-height:36px!important;padding:8px 12px!important;border-radius:8px!important;font-size:12px!important}
 .fa-contents-screen .fa-empty{padding:20px!important;border:1px dashed #d8d8d8!important;border-radius:12px!important;background:#fafafa!important;color:#777!important;font-size:12px!important;text-align:center!important}
 @media(max-width:480px){.fa-contents-screen .sp-form-panel{padding:13px!important}.fa-contents-screen .sp-editor-page-heading h2{font-size:19px!important}}
 
@@ -96,8 +112,6 @@
               </div>
               <div class="fa-catalogue-actions">
                 <button class="secondary-button small-button" onclick="showFirstAidMasterContentForm(${Number(item.id)})">Edit</button>
-                ${item.active ? `<button class="secondary-button small-button" onclick="archiveFirstAidMasterContent(${Number(item.id)})">Archive</button>` : ""}
-                <button class="red-button small-button" onclick="deleteFirstAidMasterContent(${Number(item.id)})">Delete</button>
               </div>
             </div>`).join("");
         renderShell(`
@@ -108,11 +122,11 @@
               <div><span class="system-admin-kicker">EQUIPMENT SETUP</span><h2>Master contents</h2><p>Maintain the reusable items available to add to first-aid bags. Expiry and check details are recorded separately for each bag.</p></div>
               <button type="button" class="primary-button" onclick="showFirstAidMasterContentForm()">＋ Add item</button>
             </section>
-            <section class="fa-master-stats" aria-label="Master contents summary">
-              <div><strong>${items.length}</strong><span>Catalogue items</span></div>
-              <div><strong>${activeItems.length}</strong><span>Active</span></div>
-              <div><strong>${expiryItems.length}</strong><span>Expiry required</span></div>
-              <div><strong>${archivedItems.length}</strong><span>Archived</span></div>
+            <section class="fa-summary" aria-label="Master contents summary">
+              <div class="fa-summary-card"><strong>${items.length}</strong><span>Catalogue items</span></div>
+              <div class="fa-summary-card"><strong>${activeItems.length}</strong><span>Active</span></div>
+              <div class="fa-summary-card"><strong>${expiryItems.length}</strong><span>Expiry required</span></div>
+              <div class="fa-summary-card"><strong>${archivedItems.length}</strong><span>Archived</span></div>
             </section>
             <section class="sp-form-panel"><div class="fa-catalogue-list">${rows || '<div class="fa-empty">No master contents have been added yet. Add an item to start building the catalogue.</div>'}</div></section>
             ${window.renderFirstAiderNavigation("master")}
@@ -136,9 +150,17 @@
                 <div class="um-create-field">
                     <label class="um-create-check-row" for="fa-master-expiry">
                         <input id="fa-master-expiry" type="checkbox" ${edit?.expiry_required ? "checked" : ""}>
-                        <span><strong>Expiry date required</strong><small class="um-create-hint">Missing or expired dates flag affected bags for review.</small></span>
+                        <span class="fa-master-expiry-copy"><strong>Expiry date required</strong><small class="um-create-hint">Missing or expired dates flag affected bags for review.</small></span>
                     </label>
-                </div>`,
+                </div>
+                ${edit ? `
+                <div class="um-create-field fa-master-edit-actions">
+                    <div class="fa-master-edit-actions-row">
+                        ${edit.active ? `<button type="button" class="secondary-button" onclick="archiveFirstAidMasterContent(${Number(edit.id)})">Archive item</button>` : ""}
+                        <button type="button" class="red-button" onclick="deleteFirstAidMasterContent(${Number(edit.id)})">Delete item</button>
+                    </div>
+                    <p class="um-create-hint">Archive to retain existing bag records. Delete permanently only when the item is no longer recorded in any bag.</p>
+                </div>` : ""}`,
             submitLabel: edit ? "Save changes" : "Add item",
             onSubmit: () => saveFirstAidMasterContent(edit ? Number(edit.id) : null),
             focusId: "fa-master-name",

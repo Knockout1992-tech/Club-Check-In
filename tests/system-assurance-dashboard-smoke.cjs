@@ -6,7 +6,7 @@ const fs = require("node:fs");
 (async () => {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><main><div id="system-admin-assurance-content"></div><div id="system-admin-recovery-evidence"></div></main><script>
+  await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><main><div id="system-admin-assurance-content"></div><div id="system-admin-assurance-details-content"></div><div id="system-admin-ideas-content"></div><div id="system-admin-recovery-evidence"></div></main><script>
     window.currentSystemAdminPIN = "TEST-PIN";
     window.requireSystemAdminSession = () => true;
     window.APP_VERSION = "V1.5.4";
@@ -84,8 +84,10 @@ const fs = require("node:fs");
   const adminSource = fs.readFileSync(path.resolve(__dirname, "../js/retention-admin.js"), "utf8");
   assert.ok(adminSource.indexOf("id:'overview'") < adminSource.indexOf("id:'security-data'"),
     "System Admin should place Overview before Security & Data Protection in its top-to-bottom layout.");
-  assert.match(adminSource, /panels:\['assurance','recovery'\]/,
-    "Overview should contain the assurance summary and backup/recovery evidence.");
+  assert.match(adminSource, /id:'overview',[\s\S]*?panels:\['assurance'\]/,
+    "Overview should contain only the assurance snapshot.");
+  assert.match(adminSource, /id:'misc',[\s\S]*?panels:\['ideas'\]/,
+    "The improvement register should be moved to Misc.");
   assert.match(adminSource, /setSystemAdminTab\('overview'\);/,
     "System Admin should open on the live assurance overview.");
   await page.addScriptTag({ path: path.resolve(__dirname, "../js/security-overview-admin.js") });
@@ -114,7 +116,7 @@ const fs = require("node:fs");
   assert.match(await page.locator('[data-assurance-key="backup"].sa-check-detail').innerText(), /isolated restore/);
   assert.equal(await page.evaluate(() => window.__tab), "configuration",
     "The Overview notification alert must open the existing Notification Management screen.");
-  assert.equal(await page.locator(".sa-overview-row").count(), 4, "Overview should show four concise snapshot cards.");
+  assert.equal(await page.locator(".sa-overview-row").count(), 3, "Overview should show only three concise status cards.");
   assert.equal(await page.locator(".sa-check-detail").count(), 7, "All seven assurance checks should remain available in the collapsed detail register.");
 
   await page.evaluate(() => { window.__backupStatus = "pass"; return loadSystemAdminBackupEvidence(); });

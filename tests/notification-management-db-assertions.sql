@@ -24,6 +24,7 @@ declare
     v_item_expired bigint;
     v_item_remains_expired bigint;
     v_item_no_date bigint;
+    v_item_damaged bigint;
     v_privacy_pdr bigint;
     v_privacy_compliance bigint;
     v_privacy_inventory bigint;
@@ -294,6 +295,9 @@ begin
     insert into public.first_aid_bag_contents(bag_id,master_content_id,condition_status,expiry_date)
     values (v_bag_id,1,'serviceable',null)
     returning id into v_item_no_date;
+    insert into public.first_aid_bag_contents(bag_id,master_content_id,condition_status,expiry_date)
+    values (v_bag_id,1,'damaged',(now() at time zone 'Europe/London')::date + 10)
+    returning id into v_item_damaged;
 
     perform public.plan_first_aid_notification_events();
     if not exists (
@@ -318,6 +322,10 @@ begin
       select 1 from public.notification_events
        where source_type='first_aid_item' and source_id=v_item_no_date::text
     ) then raise exception 'An item without an expiry date incorrectly generated a notification'; end if;
+    if exists (
+      select 1 from public.notification_events
+       where source_type='first_aid_item' and source_id=v_item_damaged::text
+    ) then raise exception 'A damaged item incorrectly generated an expiry notification'; end if;
 
     update public.first_aid_bag_contents set removed_at=now() where id=v_item_approaching;
     perform public.plan_first_aid_notification_events();
@@ -329,12 +337,12 @@ begin
 
     -- Overdue privacy planners cover all three existing registers and resolve
     -- notifications as soon as the source item is no longer outstanding.
-    insert into public.personal_data_requests(request_ref,status,due_at)
-    values ('PDR-FIXTURE','awaiting_identity',now()-interval '1 day') returning id into v_privacy_pdr;
-    insert into public.privacy_compliance_register(control_key,status,due_at)
-    values ('CONTROL-FIXTURE','action_required',now()-interval '1 day') returning id into v_privacy_compliance;
-    insert into public.privacy_processing_inventory(processing_key,status,review_due_at)
-    values ('PROCESSING-FIXTURE','action_required',now()-interval '1 day') returning id into v_privacy_inventory;
+    insert into public.personal_data_requests(request_ref,request_type,subject_type,status,due_at)
+    values ('PDR-FIXTURE','access','parent','awaiting_identity',now()-interval '1 day') returning id into v_privacy_pdr;
+    insert into public.privacy_compliance_register(control_key,area,title,description,status,due_at)
+    values ('CONTROL-FIXTURE','governance','Fixture control','Test overdue control','action_required',now()-interval '1 day') returning id into v_privacy_compliance;
+    insert into public.privacy_processing_inventory(processing_key,purpose,status,review_due_at)
+    values ('PROCESSING-FIXTURE','Fixture processing activity','action_required',now()-interval '1 day') returning id into v_privacy_inventory;
 
     perform public.plan_privacy_action_notification_events();
     if (select count(*) from public.notification_events

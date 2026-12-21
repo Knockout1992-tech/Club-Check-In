@@ -74,10 +74,10 @@ async function showPrivacyGdprCentre(){
  '.pgc-security-card-copy{display:grid;gap:4px;min-width:0}'+
  '.pgc-security-card-copy strong{font-size:12px;line-height:1.25;color:#172b3b}'+
  '.pgc-security-card-copy small{font-size:10px;line-height:1.4;color:#667988}'+
- '.pgc-security-card-action{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid #e1e8ed;color:#176184;font-size:10px;font-weight:800}'+
+ '.pgc-security-card-action{grid-column:auto;display:flex;align-items:center;justify-content:center;padding:0;border:0;color:#176184;font-size:19px;font-weight:800}'+
  '.pgc-security-card-tag{font-size:8px;font-weight:850;letter-spacing:1px;text-transform:uppercase;color:#39758e}'+
  '.pgc-dashboard-status{margin:0 0 10px;padding:9px 11px;border-radius:10px;font-size:10px}'+
- '@media(max-width:560px){.pgc-security-workspaces{grid-template-columns:1fr}.pgc-security-card{grid-template-columns:40px minmax(0,1fr)}}'+
+ '@media(max-width:560px){.pgc-security-workspaces{grid-template-columns:1fr}.pgc-security-card{grid-template-columns:40px minmax(0,1fr) 18px}}'+
  '</style>'+
  '<div class="pgc-security-workspaces">'+
  '<button type="button" class="pgc-security-card" onclick="showPrivacySecurityMonitoring()"><span class="pgc-security-card-icon" aria-hidden="true">⌁</span><span class="pgc-security-card-copy"><span class="pgc-security-card-tag">MONITORING</span><strong>Security alerts</strong><small>Review active signals and access events.</small></span><span class="pgc-security-card-action">Open monitoring <b>→</b></span></button>'+

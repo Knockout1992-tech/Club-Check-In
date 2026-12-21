@@ -269,19 +269,19 @@ async function showClubCommunicationHistory(id) {
             attachment_removed: "Attachment removed"
         };
         const history = Array.isArray(result.history) ? result.history : [];
-        host.innerHTML = \`
+        host.innerHTML = `
             <div class="club-communication-history">
                 <button class="back-button" type="button" onclick="renderClubCommunications()">← Back to communications</button>
-                <h3>\${clubCommunicationEscape(item.title)} · History</h3>
+                <h3>${clubCommunicationEscape(item.title)} · History</h3>
                 <p>Recorded publishing, editing and attachment changes.</p>
-                \${history.length ? history.map(entry => \`
+                ${history.length ? history.map(entry => `
                     <div class="club-communication-history-row">
-                        <strong>\${clubCommunicationEscape(labels[entry.action] || entry.action)}</strong>
-                        <span>\${clubCommunicationEscape(entry.actor_name)} · \${clubCommunicationEscape(clubCommunicationDate(entry.created_at))}</span>
+                        <strong>${clubCommunicationEscape(labels[entry.action] || entry.action)}</strong>
+                        <span>${clubCommunicationEscape(entry.actor_name)} · ${clubCommunicationEscape(clubCommunicationDate(entry.created_at))}</span>
                     </div>
-                \`).join("") : '<div class="empty-state">No history has been recorded yet.</div>'}
+                `).join("") : '<div class="empty-state">No history has been recorded yet.</div>'}
             </div>
-        \`;
+        `;
     } catch (error) {
         host.innerHTML = '<div class="info-box warning-box">' + clubCommunicationEscape(error.message) + '</div>';
     }

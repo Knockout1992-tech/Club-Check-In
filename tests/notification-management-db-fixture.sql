@@ -94,6 +94,22 @@ create table public.coach_notification_outbox(
     attempts integer not null default 0
 );
 
+create table public.approved_users(
+    person_id text primary key,
+    active boolean not null default true
+);
+create table public.installations(
+    installation_id text primary key,
+    person_id text not null,
+    active boolean not null default true
+);
+create table public.installation_user_access(
+    person_id text not null,
+    installation_id text not null,
+    active boolean not null default true,
+    primary key(person_id,installation_id)
+);
+
 create table public.user_auth_sessions(
     person_id text not null,
     installation_id text not null,

@@ -562,4 +562,25 @@ begin
 end;
 $tests$;
 
+do $acl_tests$
+begin
+    if has_function_privilege('anon','public.capture_privacy_security_signal()','EXECUTE')
+       or has_function_privilege('authenticated','public.capture_privacy_security_signal()','EXECUTE') then
+        raise exception 'Trigger-only security signal capture is executable by an API role';
+    end if;
+    if has_function_privilege('anon','public.queue_parent_verification_notification()','EXECUTE')
+       or has_function_privilege('authenticated','public.queue_parent_verification_notification()','EXECUTE') then
+        raise exception 'Parent-verification trigger function is executable by an API role';
+    end if;
+    if has_function_privilege('anon','public.queue_security_alert_notification()','EXECUTE')
+       or has_function_privilege('authenticated','public.queue_security_alert_notification()','EXECUTE') then
+        raise exception 'Security-alert trigger function is executable by an API role';
+    end if;
+    if has_function_privilege('anon','public.apply_coach_notification_rule_switch()','EXECUTE')
+       or has_function_privilege('authenticated','public.apply_coach_notification_rule_switch()','EXECUTE') then
+        raise exception 'Coach outbox trigger function is executable by an API role';
+    end if;
+end;
+$acl_tests$;
+
 select 'notification database integration tests passed' as result;

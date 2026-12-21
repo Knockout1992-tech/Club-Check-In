@@ -395,7 +395,7 @@ begin
     insert into public.privacy_compliance_register(control_key,area,title,description,status,due_at)
     values ('CONTROL-FIXTURE','governance','Fixture control','Test overdue control','action_required',now()-interval '1 day') returning id into v_privacy_compliance;
     insert into public.privacy_processing_inventory(processing_key,purpose,status,review_due_at)
-    values ('PROCESSING-FIXTURE','Fixture processing activity','action_required',now()-interval '1 day') returning id into v_privacy_inventory;
+    values ('PROCESSING-FIXTURE','Fixture processing activity','in_progress',now()-interval '1 day') returning id into v_privacy_inventory;
 
     perform public.plan_privacy_action_notification_events();
     if (select count(*) from public.notification_events

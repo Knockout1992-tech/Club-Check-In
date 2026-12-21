@@ -119,10 +119,11 @@ function renderHeaderNotificationBell() {
         const body = escapeHTML(item.body || "");
         const when = item.created_at ? new Date(item.created_at).toLocaleString("en-GB") : "";
         const category = escapeHTML(String(item.rule_key || "notification").replaceAll("_"," "));
+        const testLabel = item.is_test === true ? '<small class="header-notification-test">TEST DATA</small>' : "";
         return '<button type="button" class="header-notification-item' + (item.read_at ? ' is-read' : ' is-unread') +
             '" onclick="openHeaderNotification(\'' + encodeURIComponent(id) + '\')">' +
             '<span class="header-notification-item-top"><strong>' + title + '</strong><span>' + (item.read_at ? 'Read' : 'New') + '</span></span>' +
-            '<small class="header-notification-category">' + category + '</small><span class="header-notification-body">' + body + '</span>' +
+            '<small class="header-notification-category">' + category + '</small>' + testLabel + '<span class="header-notification-body">' + body + '</span>' +
             '<small class="header-notification-date">' + escapeHTML(when) + '</small></button>';
     }).join("") : '<p class="header-notification-empty">' + (headerNotificationLoadError ? "Notifications are unavailable." : "No notifications to show.") + '</p>';
 }

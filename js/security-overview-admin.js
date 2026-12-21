@@ -150,7 +150,7 @@ function buildSystemAssuranceOverview() {
   const action=key==="notifications"?"<button type=\"button\" class=\"sa-card-action\" onclick=\"setSystemAdminTab('configuration')\">Open settings →</button>":key==="database"||key==="alerts"?"<button type=\"button\" class=\"sa-card-action\" onclick=\"setSystemAdminTab('security-data')\">Open security →</button>":"";
   return '<article class="sa-overview-row"><div class="sa-overview-row-head"><strong>'+escapeHTML(x.title)+'</strong><span class="sa-check-status sa-check-status-'+x.status+'">'+systemAssuranceStatusLabel(x.status)+'</span></div><p>'+escapeHTML(x.summary)+'</p>'+action+'</article>';
  }).join("");
- const detailRows=checks.map(x=>'<details class="sa-check-detail"><summary><span>'+escapeHTML(x.title)+'</span><span class="sa-check-status sa-check-status-'+x.status+'">'+systemAssuranceStatusLabel(x.status)+'</span></summary><p>'+escapeHTML(x.summary)+'</p><small>'+escapeHTML(x.detail)+'</small></details>').join("");
+ const detailRows=checks.map(x=>'<details class="sa-check-detail" data-assurance-key="'+escapeHTML(x.key)+'"><summary><span>'+escapeHTML(x.title)+'</span><span class="sa-check-status sa-check-status-'+x.status+'">'+systemAssuranceStatusLabel(x.status)+'</span></summary><p>'+escapeHTML(x.summary)+'</p><small>'+escapeHTML(x.detail)+'</small></details>').join("");
  const version=typeof APP_VERSION!=="undefined"?APP_VERSION:"Unavailable";
  return '<section class="sa-overview-clean">'+
   '<div class="sa-overview-intro"><div><span class="sa-panel-kicker">SYSTEM SNAPSHOT</span><h3>'+escapeHTML(overall)+'</h3><p>'+escapeHTML(copy)+'</p></div><button class="secondary-button" type="button" onclick="loadSystemAdminAssurance()">↻ Refresh</button></div>'+

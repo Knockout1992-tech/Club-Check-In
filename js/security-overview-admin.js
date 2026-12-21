@@ -5,6 +5,8 @@ let systemAdminSecurityAlerts = null;
 let systemAdminSecurityAlertsError = null;
 let systemAdminNotificationHealth = null;
 let systemAdminNotificationHealthError = null;
+let systemAdminBackupEvidence = null;
+let systemAdminBackupEvidenceError = null;
 let systemAdminAssuranceClientCheckedAt = null;
 const SYSTEM_ADMIN_FEATURE_CONTEXT = "Club Check-In PWA for Rushden & Higham RUFC. Static JavaScript PWA hosted on GitHub/Cloudflare Pages with Supabase project muxxlewtqhpckhoqeinn. Source repository Knockout1992-tech/Club-Check-In; production mirror Club-Match-Availability/club-check-in. Reuse existing System Admin session, currentSystemAdminPIN, requireSystemAdminSession(), supabaseClient, escapeHTML(), appAlert() and appConfirm(). Never invent parallel authentication. Never expose service-role keys, PINs, hashes, tokens or secrets. Use feature branches and PRs, migrations, tests and deployment verification. Preserve working functionality; do not alter auth, RLS, JWT, retention or production data without justified review. Parent self-registration is intentional. Record follow-up work and accepted gaps in the central ideas register.";
 function renderSystemAdminAssurancePanel() {
@@ -16,10 +18,11 @@ async function loadSystemAdminAssurance() {
  if(host) host.textContent="Checking database, security alerts and scheduled operations…";
  systemAdminSecurityAlerts = null;
  systemAdminSecurityAlertsError = null;
- const [assuranceResult, alertResult, notificationResult] = await Promise.all([
+ const [assuranceResult, alertResult, notificationResult, backupEvidenceResult] = await Promise.all([
   supabaseClient.rpc("get_system_admin_assurance",{p_system_admin_pin:currentSystemAdminPIN}),
   supabaseClient.rpc("list_privacy_security_alerts",{p_system_admin_pin:currentSystemAdminPIN}),
-  supabaseClient.rpc("get_system_admin_notification_health",{p_system_admin_pin:currentSystemAdminPIN})
+  supabaseClient.rpc("get_system_admin_notification_health",{p_system_admin_pin:currentSystemAdminPIN}),
+  supabaseClient.functions.invoke("system-admin-backup-evidence",{body:{system_admin_pin:currentSystemAdminPIN}})
  ]);
  if(assuranceResult.error||!assuranceResult.data){
   if(host)host.textContent="System assurance could not be confirmed. Check your System Admin session and retry.";
@@ -38,8 +41,24 @@ async function loadSystemAdminAssurance() {
   systemAdminNotificationHealth=notificationResult.data;
   systemAdminNotificationHealthError=null;
  }
+ systemAdminBackupEvidence = (!backupEvidenceResult.error && backupEvidenceResult.data?.success === true)
+  ? backupEvidenceResult.data : null;
+ systemAdminBackupEvidenceError = backupEvidenceResult.error || (!systemAdminBackupEvidence ? new Error("Backup evidence feed unavailable.") : null);
  systemAdminAssuranceClientCheckedAt=new Date().toISOString();
  renderSystemAdminAssurance();
+}
+function systemAdminBackupEvidenceDetail(evidence) {
+ const backup=evidence.backup||{}, restore=evidence.restore||{};
+ const parts=[];
+ if(backup.run_url) parts.push("Latest encrypted backup: run #"+backup.run_number+" ("+backup.conclusion+") — "+backup.run_url+".");
+ if(backup.artifact_expires_at) parts.push("Encrypted artifact expires: "+new Date(backup.artifact_expires_at).toLocaleString("en-GB")+".");
+ if(Number.isFinite(Number(backup.retention_days))) parts.push("Artifact retention: "+backup.retention_days+" days.");
+ parts.push("Archive encryption/decryption verification: "+(backup.integrity_verified?"passed":"not verified")+".");
+ parts.push("Current backup workflow version: "+(backup.workflow_current?"confirmed":"not yet exercised by a successful run")+".");
+ if(restore.run_url) parts.push("Latest isolated restore: run #"+restore.run_number+" ("+restore.conclusion+") — "+restore.run_url+".");
+ parts.push("Restore scope: disposable PostgreSQL "+(restore.postgres_version||"environment")+"; roles, schema and data restored and reviewed migration checks exercised.");
+ parts.push("Full clean-room Supabase rebuild, Auth/Storage recovery, Edge Function deployment/cutover and measured recovery time remain outstanding.");
+ return parts.join(" ");
 }
 function systemAssuranceStatusLabel(status) {
  return status==="pass"?"Pass":status==="attention"?"Attention required":"Not verified";
@@ -91,7 +110,7 @@ function buildSystemAssuranceOverview() {
   Number(notificationHealth.pending_event_count||0)+" pending/scheduled events. "+
   "A 15-minute overdue threshold is used for queued deliveries and due events. Last health check: "+
   (notificationHealth.checked_at?new Date(notificationHealth.checked_at).toLocaleString("en-GB"):"not recorded")+". Open Notifications for recipient-level investigation."},
-  {key:"backup",title:"Backups & recovery",status:"not-verified",summary:"Daily encrypted backups and a successful isolated restore rehearsal are recorded in the separate backup repository; live telemetry is not yet connected to this Overview.",detail:"Evidence checked 21 Dec 2026: successful encrypted backup run #30 and isolated restore rehearsal #28. The backup repository enforces 30-day artifact retention and verifies decryption before upload. This card remains Not verified until live run, expiry and restore-test status are reported here. Full clean-room Supabase rebuild and measured recovery time remain outstanding."},
+  {key:"backup",title:"Backups & recovery",status:systemAdminBackupEvidence?.backup?.status||"not-verified",summary:systemAdminBackupEvidence?.backup?.summary||"Live backup evidence is unavailable; recovery cannot be verified.",detail:systemAdminBackupEvidence?systemAdminBackupEvidenceDetail(systemAdminBackupEvidence):"The protected backup evidence feed is not connected or could not be reached. Retention is configured for 30 days, but this alone does not prove recoverability."},
   {key:"release",title:"Production release",status:"not-verified",summary:"The live release is not checked automatically here.",detail:"Source sync and Cloudflare deployment need a joined, verifiable release signal."},
   {key:"boundaries",title:"Parent, child & role access",status:"not-verified",summary:"Synthetic boundary tests are not connected.",detail:"Existing safeguards remain in place; repeatable isolated end-to-end tests are still needed."}
  ];

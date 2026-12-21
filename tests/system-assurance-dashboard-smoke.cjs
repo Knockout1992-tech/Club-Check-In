@@ -31,6 +31,19 @@ const fs = require("node:fs");
           known_gaps: []
         }, error: null };
       }
+      if (name === "get_system_admin_notification_health") {
+        if (window.__mode === "notification-error") return { data: null, error: { message: "synthetic notification failure" } };
+        return { data: {
+          checked_at: new Date().toISOString(),
+          queued_count: window.__mode === "notification-overdue" ? 4 : 2,
+          failed_count: window.__mode === "notification-overdue" ? 1 : 0,
+          overdue_count: window.__mode === "notification-overdue" ? 2 : 0,
+          sent_last_24h: 12,
+          failed_last_24h: window.__mode === "notification-overdue" ? 1 : 0,
+          pending_event_count: 3,
+          overdue_event_count: window.__mode === "notification-overdue" ? 1 : 0
+        }, error: null };
+      }
       if (name === "list_privacy_security_alerts") {
         if (window.__mode === "alert-error") return { data: null, error: { message: "synthetic alert failure" } };
         return { data: { alerts: window.__mode === "healthy" ? [{ id: 1, severity: "high", title: "Synthetic test alert", summary: "Synthetic only", status: "open" }] : [] }, error: null };
@@ -52,19 +65,30 @@ const fs = require("node:fs");
   assert.equal(await page.locator('[data-assurance-key="retention"] .sa-check-status').innerText(), "Pass");
   await page.locator("[data-assurance-key=retention] details").evaluate(element => { element.open = true; });
   assert.match(await page.locator("[data-assurance-key=retention]").innerText(), /Scheduler-trigger verification is separate/);
-  for (const key of ["notifications", "backup", "release", "boundaries"]) {
+  for (const key of ["backup", "release", "boundaries"]) {
     assert.equal(await page.locator('[data-assurance-key="' + key + '"] .sa-check-status').innerText(), "Not verified",
       key + " must not be reported as healthy without an evidence source.");
   }
   assert.match(await page.locator(".sa-overview-clean").innerText(), /Attention required/);
   assert.match(await page.locator(".sa-overview-clean").innerText(), /App version V1\.5\.4/);
+  assert.equal(await page.locator('[data-assurance-key="notifications"] .sa-check-status').innerText(), "Pass");
+  assert.match(await page.locator('[data-assurance-key="notifications"]').innerText(), /2 queued/);
   assert.equal(await page.locator(".sa-overview-row").count(), 7);
   assert.deepEqual(await page.evaluate(() => window.__calls.map(call => call.name)),
-    ["get_system_admin_assurance", "list_privacy_security_alerts"]);
+    ["get_system_admin_assurance", "list_privacy_security_alerts", "get_system_admin_notification_health"]);
   assert.equal(await page.evaluate(() => window.__calls.every(call => call.args.p_system_admin_pin === "TEST-PIN")), true,
     "Both monitoring RPCs must use the existing System Admin PIN boundary.");
   assert.doesNotMatch(await page.locator(".sa-overview-clean").innerText(), /TEST-PIN/,
     "The System Admin PIN must never appear in dashboard output.");
+
+  await page.evaluate(() => { window.__mode = "notification-overdue"; return loadSystemAdminAssurance(); });
+  assert.equal(await page.locator('[data-assurance-key="notifications"] .sa-check-status').innerText(), "Attention required",
+    "Failed and overdue notification work must raise an actionable attention state.");
+  assert.match(await page.locator('[data-assurance-key="notifications"]').innerText(), /1 failed delivery/);
+
+  await page.evaluate(() => { window.__mode = "notification-error"; return loadSystemAdminAssurance(); });
+  assert.equal(await page.locator('[data-assurance-key="notifications"] .sa-check-status').innerText(), "Not verified",
+    "An unavailable notification health RPC must not be shown as a healthy empty queue.");
 
   await page.evaluate(() => { window.__mode = "alert-error"; return loadSystemAdminAssurance(); });
   assert.equal(await page.locator('[data-assurance-key="alerts"] .sa-check-status').innerText(), "Not verified",

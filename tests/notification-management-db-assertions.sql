@@ -226,6 +226,15 @@ begin
     end if;
     update public.installations set active=true where installation_id='install-b';
 
+    delete from public.user_role_assignments
+     where person_id='admin-b' and role_key='admin';
+    v_inbox := public.get_personal_notification_inbox('token-b','install-b');
+    if jsonb_array_length(v_inbox->'notifications') <> 0 then
+        raise exception 'Inbox returned Admin notifications after the Admin role was removed';
+    end if;
+    insert into public.user_role_assignments(person_id,role_key)
+    values ('admin-b','admin');
+
     -- Event materialisation is idempotent: repeated runs must not duplicate
     -- an existing recipient/event/channel delivery.
     perform public.materialize_notification_dashboard_deliveries();

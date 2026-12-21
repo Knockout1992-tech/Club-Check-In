@@ -34,72 +34,52 @@ function showPrivacyPriorityQueue(){
 async function showPrivacyGdprCentre(){
  if(!requireSystemAdminSession())return;
  const body=
- '<div class="pgc-command-hero"><div><span class="pgc-dashboard-eyebrow">SYSTEM ADMIN / SECURITY &amp; PRIVACY</span><h3>Privacy &amp; GDPR</h3><p>Live operational overview · risks, incidents, individual rights and control reviews.</p></div><div class="pgc-hero-actions"><button type="button" class="secondary-button small-button" onclick="showPrivacyGdprCentre()">↻ Refresh</button><button type="button" class="primary-button small-button" onclick="setSystemAdminTab(\'data\')">Privacy settings →</button></div></div>'+
- '<div id="pgc-dashboard-status" class="pgc-dashboard-status">Loading live privacy position…</div>'+
+ '<div class="pgc-command-hero"><div><span class="pgc-dashboard-eyebrow">SYSTEM ADMIN / SECURITY</span><h3>Security &amp; System Protection</h3><p>Application security signals, access events and technical protection monitoring.</p></div><div class="pgc-hero-actions"><button type="button" class="secondary-button small-button" onclick="showPrivacyGdprCentre()">↻ Refresh</button><button type="button" class="primary-button small-button" onclick="setSystemAdminTab(\'data\')">Privacy settings →</button></div></div>'+
+ '<div id="pgc-dashboard-status" class="pgc-dashboard-status">Loading security signals…</div>'+
  '<div id="pgc-attention-host"></div>'+
  '<div id="pgc-kpi-host"></div>'+
- '<div class="pgc-command-section"><div><span class="pgc-dashboard-eyebrow">WORKSPACES</span><h3>Manage the system</h3></div><span>Choose an area to work in</span></div>'+
+ '<div class="pgc-command-section"><div><span class="pgc-dashboard-eyebrow">SECURITY MONITORING</span><h3>Protect the running application</h3></div><span>Technical signals and evidence</span></div>'+
  '<div class="pgc-lifecycle pgc-workspaces">'+
- '<button type="button" class="pgc-stage pgc-workspace-governance" onclick="showPrivacyGovernanceRegisters()"><span class="pgc-stage-number">01</span><span class="pgc-stage-content"><strong>Governance</strong><small>Data map · processing · suppliers · DPIA</small><b>Open workspace →</b></span></button>'+
- '<button type="button" class="pgc-stage pgc-workspace-monitoring" onclick="showPrivacySecurityMonitoring()"><span class="pgc-stage-number">02</span><span class="pgc-stage-content"><strong>Monitoring</strong><small>Security signals · access events · alerts</small><b>Open workspace →</b></span></button>'+
- '<button type="button" class="pgc-stage pgc-workspace-incidents" onclick="showPrivacyIncidentManagement()"><span class="pgc-stage-number">03</span><span class="pgc-stage-content"><strong>Incidents</strong><small>Assessment · response · notification decisions</small><b>Open workspace →</b></span></button>'+
- '<button type="button" class="pgc-stage pgc-workspace-compliance" onclick="showPrivacyComplianceRegister()"><span class="pgc-stage-number">04</span><span class="pgc-stage-content"><strong>Compliance</strong><small>Controls · reviews · evidence · rights</small><b>Open workspace →</b></span></button>'+
+ '<button type="button" class="pgc-stage pgc-workspace-monitoring" onclick="showPrivacySecurityMonitoring()"><span class="pgc-stage-number">01</span><span class="pgc-stage-content"><strong>Security monitoring</strong><small>Security signals · access events · alert review</small><b>Open monitoring →</b></span></button>'+
  '</div>'+
- '<div class="pgc-command-section"><div><span class="pgc-dashboard-eyebrow">DIRECT ACCESS</span><h3>Operational privacy records</h3></div><span>Open the supporting club records</span></div>'+
+ '<div class="pgc-command-section"><div><span class="pgc-dashboard-eyebrow">TECHNICAL PRIVACY OPERATIONS</span><h3>Essential safeguards</h3></div><span>Protected operational routes</span></div>'+
  '<div class="pgc-record-list">'+
  '<button type="button" class="pgc-record-row" onclick="loadSystemAdminAuditLog()"><span class="pgc-record-icon">⌕</span><span><strong>Security Audit Log</strong><small>Review recorded access and security events.</small></span><b>Open →</b></button>'+
- '<button type="button" class="pgc-record-row" onclick="showPersonalDataManagement()"><span class="pgc-record-icon">◎</span><span><strong>Personal Data Management</strong><small>Handle access, erasure and individual data requests.</small></span><b>Open →</b></button>'+
- '<button type="button" class="pgc-record-row" onclick="showRetentionHolds()"><span class="pgc-record-icon">▣</span><span><strong>Retention Holds</strong><small>Review records protected from routine deletion.</small></span><b>Open →</b></button>'+
- '<button type="button" class="pgc-record-row" onclick="setSystemAdminTab(\'data\')"><span class="pgc-record-icon">⚙</span><span><strong>Privacy Settings &amp; Retention Policies</strong><small>Manage privacy settings and retention policy controls.</small></span><b>Open →</b></button>'+
+ '<button type="button" class="pgc-record-row" onclick="showPersonalDataManagement()"><span class="pgc-record-icon">◎</span><span><strong>Personal Data Management</strong><small>Controlled access, export, erasure and request safeguards.</small></span><b>Open →</b></button>'+
+ '<button type="button" class="pgc-record-row" onclick="showRetentionHolds()"><span class="pgc-record-icon">▣</span><span><strong>Retention Holds</strong><small>Review records protected from routine retention processing.</small></span><b>Open →</b></button>'+
+ '<button type="button" class="pgc-record-row" onclick="setSystemAdminTab(\'data\')"><span class="pgc-record-icon">⚙</span><span><strong>Privacy Settings &amp; Retention Policies</strong><small>Review club policy content and technical retention controls.</small></span><b>Open →</b></button>'+
  '</div>'+
- '<div class="pgc-note"><strong>Club approval outstanding:</strong> controller details, lawful bases, special-category conditions, retention periods, processor arrangements, DPIA outcomes, privacy notices and escalation owners must be confirmed by the club. The Centre supports the evidence and workflow; it does not certify compliance or make legal decisions.</div>';
- renderPrivacySuitePage('Privacy &amp; GDPR Centre','SECURITY &amp; PRIVACY','A live overview of the club’s privacy risks, deadlines and outstanding controls.','',body);
+ '<details class="pgc-advanced-governance"><summary><strong>Advanced privacy governance</strong><span>Optional club-owned registers and case-management tools · open when required</span></summary><div class="pgc-lifecycle pgc-workspaces">'+
+ '<button type="button" class="pgc-stage pgc-workspace-governance" onclick="showPrivacyGovernanceRegisters()"><span class="pgc-stage-number">A</span><span class="pgc-stage-content"><strong>Governance registers</strong><small>Data map · processing · suppliers · DPIA</small><b>Open workspace →</b></span></button>'+
+ '<button type="button" class="pgc-stage pgc-workspace-incidents" onclick="showPrivacyIncidentManagement()"><span class="pgc-stage-number">B</span><span class="pgc-stage-content"><strong>Incident case management</strong><small>Club assessment · response · notification decisions</small><b>Open workspace →</b></span></button>'+
+ '<button type="button" class="pgc-stage pgc-workspace-compliance" onclick="showPrivacyComplianceRegister()"><span class="pgc-stage-number">C</span><span class="pgc-stage-content"><strong>Compliance register</strong><small>Club controls · reviews · evidence</small><b>Open workspace →</b></span></button>'+
+ '</div><div class="pgc-note"><strong>Club-owned decisions:</strong> controller details, lawful bases, special-category conditions, retention periods, processor arrangements, DPIA outcomes, privacy notices and incident escalation must be confirmed by the adopting club. These tools support its chosen process; they do not certify compliance or make legal decisions.</div><p class="pgc-note">Advanced screens are secondary, not deleted. Their records, audit history, database routines and technical safeguards remain preserved.</p></details>';
+ renderPrivacySuitePage('Security &amp; System Protection','SYSTEM SECURITY','A focused view of application security signals, access monitoring and technical safeguards.','',body);
  const status=document.getElementById("pgc-dashboard-status"),attention=document.getElementById("pgc-attention-host"),kpis=document.getElementById("pgc-kpi-host");
  try{
-  const [dash,alerts,incidents,requests,controls]=await Promise.all([
-   supabaseClient.rpc("get_privacy_gdpr_dashboard",{p_system_admin_pin:currentSystemAdminPIN}),
-   supabaseClient.rpc("list_privacy_security_alerts",{p_system_admin_pin:currentSystemAdminPIN}),
-   supabaseClient.rpc("list_privacy_incidents",{p_system_admin_pin:currentSystemAdminPIN}),
-   supabaseClient.rpc("list_personal_data_requests",{p_system_admin_pin:currentSystemAdminPIN}),
-   supabaseClient.rpc("list_privacy_compliance_register",{p_system_admin_pin:currentSystemAdminPIN})
-  ]);
+  const alerts=await supabaseClient.rpc("list_privacy_security_alerts",{p_system_admin_pin:currentSystemAdminPIN});
   if(!requireSystemAdminSession())return;
-  const failed=[dash,alerts,incidents,requests,controls].some(x=>x.error||x.data==null);
-  if(failed){if(status)status.innerHTML='<strong>Dashboard data is incomplete.</strong> One or more live registers could not be loaded. Refresh to try again.';if(attention)attention.innerHTML='<div class="pgc-dashboard-empty">The dashboard cannot confirm the current risk position. Do not assume there are no outstanding actions.</div>';return;}
-  const d=dash.data,ar=alerts.data.alerts||[],ir=incidents.data.incidents||[],rr=requests.data.requests||[],cr=controls.data.controls||[];
-  const now=Date.now(),closed=["completed","partially_completed","refused","withdrawn"];
-  const activeInc=ir.filter(x=>x.status!=="closed");
-  const criticalInc=activeInc.filter(x=>String(x.severity).toLowerCase()==="critical");
-  const icoItems=activeInc.filter(x=>x.ico_decision==="pending"&&x.awareness_at&&["not_assessed","personal_data_breach"].includes(x.breach_assessment)).map(x=>({row:x,deadline:new Date(x.awareness_at).getTime()+72*3600000})).filter(x=>Number.isFinite(x.deadline)&&x.deadline<=now+24*3600000);
-  const openReq=rr.filter(x=>!closed.includes(String(x.status||"").toLowerCase()));
-  const overdueReq=openReq.filter(x=>["in_review","extension_notified","ready_to_send","partially_completed"].includes(x.status)&&new Date(x.extended_due_at||x.due_at||0).getTime()<now);
-  const dueSoonReq=openReq.filter(x=>!overdueReq.includes(x)&&new Date(x.extended_due_at||x.due_at||0).getTime()>=now&&new Date(x.extended_due_at||x.due_at||0).getTime()<=now+7*86400000);
-  const overdueControls=cr.filter(x=>["needs_review","action_required"].includes(x.status)&&x.due_at&&new Date(x.due_at).getTime()<now);
+  if(alerts.error||alerts.data==null){
+   if(status)status.innerHTML='<strong>Security monitoring unavailable.</strong> The live alert register could not be loaded. Refresh to retry.';
+   if(attention)attention.innerHTML='<div class="pgc-dashboard-empty">The current security position cannot be confirmed. Do not assume there are no outstanding alerts.</div>';
+   return;
+  }
+  const ar=alerts.data.alerts||[];
   const highAlerts=ar.filter(x=>["high","critical"].includes(String(x.severity||"").toLowerCase()));
-  const attentionRows=[];
-  criticalInc.forEach(x=>attentionRows.push({level:0,title:"Critical incident · "+(x.incident_ref||"Case"),detail:(x.title||"Untitled incident")+" · "+String(x.status||"open").replaceAll("_"," "),action:"Open incident register",run:"incident"}));
-  icoItems.forEach(x=>attentionRows.push({level:x.deadline<now?0:1,title:x.deadline<now?"72-hour assessment overdue":"72-hour assessment due soon",detail:(x.row.incident_ref||"Incident")+" · "+(x.row.title||"Untitled case")+" · deadline "+pgcDashDate(x.deadline),action:"Review incident",run:"incident"}));
-  highAlerts.forEach(x=>attentionRows.push({level:1,title:(String(x.severity).toUpperCase())+" security alert",detail:(x.title||"Security signal")+" · "+(x.summary||"Review required"),action:"Review alert",run:"monitoring"}));
-  overdueReq.forEach(x=>attentionRows.push({level:1,title:"Overdue individual rights request",detail:(x.request_ref||"Request")+" · "+(x.subject_name||"Subject")+" · due "+pgcDashDate(x.extended_due_at||x.due_at),action:"Open data requests",run:"requests"}));
-  overdueControls.forEach(x=>attentionRows.push({level:2,title:"Overdue privacy control review",detail:(x.area||"Control")+" · "+(x.title||"Review required")+" · "+(x.owner||"No owner assigned"),action:"Open compliance register",run:"compliance"}));
+  const attentionRows=highAlerts.map(x=>({level:String(x.severity).toLowerCase()==="critical"?0:1,title:String(x.severity).toUpperCase()+" security alert",detail:(x.title||"Security signal")+" · "+(x.summary||"Review required"),action:"Review alert",run:"monitoring"}));
   attentionRows.sort((a,b)=>a.level-b.level);
   window.privacyPriorityQueueItems=attentionRows;
-  if(status)status.innerHTML='<span class="pgc-status-dot"></span><strong>Live position loaded</strong><span>Updated '+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+'</span>';
-  if(attention)attention.innerHTML='<section class="pgc-attention pgc-attention-compact"><div class="pgc-attention-head"><div><span class="pgc-dashboard-eyebrow">PRIORITY QUEUE</span><h3>Needs attention</h3><p>Open actions ranked by urgency.</p></div><span class="pgc-attention-count">'+attentionRows.length+' open item'+(attentionRows.length===1?'':'s')+'</span></div>'+
-   (attentionRows.length?'<button type="button" class="pgc-priority-open" onclick="showPrivacyPriorityQueue()"><span><strong>View priority list</strong><small>See all '+attentionRows.length+' items and open the relevant register.</small></span><b>→</b></button>':'<div class="pgc-dashboard-empty"><strong>No high-priority actions identified.</strong><span>There are no critical incidents, high-priority alerts, approaching 72-hour assessments or overdue register items in the loaded records.</span></div>')+'</section>';
+  if(status)status.innerHTML='<span class="pgc-status-dot"></span><strong>Security signals loaded</strong><span>Updated '+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+'</span>';
+  if(attention)attention.innerHTML='<section class="pgc-attention pgc-attention-compact"><div class="pgc-attention-head"><div><span class="pgc-dashboard-eyebrow">PRIORITY QUEUE</span><h3>Security alerts needing attention</h3><p>High and critical technical signals awaiting review.</p></div><span class="pgc-attention-count">'+attentionRows.length+' alert'+(attentionRows.length===1?'':'s')+'</span></div>'+
+   (attentionRows.length?'<button type="button" class="pgc-priority-open" onclick="showPrivacyPriorityQueue()"><span><strong>View security alert queue</strong><small>Review '+attentionRows.length+' high / critical alert'+(attentionRows.length===1?'':'s')+'.</small></span><b>→</b></button>':'<div class="pgc-dashboard-empty"><strong>No high or critical security alerts are currently awaiting review.</strong><span>This is a live alert check, not a certification that the application is secure.</span></div>')+'</section>';
   const metrics=[
-   [criticalInc.length,"Critical incidents",criticalInc.length?"urgent":"normal","Open incident cases"],
    [highAlerts.length,"High / critical alerts",highAlerts.length?"urgent":"normal","Awaiting review"],
-   [icoItems.length,"72-hour assessments",icoItems.length?"urgent":"normal",Number(d.ico_decisions_overdue||0)+" overdue · "+Number(d.ico_decisions_due_24h||0)+" due within 24h"],
-   [overdueReq.length,"Overdue rights requests",overdueReq.length?"warning":"normal",openReq.length+" open requests"],
-   [overdueControls.length,"Overdue control reviews",overdueControls.length?"warning":"normal",cr.length+" tracked controls"],
-   [Number(d.active_holds||0),"Active retention holds","normal","Records currently protected"]
+   [ar.length,"Open / acknowledged alerts","normal","Signals in the current review queue"]
   ];
-  if(kpis)kpis.innerHTML='<div class="pgc-section-title"><div><h3>Key indicators</h3><p>Current workload across the privacy system.</p></div></div><div class="pgc-kpi-grid">'+metrics.map((x,i)=>'<button type="button" class="pgc-kpi pgc-kpi-'+x[2]+'" onclick="'+(['showPrivacyIncidentManagement()','showPrivacySecurityMonitoring()','showPrivacyIncidentManagement()','showPersonalDataManagement()','showPrivacyComplianceRegister()','showRetentionHolds()'][i])+'"><strong>'+x[0]+'</strong><span>'+x[1]+'</span><small>'+x[3]+'</small><em>Open register →</em></button>').join('')+'</div>'+
-   '<div class="pgc-secondary-position"><span><strong>'+Number(d.open_incidents||0)+'</strong> open incidents</span><span><strong>'+Number(d.open_alerts||0)+'</strong> open alerts</span><span><strong>'+openReq.length+'</strong> open rights requests</span><span><strong>'+dueSoonReq.length+'</strong> requests due within 7 days</span><span><strong>'+Number(d.processing_reviews_due||0)+'</strong> processing reviews due within 30 days</span><span><strong>'+Number(d.processor_reviews_due||0)+'</strong> processor reviews due within 30 days</span></div>';
+  if(kpis)kpis.innerHTML='<div class="pgc-section-title"><div><h3>Security indicators</h3><p>Live alert records returned by the protected monitoring routine.</p></div></div><div class="pgc-kpi-grid">'+metrics.map(x=>'<div class="pgc-kpi pgc-kpi-'+x[2]+'"><strong>'+x[0]+'</strong><span>'+x[1]+'</span><small>'+x[3]+'</small></div>').join('')+'</div>';
  }catch(e){
-  if(status)status.innerHTML='<strong>Dashboard unavailable.</strong> Live privacy registers could not be loaded.';
-  if(attention)attention.innerHTML='<div class="pgc-dashboard-empty">Unable to calculate outstanding actions. Refresh the dashboard before relying on this view.</div>';
-  console.error("Privacy dashboard load failed",e);
+  if(status)status.innerHTML='<strong>Security monitoring unavailable.</strong> Live alert data could not be loaded.';
+  if(attention)attention.innerHTML='<div class="pgc-dashboard-empty">Unable to confirm the current security position. Refresh before relying on this view.</div>';
+  console.error("Security overview load failed",e);
  }
 }

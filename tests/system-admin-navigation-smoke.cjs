@@ -4,6 +4,8 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const admin = fs.readFileSync(path.join(root, "js/retention-admin.js"), "utf8");
 const privacy = fs.readFileSync(path.join(root, "js/privacy-gdpr-admin.js"), "utf8");
+const security = fs.readFileSync(path.join(root, "js/security-overview-admin.js"), "utf8");
+const panels = admin + security;
 const nav = ["assurance", "security", "data", "notifications", "recovery", "operations", "audit"];
 for (const tab of nav) {
   assert.match(admin, new RegExp('data-system-admin-nav="' + tab + '"'), "missing nav item: " + tab);

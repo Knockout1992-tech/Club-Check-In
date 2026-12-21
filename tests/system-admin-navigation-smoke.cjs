@@ -68,12 +68,14 @@ assert.match(notifications, /<details class="notification-form-module" open><sum
 assert.match(notifications, /<summary>Delivery method<\/summary>/, "Notification delivery method should have its own module.");
 assert.match(notifications, /<summary>Timing and behaviour<\/summary>/, "Notification timing and behaviour should be grouped separately.");
 assert.match(notifications, /function openGlobalNotificationSettings\(/, "Global delivery settings should open in a modular popup.");
-assert.match(notifications, /id: "notificationGlobalSettingsModal"/, "Global delivery settings should use the shared modular form.");
+assert.match(notifications, /modal\.id = "notificationGlobalSettingsModal"/, "Global delivery settings should use a dedicated accessible popup.");
+assert.match(notifications, /modal\.className = "system-admin-audit-modal"/, "Global delivery settings should match the Activity Log popup styling.");
+assert.match(notifications, /class="system-admin-audit-dialog notification-global-dialog"/, "Global delivery settings should use the shared audit dialog layout.");
 assert.doesNotMatch(notifications, /<details class="fa-section notification-global-settings">/, "Global delivery settings should not expand inline on Configure.");
 assert.match(notifications, /sa-activity-counts/, "Activity should use a compact notification activity snapshot.");
 assert.match(notifications, /sa-activity-history/, "Notification history should remain available in compact expandable sections.");
 assert.match(notifications, /saveNotificationRule\(ruleKey\)/, "Modular notification editor must retain its existing save handler.");
-assert.match(notifications, /closeClubFormModal\("notificationGlobalSettingsModal"\)/, "Saving global delivery settings should close the popup after success.");
+assert.match(notifications, /closeGlobalNotificationSettingsModal\(\);/, "Saving global delivery settings should close the popup after success.");
 assert.match(panels, /function closeSystemAdminAuditLog\(/, "Activity log popup close handler should be present.");
 assert.match(admin, /onclick="closeSystemAdminAuditLog\(\)"/, "Activity log popup should expose a working close action.");
 assert.match(notifications, /function openGlobalNotificationSettings\(/, "Global delivery popup entry point should exist.");

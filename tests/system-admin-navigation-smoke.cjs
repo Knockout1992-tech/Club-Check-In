@@ -32,6 +32,12 @@ assert.ok(admin.includes('<span>Improvements</span>'), "Bottom navigation should
 assert.match(admin, /title:\x27Improvements\x27|title:\x22Improvements\x22/, "The improvement register area should use its proper page title.");
 assert.match(admin, /IMPROVEMENT REGISTER/, "The improvement register should have a clear section label.");
 assert.match(admin, /position:sticky;bottom:0/, "System Admin bottom navigation should remain sticky at the bottom.");
+assert.match(admin, /System Admin visual system — one consistent navy\/blue application language/, "System Admin should define one shared visual language.");
+assert.match(admin, /\.system-admin-home \.system-admin-hero\{background:linear-gradient\(125deg,#102b43/, "System Admin hero should use the navy/blue identity.");
+assert.match(admin, /\.system-admin-home \.system-admin-nav button\.is-active\{border-color:#1d5275;background:linear-gradient/, "Active bottom navigation should use the same navy/blue identity.");
+assert.match(admin, /\.system-admin-home \.privacy-suite \.pgc-security-card/, "Security cards should inherit the shared System Admin styling.");
+assert.match(admin, /\.system-admin-home \.notification-management \.fa-summary-card/, "Configure cards should inherit the shared System Admin styling.");
+
 assert.ok(admin.includes("loadSystemAdminAuditLog(null,"), "Audit tab must open the existing protected audit log");
 assert.match(admin, /NOT VERIFIED/, "Recovery panel must not claim unverified backup evidence is healthy");
 assert.doesNotMatch(privacy, /Advanced privacy governance|pgc-advanced-governance/, "The Security workspace must stay focused and must not expose a full GDPR governance suite");

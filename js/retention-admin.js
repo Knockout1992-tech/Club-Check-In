@@ -302,7 +302,7 @@ const systemAdminDashboardStyles = `<style>
 .system-admin-home .system-admin-hero p{color:#d2e1ec}
 .system-admin-home .system-admin-pin-button{border-color:rgba(255,255,255,.24);background:rgba(255,255,255,.12);color:#fff}
 .system-admin-home .system-admin-pin-button:hover{background:rgba(255,255,255,.2)}
-.system-admin-home .system-admin-area{min-width:0}
+.system-admin-home .system-admin-area{min-width:0}.system-admin-area[hidden]{display:none!important}
 .system-admin-home .system-admin-area>.system-admin-section-heading{padding:4px 2px 12px;margin:0 0 12px}
 .system-admin-home .system-admin-area>.system-admin-section-heading .system-admin-section-kicker{color:#39769c}
 .system-admin-home .system-admin-area>.system-admin-section-heading h3{color:#17364e;font-size:21px;letter-spacing:-.35px}

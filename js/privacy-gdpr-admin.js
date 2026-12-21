@@ -81,7 +81,7 @@ async function showPrivacyGdprCentre(){
  '</style>'+
  '<div class="pgc-security-workspaces">'+
  '<button type="button" class="pgc-security-card" onclick="showPrivacySecurityMonitoring()"><span class="pgc-security-card-icon" aria-hidden="true">⌁</span><span class="pgc-security-card-copy"><span class="pgc-security-card-tag">MONITORING</span><strong>Security alerts</strong><small>Review active signals and access events.</small></span><span class="pgc-security-card-action">Open monitoring <b>→</b></span></button>'+
- '<button type="button" class="pgc-security-card" onclick="showEssentialDataSafeguards()"><span class="pgc-security-card-icon" aria-hidden="true">⚙</span><span class="pgc-security-card-copy"><span class="pgc-security-card-tag">DATA SAFEGUARDS</span><strong>Retention &amp; recovery</strong><small>Check safeguards and processing evidence.</small></span><span class="pgc-security-card-action">View safeguards <b>→</b></span></button>'+
+ '<button type="button" class="pgc-security-card" onclick="showEssentialDataSafeguards()"><span class="pgc-security-card-icon" aria-hidden="true">⚙</span><span class="pgc-security-card-copy"><span class="pgc-security-card-tag">DATA SAFEGUARDS</span><strong>Data safeguards</strong><small>Check configured retention rules and processing evidence.</small></span><span class="pgc-security-card-action">View safeguards <b>→</b></span></button>'+
  '</div>';
  renderPrivacySuitePage('Security &amp; System Protection','SYSTEM SECURITY','Live security signals, access events and application safeguards.','',body,null,false);
  const status=document.getElementById("pgc-dashboard-status"),attention=document.getElementById("pgc-attention-host"),kpis=document.getElementById("pgc-kpi-host");

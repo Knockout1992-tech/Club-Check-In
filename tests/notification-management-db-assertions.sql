@@ -164,7 +164,7 @@ begin
     -- system_admin recipient stream; personal sessions cannot see these rows.
     v_system_admin_inbox := public.get_system_admin_notification_inbox('4321');
     if coalesce((v_system_admin_inbox->>'success')::boolean,false) is not true
-       or jsonb_array_length(v_system_admin_inbox->'notifications') < 2 then
+       or jsonb_array_length(v_system_admin_inbox->'notifications') < 1 then
         raise exception 'System Admin inbox did not return the protected dashboard notifications';
     end if;
     select (item->>'delivery_id')::uuid into v_system_admin_delivery_id

@@ -48,26 +48,26 @@ const fs = require("node:fs");
   await page.evaluate(() => loadSystemAdminAssurance());
   assert.equal(await page.locator('[data-assurance-key="database"] .sa-check-status').innerText(), "Attention required",
     "Database grants and callable definer functions must remain review items, not be silently marked Pass.");
-  assert.equal(await page.locator('[data-assurance-key="security-alerts"] .sa-check-status').innerText(), "Attention required");
+  assert.equal(await page.locator('[data-assurance-key="alerts"] .sa-check-status').innerText(), "Attention required");
   assert.equal(await page.locator('[data-assurance-key="retention"] .sa-check-status').innerText(), "Pass");
-  assert.match(await page.locator('[data-assurance-key="retention"]').innerText(), /Run mode: enforcement/);
-  assert.match(await page.locator('[data-assurance-key="retention"]').innerText(), /scheduler trigger verification remains separate/);
-  for (const key of ["notifications", "backup", "release", "access-boundaries"]) {
+  await page.locator("[data-assurance-key=retention] details").evaluate(element => { element.open = true; });
+  assert.match(await page.locator("[data-assurance-key=retention]").innerText(), /Scheduler-trigger verification is separate/);
+  for (const key of ["notifications", "backup", "release", "boundaries"]) {
     assert.equal(await page.locator('[data-assurance-key="' + key + '"] .sa-check-status').innerText(), "Not verified",
       key + " must not be reported as healthy without an evidence source.");
   }
-  assert.match(await page.locator(".sa-overview").innerText(), /System health: Attention required/);
-  assert.match(await page.locator(".sa-overview").innerText(), /Running app version\s+V1\.5\.4/);
-  assert.equal(await page.locator(".sa-check").count(), 7);
+  assert.match(await page.locator(".sa-overview-clean").innerText(), /Attention required/);
+  assert.match(await page.locator(".sa-overview-clean").innerText(), /App version V1\.5\.4/);
+  assert.equal(await page.locator(".sa-overview-row").count(), 7);
   assert.deepEqual(await page.evaluate(() => window.__calls.map(call => call.name)),
     ["get_system_admin_assurance", "list_privacy_security_alerts"]);
   assert.equal(await page.evaluate(() => window.__calls.every(call => call.args.p_system_admin_pin === "TEST-PIN")), true,
     "Both monitoring RPCs must use the existing System Admin PIN boundary.");
-  assert.doesNotMatch(await page.locator(".sa-overview").innerText(), /TEST-PIN/,
+  assert.doesNotMatch(await page.locator(".sa-overview-clean").innerText(), /TEST-PIN/,
     "The System Admin PIN must never appear in dashboard output.");
 
   await page.evaluate(() => { window.__mode = "alert-error"; return loadSystemAdminAssurance(); });
-  assert.equal(await page.locator('[data-assurance-key="security-alerts"] .sa-check-status').innerText(), "Not verified",
+  assert.equal(await page.locator('[data-assurance-key="alerts"] .sa-check-status').innerText(), "Not verified",
     "An unavailable alert feed must not be represented as zero alerts.");
 
   await page.evaluate(() => { window.__mode = "database-incomplete"; return loadSystemAdminAssurance(); });

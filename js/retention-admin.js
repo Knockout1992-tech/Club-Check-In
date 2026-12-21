@@ -266,12 +266,12 @@ const systemAdminDashboardStyles = `<style>
 }
 
 /* System Admin — compact app-style bottom navigation */
-.system-admin-nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:20px -1px -1px;padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px));border:1px solid #dedede;border-radius:15px;background:rgba(255,255,255,.96);box-shadow:0 -5px 18px rgba(0,0,0,.07);backdrop-filter:blur(12px)}
-.system-admin-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:54px;padding:7px 4px;border:1px solid transparent;border-radius:11px;background:transparent;color:#777;font-size:10px;font-weight:750}
-.system-admin-nav button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.system-admin-nav button.is-active{border-color:#dedede;background:#242424;color:#fff}
+.system-admin-nav{position:sticky;top:8px;bottom:auto;z-index:20;display:flex;align-items:center;gap:5px;margin:0 0 16px;padding:6px;border:1px solid #dedede;border-radius:12px;background:rgba(255,255,255,.98);box-shadow:0 3px 12px rgba(0,0,0,.06);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.system-admin-nav button{display:flex;flex:1 0 auto;align-items:center;justify-content:center;min-height:40px;padding:8px 11px;border:1px solid transparent;border-radius:8px;background:transparent;color:#666;font-size:11px;font-weight:700;white-space:nowrap}
+.system-admin-nav button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.system-admin-nav button.is-active{border-color:#242424;background:#242424;color:#fff}
 .system-admin-home [data-system-admin-panel][hidden]{display:none!important}
-@media(max-width:560px){.system-admin-nav{margin:16px -1px -1px;gap:4px}.system-admin-nav button{min-height:51px;font-size:9px}}
+@media(max-width:560px){.system-admin-nav{top:4px;margin:0 0 13px;gap:4px}.system-admin-nav button{min-height:42px;padding:8px 10px;font-size:10px}}
 </style>`;
 
 
@@ -325,6 +325,9 @@ function showRetentionAdmin() {
        '<button type="button" data-system-admin-nav="audit" onclick="setSystemAdminTab(\'audit\')"><span>Audit &amp; Activity</span></button>'+
       '</nav></div>'
     );
+    const systemAdminNav = document.querySelector('.system-admin-nav');
+    const systemAdminHero = document.querySelector('.system-admin-hero');
+    if (systemAdminNav && systemAdminHero) systemAdminHero.after(systemAdminNav);
     setSystemAdminTab('assurance');
 }
 
@@ -380,12 +383,12 @@ function showRetentionHolds() {
           '<p>'+escapeHTML(h.reason||"No reason recorded")+'</p>'+
           '<div class="retention-hold-meta">Created '+escapeHTML(retentionFriendlyDate(h.created_at))+' · Review due '+escapeHTML(retentionFriendlyDate(h.review_due_at))+(reviewOverdue?' · OVERDUE':'')+'</div>'+
           (h.last_reviewed_at?'<div class="retention-hold-meta">Last reviewed '+escapeHTML(retentionFriendlyDate(h.last_reviewed_at))+' · '+escapeHTML(h.review_notes||"")+'</div>':"")+
-          (active?'<div class="retention-hold-actions"><label>Next review date<input type="date" id="hold-review-date-'+h.id+'" min="'+new Date().toISOString().slice(0,10)+'"></label><label>Review note<input type="text" id="hold-review-note-'+h.id+'" maxlength="2000" placeholder="Why the hold remains necessary"></label><button class="secondary-button small-button" onclick="reviewRetentionHold('+h.id+')">Record review</button><label>Release reason<input type="text" id="hold-release-reason-'+h.id+'" maxlength="2000" placeholder="Why the hold can end"></label><button class="red-button small-button" onclick="releaseRetentionHold('+h.id+')">Release hold</button></div>':'<div class="retention-hold-meta">Released '+escapeHTML(retentionFriendlyDate(h.released_at))+' · '+escapeHTML(h.release_reason||"")+'</div>')+
+          (active?'<details class="retention-hold-manage"><summary>Review or release this hold</summary><div class="retention-hold-actions"><label>Next review date<input type="date" id="hold-review-date-'+h.id+'" min="'+new Date().toISOString().slice(0,10)+'"></label><label>Review note<input type="text" id="hold-review-note-'+h.id+'" maxlength="2000" placeholder="Why the hold remains necessary"></label><button class="secondary-button small-button" onclick="reviewRetentionHold('+h.id+')">Record review</button><label>Release reason<input type="text" id="hold-release-reason-'+h.id+'" maxlength="2000" placeholder="Why the hold can end"></label><button class="red-button small-button" onclick="releaseRetentionHold('+h.id+')">Release hold</button></div></details>':'<div class="retention-hold-meta">Released '+escapeHTML(retentionFriendlyDate(h.released_at))+' · '+escapeHTML(h.release_reason||"")+'</div>')+
           '</article>';
     }).join("");
     renderShell('<div class="card retention-admin"><button class="back-button" onclick="showRetentionAdmin()">← System Admin</button><h2>Retention Holds</h2><p class="subtitle">An active hold prevents the retention process from deleting or anonymising the selected record. Holds remain active until explicitly released, even if the review date passes.</p>'+
       (overdueHolds.length?'<p class="retention-overdue-summary">'+overdueHolds.length+' active hold(s) need review. Their protection remains in place until explicitly released.</p>':'')+
-      '<style>.retention-hold-form,.retention-hold-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}.retention-hold-form label,.retention-hold-actions label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}.retention-hold-form input,.retention-hold-form select,.retention-hold-form textarea,.retention-hold-actions input{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border,#ccc);border-radius:7px;background:var(--card,#fff);color:inherit}.retention-hold-item{border:1px solid var(--border,#ddd);border-radius:9px;padding:13px;margin:12px 0}.retention-overdue-summary{padding:11px 13px;border-left:4px solid #b45309;background:rgba(180,83,9,.09);border-radius:6px;font-weight:700}.retention-hold-heading{display:flex;justify-content:space-between;gap:10px}.retention-hold-meta{font-size:12px;opacity:.75;margin-top:6px;overflow-wrap:anywhere}.retention-hold-actions{padding-top:10px;border-top:1px solid var(--border,#ddd)}.retention-hold-item p{margin:8px 0;overflow-wrap:anywhere}@media(min-width:650px){.retention-hold-form{grid-template-columns:1fr 1fr}.retention-hold-form .wide{grid-column:1/-1}.retention-hold-actions{grid-template-columns:1fr 1fr}.retention-hold-actions button{align-self:end}}</style>'+
+      '<style>.retention-hold-form,.retention-hold-actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}.retention-hold-form label,.retention-hold-actions label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}.retention-hold-form input,.retention-hold-form select,.retention-hold-form textarea,.retention-hold-actions input{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border,#ccc);border-radius:7px;background:var(--card,#fff);color:inherit}.retention-hold-item{border:1px solid var(--border,#ddd);border-radius:9px;padding:13px;margin:12px 0}.retention-overdue-summary{padding:11px 13px;border-left:4px solid #b45309;background:rgba(180,83,9,.09);border-radius:6px;font-weight:700}.retention-hold-heading{display:flex;justify-content:space-between;gap:10px}.retention-hold-meta{font-size:12px;opacity:.75;margin-top:6px;overflow-wrap:anywhere}.retention-hold-manage{margin-top:12px;border-top:1px solid var(--border,#ddd);padding-top:10px}.retention-hold-manage>summary{font-size:12px;font-weight:700;cursor:pointer}.retention-hold-manage[open]>summary{margin-bottom:8px}.retention-hold-actions{padding-top:10px}.retention-hold-item p{margin:8px 0;overflow-wrap:anywhere}@media(min-width:650px){.retention-hold-form{grid-template-columns:1fr 1fr}.retention-hold-form .wide{grid-column:1/-1}.retention-hold-actions{grid-template-columns:1fr 1fr}.retention-hold-actions button{align-self:end}}</style>'+
       '<details class="admin-collapse" open><summary>Create a retention hold</summary><div class="admin-collapse-body"><p>Use the record reference shown by the relevant admin screen or audit record. Do not enter PINs, PIN hashes or authentication tokens.</p>'+
       '<div class="retention-hold-form"><label class="wide">Record type<select id="newRetentionHoldTarget">'+options+'</select></label><label>Record reference<input id="newRetentionHoldReference" maxlength="200" placeholder="Record ID or installation ID"></label><label>Reason category<select id="newRetentionHoldCategory"><option value="safeguarding">Safeguarding</option><option value="insurance">Insurance</option><option value="legal">Legal</option><option value="incident">Incident</option></select></label><label class="wide">Reason for retention<textarea id="newRetentionHoldReason" rows="3" maxlength="2000" placeholder="Explain why this record must be retained"></textarea></label><label>Review due date<input id="newRetentionHoldReview" type="date" min="'+new Date().toISOString().slice(0,10)+'"></label></div><button class="primary-button" style="margin-top:14px" onclick="createRetentionHold()">Create hold</button></div></details>'+
       '<h3>Existing holds</h3>'+(rows||'<div class="empty">No retention holds have been recorded.</div>')+
@@ -498,30 +501,44 @@ function renderClubPolicyEditor(content) {
     const c=content||{};
     const roles=Array.isArray(c.roles)?c.roles:[];
     const accessRoles=Array.isArray(c.access_roles)?c.access_roles:[];
-    const field=(id,label,value,multi=false,type="text")=>'<label class="retention-policy-field"><span>'+label+'</span>'+(multi
+    const field=(id,label,value,multi=false,type="text",hint="")=>'<label class="retention-policy-field"><span>'+label+'</span>'+(multi
       ?'<textarea id="policy-'+id+'" rows="3">'+escapeHTML(value||"")+'</textarea>'
-      :'<input id="policy-'+id+'" type="'+type+'" maxlength="1000" value="'+escapeHTML(value||"")+'">')+'</label>';
-    const roleRows=roles.map((r,i)=>clubPolicyRoleMarkup(r.role,r.responsibility)).join("");
-    return '<style>.retention-policy-editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.retention-policy-field,.retention-role-editor label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}.retention-policy-field input,.retention-policy-field textarea,.retention-role-editor input,.retention-role-editor textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #bbb;border-radius:8px;font:inherit;background:#fff;color:#111}.retention-role-editor{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(220px,2fr) auto;gap:10px;align-items:end;border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0}.retention-role-editor button{white-space:nowrap}@media(max-width:600px){.retention-role-editor{grid-template-columns:1fr}}</style>'+
-      '<details class="admin-collapse" id="club-policy-editor"><summary>Privacy policy wording — Edit public-facing wording and responsibilities</summary><div class="admin-collapse-body"><section class="retention-section"><h3>Privacy policy wording</h3>'+
-      '<p>Update the public-facing wording here. Changes appear on the privacy policy page without editing website code.</p>'+
-      '<div class="retention-policy-editor-grid">'+
+      :'<input id="policy-'+id+'" type="'+type+'" maxlength="1000" value="'+escapeHTML(value||"")+'">')+(hint?'<small>'+hint+'</small>':'')+'</label>';
+    const roleRows=roles.map(r=>clubPolicyRoleMarkup(r.role,r.responsibility)).join("");
+    return '<style>'+
+      '.policy-module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}'+
+      '.policy-module{margin:10px 0;border:1px solid var(--border,#ddd);border-radius:11px;background:var(--card,#fff);overflow:hidden}'+
+      '.policy-module>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;font-weight:700;list-style:none}'+
+      '.policy-module>summary::-webkit-details-marker{display:none}.policy-module>summary:after{content:"+";font-size:18px;color:var(--muted,#777)}.policy-module[open]>summary:after{content:"−"}'+
+      '.policy-module-summary{display:grid;gap:3px}.policy-module-summary small{font-weight:400;color:var(--muted,#777);font-size:11px;line-height:1.4}'+
+      '.policy-module-body{padding:0 14px 15px;border-top:1px solid var(--border,#eee)}'+
+      '.retention-policy-field,.retention-role-editor label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;min-width:0}'+
+      '.retention-policy-field small{font-size:11px;font-weight:400;color:var(--muted,#777)}'+
+      '.retention-policy-field input,.retention-policy-field textarea,.retention-role-editor input,.retention-role-editor textarea{width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid var(--border,#bbb);border-radius:8px;font:inherit;background:var(--card,#fff);color:var(--text,#111)}'+
+      '.retention-role-editor{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(220px,2fr) auto;gap:10px;align-items:end;border:1px solid var(--border,#ddd);border-radius:10px;padding:12px;margin:10px 0;background:var(--surface,#fafafa)}'+
+      '.retention-role-editor button{white-space:nowrap}.policy-module-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.policy-editor-save{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;border:1px solid var(--border,#ddd);border-radius:11px;margin-top:14px;background:var(--surface,#fafafa)}.policy-editor-save p{margin:0;font-size:11px;line-height:1.45;color:var(--muted,#777)}'+
+      '@media(max-width:600px){.retention-role-editor{grid-template-columns:1fr}.policy-editor-save{align-items:stretch;flex-direction:column}.policy-editor-save button{width:100%}}'+
+      '</style>'+
+      '<details class="admin-collapse" id="club-policy-editor"><summary>Club privacy information <span>Edit public-facing wording and responsibilities</span></summary><div class="admin-collapse-body">'+
+      '<p>These modules keep related information together. Changes update the shared privacy information page and are recorded in the system audit log.</p>'+
+      '<details class="policy-module" open><summary><span class="policy-module-summary">Document control<small>Owner, approval state and review dates</small></span></summary><div class="policy-module-body"><div class="policy-module-grid">'+
       field("document_owner","Document owner",c.document_owner)+
       field("approval_status","Approval status",c.approval_status)+
       field("approval_date","Approval date",c.approval_date,false,"date")+
-      field("draft_notice","Draft notice",c.draft_notice,true)+
-      field("privacy_contact","Privacy contact wording",c.privacy_contact,true)+
-      field("controller_description","Data controller name",c.controller_description)+
-      field("rights_contact_instruction","Privacy requests wording",c.rights_contact_instruction,true)+
-      field("incident_contact_instruction","Incident reporting wording",c.incident_contact_instruction,true)+
       field("review_frequency","Review frequency",c.review_frequency,true)+
       field("next_review","Next review date / wording",c.next_review,true)+
-      '</div><h4>Who can access information?</h4><div id="club-policy-access-roles">'+accessRoles.map(r=>clubPolicyAccessRoleMarkup(r.role,r.description)).join("")+'</div>'+
-      '<button class="secondary-button small-button" onclick="addClubPolicyAccessRole()">Add access role</button>'+
-      '<h4>Roles and responsibilities</h4><div id="club-policy-roles">'+roleRows+'</div>'+
-      '<button class="secondary-button small-button" onclick="addClubPolicyRole()">Add responsibility</button> '+
-      '<button class="primary-button" onclick="saveClubPolicyContent()">Save privacy policy wording</button>'+
-      '<p class="retention-manual-note">Only System Admin can change this content. Changes are recorded in the system audit log.</p></section></div></details>';
+      field("draft_notice","Draft notice",c.draft_notice,true)+
+      '</div></div></details>'+
+      '<details class="policy-module"><summary><span class="policy-module-summary">Controller and contact details<small>Who operates the service and how people can get in touch</small></span></summary><div class="policy-module-body"><div class="policy-module-grid">'+
+      field("controller_description","Data controller name",c.controller_description)+
+      field("privacy_contact","Privacy contact wording",c.privacy_contact,true)+
+      field("rights_contact_instruction","Privacy requests wording",c.rights_contact_instruction,true)+
+      field("incident_contact_instruction","Incident reporting wording",c.incident_contact_instruction,true)+
+      '</div></div></details>'+
+      '<details class="policy-module"><summary><span class="policy-module-summary">Access groups<small>Describe which club roles can access information</small></span></summary><div class="policy-module-body"><div id="club-policy-access-roles">'+accessRoles.map(r=>clubPolicyAccessRoleMarkup(r.role,r.description)).join("")+'</div><div class="policy-module-actions"><button class="secondary-button small-button" type="button" onclick="addClubPolicyAccessRole()">Add access group</button></div></div></details>'+
+      '<details class="policy-module"><summary><span class="policy-module-summary">Roles and responsibilities<small>Record who is responsible for key activities</small></span></summary><div class="policy-module-body"><div id="club-policy-roles">'+roleRows+'</div><div class="policy-module-actions"><button class="secondary-button small-button" type="button" onclick="addClubPolicyRole()">Add responsibility</button></div></div></details>'+
+      '<div class="policy-editor-save"><p>Only System Admin can change this content. Review the relevant modules before saving.</p><button class="primary-button" type="button" onclick="saveClubPolicyContent()">Save club privacy information</button></div>'+
+      '</div></details>';
 }
 function clubPolicyRoleMarkup(role="",responsibility="") {
     return '<div class="retention-role-editor"><label><span>Role / contact</span><input class="policy-role-name" maxlength="100" value="'+escapeHTML(role)+'"></label><label><span>Responsibility</span><textarea class="policy-role-responsibility" rows="3" maxlength="600">'+escapeHTML(responsibility)+'</textarea></label><button class="red-button small-button" type="button" onclick="this.parentElement.remove()">Remove</button></div>';

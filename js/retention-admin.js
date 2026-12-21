@@ -325,9 +325,7 @@ function showRetentionAdmin() {
        '<button type="button" data-system-admin-nav="audit" onclick="setSystemAdminTab(\'audit\')"><span>Audit &amp; Activity</span></button>'+
       '</nav></div>'
     );
-    const systemAdminNav = document.querySelector('.system-admin-nav');
-    const systemAdminHero = document.querySelector('.system-admin-hero');
-    if (systemAdminNav && systemAdminHero) systemAdminHero.after(systemAdminNav);
+    // Keep System Admin navigation in its original bottom-of-layout position.
     setSystemAdminTab('assurance');
 }
 

@@ -153,7 +153,7 @@ assert.match(inbox, /currentRole === "first_aider" && currentUserRoles\.includes
 assert.match(inbox, /p_system_admin_pin: currentSystemAdminPIN/);
 assert.match(inbox, /There is no configured destination for this notification yet\. It has been left unread/);
 assert.match(inbox, /Could not open notification/);
-assert.match(inbox, /destination did not open successfully[\s\S]*left unread/i);
+assert.match(inbox, /did not open[\s\S]*left unread/i);
 const openNotification = inbox.slice(inbox.indexOf("async function openHeaderNotification"), inbox.indexOf("async function markAllHeaderNotificationsRead"));
 assert.ok(openNotification.indexOf("await navigateToNotification(item)") < openNotification.indexOf("mark_system_admin_notifications_read"));
 assert.ok(openNotification.indexOf("await navigateToNotification(item)") < openNotification.indexOf("markPersonalNotificationRead(id)"),

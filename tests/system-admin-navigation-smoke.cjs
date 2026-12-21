@@ -7,7 +7,7 @@ const privacy = fs.readFileSync(path.join(root, "js/privacy-gdpr-admin.js"), "ut
 const notifications = fs.readFileSync(path.join(root, "js/notification-management.js"), "utf8");
 const security = fs.readFileSync(path.join(root, "js/security-overview-admin.js"), "utf8");
 const panels = admin + security;
-const areas = ["overview", "security-data", "configuration", "records"];
+const areas = ["overview", "security-data", "configuration", "records", "misc"];
 for (const area of areas) {
   assert.ok(admin.includes("id:'" + area + "'"), "missing top-to-bottom System Admin area: " + area);
 }
@@ -28,6 +28,9 @@ assert.ok(admin.includes('<span>Overview</span>'), "Bottom navigation should inc
 assert.ok(admin.includes('<span>Security</span>'), "Bottom navigation should include Security.");
 assert.ok(admin.includes('<span>Configure</span>'), "Bottom navigation should include Configure.");
 assert.ok(admin.includes('<span>Activity</span>'), "Bottom navigation should include Activity.");
+assert.ok(admin.includes('<span>Improvements</span>'), "Bottom navigation should name the improvement register destination.");
+assert.match(admin, /title:\x27Improvements\x27|title:\x22Improvements\x22/, "The improvement register area should use its proper page title.");
+assert.match(admin, /IMPROVEMENT REGISTER/, "The improvement register should have a clear section label.");
 assert.match(admin, /position:sticky;bottom:0/, "System Admin bottom navigation should remain sticky at the bottom.");
 assert.ok(admin.includes("loadSystemAdminAuditLog(null,"), "Audit tab must open the existing protected audit log");
 assert.match(admin, /NOT VERIFIED/, "Recovery panel must not claim unverified backup evidence is healthy");

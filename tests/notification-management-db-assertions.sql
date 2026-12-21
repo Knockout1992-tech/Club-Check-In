@@ -605,6 +605,10 @@ $tests$;
 
 do $acl_tests$
 begin
+    if not has_function_privilege('anon','public.get_system_admin_notification_health(text)','EXECUTE')
+       or not has_function_privilege('authenticated','public.get_system_admin_notification_health(text)','EXECUTE') then
+        raise exception 'PIN-gated notification health RPC is not executable through the expected API roles';
+    end if;
     if has_function_privilege('anon','public.capture_privacy_security_signal()','EXECUTE')
        or has_function_privilege('authenticated','public.capture_privacy_security_signal()','EXECUTE') then
         raise exception 'Trigger-only security signal capture is executable by an API role';

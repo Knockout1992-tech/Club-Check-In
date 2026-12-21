@@ -65,7 +65,7 @@ function renderSystemAdminBackupEvidence() {
  const host=document.getElementById("system-admin-recovery-evidence");
  if(!host)return;
  if(!systemAdminBackupEvidence){
-  host.innerHTML='<div class="system-admin-recovery-card system-admin-recovery-compact"><div class="system-admin-recovery-top"><strong>Backup &amp; recovery</strong><span class="system-admin-evidence-status">NOT VERIFIED</span></div><div class="system-admin-recovery-snapshot"><span><b>30 days</b> configured backup retention</span><span><b>NOT VERIFIED</b> integrity</span><span><b>NOT VERIFIED</b> isolated restore</span></div><p>Thirty days is the selected backup retention policy. Backup integrity and an isolated restore have not yet been verified.</p></div>';
+  host.innerHTML='<div class="system-admin-recovery-card system-admin-recovery-compact"><div class="system-admin-recovery-top"><strong>Backup &amp; recovery</strong><span class="system-admin-evidence-status">NOT VERIFIED</span></div><div class="system-admin-recovery-snapshot"><span><b>30 days</b> configured backup retention</span><span><b>NOT VERIFIED</b> integrity</span><span><b>NOT VERIFIED</b> isolated restore</span></div><p>Protected backup evidence is unavailable. The selected backup retention policy is 30 days. Backup integrity and an isolated restore have not yet been verified.</p></div>';
   return;
  }
  const e=systemAdminBackupEvidence,b=e.backup||{},r=e.restore||{};

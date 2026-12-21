@@ -317,8 +317,6 @@ function showRetentionAdmin() {
       '</div></details></section>'+
       '</div>'
     );
-
-    );
     organiseSystemAdminAreas();
     setSystemAdminTab('assurance');
     if (typeof showPrivacyGdprCentre === 'function') showPrivacyGdprCentre();

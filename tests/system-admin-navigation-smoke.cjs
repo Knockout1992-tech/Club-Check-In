@@ -25,6 +25,7 @@ assert.doesNotMatch(privacy, /onclick="showRetentionHolds\(\)"/, "Detailed reten
 assert.doesNotMatch(admin, /renderClubPolicyEditor\(retentionAdminData\.policy_content/, "Detailed club privacy policy editing must not appear in active System Admin.");
 assert.doesNotMatch(admin, /<summary>Retention rules/, "Detailed retention rule administration must remain parked.");
 assert.match(admin, /Retention safeguard status/, "System Admin should retain a basic technical retention status.");
+assert.match(admin, /onclick="showNotificationManagement\(\)">Manage notifications/, "System Configuration should provide a direct entry to notification settings.");
 assert.doesNotMatch(privacy, /onclick="loadSystemAdminAuditLog\(\)"/, "Audit access should be consolidated under Records & Activity.");
 
 assert.match(admin, /function renderClubPolicyEditor\(/, "Detailed club privacy policy editor must be preserved in source for parked future work.");

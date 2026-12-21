@@ -153,7 +153,7 @@ function buildSystemAssuranceOverview() {
  }).join("");
  systemAdminAssuranceDetailMarkup=checks.map(x=>'<details class="sa-check-detail" data-assurance-key="'+escapeHTML(x.key)+'"><summary><span>'+escapeHTML(x.title)+'</span><span class="sa-check-status sa-check-status-'+x.status+'">'+systemAssuranceStatusLabel(x.status)+'</span></summary><p>'+escapeHTML(x.summary)+'</p><small>'+escapeHTML(x.detail)+'</small></details>').join("");
  const version=typeof APP_VERSION!=="undefined"?APP_VERSION:"Unavailable";
- return '<section class="sa-overview-clean"><div class="sa-overview-list">'+cards+'</div><p class="sa-overview-foot">App version '+escapeHTML(version)+' · Checked '+escapeHTML(systemAdminAssuranceClientCheckedAt?new Date(systemAdminAssuranceClientCheckedAt).toLocaleString("en-GB"):"not recorded")+'. Technical status only — not a certification.</p></section>';
+ return '<section class="sa-overview-clean"><div class="sa-overview-status"><strong>'+escapeHTML(overall)+'</strong><span>'+escapeHTML(copy)+'</span></div><div class="sa-overview-list">'+cards+'</div><p class="sa-overview-foot">App version '+escapeHTML(version)+' · Checked '+escapeHTML(systemAdminAssuranceClientCheckedAt?new Date(systemAdminAssuranceClientCheckedAt).toLocaleString("en-GB"):"not recorded")+'. Technical status only — not a certification.</p></section>';
 }
 function renderSystemAdminAssurance() {
  const h=document.getElementById("system-admin-assurance-content");
@@ -167,7 +167,7 @@ function renderSystemAdminAssurance() {
 function renderSystemAdminAssuranceDetails() {
  const host=document.getElementById("system-admin-assurance-details-content");
  if(!host)return;
- host.innerHTML=systemAdminAssuranceDetailMarkup||'<p class="subtitle">Run system checks to load the assurance detail.</p>';
+ host.innerHTML='<details class="sa-detail-register"><summary>View all seven technical checks</summary>'+(systemAdminAssuranceDetailMarkup||'<p class="subtitle">Run system checks to load the assurance detail.</p>')+'</details>';
 }
 function renderSystemAdminIdeasPanel() {
  const host=document.getElementById("system-admin-ideas-content");

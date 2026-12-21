@@ -6,6 +6,8 @@ function renderShell(
     showHome = true
 ) {
 
+    const notificationMarkup = typeof notificationBellMarkup === "function" ? notificationBellMarkup() : "";
+
     document.getElementById(
         "app"
     ).innerHTML = `
@@ -33,10 +35,11 @@ function renderShell(
             </div>
 
             ${
-                showHome
+                showHome || notificationMarkup
                 ? `
                     <div class="header-actions">
-                        <button class="header-button" onclick="logout()">Logout</button>
+                        ${notificationMarkup}
+                        ${showHome ? '<button class="header-button" onclick="logout()">Logout</button>' : ""}
                     </div>
                 `
                 : ""
@@ -54,5 +57,10 @@ function renderShell(
         </footer>
 
     `;
+
+    if (document.getElementById("header-notification-button") &&
+        typeof refreshHeaderNotificationBell === "function") {
+        refreshHeaderNotificationBell();
+    }
 
 }

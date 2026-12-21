@@ -111,7 +111,7 @@ const fs = require("node:fs");
   await page.locator('[data-assurance-key="backup"].sa-check-detail').evaluate(element => { element.open = true; });
   assert.equal(await page.locator('[data-assurance-key="backup"].sa-check-detail .sa-check-status').innerText(), "Not verified");
   assert.match(await page.locator('[data-assurance-key="backup"].sa-check-detail').innerText(), /Artifact retention: 30 days/);
-  assert.match(await page.locator('[data-assurance-key="backup"]').innerText(), /isolated restore/);
+  assert.match(await page.locator('[data-assurance-key="backup"].sa-check-detail').innerText(), /isolated restore/);
   assert.equal(await page.evaluate(() => window.__tab), "configuration",
     "The Overview notification alert must open the existing Notification Management screen.");
   assert.equal(await page.locator(".sa-overview-row").count(), 4, "Overview should show four concise snapshot cards.");
@@ -123,7 +123,7 @@ const fs = require("node:fs");
   assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /VERIFIED/);
   assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /30 days/);
   await page.evaluate(() => { window.__backupMode = "error"; return loadSystemAdminBackupEvidence(); });
-  assert.equal(await page.locator('[data-assurance-key="backup"] .sa-check-status').innerText(), "Not verified",
+  assert.equal(await page.locator('[data-assurance-key="backup"].sa-overview-row .sa-check-status').innerText(), "Not verified",
     "An unavailable backup feed must fail closed rather than show Pass.");
   assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /backup evidence is unavailable/);
   assert.deepEqual(await page.evaluate(() => window.__calls.map(call => call.name)),

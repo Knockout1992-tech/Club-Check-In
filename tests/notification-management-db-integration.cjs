@@ -17,6 +17,7 @@ async function main() {
     await client.query(read("tests/notification-management-db-fixture.sql"));
     await client.query(read("supabase/migrations/20261220130000_smart_notification_management_foundation.sql"));
     await client.query(read("supabase/migrations/20261221115015_system_admin_notification_health.sql"));
+    await client.query(read("supabase/migrations/20261221130000_system_admin_notification_inbox.sql"));
     const result = await client.query(read("tests/notification-management-db-assertions.sql"));
     console.log(result.at(-1)?.rows?.[0]?.result || "Notification database integration tests completed.");
   } finally {

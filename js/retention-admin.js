@@ -354,8 +354,8 @@ function organiseSystemAdminAreas() {
 
 function setSystemAdminTab(tab, preserveSecurityContent = false) {
     const areaAliases={
-        overview:'overview',assurance:'overview',recovery:'overview',
-        'security-data':'security-data',security:'security-data',data:'security-data',
+        overview:'overview',assurance:'overview',
+        'security-data':'security-data',security:'security-data',data:'security-data',recovery:'security-data','assurance-details':'security-data',
         configuration:'configuration',notifications:'configuration',operations:'configuration',
         records:'records',audit:'records',misc:'misc',ideas:'misc'
     };

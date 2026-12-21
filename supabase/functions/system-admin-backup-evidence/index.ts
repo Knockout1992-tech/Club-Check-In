@@ -55,15 +55,17 @@ Deno.serve(async (req: Request) => {
     const pin = typeof body?.system_admin_pin === "string" ? body.system_admin_pin : "";
     if (!pin || pin.length > 128) return response({ error: "System Admin verification required." }, 401);
 
-    // Reuse the existing System Admin PIN verifier; do not create a second identity boundary.
-    // This RPC also records the established System Admin assurance-view audit event.
+    // Reuse the existing PIN-gated aggregate health RPC without creating a second
+    // audit event just because the recovery panel was opened.
     const verifier = createClient(supabaseUrl, anonKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-    const { data: authorised, error: authError } = await verifier.rpc("get_system_admin_assurance", {
+    const { data: authorised, error: authError } = await verifier.rpc("get_system_admin_notification_health", {
       p_system_admin_pin: pin,
     });
-    if (authError || !authorised) return response({ error: "System Admin verification failed." }, 401);
+    if (authError || !authorised || typeof authorised.queued_count !== "number") {
+      return response({ error: "System Admin verification failed." }, 401);
+    }
     if (!githubToken) return response({ error: "The protected backup evidence source is not configured." }, 503);
 
     const [runsPayload, artifactsPayload, currentWorkflow] = await Promise.all([

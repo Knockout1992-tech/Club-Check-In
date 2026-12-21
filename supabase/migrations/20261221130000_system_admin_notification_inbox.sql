@@ -14,27 +14,33 @@ begin
     end if;
 
     select coalesce(jsonb_agg(jsonb_build_object(
-        'delivery_id', d.id,
-        'event_id', e.id,
-        'rule_key', e.rule_key,
-        'title', e.title,
-        'body', e.body,
-        'severity', coalesce(e.payload->>'severity','info'),
-        'is_test', coalesce(e.payload->>'fingerprint','') like '%:club_check_in_test:%',
-        'delivery_status', d.status,
-        'event_status', e.status,
-        'read_at', d.read_at,
-        'created_at', e.created_at,
-        'occurred_at', e.occurred_at
-    ) order by e.occurred_at desc), '[]'::jsonb)
+        'delivery_id', recent.id,
+        'event_id', recent.event_id,
+        'rule_key', recent.rule_key,
+        'title', recent.title,
+        'body', recent.body,
+        'severity', coalesce(recent.payload->>'severity','info'),
+        'is_test', coalesce(recent.payload->>'fingerprint','') like '%:club_check_in_test:%',
+        'delivery_status', recent.delivery_status,
+        'event_status', recent.event_status,
+        'read_at', recent.read_at,
+        'created_at', recent.created_at,
+        'occurred_at', recent.occurred_at
+    ) order by recent.occurred_at desc), '[]'::jsonb)
       into v_notifications
-      from public.notification_deliveries d
-      join public.notification_events e on e.id=d.event_id
-     where d.recipient_id='system_admin'
-       and d.recipient_role='system_admin'
-       and d.channel='dashboard'
-       and d.status in ('queued','sent','failed','skipped')
-     limit 200;
+      from (
+        select d.id, d.event_id, d.status as delivery_status, d.read_at,
+               e.rule_key, e.title, e.body, e.payload, e.status as event_status,
+               e.created_at, e.occurred_at
+          from public.notification_deliveries d
+          join public.notification_events e on e.id=d.event_id
+         where d.recipient_id='system_admin'
+           and d.recipient_role='system_admin'
+           and d.channel='dashboard'
+           and d.status in ('queued','sent','failed','skipped')
+         order by e.occurred_at desc
+         limit 200
+      ) recent;
 
     insert into public.system_admin_audit_log
         (source_system,severity,event_type,outcome,actor_type)

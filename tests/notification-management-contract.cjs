@@ -217,5 +217,9 @@ assert.match(retention, /if\(areaId==='records'[\s\S]*?renderNotificationHistory
   "Opening Activity must populate notification history");
 assert.match(management, /function renderNotificationHistory\(\)/,
   "Notification history must have its own Activity renderer");
-assert.doesNotMatch(management.slice(management.indexOf("function renderNotificationManagement()"), management.indexOf("function renderNotificationHistory()")), /Recent delivery activity|Notification event history|Configuration history/,
+const configureRendererStart = management.indexOf("function renderNotificationManagement()");
+const configureRendererEnd = management.indexOf("\nfunction ", configureRendererStart + 1);
+assert.notEqual(configureRendererStart, -1, "Configure renderer must exist");
+assert.notEqual(configureRendererEnd, -1, "Configure renderer must have a clear function boundary");
+assert.doesNotMatch(management.slice(configureRendererStart, configureRendererEnd), /Recent delivery activity|Notification event history|Configuration history/,
   "Configure must not contain delivery, event or configuration history sections");

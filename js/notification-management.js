@@ -36,9 +36,12 @@ function notificationRuleCategoryLabel(category) {
 
 function notificationRuleRow(rule) {
     const state = rule.protected ? "Protected" : (rule.enabled ? "Enabled" : "Disabled");
+    const recipientRoles = Array.isArray(rule.recipient_roles) ? rule.recipient_roles : [];
+    const recipientSummary = recipientRoles
+        .map(role => ({coach:"Coaches",admin:"Admins",system_admin:"System Admin",first_aider:"First Aiders"}[role] || String(role)))
+        .join(", ") || "No recipients";
     const summary = rule.protected ? "System Admin · immediate" :
-        (rule.recipient_roles || []).map(role => ({coach:"Coaches",admin:"Admins",system_admin:"System Admin",first_aider:"First Aiders"}[role] || role).join(", ") || "No recipients") +
-        " · " + (rule.channel === "push" ? "Push" : "Dashboard");
+        recipientSummary + " · " + (rule.channel === "push" ? "Push" : "Dashboard");
     return '<button type="button" class="notification-rule-row" onclick="openNotificationRule(\'' + notificationEscape(rule.rule_key) + '\')">' +
         '<span class="notification-rule-row-copy"><strong>' + notificationEscape(rule.title) + '</strong><small>' +
         notificationEscape(summary) + '</small></span><span class="notification-rule-row-status ' +

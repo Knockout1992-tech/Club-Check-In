@@ -41,25 +41,28 @@
 .fa-contents-screen .fa-expiry-toggle strong{font-size:12px!important;font-weight:800!important}
 .fa-contents-screen .fa-expiry-toggle small{margin-top:3px!important;color:#777!important;font-size:10px!important;line-height:1.4!important}
 .fa-contents-screen .sp-editor-actions{display:flex!important;justify-content:flex-start!important;margin-top:12px!important}
-.fa-contents-screen .fa-master-intro{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:16px!important;margin:18px 0 12px!important;padding:17px!important;border:1px solid #d7e3ec!important;border-radius:15px!important;background:linear-gradient(135deg,#f4f8fb,#fff)!important}
-.fa-contents-screen .fa-master-intro h2{margin:5px 0 4px!important;color:#222!important;font-size:20px!important;font-weight:850!important}
-.fa-contents-screen .fa-master-intro p{max-width:540px!important;margin:0!important;color:#697985!important;font-size:12px!important;line-height:1.5!important}
-.fa-contents-screen .fa-master-intro .primary-button{flex:0 0 auto!important;min-height:40px!important;padding:9px 14px!important;border-radius:9px!important}
-.fa-contents-screen .fa-overview-hero{position:relative!important;overflow:hidden!important;margin:4px 0 18px!important;padding:22px!important;border:0!important;border-radius:19px!important;background:linear-gradient(135deg,#171717 0%,#292929 100%)!important;color:#fff!important}
-.fa-contents-screen .fa-overview-hero:after{content:""!important;position:absolute!important;right:-48px!important;top:-88px!important;width:210px!important;height:210px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:50%!important;box-shadow:0 0 0 22px rgba(255,255,255,.045),0 0 0 48px rgba(255,255,255,.03)!important;pointer-events:none!important}
-.fa-contents-screen .fa-overview-hero .system-admin-hero-copy{position:relative!important;z-index:1!important}
-.fa-contents-screen .fa-overview-hero .system-admin-kicker{color:#bdbdbd!important}
-.fa-contents-screen .fa-overview-hero h2{margin:7px 0 5px!important;color:#fff!important;font-size:25px!important;font-weight:800!important}
-.fa-contents-screen .fa-overview-hero p{margin:0!important;color:#d0d0d0!important;font-size:13px!important;line-height:1.45!important}
-.fa-contents-screen .fa-summary{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;margin:0 0 18px!important}
-.fa-contents-screen .fa-summary-card{display:block!important;position:relative!important;overflow:hidden!important;box-sizing:border-box!important;min-width:0!important;padding:14px 12px!important;border:1px solid #303030!important;border-radius:13px!important;background:#222!important;color:#fff!important;text-align:left!important}
-.fa-contents-screen .fa-summary-card:after{content:""!important;position:absolute!important;right:-38px!important;top:-72px!important;width:170px!important;height:170px!important;border:1.5px solid rgba(255,255,255,.28)!important;border-radius:50%!important;box-shadow:0 0 0 18px rgba(255,255,255,.10),0 0 0 38px rgba(255,255,255,.075)!important;pointer-events:none!important}
-.fa-contents-screen .fa-summary-card strong,.fa-contents-screen .fa-summary-card span{position:relative!important;z-index:1!important;display:block!important}
-.fa-contents-screen .fa-summary-card strong{font-size:27px!important;line-height:1.05!important;font-weight:850!important;font-variant-numeric:tabular-nums!important;color:#fff!important}
-.fa-contents-screen .fa-summary-card span{margin-top:6px!important;color:#c3c3c3!important;font-size:10px!important;font-weight:800!important;letter-spacing:.55px!important;text-transform:uppercase!important}
-@media(max-width:600px){.fa-contents-screen .fa-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}}
-@media(max-width:480px){.fa-contents-screen .fa-summary-card{padding:12px 9px!important}.fa-contents-screen .fa-summary-card strong{font-size:23px!important}.fa-contents-screen .fa-summary-card span{font-size:8px!important}.fa-contents-screen .fa-overview-hero{padding:18px!important}}
-.fa-contents-screen .fa-master-intro{margin-top:0!important}
+.fa-contents-screen .fa-section{margin:18px 0 0!important;padding:18px!important;border:1px solid #e1e1e1!important;border-radius:15px!important;background:#fff!important;box-shadow:0 3px 10px rgba(0,0,0,.035)!important}
+.fa-contents-screen .fa-section-heading{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:12px!important;margin:0 0 14px!important}
+.fa-contents-screen .fa-section-heading h3{margin:0 0 4px!important;color:#222!important;font-size:17px!important;font-weight:800!important}
+.fa-contents-screen .fa-section-heading p{margin:0!important;color:#888!important;font-size:11px!important;line-height:1.45!important}
+.fa-contents-screen .fa-section-heading .primary-button{flex:0 0 auto!important;min-height:40px!important;padding:9px 14px!important;border-radius:9px!important}
+.fa-contents-screen .fa-equipment-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%!important}
+.fa-contents-screen .fa-equipment-card{box-sizing:border-box!important;width:100%!important;min-width:0!important;padding:13px!important;border:1px solid #e2e2e2!important;border-radius:13px!important;background:#fff!important}
+.fa-contents-screen .fa-equipment-card-ready{border-left:4px solid #39845a!important}.fa-contents-screen .fa-equipment-card-unissued{border-left:4px solid #aaa!important}
+.fa-contents-screen .fa-equipment-card-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important}
+.fa-contents-screen .fa-equipment-card-head>div{flex:1!important;min-width:0!important}
+.fa-contents-screen .fa-equipment-card h4{margin:0!important;color:#222!important;font-size:14px!important;line-height:1.3!important}
+.fa-contents-screen .fa-equipment-card p{margin:4px 0!important;color:#777!important;font-size:11px!important;line-height:1.4!important}
+.fa-contents-screen .fa-equipment-pill{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;min-height:27px!important;padding:6px 11px!important;border-radius:20px!important;font-size:10px!important;line-height:1!important;font-weight:850!important}
+.fa-contents-screen .fa-equipment-issued{background:#e6f4eb!important;color:#176b37!important;border:1px solid #b7dfc5!important}.fa-contents-screen .fa-equipment-not-issued{background:#fff0d9!important;color:#8a4b08!important;border:1px solid #f0d19e!important}
+.fa-contents-screen .fa-equipment-priority{display:inline-flex!important;margin-top:10px!important;padding:5px 9px!important;border-radius:6px!important;font-size:10px!important;font-weight:850!important}
+.fa-contents-screen .fa-equipment-priority-ready{background:#e8f3eb!important;color:#176b37!important}.fa-contents-screen .fa-equipment-priority-unissued{background:#eee!important;color:#555!important}
+.fa-contents-screen .fa-equipment-meta{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin-top:14px!important}
+.fa-contents-screen .fa-equipment-meta span{display:block!important;color:#888!important;font-size:9px!important;font-weight:800!important;text-transform:uppercase!important}
+.fa-contents-screen .fa-equipment-meta strong{display:block!important;color:#333!important;font-size:11px!important}
+.fa-contents-screen .fa-equipment-footer{display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;margin-top:13px!important;padding-top:10px!important;border-top:1px solid #eee!important}
+.fa-contents-screen .fa-equipment-state{font-size:10px!important;font-weight:850!important}.fa-contents-screen .fa-equipment-ready{color:#176b37!important}.fa-contents-screen .fa-equipment-warning{color:#946200!important}
+@media(max-width:560px){.fa-contents-screen .fa-section{padding:13px!important}.fa-contents-screen .fa-section-heading{align-items:stretch!important;flex-direction:column!important}.fa-contents-screen .fa-section-heading .primary-button{width:100%!important}.fa-contents-screen .fa-equipment-card{padding:13px!important}.fa-contents-screen .fa-equipment-footer{justify-content:flex-start!important}.fa-contents-screen .fa-equipment-state{flex:1 0 100%!important}}
 .fa-contents-screen .fa-master-expiry-copy{display:block!important;min-width:0!important}
 .fa-contents-screen .fa-master-expiry-copy strong,.fa-contents-screen .fa-master-expiry-copy small{display:block!important;white-space:normal!important}
 .fa-contents-screen .fa-master-expiry-copy small{margin-top:4px!important;line-height:1.4!important}
@@ -105,30 +108,34 @@
         const expiryItems = activeItems.filter(item => item.expiry_required);
         const archivedItems = items.filter(item => !item.active);
         const rows = items.map(item => `
-            <div class="fa-catalogue-row">
-              <div class="fa-catalogue-copy">
-                <strong>${firstAiderEscape(item.item_name)}</strong>
-                <span class="fa-catalogue-expiry ${item.expiry_required ? "is-required" : ""}">${item.expiry_required ? "Expiry required" : "No expiry required"}${item.active ? "" : " · Archived"}</span>
+            <article class="fa-equipment-card fa-equipment-card-${item.active ? "ready" : "unissued"}">
+              <div class="fa-equipment-card-head">
+                <div><h4>${firstAiderEscape(item.item_name)}</h4><p>Master catalogue item</p></div>
+                <span class="fa-equipment-pill ${item.active ? "fa-equipment-issued" : "fa-equipment-not-issued"}">${item.active ? "Active" : "Archived"}</span>
               </div>
-              <div class="fa-catalogue-actions">
+              <div class="fa-equipment-priority fa-equipment-priority-${item.active ? "ready" : "unissued"}">${item.expiry_required ? "Expiry date required" : "No expiry required"}</div>
+              <div class="fa-equipment-meta">
+                <div><span>Expiry tracking</span><strong>${item.expiry_required ? "Required for each bag" : "Not required"}</strong></div>
+                <div><span>Catalogue status</span><strong>${item.active ? "Available to add" : "Archived"}</strong></div>
+              </div>
+              <div class="fa-equipment-footer">
+                <span class="fa-equipment-state ${item.active ? "fa-equipment-ready" : ""}">${item.active ? "Available for bag allocation" : "Not available for new bags"}</span>
                 <button class="secondary-button small-button" onclick="showFirstAidMasterContentForm(${Number(item.id)})">Edit</button>
               </div>
-            </div>`).join("");
+            </article>`).join("");
         renderShell(`
           <div class="card system-admin-home fa-admin fa-contents-screen">${contentsScreenStyles}
-            <button class="back-button" onclick="setFirstAiderPanel('equipment')">← Equipment register</button>
             <header class="system-admin-hero fa-overview-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB OPERATIONS</span><h2>First-Aider Management</h2><p>Manage first aiders and age-group cover.</p></div></header>
-            <section class="fa-master-intro">
-              <div><span class="system-admin-kicker">EQUIPMENT SETUP</span><h2>Master contents</h2><p>Maintain the reusable items available to add to first-aid bags. Expiry and check details are recorded separately for each bag.</p></div>
-              <button type="button" class="primary-button" onclick="showFirstAidMasterContentForm()">＋ Add item</button>
-            </section>
             <section class="fa-summary" aria-label="Master contents summary">
               <div class="fa-summary-card"><strong>${items.length}</strong><span>Catalogue items</span></div>
               <div class="fa-summary-card"><strong>${activeItems.length}</strong><span>Active</span></div>
               <div class="fa-summary-card"><strong>${expiryItems.length}</strong><span>Expiry required</span></div>
               <div class="fa-summary-card"><strong>${archivedItems.length}</strong><span>Archived</span></div>
             </section>
-            <section class="sp-form-panel"><div class="fa-catalogue-list">${rows || '<div class="fa-empty">No master contents have been added yet. Add an item to start building the catalogue.</div>'}</div></section>
+            <section class="fa-section">
+              <div class="fa-section-heading"><div><h3>Master contents</h3><p>Reusable items available to add to first-aid bags, with expiry requirements set here.</p></div><button class="primary-button" onclick="showFirstAidMasterContentForm()">＋ Add item</button></div>
+              <div class="fa-equipment-list">${rows || '<div class="fa-empty">No master contents have been added yet. Add an item to start building the catalogue.</div>'}</div>
+            </section>
             ${window.renderFirstAiderNavigation("master")}
           </div>`);
     };

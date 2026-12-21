@@ -26,12 +26,30 @@
 @media(max-width:520px){.fa-contents-screen .fa-catalogue-row{gap:9px!important;padding:11px!important}.fa-contents-screen .fa-catalogue-copy strong{font-size:14px!important}.fa-contents-screen .fa-catalogue-copy span{font-size:11px!important}.fa-contents-screen .fa-catalogue-actions{gap:5px!important}.fa-contents-screen .fa-catalogue-actions button{min-height:33px!important;height:33px!important;padding:6px 8px!important;font-size:10px!important}}
 @media(max-width:360px){.fa-contents-screen .fa-catalogue-row{grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important}.fa-contents-screen .fa-catalogue-actions{justify-content:flex-start!important;flex-wrap:wrap!important}}
 
+/* Match the First-Aider dashboard section and heading treatment on the master catalogue screen. */
+.fa-contents-screen .sp-editor-page-heading{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:12px!important;margin:4px 0 18px!important;padding:0!important;border:0!important;background:transparent!important}
+.fa-contents-screen .sp-editor-page-heading h2{margin:5px 0 3px!important;color:#222!important;font-size:20px!important;font-weight:800!important;line-height:1.2!important}
+.fa-contents-screen .sp-editor-page-heading p{margin:0!important;color:#777!important;font-size:11px!important;line-height:1.45!important}
+.fa-contents-screen .sp-form-panel{margin:18px 0 0!important;padding:18px!important;border:1px solid #e1e1e1!important;border-radius:16px!important;background:#fff!important;box-shadow:0 3px 10px rgba(0,0,0,.035)!important}
+.fa-contents-screen .sp-form-panel h3{margin:0 0 12px!important;color:#222!important;font-size:17px!important;font-weight:800!important}
+.fa-contents-screen .form-group{margin:0 0 13px!important}
+.fa-contents-screen .form-group label{display:block!important;margin:0 0 6px!important;color:#555!important;font-size:12px!important;font-weight:750!important}
+.fa-contents-screen .form-group input,.fa-contents-screen .form-group select{box-sizing:border-box!important;width:100%!important;min-height:43px!important;padding:9px 11px!important;border:1px solid #c9c9c9!important;border-radius:9px!important;background:#fff!important;color:#222!important;font:14px Arial,Helvetica,sans-serif!important}
+.fa-contents-screen .fa-expiry-setting{margin:12px 0!important}
+.fa-contents-screen .fa-expiry-toggle{display:flex!important;align-items:flex-start!important;gap:10px!important;margin:0!important;padding:12px!important;border:1px solid #e4e4e4!important;border-radius:11px!important;background:#f7f7f7!important;color:#333!important}
+.fa-contents-screen .fa-expiry-toggle strong,.fa-contents-screen .fa-expiry-toggle small{display:block!important}
+.fa-contents-screen .fa-expiry-toggle strong{font-size:12px!important;font-weight:800!important}
+.fa-contents-screen .fa-expiry-toggle small{margin-top:3px!important;color:#777!important;font-size:10px!important;line-height:1.4!important}
+.fa-contents-screen .sp-editor-actions{display:flex!important;justify-content:flex-start!important;margin-top:12px!important}
+.fa-contents-screen .fa-empty{padding:20px!important;border:1px dashed #d8d8d8!important;border-radius:12px!important;background:#fafafa!important;color:#777!important;font-size:12px!important;text-align:center!important}
+@media(max-width:480px){.fa-contents-screen .sp-form-panel{padding:13px!important}.fa-contents-screen .sp-editor-page-heading h2{font-size:19px!important}}
+
 /* Master contents is rendered outside the First-Aider dashboard style block, so give the shared navigation the same complete styling here. */
-.fa-contents-screen .system-admin-nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;box-sizing:border-box;margin:20px -1px -1px;padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px));border:1px solid #dedede;border-radius:15px;background:rgba(255,255,255,.96);box-shadow:0 -5px 18px rgba(0,0,0,.07);backdrop-filter:blur(12px)}
-.fa-contents-screen .system-admin-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:54px;width:100%;padding:7px 3px;border:1px solid transparent;border-radius:11px;background:transparent;color:#777;font-size:10px;font-weight:750;line-height:1.15;white-space:normal}
-.fa-contents-screen .system-admin-nav button svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.fa-contents-screen .system-admin-nav button.is-active{border-color:#dedede;background:#242424;color:#fff}
-@media(max-width:560px){.fa-contents-screen .system-admin-nav{gap:4px;margin:16px -1px -1px;padding:8px 5px calc(8px + env(safe-area-inset-bottom,0px))}.fa-contents-screen .system-admin-nav button{min-height:51px;padding:6px 2px;font-size:9px}}
+.fa-contents-screen .fa-admin-nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;box-sizing:border-box;margin:20px -1px -1px;padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px));border:1px solid #cbdbe7;border-radius:15px;background:rgba(247,251,254,.97);box-shadow:0 -6px 20px rgba(17,50,76,.12);backdrop-filter:blur(12px)}
+.fa-contents-screen .fa-admin-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:54px;width:100%;padding:7px 3px;border:1px solid transparent;border-radius:11px;background:transparent;color:#587184;font-size:10px;font-weight:750;line-height:1.15;white-space:normal}
+.fa-contents-screen .fa-admin-nav button svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.fa-contents-screen .fa-admin-nav button.is-active{border-color:#1d5275;background:linear-gradient(135deg,#143a58,#21658a);color:#fff;box-shadow:0 3px 9px rgba(20,58,88,.2)}
+@media(max-width:560px){.fa-contents-screen .fa-admin-nav{gap:4px;margin:16px -1px -1px;padding:8px 5px calc(8px + env(safe-area-inset-bottom,0px))}.fa-contents-screen .fa-admin-nav button{min-height:51px;padding:6px 2px;font-size:9px}}
 
 /* Individual bag contents screen styling is self-contained in this renderer. */
 .fa-contents-screen .fa-bag-items{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;width:100%!important}

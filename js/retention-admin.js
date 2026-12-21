@@ -419,8 +419,8 @@ function showRetentionAdmin() {
       renderSystemAdminAssurancePanel()+
       '<section data-system-admin-panel="assurance-details" hidden class="system-admin-section"><div id="system-admin-assurance-details-content"></div></section>'+
       '<section data-system-admin-panel="ideas" hidden class="system-admin-section"><div id="system-admin-ideas-content"></div></section>'+
-      '<section data-system-admin-panel="notifications" hidden class="system-admin-section"><div id="notification-management-content"><p class="subtitle">Loading notification settings…</p></div></section>'+
-      '<section data-system-admin-panel="recovery" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">BACKUPS &amp; RECOVERY</span><h3>Backup and restore assurance</h3><p>Review backup coverage, integrity and recovery evidence.</p></div><div id="system-admin-recovery-evidence"><div class="system-admin-recovery-card"><strong>Recovery evidence not yet connected</strong><p>The selected Club Check-In backup retention policy is 30 days. Retention alone does not prove that a backup is complete or recoverable. This area will only show a passing result when backup integrity and an isolated restore have been verified.</p><span class="system-admin-evidence-status">NOT VERIFIED</span></div></div></section>'+
+      '<section data-system-admin-panel="notifications" hidden class="system-admin-section"><div id="notification-management-content"><p class="subtitle">Loading notification settings…</p></div></section><section data-system-admin-panel="retention-configuration" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">CONFIGURE · DATA RETENTION</span><h3>Retention configuration</h3><p>Review and adjust how long application records are kept, and whether each rule is active.</p></div><div id="system-admin-retention-config-content">'+renderRetentionConfigurationMarkup()+'</div></section>'+
+      '<section data-system-admin-panel="recovery" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">BACKUPS &amp; RECOVERY</span><h3>Backup and restore assurance</h3><p>Review backup coverage, integrity and recovery evidence.</p></div><div id="system-admin-recovery-evidence"><div class="system-admin-recovery-card"><div class="system-admin-recovery-retention"><strong>30 days</strong><span>Configured backup retention</span></div><div class="system-admin-recovery-copy"><strong>Recovery evidence not yet connected</strong><p>The 30-day period is the selected backup retention policy. It does not prove that a backup is complete or recoverable. A passing result requires verified backup integrity and an isolated restore.</p><span class="system-admin-evidence-status">NOT VERIFIED</span></div></div></div></section>'+
       '<section data-system-admin-panel="notification-history" hidden class="system-admin-section"><div id="notification-history-content"><p class="subtitle">Recent notification activity will appear here.</p></div></section>'+
       '<section data-system-admin-panel="audit" hidden class="system-admin-section"><article class="system-admin-tool system-admin-audit-launch"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v5h4M10 12h6M10 16h6"/></svg></div><div class="system-admin-tool-copy"><strong>Protected activity log</strong><p>Search and filter the retained system and administrator history.</p></div><button class="primary-button small-button" type="button" onclick="loadSystemAdminAuditLog(null, \'reset\')">View activity log <span aria-hidden="true">→</span></button></article></section>'+
       '<section data-system-admin-panel="operations" hidden class="system-admin-section"><div class="system-admin-tools system-admin-tools-operations">'+
@@ -440,6 +440,34 @@ function showRetentionAdmin() {
     // Security content is loaded only when its bottom-navigation destination is selected.
 }
 
+function renderRetentionConfigurationMarkup() {
+    const policies=Array.isArray(retentionAdminData?.policies)?retentionAdminData.policies:[];
+    if(!policies.length)return '<p class="subtitle">No retention rules are currently available.</p>';
+    return '<p class="subtitle">Each rule shows its current period and status. Open a rule to make a change. Saving a rule does not automatically enable scheduled removal.</p><div class="retention-policy-list">'+policies.map(p=>{
+        const key=escapeHTML(p.policy_key);
+        const rawKey=String(p.policy_key||"");
+        const recordType=String(p.record_type||retentionHumanLabel(rawKey));
+        const amount=Number(p.retention_value)||0;
+        const unit=String(p.retention_unit||"").replace(/s$/,"")+(amount===1?"":"s");
+        const isInvitation=/invitation|invite/i.test(rawKey+" "+recordType);
+        const isParentFamily=rawKey==="parent_family_links";
+        const manual=String(p.action||"").toLowerCase()==="review"&&!/archiv|parent|family/i.test(rawKey+" "+recordType);
+        const enabled=manual?"Manual review only":p.enabled?"Active":"Disabled";
+        const enforcement=manual?"":p.enforcement_enabled?" · automatic removal on":" · automatic removal off";
+        const period=manual?"No approved period":isInvitation?"Until accepted, cancelled or expired":amount+" "+unit;
+        return '<details class="retention-policy admin-policy-item"><summary class="retention-policy-title"><strong>'+escapeHTML(recordType)+'</strong><span class="retention-status '+(manual?"":p.enabled?"is-on":"")+'">'+enabled+enforcement+'</span></summary>'+
+          '<p class="retention-description">'+escapeHTML(retentionPolicyDescription(p))+'</p>'+
+          '<div class="retention-period-line"><strong>Current period:</strong><span class="retention-unit">'+escapeHTML(period)+'</span></div>'+
+          (manual?'<p class="retention-manual-note">No retention period has been approved. This rule remains under manual review; automatic deletion and anonymisation are unavailable until a period is approved and configured.</p>':
+            (isInvitation?'':'<div class="retention-period-line"><label for="retention-value-'+key+'">Keep for</label><input type="number" min="0" max="120" step="1" id="retention-value-'+key+'" value="'+amount+'"><span class="retention-unit">'+escapeHTML(unit)+'</span></div>')+
+            (isParentFamily?'<div class="retention-period-line"><label for="retention-review-months">Additional review period</label><input type="number" min="1" max="24" step="1" id="retention-review-months" value="'+Number(p.review_period_months||3)+'"><span class="retention-unit">months before deletion</span></div>':'')+
+            '<label class="retention-active"><input type="checkbox" id="retention-enabled-'+key+'" '+(p.enabled?"checked":"")+'><span>This rule is active</span></label>'+
+            '<div class="retention-actions"><button type="button" class="secondary-button small-button" onclick="saveRetentionPolicy(\''+key+'\')">Save changes</button><button type="button" class="'+(p.enforcement_enabled?"red-button":"secondary-button")+' small-button" onclick="toggleRetentionEnforcement(\''+key+'\','+(!p.enforcement_enabled)+')">'+(p.enforcement_enabled?"Turn automatic removal OFF":"Turn automatic removal ON")+'</button></div>'+
+            (/archiv|parent|family/i.test(rawKey+" "+recordType)?'<p class="retention-manual-note">Automatic processing runs daily at 03:15 UTC when enforcement is enabled.</p>':""))+
+          '</details>';
+    }).join("")+'</div>';
+}
+
 function organiseSystemAdminAreas() {
     const root=document.querySelector('.system-admin-home');
     if(!root)return;
@@ -447,7 +475,7 @@ function organiseSystemAdminAreas() {
     const definitions=[
         {id:'overview',title:'Overview',kicker:'CLUB CHECK-IN · SYSTEM CONTROL',description:'Your application snapshot and anything needing attention.',panels:['assurance']},
         {id:'security-data',title:'Security',kicker:'SYSTEM ADMIN · SECURITY',description:'Access, alerts, safeguards and recovery evidence.',panels:['security','data','recovery','assurance-details']},
-        {id:'configuration',title:'Configure',kicker:'SYSTEM ADMIN · CONFIGURATION',description:'Notification delivery and essential club tools.',panels:['notifications','operations']},
+        {id:'configuration',title:'Configure',kicker:'SYSTEM ADMIN · CONFIGURATION',description:'Notification delivery, retention settings and essential club tools.',panels:['notifications','retention-configuration','operations']},
         {id:'records',title:'Activity',kicker:'SYSTEM ADMIN · ACTIVITY',description:'Recent notification activity and the protected system history.',panels:['notification-history','audit']},
         {id:'misc',title:'Improvements',kicker:'SYSTEM ADMIN · IMPROVEMENTS',description:'A practical register of planned, active and completed work.',panels:['ideas']}
     ];

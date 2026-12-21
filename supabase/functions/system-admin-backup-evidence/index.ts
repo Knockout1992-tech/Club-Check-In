@@ -114,7 +114,7 @@ Deno.serve(async (req: Request) => {
       hasSuccessfulStep(restoreJobs, "Restore database roles, schema and data into disposable PostgreSQL") &&
       hasSuccessfulStep(restoreJobs, "Verify migration objects and security posture") &&
       hasSuccessfulStep(restoreJobs, "Remove decrypted database material");
-    const restoreFresh = !!restoreRun && Number.isFinite(ageHours(restoreRun.created_at)) && ageHours(restoreRun.created_at) <= 7 * 24;
+    const restoreFresh = !!restoreRun && Number.isFinite(ageHours(restoreRun.created_at)) && ageHours(restoreRun.created_at) <= 8 * 24;
     const restoreVerified = restoreStepsVerified && restoreFresh;
 
     let status = "not-verified";

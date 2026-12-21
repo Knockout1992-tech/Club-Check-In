@@ -63,25 +63,25 @@ async function showEssentialDataSafeguards(){
 async function showPrivacyGdprCentre(){
  if(!requireSystemAdminSession())return;
  const body=
- '<div class="pgc-command-hero"><div><span class="pgc-dashboard-eyebrow">SYSTEM ADMIN / SECURITY</span><h3>Security &amp; System Protection</h3><p>Live security signals, access events and application safeguards.</p></div><div class="pgc-hero-actions"><button type="button" class="secondary-button small-button" onclick="showPrivacyGdprCentre()">↻ Refresh</button><button type="button" class="primary-button small-button" onclick="setSystemAdminTab(\'data\')">Privacy settings →</button></div></div>'+
  '<div id="pgc-dashboard-status" class="pgc-dashboard-status">Loading security signals…</div>'+
  '<div id="pgc-attention-host"></div>'+
  '<div id="pgc-kpi-host"></div>'+
  '<style>'+
- '.pgc-security-workspaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 20px}'+
- '.pgc-security-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;min-height:190px;padding:17px;border:1px solid #dce4ea;border-radius:15px;background:linear-gradient(145deg,#fff 0%,#f4f8fb 100%);color:#202a34;text-align:left;box-shadow:0 5px 16px rgba(18,42,62,.06)}'+
- '.pgc-security-card-icon{display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(41,112,151,.2);border-radius:13px;background:linear-gradient(145deg,#e8f5fa,#dceaf4);color:#176184;font-size:20px}'+
- '.pgc-security-card-copy{display:grid;gap:6px;flex:1}'+
- '.pgc-security-card-copy strong{font-size:15px;line-height:1.25;color:#172b3b}'+
- '.pgc-security-card-copy small{font-size:11px;line-height:1.5;color:#667988}'+
- '.pgc-security-card-action{display:flex;justify-content:space-between;align-items:center;width:100%;padding-top:10px;border-top:1px solid #e1e8ed;color:#176184;font-size:11px;font-weight:800}'+
- '.pgc-security-card-tag{font-size:9px;font-weight:850;letter-spacing:1px;text-transform:uppercase;color:#39758e}'+
- '@media(max-width:560px){.pgc-security-workspaces{grid-template-columns:1fr}.pgc-security-card{min-height:0;display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:12px;align-items:center;padding:14px}.pgc-security-card-icon{grid-row:1;grid-column:1}.pgc-security-card-copy{grid-row:1;grid-column:2}.pgc-security-card-action{grid-column:1/-1}}'+
+ '.pgc-security-workspaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 16px}'+
+ '.pgc-security-card{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:11px;min-width:0;min-height:0;padding:13px;border:1px solid #d2e0ea;border-radius:13px;background:linear-gradient(145deg,#fff 0%,#f1f6fa 100%);color:#203447;text-align:left;box-shadow:0 4px 12px rgba(18,42,62,.045);cursor:pointer}'+
+ '.pgc-security-card:focus-visible{outline:3px solid #55b5e2;outline-offset:2px}'+
+ '.pgc-security-card-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(41,112,151,.2);border-radius:12px;background:linear-gradient(145deg,#e8f5fa,#dceaf4);color:#176184;font-size:19px}'+
+ '.pgc-security-card-copy{display:grid;gap:4px;min-width:0}'+
+ '.pgc-security-card-copy strong{font-size:12px;line-height:1.25;color:#172b3b}'+
+ '.pgc-security-card-copy small{font-size:10px;line-height:1.4;color:#667988}'+
+ '.pgc-security-card-action{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid #e1e8ed;color:#176184;font-size:10px;font-weight:800}'+
+ '.pgc-security-card-tag{font-size:8px;font-weight:850;letter-spacing:1px;text-transform:uppercase;color:#39758e}'+
+ '.pgc-dashboard-status{margin:0 0 10px;padding:9px 11px;border-radius:10px;font-size:10px}'+
+ '@media(max-width:560px){.pgc-security-workspaces{grid-template-columns:1fr}.pgc-security-card{grid-template-columns:40px minmax(0,1fr)}}'+
  '</style>'+
- '<div class="pgc-command-section"><div><span class="pgc-dashboard-eyebrow">SECURITY OPERATIONS</span><h3>Protect the running application</h3></div><span>Live signals and safeguards</span></div>'+
  '<div class="pgc-security-workspaces">'+
- '<button type="button" class="pgc-security-card" onclick="showPrivacySecurityMonitoring()"><span class="pgc-security-card-icon" aria-hidden="true">⌁</span><span class="pgc-security-card-copy"><span class="pgc-security-card-tag">01 · MONITOR</span><strong>Security monitoring</strong><small>Review security signals, access events and alerts that need attention.</small></span><span class="pgc-security-card-action">Open monitoring <b>→</b></span></button>'+
- '<button type="button" class="pgc-security-card" onclick="showEssentialDataSafeguards()"><span class="pgc-security-card-icon" aria-hidden="true">⚙</span><span class="pgc-security-card-copy"><span class="pgc-security-card-tag">02 · DATA SAFEGUARDS</span><strong>Essential data safeguards</strong><small>Check enabled technical retention rules and the latest processing evidence.</small></span><span class="pgc-security-card-action">View safeguard status <b>→</b></span></button>'+
+ '<button type="button" class="pgc-security-card" onclick="showPrivacySecurityMonitoring()"><span class="pgc-security-card-icon" aria-hidden="true">⌁</span><span class="pgc-security-card-copy"><span class="pgc-security-card-tag">MONITORING</span><strong>Security alerts</strong><small>Review active signals and access events.</small></span><span class="pgc-security-card-action">Open monitoring <b>→</b></span></button>'+
+ '<button type="button" class="pgc-security-card" onclick="showEssentialDataSafeguards()"><span class="pgc-security-card-icon" aria-hidden="true">⚙</span><span class="pgc-security-card-copy"><span class="pgc-security-card-tag">DATA SAFEGUARDS</span><strong>Retention &amp; recovery</strong><small>Check safeguards and processing evidence.</small></span><span class="pgc-security-card-action">View safeguards <b>→</b></span></button>'+
  '</div>';
  renderPrivacySuitePage('Security &amp; System Protection','SYSTEM SECURITY','Live security signals, access events and application safeguards.','',body,null,false);
  const status=document.getElementById("pgc-dashboard-status"),attention=document.getElementById("pgc-attention-host"),kpis=document.getElementById("pgc-kpi-host");

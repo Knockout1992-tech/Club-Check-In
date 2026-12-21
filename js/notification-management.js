@@ -220,7 +220,7 @@ function openGlobalNotificationSettings() {
     const quietStart = String(settings.quiet_hours_start || "21:00").slice(0,5);
     const quietEnd = String(settings.quiet_hours_end || "08:00").slice(0,5);
     const body =
-        '<div class="um-create-field"><label class="um-create-field-label" for="notification-global-quiet-enabled">Quiet hours</label><label style="display:flex;align-items:center;gap:10px"><input id="notification-global-quiet-enabled" type="checkbox"' + (quietEnabled ? ' checked' : '') + '> Hold non-critical notifications during quiet hours</label></div>' +
+        '<div class="um-create-field"><span class="um-create-field-label">Quiet hours</span><label style="display:flex;align-items:center;gap:10px"><input id="notification-global-quiet-enabled" type="checkbox"' + (quietEnabled ? ' checked' : '') + '> Hold non-critical notifications during quiet hours</label></div>' +
         '<div class="um-create-field"><label class="um-create-field-label" for="notification-global-quiet-start">From</label><input class="um-create-input" id="notification-global-quiet-start" type="time" value="' + notificationEscape(quietStart) + '"></div>' +
         '<div class="um-create-field"><label class="um-create-field-label" for="notification-global-quiet-end">Until</label><input class="um-create-input" id="notification-global-quiet-end" type="time" value="' + notificationEscape(quietEnd) + '"></div>' +
         '<p class="notification-capability-note">Critical security alerts always bypass quiet hours.</p>';

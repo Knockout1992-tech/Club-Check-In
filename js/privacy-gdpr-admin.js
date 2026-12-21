@@ -44,10 +44,7 @@ async function showPrivacyGdprCentre(){
  '</div>'+
  '<div class="pgc-command-section"><div><span class="pgc-dashboard-eyebrow">TECHNICAL PRIVACY OPERATIONS</span><h3>Essential safeguards</h3></div><span>Protected operational routes</span></div>'+
  '<div class="pgc-record-list">'+
- '<button type="button" class="pgc-record-row" onclick="loadSystemAdminAuditLog()"><span class="pgc-record-icon">⌕</span><span><strong>Security Audit Log</strong><small>Review recorded access and security events.</small></span><b>Open →</b></button>'+
- '<button type="button" class="pgc-record-row" onclick="showPersonalDataManagement()"><span class="pgc-record-icon">◎</span><span><strong>Personal Data Management</strong><small>Controlled access, export, erasure and request safeguards.</small></span><b>Open →</b></button>'+
- '<button type="button" class="pgc-record-row" onclick="showRetentionHolds()"><span class="pgc-record-icon">▣</span><span><strong>Retention Holds</strong><small>Review records protected from routine retention processing.</small></span><b>Open →</b></button>'+
- '<button type="button" class="pgc-record-row" onclick="setSystemAdminTab(\'data\')"><span class="pgc-record-icon">⚙</span><span><strong>Privacy Settings &amp; Retention Policies</strong><small>Review club policy content and technical retention controls.</small></span><b>Open →</b></button>'+
+ '<button type="button" class="pgc-record-row" onclick="setSystemAdminTab(\'data\')"><span class="pgc-record-icon">⚙</span><span><strong>Essential data safeguards</strong><small>View the basic technical retention and processing status.</small></span><b>View status →</b></button>'+
  '</div>';
  renderPrivacySuitePage('Security &amp; System Protection','SYSTEM SECURITY','A focused view of application security signals, access monitoring and technical safeguards.','',body);
  const status=document.getElementById("pgc-dashboard-status"),attention=document.getElementById("pgc-attention-host"),kpis=document.getElementById("pgc-kpi-host");

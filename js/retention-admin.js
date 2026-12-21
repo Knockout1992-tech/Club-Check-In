@@ -278,22 +278,90 @@ const systemAdminDashboardStyles = `<style>
 function showRetentionAdmin() {
     if (!requireSystemAdminSession() || !retentionAdminData) return;
     const policies=retentionAdminData.policies||[], runs=retentionAdminData.runs||[], changes=retentionAdminData.changes||[];
+    const activeRetentionPolicies=policies.filter(policy=>policy.enabled===true);
+    const latestRetentionRun=runs.filter(run=>String(run.run_mode||"").toLowerCase()!=="dry_run")
+        .sort((a,b)=>new Date(b.completed_at||b.started_at||0)-new Date(a.completed_at||a.started_at||0))[0]||null;
+    const retentionRunState=!latestRetentionRun||!latestRetentionRun.completed_at?"NOT VERIFIED":
+        /fail|error|cancel|abort/i.test(String(latestRetentionRun.status||""))?"ATTENTION":
+        /complete|success|succeed/i.test(String(latestRetentionRun.status||""))?"VERIFIED":"NOT VERIFIED";
     renderShell(
       '<div class="card retention-admin system-admin-home">'+systemAdminDashboardStyles+
       '<button class="back-button" onclick="closeSystemAdmin()">← Admin Dashboard</button>'+
       '<header class="system-admin-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB CHECK-IN · SYSTEM CONTROL</span><h2>System Admin</h2><p>One place to monitor and manage Club Check-In</p></div><button class="system-admin-pin-button" onclick="showSystemAdminChangePin(false)">Change PIN <span aria-hidden="true">↗</span></button></header>'+
       '<section data-system-admin-panel="security" class="system-admin-section"><div id="system-admin-security-content"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">SECURITY &amp; PRIVACY</span><h3>Loading privacy workspace…</h3><p>Preparing the club’s security and privacy controls.</p></div></div></section>'+
       renderSystemAdminAssurancePanel()+
-      '<section data-system-admin-panel="notifications" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">CLUB NOTIFICATIONS</span><h3>Notification management</h3><p>Configure notification rules, recipients, timing and review delivery history.</p></div><div id="notification-management-content"><p class="subtitle">Open Notifications to load the notification controls.</p></div></section>'+
+      '<section data-system-admin-panel="notifications" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">CLUB NOTIFICATIONS</span><h3>Notification management</h3><p>Configure notification rules, recipients, timing and review delivery history.</p></div><div id="notification-management-content"><p class="subtitle">Configure notification rules, recipients and delivery behaviour.</p><button type="button" class="primary-button small-button" onclick="showNotificationManagement()">Manage notifications</button></div></section>'+
       '<section data-system-admin-panel="recovery" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">BACKUPS &amp; RECOVERY</span><h3>Backup and restore assurance</h3><p>Review backup coverage, integrity and recovery evidence.</p></div><div id="system-admin-recovery-evidence"><div class="system-admin-recovery-card"><strong>Recovery evidence not yet connected</strong><p>The selected Club Check-In backup retention policy is 30 days. Retention alone does not prove that a backup is complete or recoverable. This area will only show a passing result when backup integrity and an isolated restore have been verified.</p><span class="system-admin-evidence-status">NOT VERIFIED</span></div></div></section>'+
       '<section data-system-admin-panel="audit" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">AUDIT &amp; ACTIVITY</span><h3>System activity history</h3><p>Review recorded security and administrative events with filtering and pagination.</p></div><div class="system-admin-audit-launch"><p>Open the protected audit log to search and review retained events. Sensitive credentials and authentication tokens must never be recorded.</p><button class="primary-button" type="button" onclick="loadSystemAdminAuditLog(null, \'reset\')">Open audit &amp; activity log</button></div></section>'+
       '<section data-system-admin-panel="operations" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">CLUB OPERATIONS</span><h3>Operational maintenance</h3><p>Manage specialist club records and demonstration data.</p></div><div class="system-admin-tools system-admin-tools-operations">'+
       '<article class="system-admin-tool"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></div><div class="system-admin-tool-copy"><strong>First-Aider Management</strong><p>Manage volunteer names, main age-group cover, shared cover and pitch allocations.</p></div><button class="primary-button small-button" onclick="showFirstAiderManagement()">Manage first aiders <span aria-hidden="true">→</span></button></article>'+
       '<article class="system-admin-tool system-admin-tool-danger"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></div><div class="system-admin-tool-copy"><strong>DUMMY Data</strong><p>Review and clear demonstration records. Access, security, audit and retention records remain protected.</p></div><button class="red-button small-button" onclick="showDummyDataManagement()">Review DUMMY data <span aria-hidden="true">→</span></button></article>'+
       '</div></section>'+
-      '<section data-system-admin-panel="data" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">DATA GOVERNANCE</span><h3>Retention &amp; privacy settings</h3><p>Control how long records are kept and review scheduled processing.</p></div>'+
+      '<section data-system-admin-panel="data" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">ESSENTIAL DATA SAFEGUARDS</span><h3>Retention &amp; data protection</h3><p>A basic technical status check of the safeguards configured in Club Check-In.</p></div>'+
+      '<div class="system-admin-recovery-card"><strong>Retention safeguard status</strong><p>'+activeRetentionPolicies.length+' of '+policies.length+' configured retention rules are enabled.</p><p><b>Latest processing run:</b> '+escapeHTML(latestRetentionRun?retentionFriendlyStatus(latestRetentionRun.status)+' · '+retentionFriendlyDate(latestRetentionRun.completed_at||latestRetentionRun.started_at):'No completed run recorded')+'</p><span class="system-admin-evidence-status">'+retentionRunState+'</span><p>This confirms the application’s recorded configuration and processing evidence only. It is not a GDPR compliance assessment or approval of the club’s retention decisions.</p></div></section>'+
+      '</div>'
+    );
+    organiseSystemAdminAreas();
+    setSystemAdminTab('assurance');
+    if (typeof showPrivacyGdprCentre === 'function') showPrivacyGdprCentre();
+}
+
+function organiseSystemAdminAreas() {
+    const root=document.querySelector('.system-admin-home');
+    if(!root)return;
+    root.querySelector('.system-admin-nav')?.remove();
+    const definitions=[
+        {id:'overview',title:'System Overview',description:'The current condition of the application and its essential safeguards.',panels:['assurance','recovery']},
+        {id:'security-data',title:'Security & Data Protection',description:'Protect access, review security signals and maintain essential data safeguards.',panels:['security','data']},
+        {id:'configuration',title:'System Configuration',description:'Manage notifications and the club-specific tools used to administer the application.',panels:['notifications','operations']},
+        {id:'records',title:'Records & Activity',description:'Review the protected history of important system and administrator actions.',panels:['audit']}
+    ];
+    const areas=definitions.map(definition=>{
+        const area=document.createElement('section');
+        area.className='system-admin-area';
+        area.dataset.systemAdminArea=definition.id;
+        const heading=document.createElement('div');
+        heading.className='system-admin-section-heading';
+        heading.innerHTML='<span class="system-admin-section-kicker">SYSTEM ADMIN</span><h3>'+definition.title+'</h3><p>'+definition.description+'</p>';
+        area.appendChild(heading);
+        definition.panels.forEach(name=>{
+            const panel=root.querySelector('[data-system-admin-panel="'+name+'"]');
+            if(panel){panel.hidden=false;panel.removeAttribute('hidden');area.appendChild(panel);}
+        });
+        return area;
+    });
+    areas.forEach(area=>root.appendChild(area));
+}
+
+function setSystemAdminTab(tab, preserveSecurityContent = false) {
+    const allowed=['security','data','operations','assurance','notifications','recovery','audit'];
+    if(!allowed.includes(tab))return;
+    const root=document.querySelector('.system-admin-home');
+    if(!root)return;
+    if(tab==='security'&&!preserveSecurityContent){
+        const host=root.querySelector('#system-admin-security-content');
+        if(host&&!host.querySelector('.privacy-suite')&&typeof showPrivacyGdprCentre==='function')showPrivacyGdprCentre();
+    }
+    const panel=root.querySelector('[data-system-admin-panel="'+tab+'"]');
+    if(panel&&!preserveSecurityContent)panel.scrollIntoView({behavior:'smooth',block:'start'});
+    if(tab==='assurance')loadSystemAdminAssurance();
+    if(tab==='recovery'&&typeof loadSystemAdminBackupEvidence==='function')loadSystemAdminBackupEvidence();
+    if(tab==='notifications')showNotificationManagement();
+}
+
+/* PARKED: detailed privacy policy editing and per-record retention administration.
+   Deliberately not linked from the everyday four-area System Admin workspace.
+   Preserve this specialist screen and its existing protected handlers for future,
+   separately approved compliance work. */
+function showAdvancedRetentionManagement() {
+    if (!requireSystemAdminSession() || !retentionAdminData) return;
+    const policies=retentionAdminData.policies||[], runs=retentionAdminData.runs||[];
+    renderShell('<div class="card retention-admin pdm-page">'+
+      '<button class="back-button" onclick="showRetentionAdmin()">← System Admin</button>'+
+      '<h2>Advanced retention and privacy configuration</h2>'+
+      '<div class="info-box">PARKED — specialist privacy governance and detailed retention administration. This screen is preserved but is not part of the everyday System Admin workflow.</div>'+
       renderClubPolicyEditor(retentionAdminData.policy_content||{})+
-      '<details class="admin-collapse"><summary>Retention rules <span>Configure how long each record type is kept</span></summary><div class="admin-collapse-body"><div class="retention-policy-list">'+
+      '<details class="admin-collapse" open><summary>Retention rules <span>Configure how long each record type is kept</span></summary><div class="admin-collapse-body"><div class="retention-policy-list">'+
       (policies.map(p=>{
         const key=escapeHTML(p.policy_key);
         const amount=Number(p.retention_value)||0;
@@ -314,46 +382,8 @@ function showRetentionAdmin() {
       '<details class="admin-collapse"><summary>Preview check <span>Check eligibility without changing or deleting records</span></summary><div class="admin-collapse-body"><p>Checks which records meet the rules above. It does not change or delete anything.</p><button class="primary-button" onclick="runRetentionDryRun()">Run preview check</button><div id="retentionDryRunResult"></div></div></details>'+
       '<details class="admin-collapse"><summary>Previous checks <span>View earlier retention runs</span></summary><div class="admin-collapse-body">'+
       (runs.map(r=>'<div class="retention-history"><strong>'+escapeHTML(retentionFriendlyMode(r.run_mode))+' — '+escapeHTML(retentionFriendlyStatus(r.status))+'</strong><div class="subtitle">'+escapeHTML(retentionFriendlyDate(r.started_at))+'</div>'+renderRetentionRunSummary(r.summary,r.run_mode)+'</div>').join("")||'<div class="empty">No checks have been run yet</div>')+
-      '</div></details></section>'+
-      '<nav class="system-admin-nav system-admin-nav-notifications" aria-label="System Admin sections">'+
-       '<button type="button" class="is-active" data-system-admin-nav="assurance" aria-current="page" onclick="setSystemAdminTab(\'assurance\')"><span>Overview</span></button>'+
-       '<button type="button" data-system-admin-nav="security" onclick="setSystemAdminTab(\'security\')"><span>Security &amp; Access</span></button>'+
-       '<button type="button" data-system-admin-nav="data" onclick="setSystemAdminTab(\'data\')"><span>Data Protection</span></button>'+
-       '<button type="button" data-system-admin-nav="notifications" onclick="setSystemAdminTab(\'notifications\')"><span>Notifications</span></button>'+
-       '<button type="button" data-system-admin-nav="recovery" onclick="setSystemAdminTab(\'recovery\')"><span>Backups &amp; Recovery</span></button>'+
-       '<button type="button" data-system-admin-nav="operations" onclick="setSystemAdminTab(\'operations\')"><span>System Operations</span></button>'+
-       '<button type="button" data-system-admin-nav="audit" onclick="setSystemAdminTab(\'audit\')"><span>Audit &amp; Activity</span></button>'+
-      '</nav></div>'
-    );
-    // Keep System Admin navigation in its original bottom-of-layout position.
-    setSystemAdminTab('assurance');
+      '</div></details></div>');
 }
-
-function setSystemAdminTab(tab, preserveSecurityContent = false) {
-    if (!['security','data','operations','assurance','notifications','recovery','audit'].includes(tab)) return;
-    const root=document.querySelector('.system-admin-home');
-    if (!root) return;
-    if (tab === 'security' && !preserveSecurityContent) {
-        const host=root.querySelector('#system-admin-security-content');
-        if (host && !host.querySelector('.privacy-suite') && typeof showPrivacyGdprCentre === 'function') {
-            showPrivacyGdprCentre();
-        }
-    }
-    root.querySelectorAll('[data-system-admin-panel]').forEach(panel=>{
-        panel.hidden=panel.dataset.systemAdminPanel!==tab;
-    });
-    root.querySelectorAll('[data-system-admin-nav]').forEach(button=>{
-        const active=button.dataset.systemAdminNav===tab;
-        button.classList.toggle('is-active',active);
-        if(active) button.setAttribute('aria-current','page');
-        else button.removeAttribute('aria-current');
-    });
-    root.scrollIntoView({behavior:'smooth',block:'start'});
-    if (tab === 'assurance') loadSystemAdminAssurance();
-    if (tab === 'recovery' && typeof loadSystemAdminBackupEvidence === 'function') loadSystemAdminBackupEvidence();
-    if (tab === 'notifications') showNotificationManagement();
-}
-
 function retentionHoldTargetOptions() {
     return [
         ["attendance_individual","attendance_records","Individual attendance record"],

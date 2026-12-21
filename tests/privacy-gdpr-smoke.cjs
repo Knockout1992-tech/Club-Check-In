@@ -35,11 +35,12 @@ const path = require("node:path");
   const securityPanel = systemAdmin.slice(systemAdmin.indexOf('data-system-admin-panel="security"'), systemAdmin.indexOf('renderSystemAdminAssurancePanel()'));
   assert.match(securityPanel, /Loading privacy workspace/, "Security landing should mount the Privacy Centre directly");
   assert.match(systemAdmin, /setSystemAdminTab\('assurance'\);/, "System Admin should open on Overview rather than loading the Security workspace first");
-  assert.ok(systemAdmin.includes("if (tab === 'security' && !preserveSecurityContent)") && systemAdmin.includes("showPrivacyGdprCentre();"), "System Admin should load the Privacy Centre when Security is selected");
+  assert.match(systemAdmin, /if\(tab==='security'&&!preserveSecurityContent\)/, "System Admin should load the Privacy Centre when Security is selected.");
+  assert.ok(systemAdmin.includes("showPrivacyGdprCentre();"), "System Admin should retain the existing Security Centre loader.");
   assert.doesNotMatch(securityPanel, /loadSystemAdminAuditLog\(\)|showPersonalDataManagement\(\)|showRetentionHolds\(\)/,
     "Privacy operations must not be duplicated on the Security landing panel");
-  assert.match(systemAdmin, /\.system-admin-nav\{[^}]*position:sticky;bottom:0[^}]*display:grid/, "System Admin navigation should retain the original bottom navigation styling");
-  assert.match(systemAdmin, /data-system-admin-nav=\\?"audit\\?"/, "System Admin should retain the Audit & Activity destination");
+  assert.match(systemAdmin, /\.system-admin-nav\{[^}]*position:sticky;bottom:0[^}]*display:grid/, "Existing navigation styling should remain untouched in CSS while the old System Admin tabs are retired");
+  assert.doesNotMatch(systemAdmin, /data-system-admin-nav=/, "System Admin should use the agreed top-to-bottom areas rather than a tab menu");
   const centre = fs.readFileSync(path.resolve(__dirname, "../js/privacy-gdpr-admin.js"), "utf8");
   const operations = fs.readFileSync(path.resolve(__dirname, "../js/privacy-incident-admin.js"), "utf8");
   await page.evaluate(s => window.eval(s), centre);
@@ -52,9 +53,13 @@ const path = require("node:path");
   assert.equal(await page.locator(".pgc-lifecycle.pgc-workspaces").first().locator(":scope > .pgc-stage").count(), 1, "Only security monitoring should be a primary workspace");
   assert.match(await page.locator(".pgc-attention").innerText(), /No high or critical security alerts/);
   assert.equal(await page.locator(".pgc-kpi").count(), 2, "Security landing should show two live alert indicators");
-  assert.equal(await page.locator(".pgc-record-row").count(), 4, "Centre should provide direct access to operational privacy records and Privacy Settings");
-  assert.equal(await page.locator(".pgc-record-row").filter({ hasText: "Privacy Settings & Retention Policies" }).count(), 1,
-    "Centre should link directly to System Admin Privacy Settings");
+  assert.equal(await page.locator(".pgc-record-row").count(), 1, "Security workspace should expose only the basic data-safeguard status route");
+  assert.equal(await page.locator(".pgc-record-row").filter({ hasText: "Essential data safeguards" }).count(), 1,
+    "Security workspace should link to the basic technical retention status, not detailed compliance casework");
+  assert.equal(await page.locator(".pgc-record-row").filter({ hasText: "Personal Data Management" }).count(), 0,
+    "Detailed personal-data case management must remain parked from the everyday workspace");
+  assert.equal(await page.locator(".pgc-record-row").filter({ hasText: "Retention Holds" }).count(), 0,
+    "Detailed retention-hold case management must remain parked from the everyday workspace");
   assert.equal(await page.locator(".pgc-kpi").evaluateAll(nodes => nodes.every(node => node.tagName === "DIV")), true,
     "Security indicators should be read-only summaries");
   await page.evaluate(() => window.showPrivacySecurityMonitoring());

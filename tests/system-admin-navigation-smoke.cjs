@@ -7,25 +7,35 @@ const privacy = fs.readFileSync(path.join(root, "js/privacy-gdpr-admin.js"), "ut
 const notifications = fs.readFileSync(path.join(root, "js/notification-management.js"), "utf8");
 const security = fs.readFileSync(path.join(root, "js/security-overview-admin.js"), "utf8");
 const panels = admin + security;
-const nav = ["assurance", "security", "data", "notifications", "recovery", "operations", "audit"];
-for (const tab of nav) {
-  assert.match(admin, new RegExp('data-system-admin-nav="' + tab + '"'), "missing nav item: " + tab);
-  assert.match(panels, new RegExp('data-system-admin-panel="' + tab + '"'), "missing panel: " + tab);
+const areas = ["overview", "security-data", "configuration", "records"];
+for (const area of areas) {
+  assert.ok(admin.includes("id:'" + area + "'"), "missing top-to-bottom System Admin area: " + area);
 }
-assert.match(admin, /setSystemAdminTab\('assurance'\)/, "System Admin should open on Overview");
+for (const panel of ["assurance", "security", "data", "notifications", "recovery", "operations", "audit"]) {
+  assert.match(panels, new RegExp('data-system-admin-panel="' + panel + '"'), "missing retained panel: " + panel);
+}
+assert.match(admin, /organiseSystemAdminAreas\(\)/, "System Admin should assemble the four simple areas.");
+assert.doesNotMatch(admin, /data-system-admin-nav=/, "System Admin should not expose the old multi-tab navigation.");
+assert.match(admin, /setSystemAdminTab\('assurance'\)/, "System Admin should open on the Overview area.");
 assert.ok(admin.includes("loadSystemAdminAuditLog(null,"), "Audit tab must open the existing protected audit log");
 assert.match(admin, /NOT VERIFIED/, "Recovery panel must not claim unverified backup evidence is healthy");
 assert.doesNotMatch(privacy, /Advanced privacy governance|pgc-advanced-governance/, "The Security workspace must stay focused and must not expose a full GDPR governance suite");
+assert.doesNotMatch(privacy, /onclick="showPersonalDataManagement\(\)"/, "Detailed personal-data case management must stay parked, not in the active Security workspace.");
+assert.doesNotMatch(privacy, /onclick="showRetentionHolds\(\)"/, "Detailed retention-hold case management must stay out of the everyday workspace.");
+const activeWorkspace = admin.slice(admin.indexOf("function showRetentionAdmin"), admin.indexOf("function organiseSystemAdminAreas"));
+assert.doesNotMatch(activeWorkspace, /renderClubPolicyEditor\(retentionAdminData\.policy_content/, "Detailed club privacy policy editing must not appear in active System Admin.");
+assert.doesNotMatch(activeWorkspace, /<summary>Retention rules/, "Detailed retention rule administration must remain parked.");
+assert.match(admin, /Retention safeguard status/, "System Admin should retain a basic technical retention status.");
+assert.match(admin, /onclick="showNotificationManagement\(\)">Manage notifications/, "System Configuration should provide a direct entry to notification settings.");
+assert.doesNotMatch(privacy, /onclick="loadSystemAdminAuditLog\(\)"/, "Audit access should be consolidated under Records & Activity.");
 
-assert.match(admin, /class="policy-module"/, "Club privacy editor should group related fields into modular sections.");
-assert.match(admin, /Document control/, "The modular privacy editor should separate document control.");
-assert.match(admin, /Controller and contact details/, "The modular privacy editor should separate contact details.");
-assert.match(admin, /Access groups/, "The modular privacy editor should separate access groups.");
-assert.match(admin, /Roles and responsibilities/, "The modular privacy editor should separate responsibilities.");
-assert.match(admin, /Save club privacy information/, "The modular privacy editor should provide one clear save action.");
-assert.match(admin, /<details class="retention-hold-manage"><summary>Review or release this hold<\/summary>/, "Retention hold actions should stay collapsed until needed.");
+assert.match(admin, /function showAdvancedRetentionManagement\(/, "Detailed retention administration must remain preserved as an explicitly parked specialist screen.");
+assert.match(admin, /function renderClubPolicyEditor\(/, "Detailed club privacy policy editor must be preserved in source for parked future work.");
+assert.match(admin, /function showRetentionHolds\(/, "Retention hold safeguards must be preserved in source for future access.");
+assert.match(admin, /function saveRetentionPolicy\(/, "Retention policy save handler must remain preserved while the detailed editor is parked.");
+assert.match(admin, /function runRetentionDryRun\(/, "Retention preview handler must remain preserved while the detailed workflow is parked.");
 assert.match(notifications, /<details class="notification-form-module" open><summary>Rule and recipients<\/summary>/, "Notification rule editor should open on its primary settings module.");
 assert.match(notifications, /<summary>Delivery method<\/summary>/, "Notification delivery method should have its own module.");
 assert.match(notifications, /<summary>Timing and behaviour<\/summary>/, "Notification timing and behaviour should be grouped separately.");
 assert.match(notifications, /saveNotificationRule\(ruleKey\)/, "Modular notification editor must retain its existing save handler.");
-console.log("System Admin navigation smoke checks passed.");
+console.log("System Admin four-area workspace smoke checks passed.");

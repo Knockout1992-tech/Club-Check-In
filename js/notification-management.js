@@ -31,7 +31,7 @@ async function loadNotificationManagement() {
 }
 
 function notificationRuleCategoryLabel(category) {
-    return ({coach:"Coach notifications",admin:"Admin notifications",security:"Security alerts",privacy:"Privacy & GDPR",first_aid:"First-aider equipment"})[category] || "Other";
+    return ({coach:"Coach notifications",admin:"Admin notifications",security:"Security alerts",privacy:"Data protection alerts",first_aid:"First-aider equipment"})[category] || "Other";
 }
 
 function notificationRuleRow(rule) {
@@ -66,7 +66,7 @@ function notificationRuleTimingSummary(rule) {
         coach_club_event_cancelled: "Immediately when the existing Coach dispatcher records a club-event cancellation.",
         admin_parent_verification: "Immediately when a parent registration is awaiting Admin verification.",
         system_security_incident: "Immediately on a security milestone. Critical incidents bypass quiet hours.",
-        system_privacy_action: "Daily planner for overdue personal-data requests, compliance controls and processing reviews.",
+        system_privacy_action: "Daily reminder for essential privacy actions that require administrator attention.",
         first_aid_check_due_soon: "30 days before the scheduled equipment-bag check. If entered inside that window, the reminder is raised immediately.",
         first_aid_check_overdue: "On the first day after the scheduled equipment-bag check becomes overdue; if it is already overdue when recorded, immediately.",
         first_aid_expiry_approaching: "30 days before an item's expiry date. If entered inside that window, the reminder is raised immediately.",
@@ -79,7 +79,7 @@ function notificationRuleTimingSummary(rule) {
 function notificationRuleFrequencySummary(rule) {
     if (rule.category === "coach") return "One outbox event per source change. Failed deliveries use bounded retries with backoff.";
     if (rule.category === "security") return "One event per security milestone; escalation to critical creates a separate protected event.";
-    if (rule.category === "privacy") return "One outstanding event per source record and due date; it remains active until the source is resolved or its deadline changes.";
+    if (rule.category === "privacy") return "One outstanding reminder per essential privacy action; it remains active until the underlying action is resolved.";
     if (rule.category === "first_aid") return "One event per bag/item milestone. Obsolete pending events are cancelled and completed milestones remain in the audit history.";
     return "One event per source record; resolved when the source no longer requires action.";
 }

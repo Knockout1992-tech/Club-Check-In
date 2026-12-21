@@ -82,8 +82,10 @@ const fs = require("node:fs");
     } } };
   </script></body></html>`);
   const adminSource = fs.readFileSync(path.resolve(__dirname, "../js/retention-admin.js"), "utf8");
-  assert.ok(adminSource.indexOf('<span>Overview</span>') < adminSource.indexOf('<span>Security &amp; Access</span>'),
-    "System Admin should place Overview before Security in its navigation.");
+  assert.ok(adminSource.indexOf("id:'overview'") < adminSource.indexOf("id:'security-data'"),
+    "System Admin should place Overview before Security & Data Protection in its top-to-bottom layout.");
+  assert.match(adminSource, /panels:\['assurance','recovery'\]/,
+    "Overview should contain the assurance summary and backup/recovery evidence.");
   assert.match(adminSource, /setSystemAdminTab\('assurance'\);/,
     "System Admin should open on the live assurance overview.");
   await page.addScriptTag({ path: path.resolve(__dirname, "../js/security-overview-admin.js") });

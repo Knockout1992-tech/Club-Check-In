@@ -4,7 +4,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261220130000_smart_notification_management_foundation.sql"), "utf8");
-const assuranceMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261221120000_system_admin_notification_health.sql"), "utf8");
+const assuranceMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261221115015_system_admin_notification_health.sql"), "utf8");
 const inbox = fs.readFileSync(path.join(root, "js/notification-inbox.js"), "utf8");
 const firstAider = fs.readFileSync(path.join(root, "js/first-aider-admin.js"), "utf8");
 const management = fs.readFileSync(path.join(root, "js/notification-management.js"), "utf8");
@@ -152,7 +152,7 @@ assert.match(firstAider, /group\.items\.map\(item => item\.delivery_id\)/);
 assert.match(management, /Notification event history/);
 assert.doesNotMatch(management, /notificationPreview|preview_only/,
   "The notification screen must not expose the retired preview mode");
-assert.match(html, /js\/notification-management\.js\?v=smart-notifications-4/);
+assert.match(html, /js\/notification-management\.js\?v=smart-notifications-5/);
 assert.match(management, /notificationManagementData\.recent_events/);
 
 console.log("Notification management contract tests passed: session-bound recipient access, read ownership, quiet-hours delivery, critical-only protected-event bypass, deduplication, scheduled worker and dashboard/event-history integration.");

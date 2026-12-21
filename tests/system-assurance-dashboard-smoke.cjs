@@ -6,7 +6,7 @@ const fs = require("node:fs");
 (async () => {
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><main><div id="system-admin-assurance-content"></div></main><script>
+  await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><main><div id="system-admin-assurance-content"></div><div id="system-admin-recovery-evidence"></div></main><script>
     window.currentSystemAdminPIN = "TEST-PIN";
     window.requireSystemAdminSession = () => true;
     window.APP_VERSION = "V1.5.4";
@@ -15,6 +15,8 @@ const fs = require("node:fs");
     window.retentionAdminData = { runs: [{ run_mode: "enforcement", status: "succeeded", started_at: new Date().toISOString(), completed_at: new Date().toISOString() }] };
     window.escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
     window.__mode = "healthy";
+    window.__backupMode = "not-verified";
+    window.__backupStatus = "not-verified";
     window.__calls = [];
     window.supabaseClient = { rpc: async (name, args) => {
       window.__calls.push({ name, args });
@@ -51,7 +53,33 @@ const fs = require("node:fs");
         return { data: { alerts: window.__mode === "healthy" ? [{ id: 1, severity: "high", title: "Synthetic test alert", summary: "Synthetic only", status: "open" }] : [] }, error: null };
       }
       throw new Error("Unexpected RPC: " + name);
-    } };
+    }, functions: { invoke: async (name, options) => {
+      if (name !== "system-admin-backup-evidence") throw new Error("Unexpected function: " + name);
+      if (window.__backupMode === "error") return { data: null, error: { message: "synthetic backup feed failure" } };
+      return { data: {
+        success: true,
+        checked_at: new Date().toISOString(),
+        backup: {
+          status: window.__backupStatus,
+          summary: "Synthetic backup evidence summary.",
+          run_number: 30,
+          run_url: "https://github.com/Knockout1992-tech/Club-Check-In-Backups/actions/runs/50780645054",
+          conclusion: "success",
+          retention_days: 30,
+          artifact_expires_at: "2027-01-20T10:32:09Z",
+          integrity_verified: true,
+          workflow_current: window.__backupStatus === "pass"
+        },
+        restore: {
+          verified: true,
+          run_number: 28,
+          run_url: "https://github.com/Knockout1992-tech/Club-Check-In-Backups/actions/runs/50785460210",
+          conclusion: "success",
+          postgres_version: "17"
+        },
+        limitations: ["Full clean-room Supabase rebuild and measured recovery time remain outstanding."]
+      }, error: null };
+    } } };
   </script></body></html>`);
   const adminSource = fs.readFileSync(path.resolve(__dirname, "../js/retention-admin.js"), "utf8");
   assert.ok(adminSource.indexOf('<span>Overview</span>') < adminSource.indexOf('<span>Security &amp; Access</span>'),
@@ -79,11 +107,21 @@ const fs = require("node:fs");
   await page.locator('[data-assurance-key="notifications"] button').click();
   await page.locator('[data-assurance-key="backup"] details').evaluate(element => { element.open = true; });
   assert.equal(await page.locator('[data-assurance-key="backup"] .sa-check-status').innerText(), "Not verified");
-  assert.match(await page.locator('[data-assurance-key="backup"]').innerText(), /30-day artifact retention/);
-  assert.match(await page.locator('[data-assurance-key="backup"]').innerText(), /isolated restore rehearsal/);
+  assert.match(await page.locator('[data-assurance-key="backup"]').innerText(), /Artifact retention: 30 days/);
+  assert.match(await page.locator('[data-assurance-key="backup"]').innerText(), /isolated restore/);
   assert.equal(await page.evaluate(() => window.__tab), "notifications",
     "The Overview notification alert must open the existing Notification Management screen.");
   assert.equal(await page.locator(".sa-overview-row").count(), 7);
+
+  await page.evaluate(() => { window.__backupStatus = "pass"; return loadSystemAdminBackupEvidence(); });
+  assert.equal(await page.locator('[data-assurance-key="backup"] .sa-check-status').innerText(), "Pass",
+    "Backup may pass only when the live evidence feed reports current backup integrity, valid retention and an isolated restore.");
+  assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /VERIFIED/);
+  assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /30 days/);
+  await page.evaluate(() => { window.__backupMode = "error"; return loadSystemAdminBackupEvidence(); });
+  assert.equal(await page.locator('[data-assurance-key="backup"] .sa-check-status').innerText(), "Not verified",
+    "An unavailable backup feed must fail closed rather than show Pass.");
+  assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /Recovery evidence unavailable/);
   assert.deepEqual(await page.evaluate(() => window.__calls.map(call => call.name)),
     ["get_system_admin_assurance", "list_privacy_security_alerts", "get_system_admin_notification_health"]);
   assert.equal(await page.evaluate(() => window.__calls.every(call => call.args.p_system_admin_pin === "TEST-PIN")), true,

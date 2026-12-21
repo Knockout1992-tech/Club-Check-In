@@ -46,7 +46,7 @@ assert.match(firstAidPlanner, /resolved_at=null/);
 
 assert.match(privacyPlanner, /p\.status not in \('completed','partially_completed','refused','withdrawn'\)/);
 assert.match(privacyPlanner, /'needs_review','in_progress','action_required'/);
-assert.match(privacyPlanner, /p\.status in \('needs_review','action_required'\)/);
+assert.match(privacyPlanner, /p\.status in \('needs_review','in_progress','action_required'\)/);
 assert.match(privacyPlanner, /on conflict \(event_key\) do update[\s\S]*?status in \('cancelled','resolved'\)/);
 assert.match(privacyPlanner, /resolved_at=null/);
 

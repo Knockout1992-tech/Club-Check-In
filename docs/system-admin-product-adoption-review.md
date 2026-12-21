@@ -438,3 +438,34 @@ The incident module does not call Supabase directly through `.rpc()`; it uses a 
 The current JavaScript files inspected do not call `save_privacy_processing_activity`, `save_privacy_processor` or `save_privacy_dpia` directly. Those routines exist in the database/migration history, but their current UI caller has not been identified in this source pass. Treat them as potentially dormant or indirectly invoked until repository-wide caller tracing and live function dependency checks are complete; do not remove them.
 
 This also sharpens the screen classification: alert monitoring, audit evidence and incident signal capture are technical security functions and must remain available even if the optional club-governance workspace is tucked away. Incident case administration and compliance-register editing are club governance workflows and can be considered for the parked area only after their operational dependencies and any legal/club process requirements are mapped.
+
+### Live PIN-boundary inspection and migration-history check
+
+A read-only inspection of the live definitions for the System Admin RPCs found that every function in the reviewed inventory (retention administration, privacy dashboard/alerts/incidents, personal-data requests/erasure, compliance/governance registers, audit access, assurance and Ideas) contains a server-side call to `public._verify_system_admin_pin(...)`. The reviewed functions are `SECURITY DEFINER` and many are executable by `anon`; therefore the internal PIN verification is the operative authorization boundary, not the EXECUTE grant alone.
+
+The verifier itself has important side effects:
+- A successful PIN check resets the failed-attempt counter and writes a successful `pin_verification` event to `system_admin_audit_log`.
+- A failed check increments the counter and writes a failed event.
+- Five failed attempts lock the System Admin credential for 15 minutes.
+- A missing/unconfigured or currently locked credential is logged as blocked.
+- A first-aider session token is deliberately excluded from counting as a failed System Admin PIN attempt.
+
+Consequently, deliberately testing missing or invalid PINs against the live project would mutate security state, add audit events and could lock out the administrator. No such tests were run. The direct API tests remain outstanding and must be performed in an isolated test project with seeded credentials and controlled lockout cases, not against production.
+
+The inspected erasure RPC illustrates why personal-data administration cannot be casually removed as if it were only a UI feature. Before deleting records it verifies the PIN, checks request type and duplicate execution, requires a current confirmed review, verified identity and authority, an allowed request status, and a deletion preview that honours retention holds. It then performs subject-specific deletion/anonymisation and writes a minimised audit event. This is a technical workflow with legal/club decision inputs; if hidden from normal navigation, it must remain recoverable and must not be disabled.
+
+**Migration-history cross-check**
+
+The live migration history shows a concentrated sequence of System Admin and privacy work, including:
+- Retention framework, admin controls, enforcement schedule and four-digit System Admin PIN (14 November 2026).
+- Central security audit, audit reader, retention holds and personal-data request/erasure safeguards (15–16 November).
+- Retention enforcement for personal-data case records (19 November).
+- System Admin assurance and Ideas register, privacy incident/compliance centre, security signal detection, governance/processing/processor/DPIA registers, and alert history (18 December).
+
+This confirms the advanced workspace is backed by a substantial, recently evolved database feature set rather than an isolated page. Migration history is evidence of the intended change sequence, but does not replace inspection of the current live function definitions or prove every historical migration is represented in the current branch exactly as deployed.
+
+**Current security conclusion**
+
+- Positive evidence: every reviewed System Admin RPC checks the PIN server-side; the verifier records attempts and enforces a temporary lockout; the erasure execution path has additional workflow safeguards; `search_path` is pinned on the inspected SECURITY DEFINER routines.
+- Not yet proven: resistance to direct API misuse in all missing/invalid/locked/expired-session cases; complete function-by-function table and indirect-caller map; correctness of every Edge Function/service-role path; and behaviour under concurrent lockout attempts.
+- No production PIN attempts, writes, grant changes, RLS changes, retention changes, schedule changes or data modifications were made.

@@ -6545,3 +6545,67 @@ body:has(.welcome),
 @media(max-width:480px){
     .system-admin-home .notification-management .notification-global-time-grid{grid-template-columns:1fr}
 }
+
+/* System Admin tab redesign — consistent responsive navigation and evidence panels. */
+.system-admin-home .system-admin-recovery-card,.system-admin-home .system-admin-audit-launch{display:grid;gap:10px;padding:16px;border:1px solid #dedede;border-radius:13px;background:#fafafa}
+.system-admin-home .system-admin-recovery-card p,.system-admin-home .system-admin-audit-launch p{margin:0;color:#666;font-size:12px;line-height:1.55}
+.system-admin-home .system-admin-evidence-status{justify-self:start;padding:5px 9px;border:1px solid #ddd;border-radius:20px;background:#f1f1f1;color:#555;font-size:10px;font-weight:800;letter-spacing:.5px}
+.system-admin-home .system-admin-audit-launch button{width:100%;max-width:260px}
+
+
+/* System Admin modular notification rule editor */
+.notification-form-module{margin:0 0 12px;border:1px solid #e0e4e1;border-radius:12px;background:#fff;overflow:hidden}
+.notification-form-module>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;color:#26352c;font-size:13px;font-weight:800}
+.notification-form-module>summary::-webkit-details-marker{display:none}
+.notification-form-module>summary::after{content:"+";font-size:18px;color:#68736b}
+.notification-form-module[open]>summary{border-bottom:1px solid #edf0ed;background:#f7f9f7}
+.notification-form-module[open]>summary::after{content:"−"}
+.notification-form-module-content{padding:15px 16px 2px}
+.notification-form-module-content .um-create-field{margin-bottom:17px}
+@media(max-width:560px){.notification-form-module>summary{padding:13px}.notification-form-module-content{padding:13px 12px 1px}}
+
+
+/* Targeted notification-centre additions; retain the existing System Admin theme. */
+.system-admin-home .system-admin-notification-centre{margin:14px 0 18px;padding:15px;border:1px solid #dedede;border-radius:14px;background:#f7f7f7}
+.system-admin-home .system-admin-notification-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border:1px solid #e1e1e1;border-radius:10px;background:#fff;color:#555;font-size:11px}
+.system-admin-home .system-admin-notification-summary strong{font-size:22px;color:#222}
+.system-admin-home .system-admin-notification-summary span:last-child{margin-left:auto;color:#888}
+.system-admin-home .system-admin-notification-row{padding:12px 0;border-top:1px solid #e1e1e1}
+.system-admin-home .system-admin-notification-row:first-of-type{border-top:0}
+.system-admin-home .system-admin-notification-row-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.system-admin-home .system-admin-notification-row-top strong{font-size:13px;color:#222}
+.system-admin-home .system-admin-notification-row p{margin:5px 0;color:#666;font-size:11px;line-height:1.5}
+.system-admin-home .system-admin-notification-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:7px 0;color:#888;font-size:9px}
+.system-admin-home .system-admin-notification-severity{padding:3px 7px;border:1px solid #ddd;border-radius:12px;color:#555;font-size:9px;font-weight:800;text-transform:uppercase}
+.system-admin-home .system-admin-notification-test{padding:3px 7px;border-radius:10px;background:#f3eadb;color:#76551f;font-weight:800}
+.system-admin-home .system-admin-notification-row.is-read{opacity:.72}
+.system-admin-home .system-admin-notification-empty,.system-admin-home .notification-inbox-error{margin:10px 0;color:#777;font-size:11px}
+@media(max-width:560px){.system-admin-home .system-admin-notification-centre{padding:12px}.system-admin-home .system-admin-notification-summary{gap:7px}}
+
+/* Central authenticated dashboard notification bell */
+.header-actions{display:flex;align-items:center;gap:9px}
+.header-notification-wrap{position:relative;display:flex;align-items:center}
+.header-notification-button{position:relative;display:flex;align-items:center;justify-content:center;width:38px;height:38px;padding:8px;border:1px solid #555;border-radius:10px;background:#171717;color:#fff;cursor:pointer}
+.header-notification-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.header-notification-count{position:absolute;top:-6px;right:-6px;display:flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border:2px solid #000;border-radius:12px;background:#c83b3b;color:#fff;font-size:9px;font-weight:850;line-height:1}
+.header-notification-count[hidden],.header-notification-panel[hidden]{display:none!important}
+.header-notification-panel{position:fixed;top:64px;right:8px;z-index:1000;width:min(390px,calc(100vw - 24px));max-height:min(72vh,620px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #273e57;border-radius:15px;background:#101d2b;color:#f3f6fa;box-shadow:0 14px 38px rgba(0,0,0,.38)}
+.header-notification-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;border-bottom:1px solid #2b4055;background:#14263a}
+.header-notification-panel-head strong,.header-notification-panel-head small{display:block}
+.header-notification-panel-head strong{font-size:14px}.header-notification-panel-head small{margin-top:3px;color:#a9bacb;font-size:10px}
+.header-notification-close{width:28px;height:28px;border:1px solid #435b72;border-radius:8px;background:#1d344b;color:#fff;font-size:19px;line-height:1;cursor:pointer}
+.header-notification-list{overflow:auto;padding:5px 13px;overscroll-behavior:contain}
+.header-notification-item{display:block;width:100%;padding:12px 3px;border:0;border-bottom:1px solid #2b4055;background:transparent;color:#edf3f8;text-align:left;cursor:pointer}
+.header-notification-item.is-unread{border-left:3px solid #4d9be8;padding-left:9px}
+.header-notification-item.is-read{opacity:.72}
+.header-notification-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.header-notification-item-top strong{font-size:12px;line-height:1.4}
+.header-notification-item-top>span{flex:0 0 auto;color:#9db8d2;font-size:9px;font-weight:800;text-transform:uppercase}
+.header-notification-category,.header-notification-date{display:block;margin-top:5px;color:#91a7bc;font-size:9px;text-transform:capitalize}
+.header-notification-body{display:block;margin-top:5px;color:#d1dbe5;font-size:11px;line-height:1.45;overflow-wrap:anywhere}
+.header-notification-panel-foot{padding:10px 13px;border-top:1px solid #2b4055;background:#14263a}
+.header-notification-panel-foot button{width:100%;padding:8px 10px;border:1px solid #46617b;border-radius:8px;background:#1d3a56;color:#eaf3fb;font-size:11px;font-weight:750;cursor:pointer}
+.header-notification-panel-foot button:disabled{opacity:.45;cursor:default}
+.header-notification-empty,.header-notification-error{margin:0;padding:22px 8px;color:#b7c4d1;font-size:11px;line-height:1.5;text-align:center}
+.header-notification-error{color:#ffb5b5}
+@media(max-width:480px){.header-notification-panel{right:8px;width:min(360px,calc(100vw - 16px));max-height:70vh}.header-actions{gap:7px}.header-notification-button{width:36px;height:36px}}

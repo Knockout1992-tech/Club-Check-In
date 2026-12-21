@@ -55,8 +55,9 @@ Deno.serve(async (req: Request) => {
     const pin = typeof body?.system_admin_pin === "string" ? body.system_admin_pin : "";
     if (!pin || pin.length > 128) return response({ error: "System Admin verification required." }, 401);
 
-    // Reuse the existing PIN-gated aggregate health RPC without creating a second
-    // audit event just because the recovery panel was opened.
+    // Reuse the existing PIN-gated aggregate health RPC. The underlying credential
+    // verifier records PIN verification outcomes in the security audit; this call
+    // does not create a separate Recovery-view audit event.
     const verifier = createClient(supabaseUrl, anonKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });

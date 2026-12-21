@@ -115,7 +115,7 @@ function notificationRuleGroupingSummary(rule) {
     if (rule.category === "first_aid") return "Grouped by equipment bag and reminder type in the First-Aider dashboard.";
     if (rule.category === "coach") return "The existing push dispatcher uses a stable event tag to collapse repeat display of the same event.";
     if (rule.category === "security") return "Critical security incidents remain separate protected System Admin alerts.";
-    if (rule.category === "privacy") return "Related overdue records share a daily System Admin event group.";
+    if (rule.category === "privacy") return "Related overdue records carry a shared daily group key in the System Admin event ledger.";
     return "Managed by the destination workflow.";
 }
 
@@ -131,12 +131,6 @@ function openNotificationRule(ruleKey) {
     const channelOptions = (rule.category === "coach" ? ["push"] : ["dashboard"]).map(channel =>
         '<option value="' + channel + '"' + (rule.channel === channel ? ' selected' : '') + '>' +
         (channel === "push" ? "Push notification" : "Dashboard alert") + '</option>').join("");
-    const timingOptions = ["immediate","before","on","after","persistent"].map(value =>
-        '<option value="' + value + '"' + (rule.timing_mode === value ? ' selected' : '') + '>' +
-        ({immediate:"Immediately",before:"Before event/date",on:"On event/date",after:"After event/date",persistent:"Persistent indicator"}[value]) + '</option>').join("");
-    const frequencyOptions = ["once","milestone","persistent"].map(value =>
-        '<option value="' + value + '"' + (rule.frequency_mode === value ? ' selected' : '') + '>' +
-        ({once:"Once per event",milestone:"Once per milestone",persistent:"Remain until resolved"}[value]) + '</option>').join("");
     const disabled = locked ? " disabled" : "";
     openClubFormModal({
         id:"notificationRuleModal", kicker:"SYSTEM ADMIN · NOTIFICATION RULE", title:rule.title,
@@ -201,7 +195,7 @@ function renderNotificationManagement() {
         '<div class="fa-summary-card"><strong>' + Number(summary.queued || 0) + '</strong><span>Queued · 30 days</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.sent || 0) + '</strong><span>Sent · 30 days</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.failed || 0) + '</strong><span>Failed · 30 days</span></div></div>' +
-        '<section class="fa-section"><div class="fa-section-heading"><div><h3>Notification rules</h3><p>Choose what is sent, who receives it and when.</p></div></div>' +
+        '<section class="fa-section"><div class="fa-section-heading"><div><h3>Notification rules</h3><p>Choose which alerts are enabled and who receives them. Source workflows control the exact trigger schedule.</p></div></div>' +
         '<label class="notification-filter-label">Filter rules<select id="notification-rule-filter" onchange="setNotificationManagementFilter(this.value)">' + options + '</select></label>' +
         '<p class="notification-capability-note">Dashboard alerts and existing Coach push are available. Other push/email channels are not enabled by this foundation.</p></section>' +
         sections +

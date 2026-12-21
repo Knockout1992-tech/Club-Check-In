@@ -83,7 +83,16 @@ The production mirror commit created by that sync is:
 - Mirror commit: `fd52f0e0bd877861abe476509a584d70cfed5e51`
 - Source commit recorded in its message: `16c76db95117fe5c2c0561324a47187fd5632176`
 
-This confirms the canonical-to-mirror sync. It does not by itself confirm a successful live Cloudflare deployment or authenticated acceptance test. Those must be checked as separate release stages.
+A read-only Cloudflare Pages check then confirmed the production deployment:
+
+- Pages project: `rhrufc-mini` (production deployments enabled).
+- Deployment: `4571c3bc-513c-40e1-beb9-3a03f5001df0`.
+- Deployment URL: https://4571c3bc.rhrufc-mini.pages.dev
+- Mirror commit deployed: `fd52f0e0bd877861abe476509a584d70cfed5e51`.
+- Source commit recorded by the mirror: `16c76db95117fe5c2c0561324a47187fd5632176`.
+- Cloudflare queued, initialized, cloned, built and deployed successfully; final deploy stage status was `success`.
+
+This confirms the source checks, canonical-to-mirror sync and Cloudflare production deployment for PR #107. It is not an authenticated end-to-end acceptance test of System Admin on a club device, and it does not prove database backup/restore or runtime monitoring.
 
 ### 4.5 Backup and restore remain a material assurance gap
 

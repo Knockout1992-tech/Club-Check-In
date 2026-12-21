@@ -155,6 +155,10 @@ assert.match(management, /systemAdminNotificationItems\.filter\(item => !item\.r
 assert.match(systemAdminInboxMigration, /_verify_system_admin_pin\(p_system_admin_pin\)/);
 assert.match(systemAdminInboxMigration, /recipient_id='system_admin'/);
 assert.match(systemAdminInboxMigration, /recipient_role='system_admin'/);
+assert.match(systemAdminInboxMigration, /NEW\.source_system='club_check_in_test' then return NEW/);
+assert.match(systemAdminInboxMigration, /e\.source_type <> 'match_parent_access'/);
+assert.match(systemAdminInboxMigration, /p\.disabled_at is null/);
+assert.match(systemAdminInboxMigration, /p\.verification_status='pending'/);
 assert.match(systemAdminInboxMigration, /like '%:club_check_in_test:%'/);
 assert.match(systemAdminInboxMigration, /mark_system_admin_notifications_read/);
 assert.match(systemAdminInboxMigration, /grant execute on function public\.get_system_admin_notification_inbox\(text\) to anon, authenticated/);

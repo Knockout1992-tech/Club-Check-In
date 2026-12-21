@@ -14,6 +14,8 @@ declare
     v_parent_event_id uuid;
     v_admin_a_id uuid;
     v_delivery_id uuid;
+    v_queued_event_id uuid;
+    v_queued_delivery_id uuid;
     v_inbox jsonb;
     v_count integer;
     v_old_key text;
@@ -204,6 +206,36 @@ begin
     end if;
     if public.mark_personal_notification_read('token-b','install-b',v_delivery_id) then
         raise exception 'A different Admin was able to mark another person''s notification as read';
+    end if;
+
+    -- A queued, unsent personal notification is hidden while its rule is off,
+    -- but becomes visible again if the rule is re-enabled.
+    insert into public.notification_events
+        (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,status,scheduled_for,group_key)
+    values
+        ('admin_parent_verification','test_queued_parent','queued-parent','test-queued-parent','pending',
+         'Queued parent verification','Queued test notification','{}'::jsonb,'pending',now(),'parent-verification')
+    returning id into v_queued_event_id;
+    insert into public.notification_deliveries
+        (event_id,recipient_role,recipient_id,installation_id,channel,status,scheduled_for,dedupe_key)
+    values
+        (v_queued_event_id,'admin','admin-a','install-a','dashboard','queued',now(),'test-queued-parent-admin-a')
+    returning id into v_queued_delivery_id;
+
+    update public.notification_rules set enabled=false
+     where rule_key='admin_parent_verification';
+    v_inbox := public.get_personal_notification_inbox('token-a','install-a');
+    if jsonb_array_length(v_inbox->'notifications') <> 1 then
+        raise exception 'An unsent queued notification remained visible while its rule was disabled';
+    end if;
+    if public.mark_personal_notification_read('token-a','install-a',v_queued_delivery_id) then
+        raise exception 'A queued notification could be marked read while its rule was disabled';
+    end if;
+    update public.notification_rules set enabled=true
+     where rule_key='admin_parent_verification';
+    v_inbox := public.get_personal_notification_inbox('token-a','install-a');
+    if jsonb_array_length(v_inbox->'notifications') <> 2 then
+        raise exception 'Re-enabling a rule did not restore its still-valid queued notification';
     end if;
 
     -- Session tokens must stop working immediately when the user, installation

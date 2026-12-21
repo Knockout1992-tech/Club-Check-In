@@ -26,6 +26,7 @@ declare
     v_item_remains_expired bigint;
     v_item_no_date bigint;
     v_item_damaged bigint;
+    v_item_missing bigint;
     v_item_approaching_late bigint;
     v_privacy_pdr bigint;
     v_privacy_compliance bigint;
@@ -333,6 +334,9 @@ begin
     insert into public.first_aid_bag_contents(bag_id,master_content_id,condition_status,expiry_date)
     values (v_bag_id,1,'damaged',(now() at time zone 'Europe/London')::date + 10)
     returning id into v_item_damaged;
+    insert into public.first_aid_bag_contents(bag_id,master_content_id,condition_status,expiry_date)
+    values (v_bag_id,1,'missing',(now() at time zone 'Europe/London')::date + 10)
+    returning id into v_item_missing;
 
     perform public.plan_first_aid_notification_events();
     if not exists (
@@ -371,6 +375,10 @@ begin
       select 1 from public.notification_events
        where source_type='first_aid_item' and source_id=v_item_damaged::text
     ) then raise exception 'A damaged item incorrectly generated an expiry notification'; end if;
+    if exists (
+      select 1 from public.notification_events
+       where source_type='first_aid_item' and source_id=v_item_missing::text
+    ) then raise exception 'A missing item incorrectly generated an expiry notification'; end if;
 
     update public.first_aid_bag_contents set removed_at=now() where id=v_item_approaching;
     perform public.plan_first_aid_notification_events();

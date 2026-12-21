@@ -87,7 +87,7 @@ const fs = require("node:fs");
   assert.match(adminSource, /id:'overview',[\s\S]*?panels:\['assurance'\]/,
     "Overview should contain only the assurance snapshot.");
   assert.match(adminSource, /id:'misc',[\s\S]*?panels:\['ideas'\]/,
-    "The improvement register should be moved to Misc.");
+    "The improvement register should have its own Improvements destination.");
   assert.match(adminSource, /panels:\['security','data','recovery','assurance-details'\]/,
     "Backup, data and detailed assurance evidence should live in Security.");
   assert.match(adminSource, /data-system-admin-nav="misc"/,
@@ -117,7 +117,7 @@ const fs = require("node:fs");
   assert.equal(await page.locator('[data-assurance-key="notifications"].sa-overview-row .sa-check-status').innerText(), "Pass");
   await page.locator('[data-assurance-key="notifications"].sa-check-detail').evaluate(element => { element.open = true; });
   assert.match(await page.locator('[data-assurance-key="notifications"].sa-check-detail').innerText(), /2 queued/);
-  await page.locator(".sa-overview-row").filter({ hasText: "Notifications" }).getByRole("button").click();
+  await page.locator(".sa-overview-row").filter({ hasText: "Notifications" }).click();
   await page.locator('[data-assurance-key="backup"].sa-check-detail').evaluate(element => { element.open = true; });
   assert.equal(await page.locator('[data-assurance-key="backup"].sa-check-detail .sa-check-status').innerText(), "Not verified");
   assert.match(await page.locator('[data-assurance-key="backup"].sa-check-detail').innerText(), /Artifact retention: 30 days/);

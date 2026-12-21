@@ -412,22 +412,22 @@ function showRetentionAdmin() {
         /fail|error|cancel|abort/i.test(String(latestRetentionRun.status||""))?"ATTENTION":
         /complete|success|succeed/i.test(String(latestRetentionRun.status||""))?"VERIFIED":"NOT VERIFIED";
     renderShell(
-      '<div class="card retention-admin system-admin-home">'+systemAdminDashboardStyles+
+      '<div class="card retention-admin system-admin-home">'+systemAdminDashboardStyles+'<style>.system-admin-page-hero{position:relative;display:flex;align-items:center;gap:14px;margin:4px 0 18px;padding:20px 21px;border:1px solid #b9d0e2;border-radius:17px;background:linear-gradient(125deg,#102b43 0%,#17496b 68%,#236b91 100%);color:#f5fbff;box-shadow:0 8px 20px rgba(20,48,72,.12)}.system-admin-page-hero:after{content:"";position:absolute;right:-35px;top:-60px;width:150px;height:150px;border:1px solid rgba(255,255,255,.13);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.035),0 0 0 38px rgba(255,255,255,.025);pointer-events:none}.system-admin-page-hero>div{position:relative;z-index:1}.system-admin-page-hero span{display:block;font-size:9px;font-weight:850;letter-spacing:1.4px;color:#9ed8f0}.system-admin-page-hero h2{margin:7px 0 4px;color:#fff;font-size:24px;line-height:1.1}.system-admin-page-hero p{margin:0;color:#c9dce9;font-size:11px;line-height:1.45}.system-admin-area{min-width:0}.system-admin-area>.system-admin-section{margin-top:12px}.system-admin-home [data-system-admin-global-hero][hidden]{display:none!important}.system-admin-audit-launch{align-items:center}.system-admin-audit-launch .system-admin-tool-copy p{max-width:420px}.system-admin-home .system-admin-area>[data-system-admin-panel="notifications"]{padding:0;border:0;background:transparent;box-shadow:none}.system-admin-home .system-admin-area>[data-system-admin-panel="notification-history"],.system-admin-home .system-admin-area>[data-system-admin-panel="audit"]{padding:14px}.system-admin-home .system-admin-area>[data-system-admin-panel="ideas"]{padding:14px} .system-admin-workspace-disclosure{margin:10px 0;border:1px solid #cbdce8;border-radius:13px;background:#fff;overflow:hidden}.system-admin-workspace-disclosure>summary{position:relative;display:grid;gap:4px;padding:13px 36px 13px 15px;cursor:pointer;list-style:none;color:#244a66;font-size:12px;font-weight:850}.system-admin-workspace-disclosure>summary::-webkit-details-marker{display:none}.system-admin-workspace-disclosure>summary:after{content:"+";position:absolute;right:16px;font-size:18px;font-weight:400;color:#397b9e}.system-admin-workspace-disclosure[open]>summary:after{content:"−"}.system-admin-workspace-disclosure>summary small{font-size:9px;font-weight:500;color:#71889a}.system-admin-workspace-disclosure>.system-admin-section{margin:0;padding:12px;border:0;border-top:1px solid #e3ebf1;border-radius:0;background:#f8fafc;box-shadow:none}@media(max-width:560px){.system-admin-page-hero{padding:17px}.system-admin-page-hero h2{font-size:22px}.system-admin-home .system-admin-area>[data-system-admin-panel="notification-history"],.system-admin-home .system-admin-area>[data-system-admin-panel="audit"],.system-admin-home .system-admin-area>[data-system-admin-panel="ideas"]{padding:11px}}</style>'+
       '<button class="back-button" onclick="closeSystemAdmin()">← Admin Dashboard</button>'+
-      '<header class="system-admin-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB CHECK-IN · SYSTEM CONTROL</span><h2>System Admin</h2><p>One place to monitor and manage Club Check-In</p></div><button class="system-admin-pin-button" onclick="showSystemAdminChangePin(false)">Change PIN <span aria-hidden="true">↗</span></button></header>'+
+      '<header class="system-admin-hero" data-system-admin-global-hero><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB CHECK-IN · SYSTEM CONTROL</span><h2>System Admin</h2><p>One place to monitor and manage Club Check-In</p></div><button class="system-admin-pin-button" onclick="showSystemAdminChangePin(false)">Change PIN <span aria-hidden="true">↗</span></button></header>'+
       '<section data-system-admin-panel="security" class="system-admin-section"><div id="system-admin-security-content"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">SECURITY</span><h3>Loading security controls…</h3><p>Preparing access, alerts and data safeguards.</p></div></div></section>'+
       renderSystemAdminAssurancePanel()+
-      '<section data-system-admin-panel="assurance-details" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">SECURITY EVIDENCE</span><h3>Assurance checks</h3><p>Detailed technical check results and evidence.</p></div><div id="system-admin-assurance-details-content"></div></section>'+
-      '<section data-system-admin-panel="ideas" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">IMPROVEMENT REGISTER</span><h3>Improvement register</h3><p>Track planned, active and completed improvements to Club Check-In.</p></div><div id="system-admin-ideas-content"></div></section>'+
-      '<section data-system-admin-panel="notifications" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">CLUB NOTIFICATIONS</span><h3>Notification management</h3><p>Configure notification rules, recipients, timing and review delivery history.</p></div><div id="notification-management-content"><p class="subtitle">Configure notification rules, recipients and delivery behaviour.</p><button type="button" class="primary-button small-button" onclick="showNotificationManagement()">Manage notifications</button></div></section>'+
+      '<section data-system-admin-panel="assurance-details" hidden class="system-admin-section"><div id="system-admin-assurance-details-content"></div></section>'+
+      '<section data-system-admin-panel="ideas" hidden class="system-admin-section"><div id="system-admin-ideas-content"></div></section>'+
+      '<section data-system-admin-panel="notifications" hidden class="system-admin-section"><div id="notification-management-content"><p class="subtitle">Loading notification settings…</p></div></section>'+
       '<section data-system-admin-panel="recovery" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">BACKUPS &amp; RECOVERY</span><h3>Backup and restore assurance</h3><p>Review backup coverage, integrity and recovery evidence.</p></div><div id="system-admin-recovery-evidence"><div class="system-admin-recovery-card"><strong>Recovery evidence not yet connected</strong><p>The selected Club Check-In backup retention policy is 30 days. Retention alone does not prove that a backup is complete or recoverable. This area will only show a passing result when backup integrity and an isolated restore have been verified.</p><span class="system-admin-evidence-status">NOT VERIFIED</span></div></div></section>'+
-      '<section data-system-admin-panel="notification-history" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">CLUB NOTIFICATIONS</span><h3>Notification history</h3><p>Review delivery attempts, source events and changes to notification rules.</p></div><div id="notification-history-content"><p class="subtitle">Notification history will load when this section is opened.</p></div></section>'+
-      '<section data-system-admin-panel="audit" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">AUDIT &amp; ACTIVITY</span><h3>System activity history</h3><p>Review recorded security and administrative events with filtering and pagination.</p></div><article class="system-admin-tool system-admin-audit-launch"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v5h4M10 12h6M10 16h6"/></svg></div><div class="system-admin-tool-copy"><strong>Protected audit log</strong><p>Search and review recorded security and administrator events, with filters and pagination. Credentials and authentication tokens must never be recorded.</p></div><button class="primary-button small-button" type="button" onclick="loadSystemAdminAuditLog(null, \'reset\')">Open activity log <span aria-hidden="true">→</span></button></article></section>'+
-      '<section data-system-admin-panel="operations" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">CLUB OPERATIONS</span><h3>Operational maintenance</h3><p>Manage specialist club records and demonstration data.</p></div><div class="system-admin-tools system-admin-tools-operations">'+
+      '<section data-system-admin-panel="notification-history" hidden class="system-admin-section"><div id="notification-history-content"><p class="subtitle">Recent notification activity will appear here.</p></div></section>'+
+      '<section data-system-admin-panel="audit" hidden class="system-admin-section"><article class="system-admin-tool system-admin-audit-launch"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v5h4M10 12h6M10 16h6"/></svg></div><div class="system-admin-tool-copy"><strong>Protected activity log</strong><p>Search and filter the retained system and administrator history.</p></div><button class="primary-button small-button" type="button" onclick="loadSystemAdminAuditLog(null, \'reset\')">View activity log <span aria-hidden="true">→</span></button></article></section>'+
+      '<section data-system-admin-panel="operations" hidden class="system-admin-section"><div class="system-admin-tools system-admin-tools-operations">'+
       '<article class="system-admin-tool"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></div><div class="system-admin-tool-copy"><strong>First-Aider Management</strong><p>Manage volunteer names, main age-group cover, shared cover and pitch allocations.</p></div><button class="primary-button small-button" onclick="showFirstAiderManagement()">Manage first aiders <span aria-hidden="true">→</span></button></article>'+
       '<article class="system-admin-tool system-admin-tool-danger"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></div><div class="system-admin-tool-copy"><strong>DUMMY Data</strong><p>Review and clear demonstration records. Access, security, audit and retention records remain protected.</p></div><button class="red-button small-button" onclick="showDummyDataManagement()">Review DUMMY data <span aria-hidden="true">→</span></button></article>'+
       '</div></section>'+
-      '<section data-system-admin-panel="data" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">ESSENTIAL DATA SAFEGUARDS</span><h3>Retention &amp; data protection</h3><p>A quick status of the technical safeguards configured in Club Check-In.</p></div>'+
+      '<section data-system-admin-panel="data" hidden class="system-admin-section">'+
       '<div class="system-admin-tools system-admin-data-snapshot">'+
       '<article class="system-admin-tool"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div><div class="system-admin-tool-copy"><strong>'+activeRetentionPolicies.length+' / '+policies.length+'</strong><p>Configured retention rules enabled</p></div></article>'+
       '<article class="system-admin-tool"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="system-admin-tool-copy"><strong>'+escapeHTML(retentionRunState)+'</strong><p>Latest processing evidence</p></div></article>'+
@@ -445,11 +445,11 @@ function organiseSystemAdminAreas() {
     if(!root)return;
     root.querySelector('.system-admin-nav')?.remove();
     const definitions=[
-        {id:'overview',title:'Overview',description:'A concise snapshot of the application and anything needing attention.',panels:['assurance']},
-        {id:'security-data',title:'Security',description:'Access, security signals, data safeguards, backup and recovery evidence.',panels:['security','data','recovery','assurance-details']},
-        {id:'configuration',title:'Configure',description:'Manage notifications and the club-specific tools used to administer the application.',panels:['notifications','operations']},
-        {id:'records',title:'Activity',description:'Review notification delivery and the protected history of system and administrator actions.',panels:['notification-history','audit']},
-        {id:'misc',title:'Improvements',description:'Track planned, active and completed improvements to Club Check-In.',panels:['ideas']}
+        {id:'overview',title:'Overview',kicker:'CLUB CHECK-IN · SYSTEM CONTROL',description:'Your application snapshot and anything needing attention.',panels:['assurance']},
+        {id:'security-data',title:'Security',kicker:'SYSTEM ADMIN · SECURITY',description:'Access, alerts, safeguards and recovery evidence.',panels:['security','data','recovery','assurance-details']},
+        {id:'configuration',title:'Configure',kicker:'SYSTEM ADMIN · CONFIGURATION',description:'Notification delivery and essential club tools.',panels:['notifications','operations']},
+        {id:'records',title:'Activity',kicker:'SYSTEM ADMIN · ACTIVITY',description:'Recent notification activity and the protected system history.',panels:['notification-history','audit']},
+        {id:'misc',title:'Improvements',kicker:'SYSTEM ADMIN · IMPROVEMENTS',description:'A practical register of planned, active and completed work.',panels:['ideas']}
     ];
     const areas=definitions.map((definition,index)=>{
         const area=document.createElement('section');
@@ -457,19 +457,41 @@ function organiseSystemAdminAreas() {
         area.dataset.systemAdminArea=definition.id;
         area.hidden=index!==0;
         if(definition.id!=='overview'){
-            const heading=document.createElement('div');
-            heading.className='system-admin-section-heading';
-            heading.innerHTML='<span class="system-admin-section-kicker">SYSTEM ADMIN</span><h3>'+definition.title+'</h3><p>'+definition.description+'</p>';
-            area.appendChild(heading);
+            const hero=document.createElement('header');
+            hero.className='system-admin-page-hero';
+            hero.innerHTML='<div><span>'+definition.kicker+'</span><h2>'+definition.title+'</h2><p>'+definition.description+'</p></div>';
+            area.appendChild(hero);
         }
         definition.panels.forEach(name=>{
             const panel=root.querySelector('[data-system-admin-panel="'+name+'"]');
-            if(panel){panel.hidden=false;panel.removeAttribute('hidden');area.appendChild(panel);}
+            if(!panel)return;
+            panel.hidden=false;
+            panel.removeAttribute('hidden');
+            if(definition.id==='security-data'&&name==='data'){
+                const disclosure=document.createElement('details');
+                disclosure.className='system-admin-workspace-disclosure';
+                disclosure.innerHTML='<summary><span>Data safeguard snapshot</span><small>Retention configuration and processing status</small></summary>';
+                disclosure.appendChild(panel);
+                area.appendChild(disclosure);
+            }else if(definition.id==='security-data'&&name==='assurance-details'){
+                const disclosure=document.createElement('details');
+                disclosure.className='system-admin-workspace-disclosure';
+                disclosure.innerHTML='<summary><span>Detailed technical checks</span><small>Database catalogue and safeguard evidence</small></summary>';
+                disclosure.appendChild(panel);
+                area.appendChild(disclosure);
+            }else if(definition.id==='configuration'&&name==='operations'){
+                const disclosure=document.createElement('details');
+                disclosure.className='system-admin-workspace-disclosure';
+                disclosure.innerHTML='<summary><span>Club operations</span><small>First-aider management and demonstration data</small></summary>';
+                disclosure.appendChild(panel);
+                area.appendChild(disclosure);
+            }else{
+                area.appendChild(panel);
+            }
         });
         root.appendChild(area);
         return area;
     });
-
     const nav=document.createElement('nav');
     nav.className='system-admin-nav';
     nav.setAttribute('aria-label','System Admin sections');
@@ -493,6 +515,8 @@ function setSystemAdminTab(tab, preserveSecurityContent = false) {
     if(!areaId)return;
     const root=document.querySelector('.system-admin-home');
     if(!root)return;
+    const globalHero=root.querySelector('[data-system-admin-global-hero]');
+    if(globalHero)globalHero.hidden=areaId!=='overview';
 
     if(areaId==='security-data'&&!preserveSecurityContent){
         const host=root.querySelector('#system-admin-security-content');
@@ -840,6 +864,11 @@ async function loadSystemAdminAuditLog(cursor = null, navigation = "reset") {
     showSystemAdminAuditLog();
 }
 
+function closeSystemAdminAuditLog() {
+    document.getElementById('systemAdminAuditModal')?.remove();
+    document.body.style.overflow='';
+}
+
 function showSystemAdminAuditLog() {
     if (!requireSystemAdminSession()) return;
     const entries = Array.isArray(systemAdminAuditEntries) ? systemAdminAuditEntries : [];
@@ -849,13 +878,11 @@ function showSystemAdminAuditLog() {
         values.map(value => '<option value="' + escapeHTML(value) + '">' +
             escapeHTML(value.replace(/_/g, " ")) + '</option>').join("");
 
-    renderShell(
-        '<div class="card retention-admin security-audit-page">' +
-        '<button class="back-button" onclick="showRetentionAdmin()">← System Admin</button>' +
-        '<div class="retention-heading"><div><h2>Security Audit Log</h2><div class="subtitle">Browse the complete retained security history, 200 events per page.</div></div>' +
-        '<button class="secondary-button small-button" onclick="loadSystemAdminAuditLog(null, \'reset\')">Refresh</button></div>' +
+    const auditMarkup =
+        '<div class="system-admin-audit-dialog">' +
+        '<header class="system-admin-audit-heading"><div><span class="system-admin-kicker">SYSTEM ADMIN · ACTIVITY</span><h2>Activity log</h2><p>Search and review the protected system history.</p></div><div><button class="secondary-button small-button" onclick="loadSystemAdminAuditLog(null, \'reset\')">Refresh</button> <button class="secondary-button small-button" onclick="closeSystemAdminAuditLog()">Close</button></div></header>' +
         '<style>' +
-        '.audit-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0}' +
+        '.system-admin-audit-modal{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(5,17,29,.78);backdrop-filter:blur(7px)}.system-admin-audit-dialog{width:min(100%,980px);max-height:92dvh;overflow:auto;padding:18px;border:1px solid #b7d0e2;border-radius:18px;background:#f2f6fa;color:#203447;box-shadow:0 25px 80px rgba(0,0,0,.4)}.system-admin-audit-heading{position:sticky;top:-18px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-18px -18px 14px;padding:17px 18px;border-bottom:1px solid #315c79;background:linear-gradient(125deg,#102b43,#17496b);color:#fff}.system-admin-audit-heading h2{margin:5px 0;color:#fff;font-size:22px}.system-admin-audit-heading p{margin:0;color:#c9dce9;font-size:11px}.system-admin-audit-heading .system-admin-kicker{color:#9ed8f0}.system-admin-audit-heading>div:last-child{display:flex;gap:6px}.system-admin-audit-heading button{border-color:rgba(190,220,239,.35);background:rgba(255,255,255,.09);color:#fff}.system-admin-audit-dialog .audit-event{border-color:#d6e2eb;border-radius:12px;background:#fff;box-shadow:0 3px 10px rgba(20,48,72,.045)}.system-admin-audit-dialog .audit-event-title{color:#203d55}.system-admin-audit-dialog .audit-severity{border:1px solid #d9e3eb;background:#edf3f8;color:#34536d}.system-admin-audit-dialog .audit-severity.warning{background:#fff3d8;color:#805400}.system-admin-audit-dialog .audit-severity.critical,.system-admin-audit-dialog .audit-severity.error{background:#fde8e8;color:#922f38}.system-admin-audit-dialog .audit-filter-grid select,.system-admin-audit-dialog .audit-filter-grid input{border-color:#cbd9e4;background:#fff;color:#203447}.system-admin-audit-dialog .audit-event pre{background:#edf3f8;color:#314a5f}.system-admin-audit-dialog .audit-empty{border:1px dashed #c6d7e4;border-radius:12px;background:#fff;color:#60788a}.system-admin-audit-dialog .audit-pagination{padding:10px;border:1px solid #d8e3ec;border-radius:12px;background:#fff}.system-admin-audit-dialog .audit-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0}' +
         '.audit-filter-grid label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600}' +
         '.audit-filter-grid select,.audit-filter-grid input{width:100%;box-sizing:border-box;padding:9px;border:1px solid var(--border,#ccc);border-radius:7px;background:var(--card,#fff);color:inherit}' +
         '.audit-event{border:1px solid var(--border,#ddd);border-radius:9px;padding:12px;margin:10px 0}' +
@@ -889,9 +916,20 @@ function showSystemAdminAuditLog() {
         '<span class="subtitle">200 records per page</span>' +
         '<button class="secondary-button" onclick="loadSystemAdminAuditLog({occurred_at: systemAdminAuditEntries[systemAdminAuditEntries.length-1]?.occurred_at, id: systemAdminAuditEntries[systemAdminAuditEntries.length-1]?.id}, \'next\')" ' + (systemAdminAuditHasMore ? '' : 'disabled') + '>Older records →</button>' +
         '</div>' +
-        '<button class="secondary-button" onclick="showRetentionAdmin()">Back to System Admin</button>' +
-        '</div>'
-    );
+        '</div>';
+    const root=document.querySelector('.system-admin-home');
+    if(!root){appAlert('System Admin is no longer open. Reopen it to view the activity log.','Activity log unavailable','warning');return;}
+    closeSystemAdminAuditLog();
+    const modal=document.createElement('div');
+    modal.id='systemAdminAuditModal';
+    modal.className='system-admin-audit-modal';
+    modal.setAttribute('role','dialog');
+    modal.setAttribute('aria-modal','true');
+    modal.setAttribute('aria-label','Protected activity log');
+    modal.setAttribute('onclick','if(event.target===this)closeSystemAdminAuditLog()');
+    modal.innerHTML=auditMarkup;
+    root.appendChild(modal);
+    document.body.style.overflow='hidden';
     filterSystemAdminAuditLog();
 }
 

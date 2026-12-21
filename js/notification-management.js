@@ -167,10 +167,7 @@ function renderNotificationManagement() {
     const quietStart = String(globalSettings.quiet_hours_start || "21:00").slice(0,5);
     const quietEnd = String(globalSettings.quiet_hours_end || "08:00").slice(0,5);
     host.innerHTML =
-        '<div class="notification-management"><details class="fa-section notification-global-settings"><summary class="fa-section-heading"><div><span class="fa-hero-kicker">GLOBAL DELIVERY SETTINGS</span><h3>Quiet hours</h3><p>Hold non-urgent notifications during these hours. Critical security alerts always bypass this setting.</p></div><span>Adjust settings ↓</span></summary><div class="notification-global-settings-body">' +
-        '<div class="notification-global-time-grid"><label>From<input id="notification-global-quiet-start" type="time" value="' + notificationEscape(quietStart) + '"></label><label>Until<input id="notification-global-quiet-end" type="time" value="' + notificationEscape(quietEnd) + '"></label></div>' +
-        '<label class="notification-global-toggle"><input id="notification-global-quiet-enabled" type="checkbox"' + (quietEnabled ? ' checked' : '') + '> Apply quiet hours to non-critical notifications</label>' +
-        '<button type="button" class="primary-button" onclick="saveGlobalNotificationQuietHours()">Save quiet hours</button></div></details><div class="fa-summary notification-summary">' +
+        '<div class="notification-management"><style>.notification-global-launch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:13px 15px;border:1px solid #cbdce8;border-radius:13px;background:linear-gradient(120deg,#edf5fa,#fff)}.notification-global-launch>div{min-width:0}.notification-global-launch .fa-hero-kicker{color:#397b9e;font-size:9px;font-weight:850;letter-spacing:1px}.notification-global-launch h3{margin:4px 0;font-size:13px;color:#1c3d56}.notification-global-launch p{margin:0;font-size:10px;line-height:1.4;color:#708596}.notification-global-launch button{flex:0 0 auto;min-height:38px;padding:8px 11px;font-size:10px}.notification-management .notification-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.notification-management .notification-summary .fa-summary-card{min-width:0;padding:11px 8px;border-radius:11px}.notification-management .notification-summary .fa-summary-card strong{font-size:20px}.notification-management .notification-summary .fa-summary-card span{font-size:9px}.notification-management .fa-section{margin-top:10px;padding:13px}.notification-management .fa-section-heading h3{font-size:14px}.notification-management .fa-section-heading p{font-size:10px}.notification-management .notification-capability-note{font-size:10px;line-height:1.4}@media(max-width:420px){.notification-global-launch{align-items:flex-start}.notification-global-launch button{padding:7px 8px}.notification-management .notification-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><section class="fa-section notification-global-launch"><div><span class="fa-hero-kicker">GLOBAL DELIVERY SETTINGS</span><h3>Quiet hours</h3><p>Control when non-critical notifications are held.</p></div><button type="button" class="secondary-button" onclick="openGlobalNotificationSettings()">Manage settings</button></section><div class="fa-summary notification-summary">' +
         '<div class="fa-summary-card"><strong>' + Number(rules.filter(r=>r.enabled).length) + '</strong><span>Rules enabled</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.queued || 0) + '</strong><span>Queued · 30 days</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.sent || 0) + '</strong><span>Dispatched · 30 days</span></div>' +
@@ -186,33 +183,58 @@ function renderNotificationHistory() {
     const host = document.getElementById("notification-history-content");
     if (!host || !notificationManagementData) return;
     const recent = (notificationManagementData.recent_deliveries || []).slice(0, 10);
-    const deliveryRows = recent.map(item => {
-        const deliveryLabel = item.channel === "dashboard" && item.status === "sent" ? "Available in dashboard inbox" : item.status;
-        return '<div class="fa-catalogue-row"><div><strong>' +
-            notificationEscape(item.recipient_role + " · " + item.channel) + '</strong><p>' +
-            notificationEscape(deliveryLabel + " · " + new Date(item.created_at).toLocaleString("en-GB")) +
+    const events = notificationManagementData.recent_events || [];
+    const changes = notificationManagementData.audit || [];
+    const rowsFor = (items, renderRow, empty) => items.length
+        ? items.slice(0, 5).map(renderRow).join("")
+        : '<p class="fa-empty">' + notificationEscape(empty) + '</p>';
+    const deliveryRows = rowsFor(recent, item => {
+        const label = item.channel === "dashboard" && item.status === "sent" ? "Available in dashboard inbox" : item.status;
+        return '<div class="fa-catalogue-row"><div><strong>' + notificationEscape(item.recipient_role + " · " + item.channel) + '</strong><p>' +
+            notificationEscape(label + " · " + new Date(item.created_at).toLocaleString("en-GB")) +
             (item.last_error ? " · " + notificationEscape(item.last_error) : "") + '</p></div></div>';
-    }).join("");
-    const eventRows = (notificationManagementData.recent_events || []).map(item =>
+    }, "No delivery attempts recorded.");
+    const eventRows = rowsFor(events, item =>
         '<div class="fa-catalogue-row"><div><strong>' + notificationEscape(item.title || item.rule_key) + '</strong><p>' +
         notificationEscape(item.rule_key + " · " + item.status + " · " + new Date(item.occurred_at || item.created_at).toLocaleString("en-GB")) +
-        (item.resolved_at ? " · Resolved " + new Date(item.resolved_at).toLocaleString("en-GB") : "") +
-        '</p></div></div>').join("");
-    const auditRows = (notificationManagementData.audit || []).map(item =>
+        (item.resolved_at ? " · Resolved " + new Date(item.resolved_at).toLocaleString("en-GB") : "") + '</p></div></div>',
+        "No notification events recorded.");
+    const auditRows = rowsFor(changes, item =>
         '<div class="fa-catalogue-row"><div><strong>' + notificationEscape(item.rule_key) + '</strong><p>' +
-        notificationEscape(item.change_type + " · " + new Date(item.changed_at).toLocaleString("en-GB")) +
-        '</p></div></div>').join("");
-    const historyCards = [
-        { title: "Recent delivery activity", description: "Latest delivery attempts from the notification service.", count: recent.length, empty: "No notification deliveries have been recorded yet.", rows: deliveryRows, icon: '<path d="M4 12h4l2-6 4 12 2-6h4"/>' },
-        { title: "Notification event history", description: "Source events, milestones and current resolution state.", count: (notificationManagementData.recent_events || []).length, empty: "No notification events have been recorded yet.", rows: eventRows, icon: '<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>' },
-        { title: "Configuration history", description: "Recent System Admin rule changes.", count: (notificationManagementData.audit || []).length, empty: "No configuration changes yet.", rows: auditRows, icon: '<path d="M4 7h16M4 17h16M8 4v6M16 14v6"/>' }
+        notificationEscape(item.change_type + " · " + new Date(item.changed_at).toLocaleString("en-GB")) + '</p></div></div>',
+        "No configuration changes recorded.");
+    const cards = [
+        {title:"Delivery attempts",count:recent.length,rows:deliveryRows},
+        {title:"Notification events",count:events.length,rows:eventRows},
+        {title:"Rule changes",count:changes.length,rows:auditRows}
     ];
-    host.innerHTML = '<div class="system-admin-history-grid">' + historyCards.map(card =>
-        '<details class="system-admin-history-card"><summary><span class="system-admin-history-icon" aria-hidden="true"><svg viewBox="0 0 24 24">' + card.icon + '</svg></span><span class="system-admin-history-copy"><strong>' + notificationEscape(card.title) + '</strong><small>' + notificationEscape(card.description) + '</small></span><span class="system-admin-history-meta"><strong>' + card.count + '</strong><small>records</small><span class="system-admin-history-action">Open history <b aria-hidden="true">›</b></span></span></summary><div class="fa-catalogue-list">' +
-        (card.rows || '<p class="fa-empty">' + notificationEscape(card.empty) + '</p>') + '</div></details>'
-    ).join("") + '</div>';
+    host.innerHTML = '<style>.sa-activity-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:11px}.sa-activity-count{display:grid;gap:4px;padding:12px 9px;border:1px solid #d8e4ed;border-radius:11px;background:linear-gradient(145deg,#fff,#eef4f9)}.sa-activity-count strong{font-size:20px;color:#1e4a69;font-variant-numeric:tabular-nums}.sa-activity-count span{font-size:9px;font-weight:750;color:#718596}.sa-activity-history{display:grid;gap:7px}.sa-activity-history details{overflow:hidden;border:1px solid #d8e4ed;border-radius:11px;background:#fff}.sa-activity-history summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;cursor:pointer;list-style:none;font-size:11px;font-weight:800;color:#294b65}.sa-activity-history summary::-webkit-details-marker{display:none}.sa-activity-history summary span{color:#718596;font-size:10px;font-weight:700}.sa-activity-history .fa-catalogue-list{padding:0 12px 8px}.sa-activity-history .fa-catalogue-row{padding:9px 0;border-bottom:1px solid #edf1f4}.sa-activity-history .fa-catalogue-row strong{font-size:10px}.sa-activity-history .fa-catalogue-row p{font-size:9px;line-height:1.4}@media(max-width:400px){.sa-activity-count{padding:10px 7px}.sa-activity-count strong{font-size:18px}.sa-activity-count span{font-size:8px}}</style>'+
+      '<div class="sa-activity-counts">' + cards.map(card => '<div class="sa-activity-count"><strong>' + card.count + '</strong><span>' + notificationEscape(card.title) + '</span></div>').join("") + '</div>' +
+      '<div class="sa-activity-history">' + cards.map(card => '<details><summary>' + notificationEscape(card.title) + '<span>' + card.count + ' records</span></summary><div class="fa-catalogue-list">' + card.rows + '</div></details>').join("") + '</div>';
 }
 
+function openGlobalNotificationSettings() {
+    if (!requireSystemAdminSession()) return;
+    const settings = notificationManagementData?.global_settings || {};
+    const quietEnabled = settings.quiet_hours_enabled !== false;
+    const quietStart = String(settings.quiet_hours_start || "21:00").slice(0,5);
+    const quietEnd = String(settings.quiet_hours_end || "08:00").slice(0,5);
+    const body =
+        '<div class="um-create-field"><span class="um-create-field-label">Quiet hours</span><label style="display:flex;align-items:center;gap:10px"><input id="notification-global-quiet-enabled" type="checkbox"' + (quietEnabled ? ' checked' : '') + '> Hold non-critical notifications during quiet hours</label></div>' +
+        '<div class="um-create-field"><label class="um-create-field-label" for="notification-global-quiet-start">From</label><input class="um-create-input" id="notification-global-quiet-start" type="time" value="' + notificationEscape(quietStart) + '"></div>' +
+        '<div class="um-create-field"><label class="um-create-field-label" for="notification-global-quiet-end">Until</label><input class="um-create-input" id="notification-global-quiet-end" type="time" value="' + notificationEscape(quietEnd) + '"></div>' +
+        '<p class="notification-capability-note">Critical security alerts always bypass quiet hours.</p>';
+    openClubFormModal({
+        id: "notificationGlobalSettingsModal",
+        kicker: "CLUB NOTIFICATIONS · GLOBAL DELIVERY",
+        title: "Global delivery settings",
+        description: "Set when non-critical notifications are held.",
+        body,
+        submitLabel: "Save settings",
+        focusId: "notification-global-quiet-start",
+        onSubmit: saveGlobalNotificationQuietHours
+    });
+}
 
 async function saveGlobalNotificationQuietHours() {
     if (!requireSystemAdminSession()) return;
@@ -233,8 +255,9 @@ async function saveGlobalNotificationQuietHours() {
         await appAlert("Quiet hours could not be saved. " + (error?.message || "Check your System Admin session."), "Save failed", "danger");
         return;
     }
+    closeClubFormModal("notificationGlobalSettingsModal");
     await loadNotificationManagement();
-    await appAlert("Global quiet hours updated.", "Settings updated", "success");
+    await appAlert("Global delivery settings updated.", "Settings updated", "success");
 }
 
 async function saveNotificationRule(ruleKey) {

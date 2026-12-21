@@ -31,7 +31,7 @@ const path = require("node:path");
     throw new Error("Unexpected privacy RPC: " + name);
   });
   await page.setContent('<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><main id="app"></main><script>window.currentSystemAdminPIN="TEST-PIN";window.requireSystemAdminSession=()=>true;window.renderShell=html=>{document.getElementById("app").innerHTML=html};window.showRetentionAdmin=()=>{};window.setSystemAdminTab=()=>{};window.showPersonalDataManagement=()=>{};window.showRetentionHolds=()=>{};window.loadSystemAdminAuditLog=()=>{};window.appAlert=async()=>{};window.supabaseClient={rpc:(name,args)=>window.__rpc(name,args)};</script></body></html>');
-  await page.evaluate(() => { const host = document.createElement("div"); host.id = "system-admin-security-content"; document.getElementById("app").appendChild(host); });
+  await page.evaluate(() => { const root=document.createElement("div");root.className="system-admin-home";root.innerHTML='<header class="system-admin-page-hero"><div><span>SYSTEM ADMIN · SECURITY</span><h2>Security</h2><p>Access, alerts, safeguards and recovery evidence.</p></div></header><div id="system-admin-security-content"></div>';document.getElementById("app").appendChild(root); });
   const systemAdmin = fs.readFileSync(path.resolve(__dirname, "../js/retention-admin.js"), "utf8");
   const securityPanel = systemAdmin.slice(systemAdmin.indexOf('data-system-admin-panel="security"'), systemAdmin.indexOf('renderSystemAdminAssurancePanel()'));
   assert.match(securityPanel, /Loading security controls/, "Security landing should mount the Security Centre directly.");
@@ -48,14 +48,15 @@ const path = require("node:path");
   await page.evaluate(s => window.eval(s), operations);
 
   await page.evaluate(() => window.showPrivacyGdprCentre());
-  assert.equal(await page.getByRole("heading", { name: "Security & System Protection" }).count(), 1, "Security workspace should show one clear title, without a duplicate section heading.");
+  assert.equal(await page.locator(".system-admin-page-hero h2").count(), 1, "Security workspace should use one System Admin page hero.");
+  assert.equal(await page.locator(".system-admin-page-hero h2").innerText(), "Security");
   assert.equal(await page.locator(".privacy-suite > .system-admin-section-heading").count(), 0, "The Security landing should rely on the System Admin tab heading and its single in-panel hero.");
   assert.equal(await page.locator(".pgc-advanced-governance").count(), 0, "The primary Security workspace must not expose a full GDPR governance suite");
   assert.deepEqual(calls.map(x => x.name), ["list_privacy_security_alerts"], "Security landing should not load optional governance or incident registers");
   assert.equal(await page.locator(".pgc-security-workspaces .pgc-security-card").count(), 2, "Security landing should present two distinct app-style workspace cards");
   assert.match(await page.locator(".pgc-attention").innerText(), /No high or critical security alerts/);
   assert.equal(await page.locator(".pgc-kpi").count(), 2, "Security landing should show two live alert indicators");
-  assert.equal(await page.locator(".pgc-security-card").filter({ hasText: "Essential data safeguards" }).count(), 1,
+  assert.equal(await page.locator(".pgc-security-card").filter({ hasText: "Data safeguards" }).count(), 1,
     "Security workspace should expose the basic technical retention status route");
   assert.equal(await page.locator(".pgc-security-card").filter({ hasText: "Personal Data Management" }).count(), 0,
     "Detailed personal-data case management must remain parked from the everyday workspace");

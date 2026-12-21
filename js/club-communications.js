@@ -156,6 +156,7 @@ function renderClubCommunications() {
                             <button type="button" class="secondary-button" onclick='showClubCommunicationEditor(${JSON.stringify(item.id)})'>Edit</button>
                             ${item.status !== "published" && item.status !== "archived" ? `<button type="button" class="primary-button" onclick='publishClubCommunication(${JSON.stringify(item.id)})'>Publish</button>` : ""}
                             ${item.status !== "archived" ? `<button type="button" class="secondary-button" onclick='archiveClubCommunication(${JSON.stringify(item.id)})'>Archive</button>` : ""}
+                            <button type="button" class="secondary-button" onclick='showClubCommunicationHistory(${JSON.stringify(item.id)})'>History</button>
                         ` : ""}
                     </div>
                 </article>
@@ -248,6 +249,41 @@ async function saveClubCommunication(status) {
         console.error("Club communication save failed:", error);
         if (feedback) feedback.textContent = error.message || "Unable to save the communication.";
         else await appAlert(error.message || "Unable to save the communication.", "Save failed", "danger");
+    }
+}
+
+
+async function showClubCommunicationHistory(id) {
+    const item = clubCommunications.find(x => String(x.id) === String(id));
+    const host = document.getElementById("clubCommunicationsContent");
+    if (!item || !host || clubCommunicationRole() !== "admin") return;
+    host.innerHTML = '<div class="empty-state">Loading communication history…</div>';
+    try {
+        const result = await clubCommunicationCall("history", { announcement_id: id });
+        const labels = {
+            created: "Draft created",
+            edited: "Communication edited",
+            published: "Published",
+            archived: "Archived",
+            attachment_added: "Attachment added",
+            attachment_removed: "Attachment removed"
+        };
+        const history = Array.isArray(result.history) ? result.history : [];
+        host.innerHTML = \`
+            <div class="club-communication-history">
+                <button class="back-button" type="button" onclick="renderClubCommunications()">← Back to communications</button>
+                <h3>\${clubCommunicationEscape(item.title)} · History</h3>
+                <p>Recorded publishing, editing and attachment changes.</p>
+                \${history.length ? history.map(entry => \`
+                    <div class="club-communication-history-row">
+                        <strong>\${clubCommunicationEscape(labels[entry.action] || entry.action)}</strong>
+                        <span>\${clubCommunicationEscape(entry.actor_name)} · \${clubCommunicationEscape(clubCommunicationDate(entry.created_at))}</span>
+                    </div>
+                \`).join("") : '<div class="empty-state">No history has been recorded yet.</div>'}
+            </div>
+        \`;
+    } catch (error) {
+        host.innerHTML = '<div class="info-box warning-box">' + clubCommunicationEscape(error.message) + '</div>';
     }
 }
 

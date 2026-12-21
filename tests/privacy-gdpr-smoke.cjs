@@ -96,6 +96,8 @@ const path = require("node:path");
   assert.match(await page.locator("#pgv-content").innerText(), /Player registration/);
   await page.getByRole("button", { name: "Review / edit →" }).first().click();
   assert.equal(await page.locator("#pgv-record-form").count(), 1, "Governance editor should open without a missing host reference");
+  assert.ok(await page.locator("#pgv-record-form .pgc-form-module").count() >= 3, "Governance editor fields should be grouped into expandable modules");
+  assert.equal(await page.locator("#pgv-record-form .pgc-form-module[open]").count(), 1, "Governance editor should open only its first module by default");
   assert.equal(await page.locator("#pgv-record-form input[name=purpose]").inputValue(), "Player registration");
   assert.equal(await page.getByRole("button", { name: "← Privacy & GDPR Centre" }).count(), 1, "Governance page should return to the Centre");
   await page.screenshot({ path: "test-results/privacy-gdpr-centre-mobile.png", fullPage: true });

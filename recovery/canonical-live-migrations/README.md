@@ -4,14 +4,14 @@
 
 - Project: `muxxlewtqhpckhoqeinn`
 - Source: read-only SELECT from `supabase_migrations.schema_migrations`
-- Retrieved: 20 December 2026
-- Records: 184; each contains one SQL statement; all version identifiers are unique.
+- Retrieved: 21 December 2026
+- Records: 185; each contains one SQL statement; all version identifiers are unique.
 - Files are version-prefixed because migration names are not all unique.
 - This directory is outside `supabase/migrations` and is not deployable by Supabase CLI.
 
 ## What the archive represents
 
-These are the 184 migration records held in the live Supabase migration-history table. They are **not a complete bootstrap history for an empty database**. The first clean-room replay attempt stopped because the earliest recovered migration alters `public.season_planner_schedules`, a core table that already exists in the live application baseline but is not created by these 184 recorded migrations.
+These are the 185 migration records held in the live Supabase migration-history table, including the latest Smart Notification Management foundation migration (`20261221004657`). They are **not a complete bootstrap history for an empty database**. The first clean-room replay attempt stopped because the earliest recovered migration alters `public.season_planner_schedules`, a core table that already exists in the live application baseline but is not created by these 184 recorded migrations.
 
 That failure demonstrates a missing pre-migration baseline, not a reason to skip or rewrite the SQL. The archive remains unchanged and must not be treated as a standalone database installer.
 

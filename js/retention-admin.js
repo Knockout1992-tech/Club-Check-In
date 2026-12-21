@@ -501,30 +501,44 @@ function renderClubPolicyEditor(content) {
     const c=content||{};
     const roles=Array.isArray(c.roles)?c.roles:[];
     const accessRoles=Array.isArray(c.access_roles)?c.access_roles:[];
-    const field=(id,label,value,multi=false,type="text")=>'<label class="retention-policy-field"><span>'+label+'</span>'+(multi
+    const field=(id,label,value,multi=false,type="text",hint="")=>'<label class="retention-policy-field"><span>'+label+'</span>'+(multi
       ?'<textarea id="policy-'+id+'" rows="3">'+escapeHTML(value||"")+'</textarea>'
-      :'<input id="policy-'+id+'" type="'+type+'" maxlength="1000" value="'+escapeHTML(value||"")+'">')+'</label>';
-    const roleRows=roles.map((r,i)=>clubPolicyRoleMarkup(r.role,r.responsibility)).join("");
-    return '<style>.retention-policy-editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.retention-policy-field,.retention-role-editor label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}.retention-policy-field input,.retention-policy-field textarea,.retention-role-editor input,.retention-role-editor textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #bbb;border-radius:8px;font:inherit;background:#fff;color:#111}.retention-role-editor{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(220px,2fr) auto;gap:10px;align-items:end;border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0}.retention-role-editor button{white-space:nowrap}@media(max-width:600px){.retention-role-editor{grid-template-columns:1fr}}</style>'+
-      '<details class="admin-collapse" id="club-policy-editor"><summary>Privacy policy wording — Edit public-facing wording and responsibilities</summary><div class="admin-collapse-body"><section class="retention-section"><h3>Privacy policy wording</h3>'+
-      '<p>Update the public-facing wording here. Changes appear on the privacy policy page without editing website code.</p>'+
-      '<div class="retention-policy-editor-grid">'+
+      :'<input id="policy-'+id+'" type="'+type+'" maxlength="1000" value="'+escapeHTML(value||"")+'">')+(hint?'<small>'+hint+'</small>':'')+'</label>';
+    const roleRows=roles.map(r=>clubPolicyRoleMarkup(r.role,r.responsibility)).join("");
+    return '<style>'+
+      '.policy-module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}'+
+      '.policy-module{margin:10px 0;border:1px solid var(--border,#ddd);border-radius:11px;background:var(--card,#fff);overflow:hidden}'+
+      '.policy-module>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;font-weight:700;list-style:none}'+
+      '.policy-module>summary::-webkit-details-marker{display:none}.policy-module>summary:after{content:"+";font-size:18px;color:var(--muted,#777)}.policy-module[open]>summary:after{content:"−"}'+
+      '.policy-module-summary{display:grid;gap:3px}.policy-module-summary small{font-weight:400;color:var(--muted,#777);font-size:11px;line-height:1.4}'+
+      '.policy-module-body{padding:0 14px 15px;border-top:1px solid var(--border,#eee)}'+
+      '.retention-policy-field,.retention-role-editor label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;min-width:0}'+
+      '.retention-policy-field small{font-size:11px;font-weight:400;color:var(--muted,#777)}'+
+      '.retention-policy-field input,.retention-policy-field textarea,.retention-role-editor input,.retention-role-editor textarea{width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid var(--border,#bbb);border-radius:8px;font:inherit;background:var(--card,#fff);color:var(--text,#111)}'+
+      '.retention-role-editor{display:grid;grid-template-columns:minmax(130px,.8fr) minmax(220px,2fr) auto;gap:10px;align-items:end;border:1px solid var(--border,#ddd);border-radius:10px;padding:12px;margin:10px 0;background:var(--surface,#fafafa)}'+
+      '.retention-role-editor button{white-space:nowrap}.policy-module-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.policy-editor-save{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;border:1px solid var(--border,#ddd);border-radius:11px;margin-top:14px;background:var(--surface,#fafafa)}.policy-editor-save p{margin:0;font-size:11px;line-height:1.45;color:var(--muted,#777)}'+
+      '@media(max-width:600px){.retention-role-editor{grid-template-columns:1fr}.policy-editor-save{align-items:stretch;flex-direction:column}.policy-editor-save button{width:100%}}'+
+      '</style>'+
+      '<details class="admin-collapse" id="club-policy-editor"><summary>Club privacy information <span>Edit public-facing wording and responsibilities</span></summary><div class="admin-collapse-body">'+
+      '<p>These modules keep related information together. Changes update the shared privacy information page and are recorded in the system audit log.</p>'+
+      '<details class="policy-module" open><summary><span class="policy-module-summary">Document control<small>Owner, approval state and review dates</small></span></summary><div class="policy-module-body"><div class="policy-module-grid">'+
       field("document_owner","Document owner",c.document_owner)+
       field("approval_status","Approval status",c.approval_status)+
       field("approval_date","Approval date",c.approval_date,false,"date")+
-      field("draft_notice","Draft notice",c.draft_notice,true)+
-      field("privacy_contact","Privacy contact wording",c.privacy_contact,true)+
-      field("controller_description","Data controller name",c.controller_description)+
-      field("rights_contact_instruction","Privacy requests wording",c.rights_contact_instruction,true)+
-      field("incident_contact_instruction","Incident reporting wording",c.incident_contact_instruction,true)+
       field("review_frequency","Review frequency",c.review_frequency,true)+
       field("next_review","Next review date / wording",c.next_review,true)+
-      '</div><h4>Who can access information?</h4><div id="club-policy-access-roles">'+accessRoles.map(r=>clubPolicyAccessRoleMarkup(r.role,r.description)).join("")+'</div>'+
-      '<button class="secondary-button small-button" onclick="addClubPolicyAccessRole()">Add access role</button>'+
-      '<h4>Roles and responsibilities</h4><div id="club-policy-roles">'+roleRows+'</div>'+
-      '<button class="secondary-button small-button" onclick="addClubPolicyRole()">Add responsibility</button> '+
-      '<button class="primary-button" onclick="saveClubPolicyContent()">Save privacy policy wording</button>'+
-      '<p class="retention-manual-note">Only System Admin can change this content. Changes are recorded in the system audit log.</p></section></div></details>';
+      field("draft_notice","Draft notice",c.draft_notice,true)+
+      '</div></div></details>'+
+      '<details class="policy-module"><summary><span class="policy-module-summary">Controller and contact details<small>Who operates the service and how people can get in touch</small></span></summary><div class="policy-module-body"><div class="policy-module-grid">'+
+      field("controller_description","Data controller name",c.controller_description)+
+      field("privacy_contact","Privacy contact wording",c.privacy_contact,true)+
+      field("rights_contact_instruction","Privacy requests wording",c.rights_contact_instruction,true)+
+      field("incident_contact_instruction","Incident reporting wording",c.incident_contact_instruction,true)+
+      '</div></div></details>'+
+      '<details class="policy-module"><summary><span class="policy-module-summary">Access groups<small>Describe which club roles can access information</small></span></summary><div class="policy-module-body"><div id="club-policy-access-roles">'+accessRoles.map(r=>clubPolicyAccessRoleMarkup(r.role,r.description)).join("")+'</div><div class="policy-module-actions"><button class="secondary-button small-button" type="button" onclick="addClubPolicyAccessRole()">Add access group</button></div></div></details>'+
+      '<details class="policy-module"><summary><span class="policy-module-summary">Roles and responsibilities<small>Record who is responsible for key activities</small></span></summary><div class="policy-module-body"><div id="club-policy-roles">'+roleRows+'</div><div class="policy-module-actions"><button class="secondary-button small-button" type="button" onclick="addClubPolicyRole()">Add responsibility</button></div></div></details>'+
+      '<div class="policy-editor-save"><p>Only System Admin can change this content. Review the relevant modules before saving.</p><button class="primary-button" type="button" onclick="saveClubPolicyContent()">Save club privacy information</button></div>'+
+      '</div></details>';
 }
 function clubPolicyRoleMarkup(role="",responsibility="") {
     return '<div class="retention-role-editor"><label><span>Role / contact</span><input class="policy-role-name" maxlength="100" value="'+escapeHTML(role)+'"></label><label><span>Responsibility</span><textarea class="policy-role-responsibility" rows="3" maxlength="600">'+escapeHTML(responsibility)+'</textarea></label><button class="red-button small-button" type="button" onclick="this.parentElement.remove()">Remove</button></div>';

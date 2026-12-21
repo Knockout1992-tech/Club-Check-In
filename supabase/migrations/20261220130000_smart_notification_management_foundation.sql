@@ -1356,3 +1356,6 @@ begin
  else insert into public.privacy_security_alerts(fingerprint,alert_type,severity,title,summary,source_system,source_event_type,actor_reference,event_count,source_event_ids) values(v_fingerprint,v_type,v_severity,v_title,v_summary,NEW.source_system,NEW.event_type,v_actor,v_count,coalesce(v_ids,array[NEW.id]));end if;
  return NEW;
 end; $function$;
+
+-- Trigger-only security signal capture must not be callable as a public RPC.
+revoke all on function public.capture_privacy_security_signal() from public, anon, authenticated;

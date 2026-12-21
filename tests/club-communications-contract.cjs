@@ -16,33 +16,32 @@ for (const table of [
   "club_announcement_reads",
   "club_announcement_audit"
 ]) {
-  assert.match(migration, new RegExp("alter table public\\." + table + " enable row level security", "i"));
-  assert.match(migration, new RegExp("revoke all on public\\." + table + " from anon, authenticated", "i"));
+  assert.ok(migration.includes("alter table public." + table + " enable row level security"));
+  assert.ok(migration.includes("revoke all on public." + table + " from anon, authenticated"));
 }
-assert.match(migration, /public = false/);
-assert.match(migration, /file_size_limit/);
-assert.match(migration, /application\\/pdf/);
-assert.match(migration, /grant all on public\\.club_announcements to service_role/i);
+assert.ok(migration.includes("public = false"));
+assert.ok(migration.includes("file_size_limit"));
+assert.ok(migration.includes("'application/pdf'"));
+assert.ok(migration.includes("grant all on public.club_announcements to service_role"));
 
-assert.match(endpoint, /get_authenticated_person_id/);
-assert.match(endpoint, /role === "admin" \\? "senior" : "coach"/);
-assert.match(endpoint, /system_admin_authorised === true/);
-assert.match(endpoint, /if \\(role !== "admin"\\)/,
+assert.ok(endpoint.includes("get_authenticated_person_id"));
+assert.ok(endpoint.includes('role === "admin" ? "senior" : "coach"'));
+assert.ok(endpoint.includes("system_admin_authorised === true"));
+assert.ok(endpoint.includes('if (role !== "admin")'),
   "All communication mutations must be restricted to the existing Admin role");
-assert.match(endpoint, /createSignedUploadUrl/);
-assert.match(endpoint, /createSignedUrl/);
-assert.match(endpoint, /action === "archive"/);
-assert.match(endpoint, /action === "save"/);
-assert.match(endpoint, /action === "add_attachment"/);
-assert.match(endpoint, /action === "remove_attachment"/);
+assert.ok(endpoint.includes("createSignedUploadUrl"));
+assert.ok(endpoint.includes("createSignedUrl"));
+for (const action of ["archive", "save", "add_attachment", "remove_attachment"]) {
+  assert.ok(endpoint.includes('action === "' + action + '"'));
+}
 
-assert.match(adminUi, /currentAuthSessionToken/);
-assert.match(adminUi, /getInstallationID\\(\\)/);
-assert.match(adminUi, /currentRole === "coach"/);
-assert.match(adminUi, /Share Parent Portal link/);
-assert.match(adminUi, /https:\\/\\/rhrufc-mini\\.pages\\.dev\\/\\?communication=/);
-assert.match(adminUi, /uploadToSignedUrl/);
-assert.match(html, /js\\/club-communications\\.js/);
-assert.match(html, /showClubCommunications\\(\\)/);
+assert.ok(adminUi.includes("currentAuthSessionToken"));
+assert.ok(adminUi.includes("getInstallationID()"));
+assert.ok(adminUi.includes('currentRole === "coach"'));
+assert.ok(adminUi.includes("Share Parent Portal link"));
+assert.ok(adminUi.includes("https://rhrufc-mini.pages.dev/?communication="));
+assert.ok(adminUi.includes("uploadToSignedUrl"));
+assert.ok(html.includes("js/club-communications.js"));
+assert.ok(html.includes("showClubCommunications()"));
 
 console.log("Club Communications contract checks passed: Admin-only publishing, Coach read-only sharing, private attachments and existing session enforcement.");

@@ -165,6 +165,9 @@ assert.match(inbox, /event_status \|\| ""\)\.toLowerCase\(\)/);
 assert.match(inbox, /activePersonalNotificationRole/);
 assert.match(inbox, /notificationRoleForRule/);
 assert.match(inbox, /headerNotificationItems = all\.filter\(item => notificationRoleForRule/);
+assert.match(inbox, /summary\.textContent = unread \? unread \+ " unread" : "You're all caught up"/);
+assert.match(inbox, /headerNotificationLoadError \? "Notifications are unavailable\." : "No notifications to show\."/);
+
 assert.match(inbox, /currentRole === "senior" && currentUserRoles\.includes\("admin"\)/);
 assert.match(inbox, /currentRole === "coach" && currentUserRoles\.includes\("coach"\)/);
 assert.match(inbox, /currentRole === "first_aider" && currentUserRoles\.includes\("first_aider"\)/);

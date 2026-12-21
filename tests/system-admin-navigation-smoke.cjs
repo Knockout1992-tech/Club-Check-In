@@ -9,7 +9,7 @@ const security = fs.readFileSync(path.join(root, "js/security-overview-admin.js"
 const panels = admin + security;
 const areas = ["overview", "security-data", "configuration", "records"];
 for (const area of areas) {
-  assert.match(admin, new RegExp('id:\\'' + area + '\\''), "missing top-to-bottom System Admin area: " + area);
+  assert.ok(admin.includes("id:'" + area + "'"), "missing top-to-bottom System Admin area: " + area);
 }
 for (const panel of ["assurance", "security", "data", "notifications", "recovery", "operations", "audit"]) {
   assert.match(panels, new RegExp('data-system-admin-panel="' + panel + '"'), "missing retained panel: " + panel);

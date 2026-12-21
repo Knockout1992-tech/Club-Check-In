@@ -24,6 +24,7 @@ const worker = functionBody("materialize_notification_dashboard_deliveries");
 const eventDataRpc = functionBody("get_notification_management_data");
 const coachRetryWorker = functionBody("dispatch_due_coach_notification_retries");
 const securitySignalCapture = functionBody("capture_privacy_security_signal");
+const securitySignalCaptureAcl = migration.match(/revoke all on function public\\.capture_privacy_security_signal\\(\\) from public, anon, authenticated;/i);
 const firstAidPlanner = functionBody("plan_first_aid_notification_events");
 const privacyPlanner = functionBody("plan_privacy_action_notification_events");
 const saveRuleRpc = functionBody("save_notification_rule");
@@ -122,6 +123,7 @@ for (const signal of [
 assert.match(securitySignalCapture, /v_threshold:=case when v_actor is null then 5 else 3 end/);
 assert.match(securitySignalCapture, /occurred_at>=now\(\)-interval '10 minutes'/);
 assert.match(securitySignalCapture, /outcome in \('failed','denied','blocked','locked_out'\)/);
+assert.ok(securitySignalCaptureAcl, "Trigger-only security signal capture must not be executable by API roles");
 assert.match(securitySignalCapture, /pg_advisory_xact_lock\(hashtextextended\(v_fingerprint,0\)\)/);
 assert.match(securitySignalCapture, /privacy_security_alerts where fingerprint=v_fingerprint/);
 

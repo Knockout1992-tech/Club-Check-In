@@ -6760,3 +6760,9 @@ body:has(.welcome),
 .club-communication-history-row strong{color:#354550;font-size:11px}
 .club-communication-history-row span{color:#74808a;font-size:10px;text-align:right}
 @media(max-width:520px){.club-communication-history-row{flex-direction:column;gap:4px}.club-communication-history-row span{text-align:left}}
+
+/* Club communications: full-width, undistorted announcement attachments. */
+.club-communication-attachments{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;margin:13px 0 0}
+.club-communication-attachments>a{display:flex;width:100%;max-width:100%;flex-direction:column;align-items:center;gap:0;color:#42515c;text-decoration:none;font-size:10px;overflow-wrap:anywhere}
+.club-communication-attachments img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;border:1px solid #dce2e6;border-radius:10px;background:#f3f5f6}
+.club-communication-attachments .club-communication-file{min-height:76px;justify-content:center;padding:14px;border:1px solid #dce2e6;border-radius:10px;background:#f7f9fa}

@@ -74,8 +74,13 @@ const fs = require("node:fs");
   assert.match(await page.locator(".sa-overview-clean").innerText(), /Attention required/);
   assert.match(await page.locator(".sa-overview-clean").innerText(), /App version V1\.5\.4/);
   assert.equal(await page.locator('[data-assurance-key="notifications"] .sa-check-status').innerText(), "Pass");
+  await page.locator('[data-assurance-key="notifications"] details').evaluate(element => { element.open = true; });
   assert.match(await page.locator('[data-assurance-key="notifications"]').innerText(), /2 queued/);
   await page.locator('[data-assurance-key="notifications"] button').click();
+  await page.locator('[data-assurance-key="backup"] details').evaluate(element => { element.open = true; });
+  assert.equal(await page.locator('[data-assurance-key="backup"] .sa-check-status').innerText(), "Not verified");
+  assert.match(await page.locator('[data-assurance-key="backup"]').innerText(), /30-day artifact retention/);
+  assert.match(await page.locator('[data-assurance-key="backup"]').innerText(), /isolated restore rehearsal/);
   assert.equal(await page.evaluate(() => window.__tab), "notifications",
     "The Overview notification alert must open the existing Notification Management screen.");
   assert.equal(await page.locator(".sa-overview-row").count(), 7);

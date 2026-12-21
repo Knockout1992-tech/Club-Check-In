@@ -88,6 +88,14 @@ const fs = require("node:fs");
     "Overview should contain only the assurance snapshot.");
   assert.match(adminSource, /id:'misc',[\s\S]*?panels:\['ideas'\]/,
     "The improvement register should be moved to Misc.");
+  assert.match(adminSource, /panels:\['security','data','recovery','assurance-details'\]/,
+    "Backup, data and detailed assurance evidence should live in Security.");
+  assert.match(adminSource, /data-system-admin-nav="misc"/,
+    "Misc should be available in the bottom navigation.");
+  assert.match(adminSource, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/,
+    "The existing bottom navigation should accommodate all five destinations.");
+  assert.match(adminSource, /recovery:'security-data'/,
+    "Backup links must open Security, not Overview.");
   assert.match(adminSource, /setSystemAdminTab\('overview'\);/,
     "System Admin should open on the live assurance overview.");
   await page.addScriptTag({ path: path.resolve(__dirname, "../js/security-overview-admin.js") });

@@ -469,3 +469,37 @@ This confirms the advanced workspace is backed by a substantial, recently evolve
 - Positive evidence: every reviewed System Admin RPC checks the PIN server-side; the verifier records attempts and enforces a temporary lockout; the erasure execution path has additional workflow safeguards; `search_path` is pinned on the inspected SECURITY DEFINER routines.
 - Not yet proven: resistance to direct API misuse in all missing/invalid/locked/expired-session cases; complete function-by-function table and indirect-caller map; correctness of every Edge Function/service-role path; and behaviour under concurrent lockout attempts.
 - No production PIN attempts, writes, grant changes, RLS changes, retention changes, schedule changes or data modifications were made.
+
+### Live RPC-to-table dependency map — direct references
+
+A read-only scan of the current live PostgreSQL function definitions extracted direct relation references for the reviewed System Admin RPC families. This is a source-level dependency map, not a complete runtime call graph: it does not automatically expand nested function calls, trigger effects, dynamic SQL, views, or Edge Function/service-role calls. Some regex matches are local variables or SQL constructs and were excluded from the summary below.
+
+**Security and audit foundation**
+- PIN verifier and credential management: `system_admin_credentials`, `system_admin_audit_log`.
+- Ideas register: `system_admin_ideas`, `system_admin_audit_log`.
+- Assurance: reads catalog/information-schema metadata and `system_admin_audit_log` / `system_admin_ideas` to build assurance summaries.
+- Security alert detection and review: `system_admin_audit_log`, `privacy_security_alerts`.
+
+**Privacy governance and incident workspace**
+- Dashboard: `privacy_incidents`, `privacy_compliance_register`, `personal_data_requests`, `privacy_processing_inventory`, `privacy_processors`, `privacy_security_alerts`, `retention_holds`, `system_admin_audit_log`.
+- Incident cases/timeline: `privacy_incidents`, `privacy_incident_events`, `system_admin_audit_log`.
+- Alert review/history: `privacy_security_alerts`, `system_admin_audit_log`.
+- Compliance register: `privacy_compliance_register`, `system_admin_audit_log`.
+- Governance registers: `privacy_dpia_register`, `privacy_processing_inventory`, `privacy_processors`.
+- Additional live governance RPCs found in the database, beyond the direct UI call list: `save_privacy_data_inventory` writes `privacy_data_inventory`; `save_privacy_dpia_screening` writes `privacy_dpia_screenings`; `save_privacy_dpia` writes `privacy_dpia_register`; `save_privacy_processing_activity` writes `privacy_processing_inventory`; and `save_privacy_processor` writes `privacy_processors`. Their current front-end callers remain to be identified.
+
+**Personal-data request and erasure workflows**
+- Case register/history: `personal_data_requests`, `system_admin_audit_log`.
+- Subject search/export: `players`, `match_parent_access`, `match_parent_family_members`, `match_submissions`, `match_availability`, `attendance_records`, `age_groups`, plus audit records.
+- Erasure preview/execution: the same subject and attendance records, family-sharing tables (`match_parent_families`, `match_parent_family_invitations`, `match_parent_family_invites`, `match_parent_family_members`), `personal_data_requests`, `retention_holds`, and `system_admin_audit_log`.
+
+**Retention and public policy**
+- Admin retention views and controls: `retention_policies`, `retention_holds`, `retention_runs`, `retention_policy_change_log`, `system_admin_audit_log`, `system_admin_credentials`, `club_policy_content`.
+- Public policy reader: `club_policy_content`, `retention_policies`.
+- Scheduled retention engine: `retention_policies`, `retention_runs`, `retention_holds`, `retention_audit_log`, `system_admin_audit_log`, and operational subject tables including `players`, `match_availability`, `attendance_records`, `match_submissions`, `match_parent_access`, family-sharing tables, `personal_data_requests`, `installation_access_attempts`, and season/fixture tables.
+
+**Implication for UI separation**
+
+The advanced governance pages are not isolated from the rest of System Admin: the dashboard aggregates counts from incident, compliance, request, processing, processor, alert and retention-hold tables; security alerts are generated from the central audit log; and the personal-data erasure workflow directly affects core parent, child, attendance and availability records. The safe separation must therefore be by user-facing workflow and navigation, not by disabling or removing shared database objects.
+
+Before hiding any module, confirm whether its underlying RPCs are still called from any other screen, public page, Edge Function, scheduled job or operational workflow. In particular, keep the public policy reader, PIN verifier, audit capture, alert generation, retention engine, retention holds and technical erasure protections independent of whether optional governance screens are visible.

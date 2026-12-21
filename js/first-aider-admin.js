@@ -314,7 +314,7 @@ function renderFirstAiderManagement() {
         '@media(max-width:480px){.fa-equipment-list{grid-template-columns:minmax(0,1fr);gap:10px}.fa-equipment-card{padding:13px}.fa-equipment-card-head{gap:8px}.fa-equipment-pill{font-size:9px;padding:6px 9px}.fa-equipment-footer{justify-content:flex-start}.fa-equipment-state{flex:1 0 100%}}' +
         '</style>' +
         ((currentUserRoles.includes("coach") || currentUserRoles.includes("admin")) ? '<button type="button" class="back-button fa-return-link" onclick="returnToPrimaryRole()">' + firstAiderReturnLabel() + '</button>' : "") +
-        '<header class="system-admin-hero ' + (firstAiderActivePanel === "overview" ? "fa-overview-hero" : "") + '"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB OPERATIONS</span><h2>First-Aider Management</h2><p>Manage first aiders and age-group cover.</p></div></header>' +
+        '<header class="system-admin-hero fa-overview-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB OPERATIONS</span><h2>First-Aider Management</h2><p>Manage first aiders and age-group cover.</p></div></header>' +
         (firstAiderActivePanel === "overview" ? "" : '<div class="fa-summary">' +
         (["equipment","master"].includes(firstAiderActivePanel) ?
             '<button type="button" class="fa-summary-card fa-summary-filter ' + (firstAiderEquipmentFilter === "all" ? 'is-selected' : '') + '" onclick="setFirstAiderEquipmentFilter(\'all\')"><strong>' + equipmentBags.length + '</strong><span>Total bags</span></button>' +

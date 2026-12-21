@@ -51,6 +51,7 @@ assert.match(notifications, /<details class="notification-form-module" open><sum
 assert.match(notifications, /<summary>Delivery method<\/summary>/, "Notification delivery method should have its own module.");
 assert.match(notifications, /<summary>Timing and behaviour<\/summary>/, "Notification timing and behaviour should be grouped separately.");
 assert.match(notifications, /<details class="fa-section notification-global-settings">/, "Quiet hours should be tucked into a compact expandable settings section.");
-assert.equal((notifications.match(/<details class="fa-section notification-history"/g)||[]).length, 3, "Delivery, event and configuration histories should be collapsed by default.");
+assert.equal((notifications.match(/title: "(?:Recent delivery activity|Notification event history|Configuration history)"/g)||[]).length, 3, "Activity should retain three distinct notification history cards.");
+assert.match(notifications, /<details class="system-admin-history-card">/, "Notification histories should remain collapsed in expandable Activity cards.");
 assert.match(notifications, /saveNotificationRule\(ruleKey\)/, "Modular notification editor must retain its existing save handler.");
 console.log("System Admin four-area workspace smoke checks passed.");

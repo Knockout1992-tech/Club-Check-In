@@ -202,13 +202,15 @@ function renderNotificationHistory() {
         '<div class="fa-catalogue-row"><div><strong>' + notificationEscape(item.rule_key) + '</strong><p>' +
         notificationEscape(item.change_type + " · " + new Date(item.changed_at).toLocaleString("en-GB")) +
         '</p></div></div>').join("");
-    host.innerHTML =
-        '<details class="fa-section notification-history"><summary class="fa-section-heading"><div><h3>Recent delivery activity</h3><p>Latest delivery attempts from the notification service.</p></div><span>View history ↓</span></summary><div class="fa-catalogue-list">' +
-        (deliveryRows || '<p class="fa-empty">No notification deliveries have been recorded yet.</p>') + '</div></details>' +
-        '<details class="fa-section notification-history"><summary class="fa-section-heading"><div><h3>Notification event history</h3><p>Source events, milestones and current resolution state.</p></div><span>View history ↓</span></summary><div class="fa-catalogue-list">' +
-        (eventRows || '<p class="fa-empty">No notification events have been recorded yet.</p>') + '</div></details>' +
-        '<details class="fa-section notification-history"><summary class="fa-section-heading"><div><h3>Configuration history</h3><p>Recent System Admin rule changes.</p></div><span>View history ↓</span></summary><div class="fa-catalogue-list">' +
-        (auditRows || '<p class="fa-empty">No configuration changes yet.</p>') + '</div></details>';
+    const historyCards = [
+        { title: "Recent delivery activity", description: "Latest delivery attempts from the notification service.", count: recent.length, empty: "No notification deliveries have been recorded yet.", rows: deliveryRows, icon: '<path d="M4 12h4l2-6 4 12 2-6h4"/>' },
+        { title: "Notification event history", description: "Source events, milestones and current resolution state.", count: (notificationManagementData.recent_events || []).length, empty: "No notification events have been recorded yet.", rows: eventRows, icon: '<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>' },
+        { title: "Configuration history", description: "Recent System Admin rule changes.", count: (notificationManagementData.audit || []).length, empty: "No configuration changes yet.", rows: auditRows, icon: '<path d="M4 7h16M4 17h16M8 4v6M16 14v6"/>' }
+    ];
+    host.innerHTML = '<div class="system-admin-history-grid">' + historyCards.map(card =>
+        '<details class="system-admin-history-card"><summary><span class="system-admin-history-icon" aria-hidden="true"><svg viewBox="0 0 24 24">' + card.icon + '</svg></span><span class="system-admin-history-copy"><strong>' + notificationEscape(card.title) + '</strong><small>' + notificationEscape(card.description) + '</small></span><span class="system-admin-history-meta"><strong>' + card.count + '</strong><small>records</small><span class="system-admin-history-action">Open history <b aria-hidden="true">›</b></span></span></summary><div class="fa-catalogue-list">' +
+        (card.rows || '<p class="fa-empty">' + notificationEscape(card.empty) + '</p>') + '</div></details>'
+    ).join("") + '</div>';
 }
 
 

@@ -154,10 +154,13 @@ function renderNotificationManagement() {
         filtered.filter(rule => rule.category === category).length + ' rules <span class="notification-category-chevron" aria-hidden="true">⌄</span></span></summary><div class="notification-rule-list notification-rule-list-compact">' +
         filtered.filter(rule => rule.category === category).map(notificationRuleRow).join("") + '</div></details>').join("");
     const recent = (notificationManagementData.recent_deliveries || []).slice(0,10);
-    const deliveryRows = recent.map(item => '<div class="fa-catalogue-row"><div><strong>' +
+    const deliveryRows = recent.map(item => {
+        const deliveryLabel = item.channel === "dashboard" && item.status === "sent" ? "Available in dashboard inbox" : item.status;
+        return '<div class="fa-catalogue-row"><div><strong>' +
         notificationEscape(item.recipient_role + " · " + item.channel) + '</strong><p>' +
-        notificationEscape(item.status + " · " + new Date(item.created_at).toLocaleString("en-GB")) +
-        (item.last_error ? " · " + notificationEscape(item.last_error) : "") + '</p></div></div>').join("");
+        notificationEscape(deliveryLabel + " · " + new Date(item.created_at).toLocaleString("en-GB")) +
+        (item.last_error ? " · " + notificationEscape(item.last_error) : "") + '</p></div></div>';
+    }).join("");
     const globalSettings = notificationManagementData.global_settings || {};
     const quietEnabled = globalSettings.quiet_hours_enabled !== false;
     const quietStart = String(globalSettings.quiet_hours_start || "21:00").slice(0,5);
@@ -169,7 +172,7 @@ function renderNotificationManagement() {
         '<button type="button" class="primary-button" onclick="saveGlobalNotificationQuietHours()">Save quiet hours</button></section><div class="fa-summary notification-summary">' +
         '<div class="fa-summary-card"><strong>' + Number(rules.filter(r=>r.enabled).length) + '</strong><span>Rules enabled</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.queued || 0) + '</strong><span>Queued · 30 days</span></div>' +
-        '<div class="fa-summary-card"><strong>' + Number(summary.sent || 0) + '</strong><span>Sent · 30 days</span></div>' +
+        '<div class="fa-summary-card"><strong>' + Number(summary.sent || 0) + '</strong><span>Dispatched · 30 days</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.failed || 0) + '</strong><span>Failed · 30 days</span></div></div>' +
         '<section class="fa-section"><div class="fa-section-heading"><div><h3>Notification rules</h3><p>Choose which alerts are enabled and who receives them. Source workflows control the exact trigger schedule.</p></div></div>' +
         '<label class="notification-filter-label">Filter rules<select id="notification-rule-filter" onchange="setNotificationManagementFilter(this.value)">' + options + '</select></label>' +

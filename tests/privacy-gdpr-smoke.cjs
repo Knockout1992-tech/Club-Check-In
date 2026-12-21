@@ -45,18 +45,20 @@ const path = require("node:path");
 
   await page.evaluate(() => window.showPrivacyGdprCentre());
   assert.equal(await page.getByRole("heading", { name: "Security & System Protection" }).count(), 1);
-  assert.equal(await page.getByRole("heading", { name: "GDPR Compliance Register" }).count(), 0,
-    "Centre should link to the compliance register rather than duplicate its content");
-  const lifecycleText = await page.locator(".pgc-lifecycle").innerText();
-  assert.ok(["Governance", "Monitoring", "Incidents", "Compliance"].every((label, index, labels) => lifecycleText.indexOf(label) >= 0 && (index === 0 || lifecycleText.indexOf(label) > lifecycleText.indexOf(labels[index - 1]))), "Centre should show the four connected lifecycle stages in order");
-  assert.equal(await page.locator(".pgc-stage").count(), 4, "Centre should show the four connected lifecycle stages");
-  assert.match(await page.locator(".pgc-attention").innerText(), /No high-priority actions identified/);
-  assert.equal(await page.locator(".pgc-kpi").count(), 6, "Centre should show six live privacy key indicators");
+  assert.equal(await page.locator(".pgc-advanced-governance").count(), 1, "Advanced governance should remain available in a secondary disclosure");
+  assert.equal(await page.locator(".pgc-advanced-governance").evaluate(node => node.open), false, "Advanced governance should be collapsed by default");
+  assert.deepEqual(calls.map(x => x.name), ["list_privacy_security_alerts"], "Security landing should not load optional governance or incident registers");
+  assert.equal(await page.locator(".pgc-lifecycle .pgc-stage").count(), 1, "Only security monitoring should be a primary workspace");
+  assert.match(await page.locator(".pgc-attention").innerText(), /No high or critical security alerts/);
+  assert.equal(await page.locator(".pgc-kpi").count(), 2, "Security landing should show two live alert indicators");
   assert.equal(await page.locator(".pgc-record-row").count(), 4, "Centre should provide direct access to operational privacy records and Privacy Settings");
   assert.equal(await page.locator(".pgc-record-row").filter({ hasText: "Privacy Settings & Retention Policies" }).count(), 1,
     "Centre should link directly to System Admin Privacy Settings");
-  assert.equal(await page.locator(".pgc-kpi").evaluateAll(nodes => nodes.every(node => node.tagName === "BUTTON")), true,
-    "All six key indicators should be actionable buttons");
+  assert.equal(await page.locator(".pgc-kpi").evaluateAll(nodes => nodes.every(node => node.tagName === "DIV")), true,
+    "Security indicators should be read-only summaries");
+  await page.locator(".pgc-advanced-governance").evaluate(node => { node.open = true; });
+  assert.deepEqual(await page.locator(".pgc-advanced-governance .pgc-stage-content strong").allTextContents(), ["Governance registers", "Incident case management", "Compliance register"], "All advanced workspaces should remain reachable");
+  await page.locator(".pgc-advanced-governance").evaluate(node => { node.open = false; });
 
   await page.evaluate(() => window.showPrivacySecurityMonitoring());
   assert.match(await page.locator("#psm-content").innerText(), /No active security alerts/);

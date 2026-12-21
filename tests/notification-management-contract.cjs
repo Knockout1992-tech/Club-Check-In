@@ -78,7 +78,7 @@ assert.match(worker, /not coalesce\(\(e\.payload->>'bypass_quiet_hours'\)::boole
 assert.match(worker, /'system_admin'::text as role_key/);
 assert.match(worker, /'system_admin'=any\(r\.recipient_roles\)/);
 assert.match(worker, /on conflict \(dedupe_key\) do nothing/i);
-assert.ok(worker.includes("status='sent',sent_at=coalesce(sent_at,now())"));
+assert.ok(worker.includes("status='sent',sent_at=coalesce(d.sent_at,now())"));
 assert.match(migration, /cron\.schedule\([\s\S]*?'smart-notification-dashboard-delivery'[\s\S]*?'\* \* \* \* \*'/);
 assert.match(eventDataRpc, /'recent_events',v_events/);
 assert.doesNotMatch(migration, /admin_players_to_review/,

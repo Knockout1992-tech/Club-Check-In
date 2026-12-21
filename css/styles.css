@@ -6554,3 +6554,15 @@ body:has(.welcome),
 .system-admin-home .system-admin-evidence-status{justify-self:start;padding:5px 9px;border:1px solid #ddd;border-radius:20px;background:#f1f1f1;color:#555;font-size:10px;font-weight:800;letter-spacing:.5px}
 .system-admin-home .system-admin-audit-launch button{width:100%;max-width:260px}
 @media(max-width:720px){.system-admin-home .system-admin-nav-notifications{grid-template-columns:repeat(4,minmax(0,1fr))}.system-admin-home .system-admin-nav button{min-height:56px;font-size:9px}}
+
+
+/* System Admin modular notification rule editor */
+.notification-form-module{margin:0 0 12px;border:1px solid #e0e4e1;border-radius:12px;background:#fff;overflow:hidden}
+.notification-form-module>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;color:#26352c;font-size:13px;font-weight:800}
+.notification-form-module>summary::-webkit-details-marker{display:none}
+.notification-form-module>summary::after{content:"+";font-size:18px;color:#68736b}
+.notification-form-module[open]>summary{border-bottom:1px solid #edf0ed;background:#f7f9f7}
+.notification-form-module[open]>summary::after{content:"−"}
+.notification-form-module-content{padding:15px 16px 2px}
+.notification-form-module-content .um-create-field{margin-bottom:17px}
+@media(max-width:560px){.notification-form-module>summary{padding:13px}.notification-form-module-content{padding:13px 12px 1px}}

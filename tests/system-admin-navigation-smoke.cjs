@@ -28,6 +28,7 @@ assert.match(admin, /Retention safeguard status/, "System Admin should retain a 
 assert.match(admin, /onclick="showNotificationManagement\(\)">Manage notifications/, "System Configuration should provide a direct entry to notification settings.");
 assert.doesNotMatch(privacy, /onclick="loadSystemAdminAuditLog\(\)"/, "Audit access should be consolidated under Records & Activity.");
 
+assert.match(admin, /function showAdvancedRetentionManagement\(/, "Detailed retention administration must remain preserved as an explicitly parked specialist screen.");
 assert.match(admin, /function renderClubPolicyEditor\(/, "Detailed club privacy policy editor must be preserved in source for parked future work.");
 assert.match(admin, /function showRetentionHolds\(/, "Retention hold safeguards must be preserved in source for future access.");
 assert.match(admin, /function saveRetentionPolicy\(/, "Retention policy save handler must remain preserved while the detailed editor is parked.");

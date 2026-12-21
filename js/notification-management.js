@@ -80,6 +80,45 @@ function notificationHelpField(label, key, explanation, control, fullWidth) {
         notificationEscape(explanation) + '</p></div>';
 }
 
+function notificationRuleTimingSummary(rule) {
+    const fixed = {
+        coach_fixture_published: "Immediately when the existing Coach dispatcher records a published fixture.",
+        coach_club_event_published: "Immediately when the existing Coach dispatcher records a published club event.",
+        coach_fixture_updated: "Immediately when the existing Coach dispatcher records a material fixture update.",
+        coach_fixture_cancelled: "Immediately when the existing Coach dispatcher records a fixture cancellation.",
+        coach_club_event_updated: "Immediately when the existing Coach dispatcher records a material club-event update.",
+        coach_club_event_cancelled: "Immediately when the existing Coach dispatcher records a club-event cancellation.",
+        admin_players_to_review: "Persistent dashboard indicator while player archive reviews remain outstanding.",
+        admin_parent_verification: "Immediately when a parent registration is awaiting Admin verification.",
+        system_security_incident: "Immediately on a security milestone. Critical incidents bypass quiet hours.",
+        system_privacy_action: "Daily planner for overdue personal-data requests, compliance controls and processing reviews.",
+        first_aid_check_due_soon: "30 days before the scheduled equipment-bag check. If entered inside that window, the reminder is raised immediately.",
+        first_aid_check_overdue: "On the first day after the scheduled equipment-bag check becomes overdue.",
+        first_aid_expiry_approaching: "30 days before an item's expiry date. If entered inside that window, the reminder is raised immediately.",
+        first_aid_item_expired: "On the item's expiry date.",
+        first_aid_remains_expired: "30 days after expiry if the item remains serviceable and in the issued bag."
+    };
+    return fixed[rule.rule_key] || "Managed by the source workflow.";
+}
+
+function notificationRuleFrequencySummary(rule) {
+    if (rule.category === "coach") return "One outbox event per source change. Failed deliveries use bounded retries with backoff.";
+    if (rule.category === "security") return "One event per security milestone; escalation to critical creates a separate protected event.";
+    if (rule.category === "privacy") return "One outstanding event per source record and due date; it remains active until the source is resolved or its deadline changes.";
+    if (rule.category === "first_aid") return "One event per bag/item milestone. Obsolete pending events are cancelled and completed milestones remain in the audit history.";
+    if (rule.rule_key === "admin_players_to_review") return "Persistent indicator until the underlying review is resolved.";
+    return "One event per source record; resolved when the source no longer requires action.";
+}
+
+function notificationRuleGroupingSummary(rule) {
+    if (rule.rule_key === "admin_parent_verification") return "Combined into the Admin dashboard's parent-verification summary.";
+    if (rule.category === "first_aid") return "Grouped by equipment bag and reminder type in the First-Aider dashboard.";
+    if (rule.category === "coach") return "The existing push dispatcher uses a stable event tag to collapse repeat display of the same event.";
+    if (rule.category === "security") return "Critical security incidents remain separate protected System Admin alerts.";
+    if (rule.category === "privacy") return "Related overdue records share a daily System Admin event group.";
+    return "Managed by the destination workflow.";
+}
+
 function openNotificationRule(ruleKey) {
     if (!requireSystemAdminSession()) return;
     const rule = (notificationManagementData?.rules || []).find(item => item.rule_key === ruleKey);
@@ -106,26 +145,14 @@ function openNotificationRule(ruleKey) {
             notificationHelpField("Rule status","enabled","Switch this notification on or off. Protected critical security alerts cannot be disabled.",'<label class="um-create-check-row"><input type="checkbox" data-field="enabled" ' + (rule.enabled ? "checked" : "") + disabled + '> Enable this notification</label>',true) +
             notificationHelpField("Recipients","recipients","Choose who receives the alert. Coach notifications must remain limited to Coaches assigned to the relevant age groups. Security and privacy alerts are restricted to System Admin.",'<div class="um-create-check-list">' + roleOptions + '</div><p class="um-create-hint">Recipient choices are restricted to the roles permitted for this notification.</p>',true) +
             notificationHelpField("Delivery method","channel","How the alert is delivered. This rule only offers channels currently supported for its category; unavailable channels must not be presented as active.",'<select class="um-create-select" id="notification-channel" data-field="channel"' + disabled + '>' + channelOptions + '</select>') +
-            notificationHelpField("When should it trigger?","timing","The event or date that causes the notification, such as immediately, a set number of days before a due date, on the date itself, or after it.",'<select class="um-create-select" id="notification-timing" data-field="timing"' + disabled + '>' + timingOptions + '</select>') +
-            '<div id="notification-offset-wrap" ' + (["before","after"].includes(rule.timing_mode) ? "" : "hidden") + '>' +
-            notificationHelpField("Days before / after","offset","Used only with Before event/date or After event/date. For example, 30 means send 30 days before the scheduled date.",'<input class="um-create-input" id="notification-offset" data-field="offset" type="number" min="0" max="365" value="' + Number(rule.timing_offset_days || 0) + '"' + disabled + ">'") + '</div>' +
-            '<div id="notification-delivery-time-wrap" ' + (["before","on","after"].includes(rule.timing_mode) ? "" : "hidden") + '>' +
-            notificationHelpField("Delivery time","delivery-time","The time of day a scheduled notification is sent, using UK local time. For example, 08:00 means a reminder due 30 days before expiry is sent at 08:00 on that date. Immediate alerts, including critical security alerts and new fixture pushes, are sent straight away and ignore this setting.",'<input class="um-create-input" id="notification-delivery-time" data-field="delivery-time" type="time" value="' + notificationEscape(String(rule.delivery_time || "08:00").slice(0,5)) + '"' + disabled + ">'") + '</div>' +
-            notificationHelpField("Frequency","frequency","Controls repeat behaviour for the same event: once per event, once at each defined milestone, or a persistent indicator until the issue is resolved.",'<select class="um-create-select" id="notification-frequency" data-field="frequency"' + disabled + '>' + frequencyOptions + '</select>') +
-            notificationHelpField("Notification grouping","grouping","Combine related notifications into one alert, such as several expired items in the same first-aid bag. Grouping must not hide separate incidents or critical security alerts.",'<label class="um-create-check-row"><input type="checkbox" data-field="grouping" ' + (rule.grouping_enabled ? "checked" : "") + disabled + '> Group related notifications</label><label class="um-create-field-label" for="notification-group-window" style="margin-top:10px">Grouping window (minutes)</label><input class="um-create-input" id="notification-group-window" data-field="group-window" type="number" min="0" max="120" value="' + Number(rule.grouping_window_minutes || 0) + '"' + disabled + '>') +
+            notificationHelpField("Trigger schedule","timing","Timing is controlled by the source workflow so reminders stay aligned with the real event, due date or security milestone.",'<p class="um-create-hint">' + notificationEscape(notificationRuleTimingSummary(rule)) + '</p>',true) +
+            notificationHelpField("Frequency","frequency","The source workflow controls deduplication, milestone repetition and when an outstanding alert is resolved.",'<p class="um-create-hint">' + notificationEscape(notificationRuleFrequencySummary(rule)) + '</p>',true) +
+            notificationHelpField("Notification grouping","grouping","Grouping is applied by the destination workflow. Separate security incidents are never merged.",'<p class="um-create-hint">' + notificationEscape(notificationRuleGroupingSummary(rule)) + '</p>',true) +
             (rule.protected ? '<p class="notification-protected-note">Protected critical security rule · always enabled · immediate System Admin alert · quiet hours bypassed.</p>' : '') +
             (notificationManagementData?.preview_only ? '<p class="notification-capability-note">Preview only · sample settings cannot be changed or saved.</p>' : ''),
         submitLabel:locked ? "" : "Save notification", onSubmit:() => saveNotificationRule(ruleKey), focusId:"notification-channel"
     });
     const modal = document.getElementById("notificationRuleModal");
-    const timingSelect = modal?.querySelector('[data-field="timing"]');
-    timingSelect?.addEventListener("change", () => {
-        const mode = timingSelect.value;
-        const offset = modal.querySelector("#notification-offset-wrap");
-        const delivery = modal.querySelector("#notification-delivery-time-wrap");
-        if (offset) offset.hidden = !["before","after"].includes(mode);
-        if (delivery) delivery.hidden = !["before","on","after"].includes(mode);
-    });
     modal?.querySelectorAll("[data-notification-help]").forEach(button => {
         button.addEventListener("click", () => {
             const key = button.dataset.notificationHelp;
@@ -231,13 +258,13 @@ async function saveNotificationRule(ruleKey) {
         p_recipient_roles: roles,
         p_recipient_age_group_ids: rule.recipient_age_group_ids || [],
         p_channel: field("channel").value,
-        p_timing_mode: field("timing").value,
-        p_timing_offset_days: Number(field("offset").value),
-        p_delivery_time: field("delivery-time").value || "08:00",
-        p_frequency_mode: field("frequency").value,
+        p_timing_mode: rule.timing_mode,
+        p_timing_offset_days: Number(rule.timing_offset_days || 0),
+        p_delivery_time: rule.delivery_time || "08:00",
+        p_frequency_mode: rule.frequency_mode,
         p_frequency_interval_days: Number(rule.frequency_interval_days || 0),
-        p_grouping_enabled: field("grouping").checked,
-        p_grouping_window_minutes: Number(field("group-window").value || 0),
+        p_grouping_enabled: Boolean(rule.grouping_enabled),
+        p_grouping_window_minutes: Number(rule.grouping_window_minutes || 0),
         p_quiet_hours_enabled: false,
         p_quiet_hours_start: null,
         p_quiet_hours_end: null

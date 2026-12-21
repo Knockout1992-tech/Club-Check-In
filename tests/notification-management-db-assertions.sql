@@ -58,6 +58,17 @@ begin
         raise exception 'Parent verification event was not resolved when source was approved';
     end if;
 
+    -- Demonstration audit sources must not create production security alerts.
+    insert into public.system_admin_audit_log
+        (source_system,severity,event_type,outcome,actor_type,actor_reference)
+    values
+        ('club_check_in_test','info','coach_admin_pin_verification','failed','system_admin','test-only-actor'),
+        ('club_check_in_test','info','coach_admin_pin_verification','failed','system_admin','test-only-actor'),
+        ('club_check_in_test','info','coach_admin_pin_verification','failed','system_admin','test-only-actor');
+    if exists (select 1 from public.privacy_security_alerts where source_system='club_check_in_test') then
+        raise exception 'Test-origin audit events created production security alerts';
+    end if;
+
     -- Three actor-scoped Coach Admin PIN failures must create one security alert
     -- and one protected System Admin notification event.
     insert into public.system_admin_audit_log
@@ -248,6 +259,14 @@ begin
     v_inbox := public.get_personal_notification_inbox('token-a','install-a');
     if jsonb_array_length(v_inbox->'notifications') <> 2 then
         raise exception 'Re-enabling a rule did not restore its still-valid queued notification';
+    end if;
+    -- Disabled parent registrations disappear from the actionable inbox,
+    -- while their delivery rows remain available for audit history.
+    update public.match_parent_access set disabled_at=now()
+     where id=(select source_id::bigint from public.notification_events where id=v_parent_event_id);
+    v_inbox := public.get_personal_notification_inbox('token-a','install-a');
+    if jsonb_array_length(v_inbox->'notifications') <> 1 then
+        raise exception 'Disabled parent registration remained in the actionable Admin inbox';
     end if;
 
     -- A future queued delivery is not yet visible and cannot be marked read.

@@ -961,12 +961,27 @@ begin
         end if;
     end if;
 
-    -- Release dashboard deliveries whose quiet-hours hold has elapsed.
-    update public.notification_deliveries
-       set status='sent',sent_at=coalesce(sent_at,now()),updated_at=now()
-     where channel='dashboard'
-       and status='queued'
-       and scheduled_for<=now();
+    -- Resolved source events must never be released from a queued hold.
+    update public.notification_deliveries d
+       set status='cancelled',updated_at=now()
+      from public.notification_events e
+     where d.event_id=e.id
+       and d.channel='dashboard'
+       and d.status='queued'
+       and e.status in ('cancelled','resolved');
+
+    -- Release dashboard deliveries only while their rule remains enabled.
+    -- Disabling a rule during quiet hours leaves valid queued work held; it can
+    -- be released if the rule is subsequently re-enabled.
+    update public.notification_deliveries d
+       set status='sent',sent_at=coalesce(d.sent_at,now()),updated_at=now()
+      from public.notification_events e
+      join public.notification_rules r on r.rule_key=e.rule_key and r.enabled
+     where d.event_id=e.id
+       and d.channel='dashboard'
+       and d.status='queued'
+       and d.scheduled_for<=now()
+       and e.status not in ('cancelled','resolved');
 
     insert into public.notification_deliveries
         (event_id,recipient_role,recipient_id,channel,status,scheduled_for,dedupe_key)

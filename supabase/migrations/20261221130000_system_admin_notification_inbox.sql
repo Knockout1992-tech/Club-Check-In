@@ -151,7 +151,7 @@ begin
  if v_existing is not null then update public.privacy_security_alerts set severity=case when v_severity='critical' or (v_severity='high' and severity='medium') then v_severity else severity end,event_count=greatest(event_count,v_count),source_event_ids=(select coalesce(array_agg(distinct z),'{}') from unnest(source_event_ids||coalesce(v_ids,'{}')) z),last_seen_at=now(),updated_at=now() where id=v_existing;
  else insert into public.privacy_security_alerts(fingerprint,alert_type,severity,title,summary,source_system,source_event_type,actor_reference,event_count,source_event_ids) values(v_fingerprint,v_type,v_severity,v_title,v_summary,NEW.source_system,NEW.event_type,v_actor,v_count,coalesce(v_ids,array[NEW.id]));end if;
  return NEW;
-end; $function$
+end; $function$;
 
 
 -- Do not surface parent-verification notifications after the parent record is disabled,
@@ -248,7 +248,7 @@ begin
 
     return jsonb_build_object('success',true,'notifications',v_result);
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION public.mark_personal_notification_read(supplied_session_token text, supplied_installation_id text, supplied_delivery_id uuid)
@@ -315,5 +315,4 @@ begin
        );
     return found;
 end;
-$function$
-
+$function$;

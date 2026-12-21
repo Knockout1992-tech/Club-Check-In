@@ -9,6 +9,7 @@ const inbox = fs.readFileSync(path.join(root, "js/notification-inbox.js"), "utf8
 const firstAider = fs.readFileSync(path.join(root, "js/first-aider-admin.js"), "utf8");
 const management = fs.readFileSync(path.join(root, "js/notification-management.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const retention = fs.readFileSync(path.join(root, "js/retention-admin.js"), "utf8");
 const coachDispatcher = fs.readFileSync(path.join(root, "supabase/functions/coach_push_dispatch/index.ts"), "utf8");
 
 function functionBody(name) {
@@ -147,7 +148,7 @@ assert.match(management, /Notification event history/);
 assert.doesNotMatch(management, /notificationPreview|preview_only/,
   "The notification screen must not expose the retired preview mode");
 assert.match(html, /js\/notification-management\.js\?v=system-admin-inbox-1/);
-assert.match(html, /id="system-admin-notification-inbox"/);
+assert.match(retention, /id="system-admin-notification-inbox"/);
 assert.match(management, /get_system_admin_notification_inbox/);
 assert.match(management, /mark_system_admin_notifications_read/);
 assert.match(management, /TEST DATA/);

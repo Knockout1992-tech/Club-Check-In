@@ -303,7 +303,7 @@ function showRetentionAdmin() {
     );
     organiseSystemAdminAreas();
     setSystemAdminTab('overview');
-    if (typeof showPrivacyGdprCentre === 'function') showPrivacyGdprCentre();
+    // Security content is loaded only when its bottom-navigation destination is selected.
 }
 
 function organiseSystemAdminAreas() {

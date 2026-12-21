@@ -659,7 +659,7 @@ begin
     where b.issued is true
       and b.next_check_due_date is not null
       and (
-        (x.milestone='due_soon' and b.next_check_due_date >= v_today + 30)
+        (x.milestone='due_soon' and b.next_check_due_date >= v_today)
         or
         (x.milestone='overdue' and b.next_check_due_date < v_today)
       );
@@ -713,7 +713,7 @@ begin
       and c.condition_status='serviceable'
       and c.expiry_date is not null
       and (
-        (x.milestone='expiry_approaching' and c.expiry_date >= v_today + 30)
+        (x.milestone='expiry_approaching' and c.expiry_date > v_today)
         or
         (x.milestone='expired' and c.expiry_date <= v_today)
         or

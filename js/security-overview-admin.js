@@ -40,7 +40,8 @@ function systemAssuranceCheckCard(key,title,status,summary,detail) {
 }
 function buildSystemAssuranceOverview() {
  const d=systemAdminAssuranceData?.database||{};
- const hasDatabaseEvidence=!!systemAdminAssuranceData?.checked_at&&d.public_tables!==undefined;
+ const requiredDatabaseMetrics=["public_tables","tables_without_rls","anon_table_grants","definer_without_explicit_search_path","anon_executable_definer_functions"];
+ const hasDatabaseEvidence=!!systemAdminAssuranceData?.checked_at&&requiredDatabaseMetrics.every(key=>d[key]!==undefined&&d[key]!==null&&Number.isFinite(Number(d[key])));
  const missingRls=Number(d.tables_without_rls), unsafeDefiners=Number(d.definer_without_explicit_search_path);
  const anonGrants=Number(d.anon_table_grants), anonDefiners=Number(d.anon_executable_definer_functions);
  let databaseStatus="not-verified",databaseSummary="Database checks have not returned a complete result.",databaseDetail="Refresh the assurance checks.";

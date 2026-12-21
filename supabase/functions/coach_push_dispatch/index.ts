@@ -34,6 +34,31 @@ Deno.serve(async (req: Request) => {
     if (eventError || !event) return new Response(JSON.stringify({ error: "Notification event not found" }), { status: 404, headers: corsHeaders });
     if (event.processed_at) return new Response(JSON.stringify({ success: true, duplicate: true }), { headers: corsHeaders });
 
+    // Re-check the live rule at dispatch time as well as at outbox insertion.
+    // This suppresses events already queued or waiting for retry when an Admin
+    // switches a Coach notification rule off.
+    const coachRuleKey = event.source_type === "match_fixture"
+      ? ({ published: "coach_fixture_published", updated: "coach_fixture_updated", cancelled: "coach_fixture_cancelled" } as Record<string, string>)[event.event_kind]
+      : event.source_type === "season_planner"
+        ? ({ published: "coach_club_event_published", updated: "coach_club_event_updated", cancelled: "coach_club_event_cancelled" } as Record<string, string>)[event.event_kind]
+        : null;
+
+    if (coachRuleKey) {
+      const { data: rule, error: ruleError } = await db.from("notification_rules")
+        .select("enabled").eq("rule_key", coachRuleKey).maybeSingle();
+      if (ruleError) throw ruleError;
+      if (rule?.enabled !== true) {
+        const { error: suppressError } = await db.from("coach_notification_outbox").update({
+          processed_at: new Date().toISOString(),
+          last_error: "Suppressed because the matching notification rule is disabled.",
+        }).eq("id", outboxId);
+        if (suppressError) throw suppressError;
+        return new Response(JSON.stringify({
+          success: true, suppressed: true, reason: "notification_rule_disabled",
+        }), { headers: corsHeaders });
+      }
+    }
+
     const groupIds = event.age_group_ids?.length ? event.age_group_ids :
       (event.age_group_id ? [event.age_group_id] : []);
     if (!groupIds.length) {

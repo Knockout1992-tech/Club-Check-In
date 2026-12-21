@@ -70,7 +70,7 @@ Each indicator must identify its evidence source and last checked/updated time. 
 
 ## Backup evidence feed setup
 
-The `system-admin-backup-evidence` Edge Function requires one server-side secret: `BACKUP_EVIDENCE_GITHUB_TOKEN`. Create a fine-grained GitHub token scoped only to `Knockout1992-tech/Club-Check-In-Backups` with Actions read permission, then add it to the Supabase project's Edge Function secrets. Do not add it to GitHub Pages variables, `js/config.js`, source control or browser storage. The function has custom PIN verification through the existing `get_system_admin_assurance` RPC; deployment must keep JWT verification disabled only because this PWA uses the established System Admin PIN gate rather than a Supabase user session. The function itself validates the PIN before reading GitHub. No token or artifact contents are returned to the browser.
+The `system-admin-backup-evidence` Edge Function requires one server-side secret: `BACKUP_EVIDENCE_GITHUB_TOKEN`. Create a fine-grained GitHub token scoped only to `Knockout1992-tech/Club-Check-In-Backups` with Actions read and Contents read permissions, then add it to the Supabase project's Edge Function secrets. Do not add it to GitHub Pages variables, `js/config.js`, source control or browser storage. The function has custom PIN verification through the existing PIN-gated `get_system_admin_notification_health` RPC; deployment must keep JWT verification disabled only because this PWA uses the established System Admin PIN gate rather than a Supabase user session. The function itself validates the PIN before reading GitHub. No token or artifact contents are returned to the browser.
 
 ## Existing backup and recovery evidence
 

@@ -15,4 +15,11 @@ assert.match(admin, /setSystemAdminTab\('assurance'\)/, "System Admin should ope
 assert.ok(admin.includes("loadSystemAdminAuditLog(null,"), "Audit tab must open the existing protected audit log");
 assert.match(admin, /NOT VERIFIED/, "Recovery panel must not claim unverified backup evidence is healthy");
 assert.match(privacy, /Advanced privacy governance/, "Advanced governance tools must remain available in the Security area");
+
+assert.match(admin, /class="policy-module"/, "Club privacy editor should group related fields into modular sections.");
+assert.match(admin, /Document control/, "The modular privacy editor should separate document control.");
+assert.match(admin, /Controller and contact details/, "The modular privacy editor should separate contact details.");
+assert.match(admin, /Access groups/, "The modular privacy editor should separate access groups.");
+assert.match(admin, /Roles and responsibilities/, "The modular privacy editor should separate responsibilities.");
+assert.match(admin, /Save club privacy information/, "The modular privacy editor should provide one clear save action.");
 console.log("System Admin navigation smoke checks passed.");

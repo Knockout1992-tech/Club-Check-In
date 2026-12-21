@@ -17,33 +17,6 @@ async function loadNotificationManagement() {
     if (!requireSystemAdminSession()) return;
     const host = document.getElementById("notification-management-content");
     if (!host) return;
-    if (new URLSearchParams(window.location.search).get("notificationPreview") === "1") {
-        notificationManagementData = {
-            preview_only: true,
-            rules: [
-                {rule_key:"coach_fixture_published",category:"coach",title:"New fixture published",description:"Notify Coaches assigned to the fixture age groups.",enabled:true,recipient_roles:["coach"],channel:"push",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:false,grouping_window_minutes:0},
-                {rule_key:"coach_club_event_published",category:"coach",title:"New club event published",description:"Notify Coaches assigned to the relevant age groups.",enabled:true,recipient_roles:["coach"],channel:"push",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:false,grouping_window_minutes:0},
-                {rule_key:"coach_fixture_updated",category:"coach",title:"Fixture materially updated",description:"Notify assigned Coaches when key fixture details change.",enabled:true,recipient_roles:["coach"],channel:"push",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:false,grouping_window_minutes:0},
-                {rule_key:"coach_fixture_cancelled",category:"coach",title:"Fixture cancelled",description:"Notify assigned Coaches when a fixture is cancelled.",enabled:true,recipient_roles:["coach"],channel:"push",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:false,grouping_window_minutes:0},
-                {rule_key:"coach_club_event_updated",category:"coach",title:"Club event materially updated",description:"Notify assigned Coaches when key event details change.",enabled:true,recipient_roles:["coach"],channel:"push",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:false,grouping_window_minutes:0},
-                {rule_key:"coach_club_event_cancelled",category:"coach",title:"Club event cancelled",description:"Notify assigned Coaches when a club event is cancelled.",enabled:true,recipient_roles:["coach"],channel:"push",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:false,grouping_window_minutes:0},
-                {rule_key:"admin_players_to_review",category:"admin",title:"Players to review",description:"Persistent Admin dashboard indicator until the archive review is resolved.",enabled:true,recipient_roles:["admin"],channel:"dashboard",timing_mode:"persistent",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"persistent",grouping_enabled:false,grouping_window_minutes:0},
-                {rule_key:"admin_parent_verification",category:"admin",title:"Parent verification pending",description:"Notify Admin when a parent registration needs review.",enabled:true,recipient_roles:["admin"],channel:"dashboard",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15},
-                {rule_key:"system_security_incident",category:"security",title:"Security incident",description:"Protected System Admin alert for suspicious activity.",enabled:true,protected:true,recipient_roles:["system_admin"],channel:"dashboard",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"milestone",grouping_enabled:true,grouping_window_minutes:0},
-                {rule_key:"system_privacy_action",category:"privacy",title:"Privacy action requires attention",description:"Overdue privacy actions and reviews requiring intervention.",enabled:true,recipient_roles:["system_admin"],channel:"dashboard",timing_mode:"immediate",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15},
-                {rule_key:"first_aid_check_due_soon",category:"first_aid",title:"Equipment check due soon",description:"Notify relevant First Aiders 30 days before a scheduled bag check.",enabled:true,recipient_roles:["first_aider","system_admin"],channel:"dashboard",timing_mode:"before",timing_offset_days:30,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15},
-                {rule_key:"first_aid_check_overdue",category:"first_aid",title:"Equipment check overdue",description:"Notify on the first day a scheduled bag check is overdue.",enabled:true,recipient_roles:["first_aider","system_admin"],channel:"dashboard",timing_mode:"after",timing_offset_days:1,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15},
-                {rule_key:"first_aid_expiry_approaching",category:"first_aid",title:"Equipment expiry approaching",description:"Notify 30 days before an item expiry date.",enabled:true,recipient_roles:["first_aider","system_admin"],channel:"dashboard",timing_mode:"before",timing_offset_days:30,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15},
-                {rule_key:"first_aid_item_expired",category:"first_aid",title:"Equipment item expired",description:"Notify on the item expiry date.",enabled:true,recipient_roles:["first_aider","system_admin"],channel:"dashboard",timing_mode:"on",timing_offset_days:0,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15},
-                {rule_key:"first_aid_remains_expired",category:"first_aid",title:"Item remains expired",description:"Notify once 30 days after expiry if the item has not been replaced or corrected.",enabled:true,recipient_roles:["first_aider","system_admin"],channel:"dashboard",timing_mode:"after",timing_offset_days:30,delivery_time:"08:00",frequency_mode:"once",grouping_enabled:true,grouping_window_minutes:15}
-            ],
-            delivery_summary:{queued:2,sent:18,failed:0},
-            recent_deliveries:[],
-            audit:[]
-        };
-        renderNotificationManagement();
-        return;
-    }
     host.innerHTML = '<section class="fa-section"><p class="subtitle">Loading notification settings…</p></section>';
     const { data, error } = await supabaseClient.rpc("get_notification_management_data", {
         p_system_admin_pin: currentSystemAdminPIN
@@ -121,7 +94,7 @@ function openNotificationRule(ruleKey) {
     if (!requireSystemAdminSession()) return;
     const rule = (notificationManagementData?.rules || []).find(item => item.rule_key === ruleKey);
     if (!rule) return;
-    const locked = rule.protected || notificationManagementData?.preview_only;
+    const locked = rule.protected;
     const allowed = {coach:["coach"],admin:["admin"],security:["system_admin"],privacy:["system_admin"],first_aid:["first_aider","system_admin"]}[rule.category] || [];
     const roleOptions = allowed.map(role => '<label class="um-create-check-row"><input type="checkbox" data-field="role" value="' + role + '"' +
         ((rule.recipient_roles || []).includes(role) ? ' checked' : '') + (locked ? ' disabled' : '') + '> ' +
@@ -141,7 +114,6 @@ function openNotificationRule(ruleKey) {
             notificationHelpField("Frequency","frequency","The source workflow controls deduplication, milestone repetition and when an outstanding alert is resolved.",'<p class="um-create-hint">' + notificationEscape(notificationRuleFrequencySummary(rule)) + '</p>',true) +
             notificationHelpField("Notification grouping","grouping","Grouping is applied by the destination workflow. Separate security incidents are never merged.",'<p class="um-create-hint">' + notificationEscape(notificationRuleGroupingSummary(rule)) + '</p>',true) +
             (rule.protected ? '<p class="notification-protected-note">Protected critical security rule · always enabled · immediate System Admin alert · quiet hours bypassed.</p>' : '') +
-            (notificationManagementData?.preview_only ? '<p class="notification-capability-note">Preview only · sample settings cannot be changed or saved.</p>' : ''),
         submitLabel:locked ? "" : "Save notification", onSubmit:() => saveNotificationRule(ruleKey), focusId:"notification-channel"
     });
     const modal = document.getElementById("notificationRuleModal");
@@ -184,11 +156,10 @@ function renderNotificationManagement() {
     const quietStart = String(globalSettings.quiet_hours_start || "21:00").slice(0,5);
     const quietEnd = String(globalSettings.quiet_hours_end || "08:00").slice(0,5);
     host.innerHTML =
-        (notificationManagementData.preview_only ? '<p class="notification-capability-note">Preview mode · sample settings only. No live notification settings are read or changed.</p>' : '') +
         '<div class="notification-management"><section class="fa-section notification-global-settings"><div class="fa-section-heading"><div><span class="fa-hero-kicker">GLOBAL DELIVERY SETTINGS</span><h3>Quiet hours</h3><p>Hold non-urgent notifications during these hours. Critical security alerts always bypass this setting.</p></div></div>' +
-        '<div class="notification-global-time-grid"><label>From<input id="notification-global-quiet-start" type="time" value="' + notificationEscape(quietStart) + '"' + (notificationManagementData.preview_only ? ' disabled' : '') + '></label><label>Until<input id="notification-global-quiet-end" type="time" value="' + notificationEscape(quietEnd) + '"' + (notificationManagementData.preview_only ? ' disabled' : '') + '></label></div>' +
-        '<label class="notification-global-toggle"><input id="notification-global-quiet-enabled" type="checkbox"' + (quietEnabled ? ' checked' : '') + (notificationManagementData.preview_only ? ' disabled' : '') + '> Apply quiet hours to non-critical notifications</label>' +
-        (notificationManagementData.preview_only ? '<p class="notification-capability-note">Preview only · global quiet-hours controls are illustrative.</p>' : '<button type="button" class="primary-button" onclick="saveGlobalNotificationQuietHours()">Save quiet hours</button>') + '</section><div class="fa-summary notification-summary">' +
+        '<div class="notification-global-time-grid"><label>From<input id="notification-global-quiet-start" type="time" value="' + notificationEscape(quietStart) + '"' + '></label><label>Until<input id="notification-global-quiet-end" type="time" value="' + notificationEscape(quietEnd) + '"' + '></label></div>' +
+        '<label class="notification-global-toggle"><input id="notification-global-quiet-enabled" type="checkbox"' + (quietEnabled ? ' checked' : '') + '> Apply quiet hours to non-critical notifications</label>' +
+        <button type="button" class="primary-button" onclick="saveGlobalNotificationQuietHours()">Save quiet hours</button> + '</section><div class="fa-summary notification-summary">' +
         '<div class="fa-summary-card"><strong>' + Number(rules.filter(r=>r.enabled).length) + '</strong><span>Rules enabled</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.queued || 0) + '</strong><span>Queued · 30 days</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.sent || 0) + '</strong><span>Sent · 30 days</span></div>' +
@@ -214,7 +185,7 @@ function renderNotificationManagement() {
 
 
 async function saveGlobalNotificationQuietHours() {
-    if (!requireSystemAdminSession() || notificationManagementData?.preview_only) return;
+    if (!requireSystemAdminSession()) return;
     const enabled = document.getElementById("notification-global-quiet-enabled")?.checked;
     const start = document.getElementById("notification-global-quiet-start")?.value || null;
     const end = document.getElementById("notification-global-quiet-end")?.value || null;
@@ -237,7 +208,7 @@ async function saveGlobalNotificationQuietHours() {
 }
 
 async function saveNotificationRule(ruleKey) {
-    if (!requireSystemAdminSession() || notificationManagementData?.preview_only) return;
+    if (!requireSystemAdminSession()) return;
     const rule = (notificationManagementData?.rules || []).find(item => item.rule_key === ruleKey);
     const card = document.getElementById("notificationRuleModal");
     if (!rule || !card) return;

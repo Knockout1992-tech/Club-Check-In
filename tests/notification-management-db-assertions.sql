@@ -19,12 +19,14 @@ declare
     v_old_key text;
     v_new_key text;
     v_bag_id bigint;
+    v_bag_due_soon bigint;
     v_settings jsonb;
     v_item_approaching bigint;
     v_item_expired bigint;
     v_item_remains_expired bigint;
     v_item_no_date bigint;
     v_item_damaged bigint;
+    v_item_approaching_late bigint;
     v_privacy_pdr bigint;
     v_privacy_compliance bigint;
     v_privacy_inventory bigint;
@@ -246,6 +248,18 @@ begin
         raise exception 'Repeated materialisation duplicated Admin deliveries';
     end if;
 
+    -- A newly recorded check date already inside the 30-day window must
+    -- generate its reminder immediately rather than missing the milestone.
+    insert into public.first_aid_bags(issued,next_check_due_date)
+    values (true,(now() at time zone 'Europe/London')::date + 10)
+    returning id into v_bag_due_soon;
+    perform public.plan_first_aid_notification_events();
+    if not exists (
+      select 1 from public.notification_events
+       where source_type='first_aid_bag' and source_id=v_bag_due_soon::text
+         and rule_key='first_aid_check_due_soon' and status='pending'
+    ) then raise exception 'A bag entering the 30-day due window did not receive an immediate reminder'; end if;
+
     -- First-Aider due-date rescheduling and cancellation.
     insert into public.first_aid_bags(issued,next_check_due_date)
     values (true,(now() at time zone 'Europe/London')::date + 45)
@@ -287,6 +301,9 @@ begin
     values (v_bag_id,1,'serviceable',(now() at time zone 'Europe/London')::date + 45)
     returning id into v_item_approaching;
     insert into public.first_aid_bag_contents(bag_id,master_content_id,condition_status,expiry_date)
+    values (v_bag_id,1,'serviceable',(now() at time zone 'Europe/London')::date + 10)
+    returning id into v_item_approaching_late;
+    insert into public.first_aid_bag_contents(bag_id,master_content_id,condition_status,expiry_date)
     values (v_bag_id,1,'serviceable',(now() at time zone 'Europe/London')::date - 1)
     returning id into v_item_expired;
     insert into public.first_aid_bag_contents(bag_id,master_content_id,condition_status,expiry_date)
@@ -306,6 +323,11 @@ begin
          ((now() at time zone 'Europe/London')::date + 45)::text
          and status='scheduled'
     ) then raise exception 'First-Aider approaching-expiry milestone was not scheduled'; end if;
+    if not exists (
+      select 1 from public.notification_events
+       where source_type='first_aid_item' and source_id=v_item_approaching_late::text
+         and rule_key='first_aid_expiry_approaching' and status='pending'
+    ) then raise exception 'An item entering the 30-day expiry window did not receive an immediate reminder'; end if;
     if not exists (
       select 1 from public.notification_events
        where event_key='first-aid-item:' || v_item_expired::text || ':expired:' ||

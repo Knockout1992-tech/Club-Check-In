@@ -24,9 +24,33 @@ const worker = functionBody("materialize_notification_dashboard_deliveries");
 const eventDataRpc = functionBody("get_notification_management_data");
 const coachRetryWorker = functionBody("dispatch_due_coach_notification_retries");
 const securitySignalCapture = functionBody("capture_privacy_security_signal");
+const firstAidPlanner = functionBody("plan_first_aid_notification_events");
+const privacyPlanner = functionBody("plan_privacy_action_notification_events");
+const saveRuleRpc = functionBody("save_notification_rule");
 
 assert.match(inboxRpc, /security definer[\s\S]*?set search_path = ''/i);
 assert.match(inboxRpc, /user_auth_sessions/);
+for (const activeGate of [
+  /join public\.approved_users u[\s\S]*?u\.active is true/i,
+  /join public\.installations i[\s\S]*?i\.active is true/i,
+  /join public\.installation_user_access a[\s\S]*?a\.active is true/i
+]) {
+  assert.match(inboxRpc, activeGate, "Inbox must revalidate active user, installation and installation access");
+  assert.match(readRpc, activeGate, "Read RPC must revalidate active user, installation and installation access");
+}
+assert.match(firstAidPlanner, /c\.condition_status='serviceable'/);
+assert.match(firstAidPlanner, /b\.next_check_due_date >= v_today/);
+assert.match(firstAidPlanner, /c\.expiry_date > v_today/);
+assert.match(privacyPlanner, /p\.status not in \('completed','partially_completed','refused','withdrawn'\)/);
+assert.match(privacyPlanner, /'needs_review','in_progress','action_required'/);
+assert.match(privacyPlanner, /p\.status in \('needs_review','action_required'\)/);
+assert.match(saveRuleRpc, /p_timing_mode is distinct from v_old\.timing_mode/);
+assert.match(saveRuleRpc, /p_grouping_enabled is distinct from v_old\.grouping_enabled/);
+assert.match(management, /notificationRuleTimingSummary/);
+assert.match(management, /notificationRuleFrequencySummary/);
+assert.match(management, /notificationRuleGroupingSummary/);
+assert.doesNotMatch(management, /data-field="timing"|data-field="frequency"|data-field="grouping"/,
+  "Source-managed timing, frequency and grouping must not be presented as editable controls");
 assert.match(inboxRpc, /extensions\.digest\(convert_to\(supplied_session_token/);
 assert.match(inboxRpc, /s\.installation_id=btrim\(supplied_installation_id\)/);
 assert.match(inboxRpc, /s\.revoked_at is null[\s\S]*?s\.expires_at>now\(\)/);

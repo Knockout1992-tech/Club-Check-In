@@ -1063,7 +1063,11 @@ begin
         'rule_key',e.rule_key,
         'title',e.title,
         'body',e.body,
-        'payload',e.payload,
+        'payload',case
+            when d.recipient_role='first_aider'
+            then e.payload - 'recipient_person_ids' - 'bag_contact_person_id'
+            else e.payload
+        end,
         'delivery_status',d.status,
         'scheduled_for',d.scheduled_for,
         'sent_at',d.sent_at,

@@ -86,7 +86,7 @@ const fs = require("node:fs");
     "System Admin should place Overview before Security & Data Protection in its top-to-bottom layout.");
   assert.match(adminSource, /panels:\['assurance','recovery'\]/,
     "Overview should contain the assurance summary and backup/recovery evidence.");
-  assert.match(adminSource, /setSystemAdminTab\('assurance'\);/,
+  assert.match(adminSource, /setSystemAdminTab\('overview'\);/,
     "System Admin should open on the live assurance overview.");
   await page.addScriptTag({ path: path.resolve(__dirname, "../js/security-overview-admin.js") });
 

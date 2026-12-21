@@ -143,7 +143,7 @@ assert.match(firstAider, /group\.items\.map\(item => item\.delivery_id\)/);
 assert.match(management, /Notification event history/);
 assert.doesNotMatch(management, /notificationPreview|preview_only/,
   "The notification screen must not expose the retired preview mode");
-assert.match(html, /js\/notification-management\.js\?v=smart-notifications-3/);
+assert.match(html, /js\/notification-management\.js\?v=smart-notifications-4/);
 assert.match(management, /notificationManagementData\.recent_events/);
 
 console.log("Notification management contract tests passed: session-bound recipient access, read ownership, quiet-hours delivery, critical-only protected-event bypass, deduplication, scheduled worker and dashboard/event-history integration.");

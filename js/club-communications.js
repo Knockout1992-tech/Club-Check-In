@@ -212,13 +212,14 @@ async function saveClubCommunication(status) {
     const publishedValue = document.getElementById("clubCommunicationPublishedAt")?.value || "";
     const expiresValue = document.getElementById("clubCommunicationExpiresAt")?.value || "";
     const files = Array.from(document.getElementById("clubCommunicationFiles")?.files || []);
-    if (!title || !message) {
-        if (feedback) feedback.textContent = "Enter a title and message before saving.";
+    const existingItem = clubCommunications.find(x => String(x.id) === String(editingClubCommunicationId));
+    const hasExistingAttachments = Array.isArray(existingItem?.attachments) && existingItem.attachments.length > 0;
+    if (!title || (!message && files.length === 0 && !hasExistingAttachments)) {
+        if (feedback) feedback.textContent = "Enter a title and either a message or an attachment before saving.";
         return;
     }
     if (feedback) feedback.textContent = "Saving announcement…";
     try {
-        const existingItem = clubCommunications.find(x => String(x.id) === String(editingClubCommunicationId));
         const stagingStatus = status === "published" && existingItem?.status !== "published" ? "draft" : status;
         const priority = document.getElementById("clubCommunicationPriority")?.value || "normal";
         const pinned = document.getElementById("clubCommunicationPinned")?.checked === true;

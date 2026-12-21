@@ -4,6 +4,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261220130000_smart_notification_management_foundation.sql"), "utf8");
+const systemAdminInboxMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261221130000_system_admin_notification_inbox.sql"), "utf8");
 const assuranceMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261221115015_system_admin_notification_health.sql"), "utf8");
 const inbox = fs.readFileSync(path.join(root, "js/notification-inbox.js"), "utf8");
 const firstAider = fs.readFileSync(path.join(root, "js/first-aider-admin.js"), "utf8");
@@ -140,19 +141,43 @@ assert.match(securitySignalCapture, /pg_advisory_xact_lock\(hashtextextended\(v_
 assert.match(securitySignalCapture, /privacy_security_alerts where fingerprint=v_fingerprint/);
 
 assert.match(inbox, /get_personal_notification_inbox/);
-assert.match(inbox, /showParentGovernance\("admin"\)/);
-assert.match(inbox, /notifications\.map\(item => item\.delivery_id\)/);
-assert.match(inbox, /openAdminParentNotification\(encodedDeliveryIds\)/);
-assert.match(html, /js\/notification-inbox\.js/);
-assert.match(html, /refreshAdminNotificationInbox\(\)/);
-assert.match(firstAider, /refreshFirstAiderNotificationInbox\(\)/);
-assert.match(firstAider, /rule_key[\s\S]*startsWith\("first_aid_"/);
-assert.match(firstAider, /const grouped = new Map\(\)/);
-assert.match(firstAider, /group\.items\.map\(item => item\.delivery_id\)/);
+assert.match(inbox, /get_system_admin_notification_inbox/);
+assert.match(inbox, /activePersonalNotificationRole/);
+assert.match(inbox, /notificationRoleForRule/);
+assert.match(inbox, /headerNotificationItems = all\.filter\(item => notificationRoleForRule/);
+assert.match(inbox, /currentRole === "senior" && currentUserRoles\.includes\("admin"\)/);
+assert.match(inbox, /currentRole === "coach" && currentUserRoles\.includes\("coach"\)/);
+assert.match(inbox, /currentRole === "first_aider" && currentUserRoles\.includes\("first_aider"\)/);
+assert.match(inbox, /p_system_admin_pin: currentSystemAdminPIN/);
+assert.match(inbox, /There is no configured destination for this notification yet\. It has been left unread/);
+assert.match(inbox, /Could not open notification/);
+assert.match(inbox, /destination did not open successfully[\s\S]*left unread/i);
+const openNotification = inbox.slice(inbox.indexOf("async function openHeaderNotification"), inbox.indexOf("async function markAllHeaderNotificationsRead"));
+assert.ok(openNotification.indexOf("await navigateToNotification(item)") < openNotification.indexOf("mark_system_admin_notifications_read"));
+assert.ok(openNotification.indexOf("await navigateToNotification(item)") < openNotification.indexOf("markPersonalNotificationRead(id)"),
+  "A notification must navigate successfully before it is marked as read");
+assert.match(inbox, /markAllHeaderNotificationsRead/);
+assert.match(shell, /notificationBellMarkup\(\)/);
+assert.match(html, /js\/notification-inbox\.js\?v=header-notification-centre-1/);
+assert.match(html, /js\/first-aider-admin\.js\?v=header-notification-centre-1/);
+assert.match(firstAider, /Central notification bell owns all dashboard reminders/);
+assert.doesNotMatch(firstAider, /id="fa-notification-inbox"/);
+assert.doesNotMatch(inbox, /id="admin-parent-notification-inbox"/);
+assert.doesNotMatch(retention, /id="system-admin-notification-inbox"/);
+assert.doesNotMatch(management, /loadSystemAdminNotificationInbox/);
 assert.match(management, /Notification event history/);
 assert.doesNotMatch(management, /notificationPreview|preview_only/,
   "The notification screen must not expose the retired preview mode");
-assert.match(html, /js\/notification-management\.js\?v=smart-notifications-5/);
 assert.match(management, /notificationManagementData\.recent_events/);
+assert.match(systemAdminInboxMigration, /_verify_system_admin_pin\(p_system_admin_pin\)/);
+assert.match(systemAdminInboxMigration, /recipient_id='system_admin'/);
+assert.match(systemAdminInboxMigration, /recipient_role='system_admin'/);
+assert.match(systemAdminInboxMigration, /NEW\.source_system='club_check_in_test' then return NEW/);
+assert.match(systemAdminInboxMigration, /e\.source_type <> 'match_parent_access'/);
+assert.match(systemAdminInboxMigration, /p\.disabled_at is null/);
+assert.match(systemAdminInboxMigration, /p\.verification_status='pending'/);
+assert.match(systemAdminInboxMigration, /like '%:club_check_in_test:%'/);
+assert.match(systemAdminInboxMigration, /mark_system_admin_notifications_read/);
+assert.match(systemAdminInboxMigration, /d\.scheduled_for<=now\(\)/);
 
 console.log("Notification management contract tests passed: session-bound recipient access, read ownership, quiet-hours delivery, critical-only protected-event bypass, deduplication, scheduled worker and dashboard/event-history integration.");

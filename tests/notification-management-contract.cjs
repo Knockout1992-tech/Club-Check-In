@@ -162,8 +162,8 @@ assert.ok(openNotification.indexOf("await navigateToNotification(item)") < openN
   "A notification must navigate successfully before it is marked as read");
 assert.match(inbox, /markAllHeaderNotificationsRead/);
 assert.match(shell, /notificationBellMarkup\(\)/);
-assert.match(html, /js\/notification-inbox\.js\?v=header-notification-centre-2/);
-assert.match(html, /js\/first-aider-admin\.js\?v=header-notification-centre-2/);
+assert.match(html, /js\/notification-inbox\.js\?v=header-notification-centre-3/);
+assert.match(html, /js\/first-aider-admin\.js\?v=header-notification-centre-3/);
 assert.match(firstAider, /Central notification bell owns all dashboard reminders/);
 assert.doesNotMatch(firstAider, /id="fa-notification-inbox"/);
 assert.doesNotMatch(inbox, /id="admin-parent-notification-inbox"/);

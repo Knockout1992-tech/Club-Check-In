@@ -27,13 +27,10 @@ assert.doesNotMatch(admin, /<summary>Retention rules/, "Detailed retention rule 
 assert.match(admin, /Retention safeguard status/, "System Admin should retain a basic technical retention status.");
 assert.doesNotMatch(privacy, /onclick="loadSystemAdminAuditLog\(\)"/, "Audit access should be consolidated under Records & Activity.");
 
-assert.match(admin, /class="policy-module"/, "Club privacy editor should group related fields into modular sections.");
-assert.match(admin, /Document control/, "The modular privacy editor should separate document control.");
-assert.match(admin, /Controller and contact details/, "The modular privacy editor should separate contact details.");
-assert.match(admin, /Access groups/, "The modular privacy editor should separate access groups.");
-assert.match(admin, /Roles and responsibilities/, "The modular privacy editor should separate responsibilities.");
-assert.match(admin, /Save club privacy information/, "The modular privacy editor should provide one clear save action.");
-assert.match(admin, /<details class="retention-hold-manage"><summary>Review or release this hold<\/summary>/, "Retention hold actions should stay collapsed until needed.");
+assert.match(admin, /function renderClubPolicyEditor\(/, "Detailed club privacy policy editor must be preserved in source for parked future work.");
+assert.match(admin, /function showRetentionHolds\(/, "Retention hold safeguards must be preserved in source for future access.");
+assert.match(admin, /function saveRetentionPolicy\(/, "Retention policy save handler must remain preserved while the detailed editor is parked.");
+assert.match(admin, /function runRetentionDryRun\(/, "Retention preview handler must remain preserved while the detailed workflow is parked.");
 assert.match(notifications, /<details class="notification-form-module" open><summary>Rule and recipients<\/summary>/, "Notification rule editor should open on its primary settings module.");
 assert.match(notifications, /<summary>Delivery method<\/summary>/, "Notification delivery method should have its own module.");
 assert.match(notifications, /<summary>Timing and behaviour<\/summary>/, "Notification timing and behaviour should be grouped separately.");

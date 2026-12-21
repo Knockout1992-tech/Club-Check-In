@@ -190,7 +190,7 @@ assert.doesNotMatch(firstAider, /id="fa-notification-inbox"/);
 assert.doesNotMatch(inbox, /id="admin-parent-notification-inbox"/);
 assert.doesNotMatch(retention, /id="system-admin-notification-inbox"/);
 assert.doesNotMatch(management, /loadSystemAdminNotificationInbox/);
-assert.match(management, /Notification event history/);
+assert.match(management, /Notification events/);
 assert.doesNotMatch(management, /notificationPreview|preview_only/,
   "The notification screen must not expose the retired preview mode");
 assert.match(management, /notificationManagementData\.recent_events/);
@@ -217,12 +217,12 @@ assert.match(retention, /if\(areaId==='records'[\s\S]*?renderNotificationHistory
   "Opening Activity must populate notification history");
 assert.match(management, /function renderNotificationHistory\(\)/,
   "Notification history must have its own Activity renderer");
-assert.match(management, /system-admin-history-grid/);
-assert.match(management, /system-admin-history-card/);
-assert.match(management, /Open history/);
-assert.match(management, /No notification deliveries have been recorded yet/);
+assert.match(management, /sa-activity-counts/);
+assert.match(management, /sa-activity-history/);
+assert.match(management, /No delivery attempts recorded/);
 assert.match(retention, /system-admin-audit-launch/);
-assert.match(retention, /system-admin-history-card/);
+assert.match(retention, /system-admin-audit-modal/);
+assert.match(retention, /function closeSystemAdminAuditLog\(/);
 
 const configureRendererStart = management.indexOf("function renderNotificationManagement()");
 const configureRendererEnd = management.indexOf("\nfunction ", configureRendererStart + 1);

@@ -6609,3 +6609,5 @@ body:has(.welcome),
 .header-notification-empty,.header-notification-error{margin:0;padding:22px 8px;color:#b7c4d1;font-size:11px;line-height:1.5;text-align:center}
 .header-notification-error{color:#ffb5b5}
 @media(max-width:480px){.header-notification-panel{right:8px;width:min(360px,calc(100vw - 16px));max-height:70vh}.header-actions{gap:7px}.header-notification-button{width:36px;height:36px}}
+
+.header-notification-test{display:inline-block;margin-top:5px;padding:3px 7px;border-radius:9px;background:#594521;color:#ffe0a0;font-size:9px;font-weight:850;letter-spacing:.35px}

@@ -91,24 +91,25 @@ const fs = require("node:fs");
   await page.addScriptTag({ path: path.resolve(__dirname, "../js/security-overview-admin.js") });
 
   await page.evaluate(() => loadSystemAdminAssurance());
-  assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="database"] .sa-check-status').innerText(), "Attention required",
+  await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
+  assert.equal(await page.locator('[data-assurance-key="database"].sa-overview-row .sa-check-status').innerText(), "Attention required",
     "Database grants and callable definer functions must remain review items, not be silently marked Pass.");
-  assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="alerts"] .sa-check-status').innerText(), "Attention required");
-  assert.equal(await page.locator(' .sa-check-detail[data-assurance-key="retention"] .sa-check-status').innerText(), "Pass");
-  await page.locator('[data-assurance-key="retention"]').evaluate(element => { element.open = true; });
+  assert.equal(await page.locator('[data-assurance-key="alerts"].sa-overview-row .sa-check-status').innerText(), "Attention required");
+  assert.equal(await page.locator('[data-assurance-key="retention"].sa-check-detail .sa-check-status').innerText(), "Pass");
+  await page.locator('[data-assurance-key="retention"].sa-check-detail').evaluate(element => { element.open = true; });
   assert.match(await page.locator("[data-assurance-key=retention]").innerText(), /Scheduler-trigger verification is separate/);
   for (const key of ["backup", "release", "boundaries"]) {
-    assert.equal(await page.locator('[data-assurance-key="' + key + '"] .sa-check-status').innerText(), "Not verified",
+    assert.equal(await page.locator('[data-assurance-key="' + key + '"].sa-check-detail .sa-check-status').innerText(), "Not verified",
       key + " must not be reported as healthy without an evidence source.");
   }
   assert.match(await page.locator(".sa-overview-clean").innerText(), /Attention required/);
   assert.match(await page.locator(".sa-overview-clean").innerText(), /App version V1\.5\.4/);
-  assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="notifications"] .sa-check-status').innerText(), "Pass");
-  await page.locator('[data-assurance-key="notifications"]').evaluate(element => { element.open = true; });
+  assert.equal(await page.locator('[data-assurance-key="notifications"].sa-overview-row .sa-check-status').innerText(), "Pass");
+  await page.locator('[data-assurance-key="notifications"].sa-check-detail').evaluate(element => { element.open = true; });
   assert.match(await page.locator('[data-assurance-key="notifications"]').innerText(), /2 queued/);
   await page.locator(".sa-overview-row").filter({ hasText: "Notifications" }).getByRole("button").click();
-  await page.locator('[data-assurance-key="backup"]').evaluate(element => { element.open = true; });
-  assert.equal(await page.locator('[data-assurance-key="backup"] .sa-check-status').innerText(), "Not verified");
+  await page.locator('[data-assurance-key="backup"].sa-check-detail').evaluate(element => { element.open = true; });
+  assert.equal(await page.locator('[data-assurance-key="backup"].sa-check-detail .sa-check-status').innerText(), "Not verified");
   assert.match(await page.locator('[data-assurance-key="backup"]').innerText(), /Artifact retention: 30 days/);
   assert.match(await page.locator('[data-assurance-key="backup"]').innerText(), /isolated restore/);
   assert.equal(await page.evaluate(() => window.__tab), "configuration",

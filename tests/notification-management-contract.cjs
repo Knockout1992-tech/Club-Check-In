@@ -81,6 +81,9 @@ assert.match(coachRetryWorker, /for update skip locked/i);
 assert.ok(migration.includes("'coach-push-outbox-retry'") && migration.includes("'*/5 * * * *'"));
 assert.ok(coachDispatcher.includes("processed_at: failed ? null : new Date().toISOString()"));
 assert.ok(coachDispatcher.includes("retry_pending: failed > 0"));
+assert.match(coachDispatcher, /from\("notification_rules"\)[\s\S]*?select\("enabled"\)/);
+assert.match(coachDispatcher, /suppressed: true/);
+assert.match(coachDispatcher, /Suppressed because the matching notification rule is disabled/);
 // Preserve every existing security-alert pathway while covering the currently observed
 // failed/denied audit event producers and the actor-scoped escalation thresholds.
 for (const signal of [

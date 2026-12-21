@@ -91,10 +91,10 @@ const fs = require("node:fs");
   await page.addScriptTag({ path: path.resolve(__dirname, "../js/security-overview-admin.js") });
 
   await page.evaluate(() => loadSystemAdminAssurance());
-  assert.equal(await page.locator('[data-assurance-key="database"] .sa-check-status').innerText(), "Attention required",
+  assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="database"] .sa-check-status').innerText(), "Attention required",
     "Database grants and callable definer functions must remain review items, not be silently marked Pass.");
-  assert.equal(await page.locator('[data-assurance-key="alerts"] .sa-check-status').innerText(), "Attention required");
-  assert.equal(await page.locator('[data-assurance-key="retention"] .sa-check-status').innerText(), "Pass");
+  assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="alerts"] .sa-check-status').innerText(), "Attention required");
+  assert.equal(await page.locator(' .sa-check-detail[data-assurance-key="retention"] .sa-check-status').innerText(), "Pass");
   await page.locator('[data-assurance-key="retention"]').evaluate(element => { element.open = true; });
   assert.match(await page.locator("[data-assurance-key=retention]").innerText(), /Scheduler-trigger verification is separate/);
   for (const key of ["backup", "release", "boundaries"]) {
@@ -103,7 +103,7 @@ const fs = require("node:fs");
   }
   assert.match(await page.locator(".sa-overview-clean").innerText(), /Attention required/);
   assert.match(await page.locator(".sa-overview-clean").innerText(), /App version V1\.5\.4/);
-  assert.equal(await page.locator('[data-assurance-key="notifications"] .sa-check-status').innerText(), "Pass");
+  assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="notifications"] .sa-check-status').innerText(), "Pass");
   await page.locator('[data-assurance-key="notifications"]').evaluate(element => { element.open = true; });
   assert.match(await page.locator('[data-assurance-key="notifications"]').innerText(), /2 queued/);
   await page.locator(".sa-overview-row").filter({ hasText: "Notifications" }).getByRole("button").click();
@@ -133,21 +133,21 @@ const fs = require("node:fs");
     "The System Admin PIN must never appear in dashboard output.");
 
   await page.evaluate(() => { window.__mode = "notification-overdue"; return loadSystemAdminAssurance(); });
-  assert.equal(await page.locator('[data-assurance-key="notifications"] .sa-check-status').innerText(), "Attention required",
+  assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="notifications"] .sa-check-status').innerText(), "Attention required",
     "Failed and overdue notification work must raise an actionable attention state.");
   await page.locator('[data-assurance-key="notifications"]').evaluate(element => { element.open = true; });
   assert.match(await page.locator('[data-assurance-key="notifications"]').innerText(), /1 failed · 2 overdue deliveries/);
 
   await page.evaluate(() => { window.__mode = "notification-error"; return loadSystemAdminAssurance(); });
-  assert.equal(await page.locator('[data-assurance-key="notifications"] .sa-check-status').innerText(), "Not verified",
+  assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="notifications"] .sa-check-status').innerText(), "Not verified",
     "An unavailable notification health RPC must not be shown as a healthy empty queue.");
 
   await page.evaluate(() => { window.__mode = "alert-error"; return loadSystemAdminAssurance(); });
-  assert.equal(await page.locator('[data-assurance-key="alerts"] .sa-check-status').innerText(), "Not verified",
+  assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="alerts"] .sa-check-status').innerText(), "Not verified",
     "An unavailable alert feed must not be represented as zero alerts.");
 
   await page.evaluate(() => { window.__mode = "database-incomplete"; return loadSystemAdminAssurance(); });
-  assert.equal(await page.locator('[data-assurance-key="database"] .sa-check-status').innerText(), "Not verified",
+  assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="database"] .sa-check-status').innerText(), "Not verified",
     "Missing database metrics must not be treated as zero or Pass.");
 
   await page.evaluate(() => { window.__mode = "database-error"; return loadSystemAdminAssurance(); });

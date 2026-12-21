@@ -1150,9 +1150,12 @@ begin
     update public.notification_deliveries d
        set read_at=coalesce(d.read_at,now()),updated_at=now()
      where d.id=supplied_delivery_id and d.recipient_id=v_person_id and d.channel='dashboard'
+       and d.status in ('queued','sent','failed')
+       and d.scheduled_for<=now()
        and exists (
            select 1 from public.notification_events e
             where e.id=d.event_id
+              and e.status not in ('cancelled','resolved')
               and (
                   d.status='sent'
                   or exists (

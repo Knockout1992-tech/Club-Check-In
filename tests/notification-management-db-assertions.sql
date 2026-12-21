@@ -469,10 +469,17 @@ begin
     if public.dispatch_due_coach_notification_retries() <> 0 then
       raise exception 'Coach retry worker ignored its backoff window';
     end if;
-    update public.coach_notification_outbox set attempts=5 where id=v_retry_id;
-    update public.coach_notification_outbox set last_dispatch_requested_at=now()-interval '1 hour' where id=v_retry_id;
+    update public.coach_notification_outbox
+       set attempts=0,dispatch_attempts=5,last_dispatch_requested_at=now()-interval '1 hour'
+     where id=v_retry_id;
     if public.dispatch_due_coach_notification_retries() <> 0 then
-      raise exception 'Coach retry worker exceeded the maximum attempt limit';
+      raise exception 'Coach retry worker exceeded the maximum dispatch-request limit';
+    end if;
+    update public.coach_notification_outbox
+       set attempts=5,dispatch_attempts=0,last_dispatch_requested_at=now()-interval '1 hour'
+     where id=v_retry_id;
+    if public.dispatch_due_coach_notification_retries() <> 0 then
+      raise exception 'Coach retry worker exceeded the maximum delivery-attempt limit';
     end if;
 
     v_settings := public.get_notification_management_data('4321');

@@ -294,6 +294,111 @@ const systemAdminDashboardStyles = `<style>
 @media(max-width:420px){.system-admin-history-card>summary{grid-template-columns:38px minmax(0,1fr);gap:10px}.system-admin-history-icon{width:36px;height:36px}.system-admin-history-meta{grid-column:2;display:flex;align-items:center;gap:8px;text-align:left}.system-admin-history-meta>strong,.system-admin-history-meta>small{display:inline;margin:0}.system-admin-history-action{margin:0 0 0 auto}}
 .system-admin-home [data-system-admin-panel][hidden]{display:none!important}
 @media(max-width:560px){.system-admin-nav{margin:16px -1px -1px;gap:4px}.system-admin-nav button{min-height:51px;font-size:9px}}
+
+/* System Admin visual system — one consistent navy/blue application language */
+.system-admin-home{box-sizing:border-box;background:#f2f6fa!important;border:1px solid #d8e3ed!important;border-radius:20px!important;color:#203447!important;box-shadow:0 10px 30px rgba(20,48,72,.08)!important}
+.system-admin-home .system-admin-hero{background:linear-gradient(125deg,#102b43 0%,#17496b 62%,#236b91 100%);border:1px solid #173e5b;border-radius:18px;box-shadow:0 9px 22px rgba(16,43,67,.18)}
+.system-admin-home .system-admin-kicker{color:#a9c9df}
+.system-admin-home .system-admin-hero p{color:#d2e1ec}
+.system-admin-home .system-admin-pin-button{border-color:rgba(255,255,255,.24);background:rgba(255,255,255,.12);color:#fff}
+.system-admin-home .system-admin-pin-button:hover{background:rgba(255,255,255,.2)}
+.system-admin-home .system-admin-area{min-width:0}
+.system-admin-home .system-admin-area>.system-admin-section-heading{padding:4px 2px 12px;margin:0 0 12px}
+.system-admin-home .system-admin-area>.system-admin-section-heading .system-admin-section-kicker{color:#39769c}
+.system-admin-home .system-admin-area>.system-admin-section-heading h3{color:#17364e;font-size:21px;letter-spacing:-.35px}
+.system-admin-home .system-admin-area>.system-admin-section-heading p{color:#657b8d;font-size:12px}
+.system-admin-home .system-admin-section{margin:12px 0 0;padding:17px;border:1px solid #dce6ee;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#f8fbfd 100%);box-shadow:0 4px 14px rgba(20,48,72,.045)}
+.system-admin-home .system-admin-section-heading h3{color:#1b3b54}
+.system-admin-home .system-admin-section-heading p{color:#6b8090}
+.system-admin-home .system-admin-section-kicker{color:#4381a5}
+.system-admin-home .system-admin-tool{border-color:#dbe5ed;border-radius:14px;background:linear-gradient(145deg,#fff 0%,#f5f9fc 100%);box-shadow:0 3px 10px rgba(20,48,72,.035)}
+.system-admin-home .system-admin-tool-icon{border-color:#d5e3ed;background:#eaf3f8;color:#1d6287}
+.system-admin-home .system-admin-tool-copy strong{color:#1d3b52}
+.system-admin-home .system-admin-tool-copy p{color:#687e8e}
+.system-admin-home .system-admin-tool-danger{border-color:#ead8d7;background:#fff9f8}
+.system-admin-home .system-admin-tool-danger .system-admin-tool-icon{border-color:#ead8d7;background:#f8e9e8;color:#a13d3a}
+.system-admin-home .system-admin-nav{border-color:#cbdbe7;background:rgba(247,251,254,.97);box-shadow:0 -6px 20px rgba(17,50,76,.12)}
+.system-admin-home .system-admin-nav button{color:#587184}
+.system-admin-home .system-admin-nav button svg{color:inherit}
+.system-admin-home .system-admin-nav button.is-active{border-color:#1d5275;background:linear-gradient(135deg,#143a58,#21658a);color:#fff;box-shadow:0 3px 9px rgba(20,58,88,.2)}
+.system-admin-home .admin-collapse{border-color:#dce6ee;background:#fff}
+.system-admin-home .admin-collapse>summary{color:#24445b}
+.system-admin-home .system-admin-history-card{border-color:#d6e3ec!important;background:linear-gradient(145deg,#fff 0%,#f4f8fb 100%)!important}
+.system-admin-home .system-admin-history-icon{border-color:#d1e2ed;background:#e8f2f8;color:#1c6388}
+.system-admin-home .system-admin-history-copy strong{color:#1d3b52}
+.system-admin-home .system-admin-history-meta>strong{color:#1d5275}
+.system-admin-home .system-admin-history-action{color:#236b91}
+.system-admin-home .system-admin-history-card[open]>summary{border-color:#d8e5ed;background:#edf5fa}
+.system-admin-home .system-admin-audit-launch{border-color:#cddfe9!important;background:linear-gradient(145deg,#fff 0%,#f1f7fb 100%)!important}
+
+/* Security workspace: align all existing panels with the same blue palette */
+.system-admin-home .privacy-suite{color:#203447}
+.system-admin-home .privacy-suite .pgc-intro,
+.system-admin-home .privacy-suite .pgc-stat,
+.system-admin-home .privacy-suite .ps-stat,
+.system-admin-home .privacy-suite .pgc-card{border-color:#dbe5ed;background:linear-gradient(145deg,#fff 0%,#f5f9fc 100%);color:#203447}
+.system-admin-home .privacy-suite .pgc-intro h3,
+.system-admin-home .privacy-suite .pgc-card h4{color:#1c3d56}
+.system-admin-home .privacy-suite .pgc-intro,
+.system-admin-home .privacy-suite .pgc-card p,
+.system-admin-home .privacy-suite .pgc-stat span,
+.system-admin-home .privacy-suite .ps-stat span{color:#657d8e}
+.system-admin-home .privacy-suite .pgc-stat strong,
+.system-admin-home .privacy-suite .ps-stat strong{color:#1b4e70}
+.system-admin-home .privacy-suite .pgc-command-hero,
+.system-admin-home .privacy-suite .pgc-dashboard-intro{border-color:#163d5a;background:linear-gradient(125deg,#102b43 0%,#17496b 62%,#236b91 100%);color:#fff}
+.system-admin-home .privacy-suite .pgc-command-hero h3,
+.system-admin-home .privacy-suite .pgc-dashboard-intro h3{color:#fff}
+.system-admin-home .privacy-suite .pgc-command-hero p,
+.system-admin-home .privacy-suite .pgc-dashboard-intro p{color:#d2e1ec}
+.system-admin-home .privacy-suite .pgc-command-hero .pgc-dashboard-eyebrow,
+.system-admin-home .privacy-suite .pgc-dashboard-intro .pgc-dashboard-eyebrow{color:#a9c9df}
+.system-admin-home .privacy-suite .pgc-workflow-card,
+.system-admin-home .privacy-suite .pgc-security-card,
+.system-admin-home .privacy-suite .pgc-record-row{border-color:#d5e2eb;background:linear-gradient(145deg,#fff 0%,#f3f8fb 100%);color:#203447}
+.system-admin-home .privacy-suite .pgc-workflow-card>strong,
+.system-admin-home .privacy-suite .pgc-security-card-copy strong,
+.system-admin-home .privacy-suite .pgc-record-row strong{color:#1b3e57}
+.system-admin-home .privacy-suite .pgc-workflow-copy,
+.system-admin-home .privacy-suite .pgc-security-card-copy small,
+.system-admin-home .privacy-suite .pgc-record-row small{color:#657d8e}
+.system-admin-home .privacy-suite .pgc-workflow-action,
+.system-admin-home .privacy-suite .pgc-security-card-action{color:#1e668c}
+.system-admin-home .privacy-suite .pgc-workflow-icon,
+.system-admin-home .privacy-suite .pgc-security-card-icon,
+.system-admin-home .privacy-suite .pgc-record-icon{background:#e8f2f8;color:#1e668c;border-color:#d1e2ed}
+.system-admin-home .privacy-suite .pgc-essential-metric,
+.system-admin-home .privacy-suite .pgc-essential-run{border-color:#d5e2eb;background:linear-gradient(145deg,#fff,#f0f6fa)}
+.system-admin-home .privacy-suite .pgc-essential-metric strong,
+.system-admin-home .privacy-suite .pgc-essential-run strong{color:#1b4e70}
+.system-admin-home .privacy-suite .pgc-essential-rule{border-color:#e0e9ef;background:#fff}
+.system-admin-home .privacy-suite .pgc-essential-rule strong{color:#25475e}
+.system-admin-home .privacy-suite .pgc-dashboard-status{border-color:#d5e2eb;background:#f0f6fa;color:#547083}
+.system-admin-home .privacy-suite .pgc-attention{border-color:#d5e2eb}
+.system-admin-home .privacy-suite .pgc-attention-head{border-color:#dce6ed;background:#f2f7fa}
+.system-admin-home .privacy-suite .pgc-attention-head h3{color:#1b3e57}
+.system-admin-home .privacy-suite .pgc-note{border-color:#d5e2eb;border-left-color:#397fa5;background:#f3f8fb;color:#536d7f}
+
+/* Configure and Activity use the same surface, border and typography treatment */
+.system-admin-home .notification-management .fa-section,
+.system-admin-home #notification-history-content .system-admin-history-card{border-color:#d5e2eb}
+.system-admin-home .notification-management .fa-summary-card{border:1px solid #d8e4ec;border-radius:12px;background:linear-gradient(145deg,#fff,#f2f7fa);color:#1d3e56}
+.system-admin-home .notification-management .fa-summary-card strong{color:#1b5275}
+.system-admin-home .notification-management .notification-rule-row{border-color:#e0e9ef;background:#fff;color:#25465d}
+.system-admin-home .notification-management .notification-rule-row:hover{background:#f1f7fa}
+.system-admin-home .notification-management .notification-global-settings{border-color:#d5e2eb;background:#f8fbfd}
+.system-admin-home #system-admin-ideas-content{color:#203447}
+.system-admin-home #system-admin-ideas-content button{border-radius:9px}
+.system-admin-home #system-admin-ideas-content input,
+.system-admin-home #system-admin-ideas-content select,
+.system-admin-home #system-admin-ideas-content textarea{border-color:#cfdae3;border-radius:9px}
+@media(max-width:560px){
+ .system-admin-home{padding:12px}
+ .system-admin-home .system-admin-area>.system-admin-section-heading h3{font-size:19px}
+ .system-admin-home .system-admin-section{padding:13px}
+ .system-admin-home .system-admin-nav{padding-left:5px;padding-right:5px}
+ .system-admin-home .system-admin-nav button{letter-spacing:-.15px}
+}
 </style>`;
 
 

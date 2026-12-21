@@ -16,6 +16,7 @@ const path = require("node:path");
       processing_reviews_due: 0, processor_reviews_due: 0, recent_security_signals: []
     }, error: null };
     if (name === "list_privacy_security_alerts") return { data: { alerts: [] }, error: null };
+    if (name === "get_retention_admin_data") return { data: { policies: [{ policy_key: "attendance", record_type: "Attendance records", action: "delete", enabled: true }, { policy_key: "security", record_type: "Security logs", action: "delete", enabled: false }], runs: [{ run_mode: "scheduled", status: "completed", started_at: "2026-12-21T03:15:00Z", completed_at: "2026-12-21T03:16:00Z" }] }, error: null };
     if (name === "list_privacy_security_alert_history") return { data: { alerts: [
       { id: 41, title: "Repeated authentication failures", severity: "high", status: "resolved", summary: "Test alert summary", source_system: "club_check_in", source_event_type: "pin_verification", event_count: 4, first_seen_at: "2026-12-18T10:00:00Z", last_seen_at: "2026-12-18T10:05:00Z", reviewed_by: "System Admin", review_notes: "Reviewed and closed after incident assessment.", reviewed_at: "2026-12-18T10:10:00Z" },
       { id: 42, title: "Repeated personal data bundle access", severity: "high", status: "false_positive", summary: "Test false-positive summary", source_system: "club_check_in", source_event_type: "personal_data_bundle_accessed", event_count: 3, first_seen_at: "2026-12-18T11:00:00Z", last_seen_at: "2026-12-18T11:05:00Z", reviewed_by: "System Admin", review_notes: "Expected administrator activity.", reviewed_at: "2026-12-18T11:10:00Z" }
@@ -51,18 +52,23 @@ const path = require("node:path");
   assert.equal(await page.locator(".privacy-suite > .system-admin-section-heading").count(), 0, "The Security landing should rely on the System Admin tab heading and its single in-panel hero.");
   assert.equal(await page.locator(".pgc-advanced-governance").count(), 0, "The primary Security workspace must not expose a full GDPR governance suite");
   assert.deepEqual(calls.map(x => x.name), ["list_privacy_security_alerts"], "Security landing should not load optional governance or incident registers");
-  assert.equal(await page.locator(".pgc-lifecycle.pgc-workspaces").first().locator(":scope > .pgc-stage").count(), 1, "Only security monitoring should be a primary workspace");
+  assert.equal(await page.locator(".pgc-security-workspaces .pgc-security-card").count(), 2, "Security landing should present two distinct app-style workspace cards");
   assert.match(await page.locator(".pgc-attention").innerText(), /No high or critical security alerts/);
   assert.equal(await page.locator(".pgc-kpi").count(), 2, "Security landing should show two live alert indicators");
-  assert.equal(await page.locator(".pgc-record-row").count(), 1, "Security workspace should expose only the basic data-safeguard status route");
-  assert.equal(await page.locator(".pgc-record-row").filter({ hasText: "Essential data safeguards" }).count(), 1,
-    "Security workspace should link to the basic technical retention status, not detailed compliance casework");
-  assert.equal(await page.locator(".pgc-record-row").filter({ hasText: "Personal Data Management" }).count(), 0,
+  assert.equal(await page.locator(".pgc-security-card").filter({ hasText: "Essential data safeguards" }).count(), 1,
+    "Security workspace should expose the basic technical retention status route");
+  assert.equal(await page.locator(".pgc-security-card").filter({ hasText: "Personal Data Management" }).count(), 0,
     "Detailed personal-data case management must remain parked from the everyday workspace");
-  assert.equal(await page.locator(".pgc-record-row").filter({ hasText: "Retention Holds" }).count(), 0,
+  assert.equal(await page.locator(".pgc-security-card").filter({ hasText: "Retention Holds" }).count(), 0,
     "Detailed retention-hold case management must remain parked from the everyday workspace");
   assert.equal(await page.locator(".pgc-kpi").evaluateAll(nodes => nodes.every(node => node.tagName === "DIV")), true,
     "Security indicators should be read-only summaries");
+  await page.evaluate(() => window.showEssentialDataSafeguards());
+  assert.match(await page.locator("#pgc-essential-data-content").innerText(), /1 \/ 2/);
+  assert.match(await page.locator("#pgc-essential-data-content").innerText(), /Latest processing: COMPLETED/);
+  assert.match(await page.locator("#pgc-essential-data-content").innerText(), /Security logs/);
+  assert.ok(calls.some(x => x.name === "get_retention_admin_data"), "Safeguards route must load protected retention evidence");
+  await page.evaluate(() => window.showPrivacyGdprCentre());
   await page.evaluate(() => window.showPrivacySecurityMonitoring());
   assert.match(await page.locator("#psm-content").innerText(), /No active security alerts/);
   await page.getByRole("button", { name: "View history" }).click();

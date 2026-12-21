@@ -31,6 +31,35 @@ function showPrivacyPriorityQueue(){
  (rows.length?'<div class="pgc-priority-list">'+rows.map((x)=>'<div class="pgc-priority-item pgc-level-'+x.level+'"><span class="pgc-priority-mark">'+(x.level===0?'!':x.level===1?'▲':'•')+'</span><div class="pgc-priority-item-copy"><span class="pgc-dashboard-eyebrow">'+(x.level===0?'URGENT':x.level===1?'HIGH PRIORITY':'REVIEW')+'</span><strong>'+pgcDashEscape(x.title)+'</strong><p>'+pgcDashEscape(x.detail)+'</p></div><button type="button" class="secondary-button small-button" onclick="'+actionFor(x.run)+'">'+pgcDashEscape(x.action)+' →</button></div>').join('')+'</div>':'<div class="pgc-dashboard-empty"><strong>No open priority items.</strong><span>The Centre currently has no actions requiring attention.</span></div>');
  renderPrivacySuitePage('Priority queue','SECURITY &amp; PRIVACY','A focused list of open actions across the privacy system.','',body);
 }
+async function showEssentialDataSafeguards(){
+ if(!requireSystemAdminSession())return;
+ const body='<div class="pgc-command-hero"><div><span class="pgc-dashboard-eyebrow">SYSTEM ADMIN / SECURITY / DATA SAFEGUARDS</span><h3>Essential data safeguards</h3><p>A read-only view of configured retention controls and recorded processing evidence.</p></div><div class="pgc-hero-actions"><button type="button" class="secondary-button small-button" onclick="showPrivacyGdprCentre()">← Back to Security</button><button type="button" class="secondary-button small-button" onclick="showEssentialDataSafeguards()">↻ Refresh</button></div></div><div id="pgc-essential-data-status" class="pgc-dashboard-status">Loading technical safeguard evidence…</div><div id="pgc-essential-data-content"></div><p class="pgc-dashboard-empty">This view reports application configuration and recorded processing only. It is not a GDPR compliance assessment or approval of the Club’s retention decisions.</p>';
+ renderPrivacySuitePage('Essential data safeguards','SYSTEM SECURITY','Configured technical retention and processing evidence.','',body,null,false);
+ const status=document.getElementById("pgc-essential-data-status"),host=document.getElementById("pgc-essential-data-content");
+ try{
+  const {data,error}=await supabaseClient.rpc("get_retention_admin_data",{system_admin_pin:currentSystemAdminPIN});
+  if(!requireSystemAdminSession())return;
+  if(error||!data)throw error||new Error("No retention evidence was returned.");
+  const policies=Array.isArray(data.policies)?data.policies:[];
+  const enabled=policies.filter(p=>p.enabled===true).length;
+  const runs=Array.isArray(data.runs)?data.runs:[];
+  const latest=runs.filter(r=>String(r.run_mode||"").toLowerCase()!=="dry_run").sort((a,b)=>new Date(b.started_at||0)-new Date(a.started_at||0))[0]||null;
+  const completed=latest?.completed_at?new Date(latest.completed_at):null;
+  const runState=String(latest?.status||"").toLowerCase();
+  const runPass=!!completed&&/complete|success|succeed/.test(runState)&&!/fail|error|cancel|abort/.test(runState);
+  const runLabel=!latest?"NOT RECORDED":runPass?"COMPLETED":/fail|error|cancel|abort/.test(runState)?"ATTENTION":"IN PROGRESS / UNCONFIRMED";
+  const rows=policies.map(p=>'<div class="pgc-essential-rule"><span><strong>'+pgcDashEscape(p.record_type||p.policy_key||"Retention rule")+'</strong><small>'+pgcDashEscape(p.action||"Action not recorded")+'</small></span><b class="'+(p.enabled===true?"is-enabled":"is-disabled")+'">'+(p.enabled===true?"ENABLED":"DISABLED")+'</b></div>').join("");
+  if(status)status.innerHTML='<span class="pgc-status-dot"></span><strong>Technical safeguard data loaded</strong><span>Updated '+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+'</span>';
+  if(host)host.innerHTML='<style>.pgc-essential-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}.pgc-essential-metric{padding:16px;border:1px solid #dce4ea;border-radius:13px;background:linear-gradient(145deg,#fff,#f3f7fa)}.pgc-essential-metric strong{display:block;font-size:25px;color:#17364c;line-height:1.1}.pgc-essential-metric span{display:block;margin-top:6px;font-size:10px;font-weight:800;letter-spacing:.6px;color:#647989;text-transform:uppercase}.pgc-essential-run{padding:15px;border:1px solid #dce4ea;border-radius:13px;background:#f7fafc;margin-bottom:16px}.pgc-essential-run strong{display:block;margin-bottom:5px;color:#17364c}.pgc-essential-run p{margin:0;font-size:12px;line-height:1.5;color:#647989}.pgc-essential-rules{display:grid;gap:0;border:1px solid #e0e6eb;border-radius:13px;overflow:hidden}.pgc-essential-rule{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:#fff;border-bottom:1px solid #e8edf1}.pgc-essential-rule:last-child{border-bottom:0}.pgc-essential-rule span{display:grid;gap:4px;min-width:0}.pgc-essential-rule strong{font-size:12px;color:#263b4a}.pgc-essential-rule small{font-size:10px;color:#7b8c98}.pgc-essential-rule b{flex:0 0 auto;font-size:9px;letter-spacing:.5px}.pgc-essential-rule .is-enabled{color:#167a60}.pgc-essential-rule .is-disabled{color:#a35d32}.pgc-essential-heading{margin:18px 0 9px;font-size:14px;color:#203849}</style>'+
+   '<div class="pgc-essential-summary"><div class="pgc-essential-metric"><strong>'+enabled+' / '+policies.length+'</strong><span>Rules enabled</span></div><div class="pgc-essential-metric"><strong>'+policies.length+'</strong><span>Rules configured</span></div></div>'+
+   '<div class="pgc-essential-run"><strong>Latest processing: '+runLabel+'</strong><p>'+(completed?'Completed '+completed.toLocaleString("en-GB"):latest?'Started '+new Date(latest.started_at).toLocaleString("en-GB"):'No completed scheduled processing run is recorded.')+'</p></div>'+
+   '<h4 class="pgc-essential-heading">Configured retention rules</h4><div class="pgc-essential-rules">'+(rows||'<p class="pgc-dashboard-empty">No retention rules were returned.</p>')+'</div>';
+ }catch(error){
+  console.error("Essential data safeguards load failed",error);
+  if(status)status.innerHTML='<strong>Safeguard evidence unavailable.</strong> The protected retention status could not be loaded. Refresh to retry.';
+  if(host)host.innerHTML='<div class="pgc-dashboard-empty">No status is being assumed. Check your System Admin session and try again.</div>';
+ }
+}
 async function showPrivacyGdprCentre(){
  if(!requireSystemAdminSession())return;
  const body=
@@ -38,13 +67,21 @@ async function showPrivacyGdprCentre(){
  '<div id="pgc-dashboard-status" class="pgc-dashboard-status">Loading security signals…</div>'+
  '<div id="pgc-attention-host"></div>'+
  '<div id="pgc-kpi-host"></div>'+
- '<div class="pgc-command-section"><div><span class="pgc-dashboard-eyebrow">SECURITY MONITORING</span><h3>Protect the running application</h3></div><span>Technical signals and evidence</span></div>'+
- '<div class="pgc-lifecycle pgc-workspaces">'+
- '<button type="button" class="pgc-stage pgc-workspace-monitoring" onclick="showPrivacySecurityMonitoring()"><span class="pgc-stage-number">01</span><span class="pgc-stage-content"><strong>Security monitoring</strong><small>Security signals · access events · alert review</small><b>Open monitoring →</b></span></button>'+
- '</div>'+
- '<div class="pgc-command-section"><div><span class="pgc-dashboard-eyebrow">TECHNICAL PRIVACY OPERATIONS</span><h3>Essential safeguards</h3></div><span>Protected operational routes</span></div>'+
- '<div class="pgc-record-list">'+
- '<button type="button" class="pgc-record-row" onclick="setSystemAdminTab(\'data\')"><span class="pgc-record-icon">⚙</span><span><strong>Essential data safeguards</strong><small>View the basic technical retention and processing status.</small></span><b>View status →</b></button>'+
+ '<style>'+
+ '.pgc-security-workspaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 20px}'+
+ '.pgc-security-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;min-height:190px;padding:17px;border:1px solid #dce4ea;border-radius:15px;background:linear-gradient(145deg,#fff 0%,#f4f8fb 100%);color:#202a34;text-align:left;box-shadow:0 5px 16px rgba(18,42,62,.06)}'+
+ '.pgc-security-card-icon{display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(41,112,151,.2);border-radius:13px;background:linear-gradient(145deg,#e8f5fa,#dceaf4);color:#176184;font-size:20px}'+
+ '.pgc-security-card-copy{display:grid;gap:6px;flex:1}'+
+ '.pgc-security-card-copy strong{font-size:15px;line-height:1.25;color:#172b3b}'+
+ '.pgc-security-card-copy small{font-size:11px;line-height:1.5;color:#667988}'+
+ '.pgc-security-card-action{display:flex;justify-content:space-between;align-items:center;width:100%;padding-top:10px;border-top:1px solid #e1e8ed;color:#176184;font-size:11px;font-weight:800}'+
+ '.pgc-security-card-tag{font-size:9px;font-weight:850;letter-spacing:1px;text-transform:uppercase;color:#39758e}'+
+ '@media(max-width:560px){.pgc-security-workspaces{grid-template-columns:1fr}.pgc-security-card{min-height:0;display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:12px;align-items:center;padding:14px}.pgc-security-card-icon{grid-row:1;grid-column:1}.pgc-security-card-copy{grid-row:1;grid-column:2}.pgc-security-card-action{grid-column:1/-1}}'+
+ '</style>'+
+ '<div class="pgc-command-section"><div><span class="pgc-dashboard-eyebrow">SECURITY OPERATIONS</span><h3>Protect the running application</h3></div><span>Live signals and safeguards</span></div>'+
+ '<div class="pgc-security-workspaces">'+
+ '<button type="button" class="pgc-security-card" onclick="showPrivacySecurityMonitoring()"><span class="pgc-security-card-icon" aria-hidden="true">⌁</span><span class="pgc-security-card-copy"><span class="pgc-security-card-tag">01 · MONITOR</span><strong>Security monitoring</strong><small>Review security signals, access events and alerts that need attention.</small></span><span class="pgc-security-card-action">Open monitoring <b>→</b></span></button>'+
+ '<button type="button" class="pgc-security-card" onclick="showEssentialDataSafeguards()"><span class="pgc-security-card-icon" aria-hidden="true">⚙</span><span class="pgc-security-card-copy"><span class="pgc-security-card-tag">02 · DATA SAFEGUARDS</span><strong>Essential data safeguards</strong><small>Check enabled technical retention rules and the latest processing evidence.</small></span><span class="pgc-security-card-action">View safeguard status <b>→</b></span></button>'+
  '</div>';
  renderPrivacySuitePage('Security &amp; System Protection','SYSTEM SECURITY','Live security signals, access events and application safeguards.','',body,null,false);
  const status=document.getElementById("pgc-dashboard-status"),attention=document.getElementById("pgc-attention-host"),kpis=document.getElementById("pgc-kpi-host");

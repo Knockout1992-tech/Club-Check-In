@@ -217,5 +217,5 @@ assert.match(retention, /if\(areaId==='records'[\s\S]*?renderNotificationHistory
   "Opening Activity must populate notification history");
 assert.match(management, /function renderNotificationHistory\(\)/,
   "Notification history must have its own Activity renderer");
-assert.doesNotMatch(management.slice(management.indexOf("function renderNotificationManagement()"), management.indexOf("async function saveGlobalNotificationQuietHours()")), /Recent delivery activity|Notification event history|Configuration history/,
+assert.doesNotMatch(management.slice(management.indexOf("function renderNotificationManagement()"), management.indexOf("function renderNotificationHistory()")), /Recent delivery activity|Notification event history|Configuration history/,
   "Configure must not contain delivery, event or configuration history sections");

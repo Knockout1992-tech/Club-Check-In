@@ -164,6 +164,13 @@ begin
         raise exception 'Expected one Admin delivery for each assigned Admin; got %',v_count;
     end if;
 
+    insert into public.approved_users(person_id,active)
+    values ('admin-a',true),('admin-b',true),('coach-c',true);
+    insert into public.installations(installation_id,person_id,active)
+    values ('install-a','admin-a',true),('install-b','admin-b',true),('install-c','coach-c',true);
+    insert into public.installation_user_access(person_id,installation_id,active)
+    values ('admin-a','install-a',true),('admin-b','install-b',true),('coach-c','install-c',true);
+
     insert into public.user_auth_sessions
         (person_id,installation_id,token_hash,expires_at)
     values
@@ -193,6 +200,31 @@ begin
     if public.mark_personal_notification_read('token-b','install-b',v_delivery_id) then
         raise exception 'A different Admin was able to mark another person''s notification as read';
     end if;
+
+    -- Session tokens must stop working immediately when the user, installation
+    -- or person-to-installation access is deactivated.
+    update public.installation_user_access set active=false
+     where person_id='admin-b' and installation_id='install-b';
+    v_inbox := public.get_personal_notification_inbox('token-b','install-b');
+    if coalesce((v_inbox->>'success')::boolean,true) then
+        raise exception 'Inbox remained available after installation access was revoked';
+    end if;
+    update public.installation_user_access set active=true
+     where person_id='admin-b' and installation_id='install-b';
+
+    update public.approved_users set active=false where person_id='admin-a';
+    v_inbox := public.get_personal_notification_inbox('token-a','install-a');
+    if coalesce((v_inbox->>'success')::boolean,true) then
+        raise exception 'Inbox remained available after the user account was deactivated';
+    end if;
+    update public.approved_users set active=true where person_id='admin-a';
+
+    update public.installations set active=false where installation_id='install-b';
+    v_inbox := public.get_personal_notification_inbox('token-b','install-b');
+    if coalesce((v_inbox->>'success')::boolean,true) then
+        raise exception 'Inbox remained available after the installation was deactivated';
+    end if;
+    update public.installations set active=true where installation_id='install-b';
 
     -- Event materialisation is idempotent: repeated runs must not duplicate
     -- an existing recipient/event/channel delivery.

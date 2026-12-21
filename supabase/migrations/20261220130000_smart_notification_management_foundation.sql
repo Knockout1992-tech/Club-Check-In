@@ -263,6 +263,17 @@ begin
     if p_channel not in ('dashboard','push') then raise exception 'Invalid delivery channel'; end if;
     if p_timing_mode not in ('immediate','before','on','after','persistent') then raise exception 'Invalid timing'; end if;
     if p_frequency_mode not in ('once','milestone','persistent') then raise exception 'Invalid frequency'; end if;
+    -- These values are owned by source workflows in this release. Reject
+    -- changes that would otherwise be stored without affecting delivery.
+    if p_timing_mode is distinct from v_old.timing_mode
+       or p_timing_offset_days is distinct from v_old.timing_offset_days
+       or p_delivery_time is distinct from v_old.delivery_time
+       or p_frequency_mode is distinct from v_old.frequency_mode
+       or p_frequency_interval_days is distinct from v_old.frequency_interval_days
+       or p_grouping_enabled is distinct from v_old.grouping_enabled
+       or p_grouping_window_minutes is distinct from v_old.grouping_window_minutes then
+        raise exception 'Timing, frequency and grouping are managed by the source workflow and cannot be changed here';
+    end if;
     if p_timing_offset_days not between -365 and 365 then raise exception 'Timing offset is out of range'; end if;
     if p_frequency_interval_days not between 0 and 365 then raise exception 'Frequency interval is out of range'; end if;
     if p_grouping_window_minutes not between 0 and 120 then raise exception 'Grouping window is out of range'; end if;

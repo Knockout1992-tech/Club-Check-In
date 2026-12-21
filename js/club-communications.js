@@ -218,13 +218,18 @@ async function saveClubCommunication(status) {
     }
     if (feedback) feedback.textContent = "Saving announcement…";
     try {
+        const existingItem = clubCommunications.find(x => String(x.id) === String(editingClubCommunicationId));
+        const stagingStatus = status === "published" && existingItem?.status !== "published" ? "draft" : status;
+        const priority = document.getElementById("clubCommunicationPriority")?.value || "normal";
+        const pinned = document.getElementById("clubCommunicationPinned")?.checked === true;
+        const publishedAt = publishedValue ? new Date(publishedValue).toISOString() : new Date().toISOString();
+        const expiresAt = expiresValue ? new Date(expiresValue).toISOString() : null;
         const result = await clubCommunicationCall("save", {
             announcement_id: editingClubCommunicationId,
-            title, body: message, status,
-            priority: document.getElementById("clubCommunicationPriority")?.value || "normal",
-            pinned: document.getElementById("clubCommunicationPinned")?.checked === true,
-            published_at: status === "published" ? (publishedValue ? new Date(publishedValue).toISOString() : new Date().toISOString()) : null,
-            expires_at: expiresValue ? new Date(expiresValue).toISOString() : null
+            title, body: message, status: stagingStatus,
+            priority, pinned,
+            published_at: stagingStatus === "published" ? publishedAt : null,
+            expires_at: expiresAt
         });
         editingClubCommunicationId = result.announcement_id;
         for (const file of files) {
@@ -241,6 +246,12 @@ async function saveClubCommunication(status) {
             await clubCommunicationCall("add_attachment", {
                 announcement_id: editingClubCommunicationId,
                 path: upload.path, file_name: file.name, content_type: file.type, file_size: file.size
+            });
+        }
+        if (status === "published" && stagingStatus !== "published") {
+            await clubCommunicationCall("save", {
+                announcement_id: editingClubCommunicationId, title, body: message, status: "published",
+                priority, pinned, published_at: publishedAt, expires_at: expiresAt
             });
         }
         await appAlert(status === "published" ? "The club communication has been saved." : "The draft has been saved.", "Communication saved", "success");

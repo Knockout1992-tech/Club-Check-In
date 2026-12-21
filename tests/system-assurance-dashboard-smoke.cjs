@@ -10,6 +10,8 @@ const fs = require("node:fs");
     window.currentSystemAdminPIN = "TEST-PIN";
     window.requireSystemAdminSession = () => true;
     window.APP_VERSION = "V1.5.4";
+    window.__tab = null;
+    window.setSystemAdminTab = tab => { window.__tab = tab; };
     window.retentionAdminData = { runs: [{ run_mode: "enforcement", status: "succeeded", started_at: new Date().toISOString(), completed_at: new Date().toISOString() }] };
     window.escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
     window.__mode = "healthy";
@@ -73,6 +75,9 @@ const fs = require("node:fs");
   assert.match(await page.locator(".sa-overview-clean").innerText(), /App version V1\.5\.4/);
   assert.equal(await page.locator('[data-assurance-key="notifications"] .sa-check-status').innerText(), "Pass");
   assert.match(await page.locator('[data-assurance-key="notifications"]').innerText(), /2 queued/);
+  await page.locator('[data-assurance-key="notifications"] button').click();
+  assert.equal(await page.evaluate(() => window.__tab), "notifications",
+    "The Overview notification alert must open the existing Notification Management screen.");
   assert.equal(await page.locator(".sa-overview-row").count(), 7);
   assert.deepEqual(await page.evaluate(() => window.__calls.map(call => call.name)),
     ["get_system_admin_assurance", "list_privacy_security_alerts", "get_system_admin_notification_health"]);

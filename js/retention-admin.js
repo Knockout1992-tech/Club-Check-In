@@ -266,12 +266,12 @@ const systemAdminDashboardStyles = `<style>
 }
 
 /* System Admin — compact app-style bottom navigation */
-.system-admin-nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:20px -1px -1px;padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px));border:1px solid #dedede;border-radius:15px;background:rgba(255,255,255,.96);box-shadow:0 -5px 18px rgba(0,0,0,.07);backdrop-filter:blur(12px)}
-.system-admin-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:54px;padding:7px 4px;border:1px solid transparent;border-radius:11px;background:transparent;color:#777;font-size:10px;font-weight:750}
-.system-admin-nav button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.system-admin-nav button.is-active{border-color:#dedede;background:#242424;color:#fff}
+.system-admin-nav{position:sticky;top:8px;bottom:auto;z-index:20;display:flex;align-items:center;gap:5px;margin:0 0 16px;padding:6px;border:1px solid #dedede;border-radius:12px;background:rgba(255,255,255,.98);box-shadow:0 3px 12px rgba(0,0,0,.06);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.system-admin-nav button{display:flex;flex:1 0 auto;align-items:center;justify-content:center;min-height:40px;padding:8px 11px;border:1px solid transparent;border-radius:8px;background:transparent;color:#666;font-size:11px;font-weight:700;white-space:nowrap}
+.system-admin-nav button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.system-admin-nav button.is-active{border-color:#242424;background:#242424;color:#fff}
 .system-admin-home [data-system-admin-panel][hidden]{display:none!important}
-@media(max-width:560px){.system-admin-nav{margin:16px -1px -1px;gap:4px}.system-admin-nav button{min-height:51px;font-size:9px}}
+@media(max-width:560px){.system-admin-nav{top:4px;margin:0 0 13px;gap:4px}.system-admin-nav button{min-height:42px;padding:8px 10px;font-size:10px}}
 </style>`;
 
 
@@ -325,6 +325,9 @@ function showRetentionAdmin() {
        '<button type="button" data-system-admin-nav="audit" onclick="setSystemAdminTab(\'audit\')"><span>Audit &amp; Activity</span></button>'+
       '</nav></div>'
     );
+    const systemAdminNav = document.querySelector('.system-admin-nav');
+    const systemAdminHero = document.querySelector('.system-admin-hero');
+    if (systemAdminNav && systemAdminHero) systemAdminHero.after(systemAdminNav);
     setSystemAdminTab('assurance');
 }
 

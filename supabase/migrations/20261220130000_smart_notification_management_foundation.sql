@@ -769,7 +769,12 @@ begin
            case when p.scheduled_for <= now() then 'pending' else 'scheduled' end,
            p.scheduled_for,p.group_key
     from pg_temp.first_aid_notification_plan p
-    on conflict (event_key) do nothing;
+    on conflict (event_key) do update
+       set status=excluded.status,
+           scheduled_for=excluded.scheduled_for,
+           payload=excluded.payload,
+           updated_at=now()
+     where public.notification_events.status in ('cancelled','resolved');
 
     get diagnostics v_inserted = row_count;
     return v_inserted;
@@ -885,7 +890,12 @@ begin
     select p.rule_key,p.source_type,p.source_id,p.event_key,'overdue',p.title,p.body,p.payload,
            'pending',p.scheduled_for,p.group_key
     from pg_temp.privacy_notification_plan p
-    on conflict (event_key) do nothing;
+    on conflict (event_key) do update
+       set status=excluded.status,
+           scheduled_for=excluded.scheduled_for,
+           payload=excluded.payload,
+           updated_at=now()
+     where public.notification_events.status in ('cancelled','resolved');
 
     get diagnostics v_inserted = row_count;
     return v_inserted;

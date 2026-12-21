@@ -271,7 +271,11 @@ begin
        or p_frequency_mode is distinct from v_old.frequency_mode
        or p_frequency_interval_days is distinct from v_old.frequency_interval_days
        or p_grouping_enabled is distinct from v_old.grouping_enabled
-       or p_grouping_window_minutes is distinct from v_old.grouping_window_minutes then
+       or p_grouping_window_minutes is distinct from v_old.grouping_window_minutes
+       or coalesce(p_recipient_age_group_ids,'{}'::bigint[]) is distinct from v_old.recipient_age_group_ids
+       or coalesce(p_quiet_hours_enabled,false) is distinct from v_old.quiet_hours_enabled
+       or p_quiet_hours_start is distinct from v_old.quiet_hours_start
+       or p_quiet_hours_end is distinct from v_old.quiet_hours_end then
         raise exception 'Timing, frequency and grouping are managed by the source workflow and cannot be changed here';
     end if;
     if p_timing_offset_days not between -365 and 365 then raise exception 'Timing offset is out of range'; end if;

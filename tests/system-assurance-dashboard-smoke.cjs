@@ -137,8 +137,8 @@ const fs = require("node:fs");
   await page.evaluate(() => { window.__mode = "notification-overdue"; return loadSystemAdminAssurance(); });
   assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="notifications"] .sa-check-status').innerText(), "Attention required",
     "Failed and overdue notification work must raise an actionable attention state.");
-  await page.locator('[data-assurance-key="notifications"]').evaluate(element => { element.open = true; });
-  assert.match(await page.locator('[data-assurance-key="notifications"]').innerText(), /1 failed · 2 overdue deliveries/);
+  await page.locator('[data-assurance-key="notifications"].sa-check-detail').evaluate(element => { element.open = true; });
+  assert.match(await page.locator('[data-assurance-key="notifications"].sa-check-detail').innerText(), /1 failed · 2 overdue deliveries/);
 
   await page.evaluate(() => { window.__mode = "notification-error"; return loadSystemAdminAssurance(); });
   assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="notifications"] .sa-check-status').innerText(), "Not verified",

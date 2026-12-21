@@ -21,7 +21,7 @@ function cleanText(value: unknown, max: number) {
 }
 
 function safeFileName(value: string) {
-  return value.replace(/[\\/\\\\]/g, "_").replace(/[^a-zA-Z0-9._() -]/g, "_").slice(0, 180) || "attachment";
+  return value.split("/").join("_").split("\\\\").join("_").replace(/[^a-zA-Z0-9._() -]/g, "_").slice(0, 180) || "attachment";
 }
 
 async function resolveActor(db: any, token: string, installationId: string, role: "admin" | "coach") {
@@ -120,6 +120,33 @@ Deno.serve(async (req) => {
 
     if (role !== "admin") return response({ error: "Only an Admin can make changes to club communications." }, 403);
 
+
+    if (action === "history") {
+      const id = cleanText(body?.announcement_id, 80);
+      if (!id) return response({ error: "Communication ID is required." }, 400);
+      const { data: logs, error: historyError } = await db.from("club_announcement_audit")
+        .select("id,action,actor_person_id,created_at")
+        .eq("announcement_id", id)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (historyError) throw new Error("Unable to load communication history");
+      const actorIds = [...new Set((logs ?? []).map((row: any) => String(row.actor_person_id)))];
+      let actors: any[] = [];
+      if (actorIds.length) {
+        const { data, error } = await db.from("approved_users").select("person_id,name").in("person_id", actorIds);
+        if (error) throw new Error("Unable to resolve communication history");
+        actors = data ?? [];
+      }
+      const names = new Map(actors.map((row: any) => [String(row.person_id), String(row.name || "Club Admin")]));
+      return response({
+        success: true,
+        history: (logs ?? []).map((row: any) => ({
+          id: row.id, action: row.action, created_at: row.created_at,
+          actor_name: names.get(String(row.actor_person_id)) || "Club Admin",
+        })),
+      });
+    }
+
     if (action === "save") {
       const id = cleanText(body?.announcement_id, 80);
       const title = cleanText(body?.title, 180);
@@ -193,13 +220,17 @@ Deno.serve(async (req) => {
           !Number.isInteger(fileSize) || fileSize < 1 || fileSize > MAX_FILE_SIZE) {
         return response({ error: "Choose a JPG, PNG, WebP image or PDF up to 15 MB." }, 400);
       }
+      const { count: attachmentCount, error: attachmentCountError } = await db.from("club_announcement_attachments")
+        .select("id", { count: "exact", head: true }).eq("announcement_id", announcementId);
+      if (attachmentCountError) throw new Error("Unable to check existing attachments");
+      if ((attachmentCount ?? 0) >= 10) return response({ error: "A communication can have up to 10 attachments." }, 400);
       const { data: announcement, error: announcementError } = await db.from("club_announcements")
         .select("id,status").eq("id", announcementId).maybeSingle();
       if (announcementError || !announcement || announcement.status === "archived") {
         return response({ error: "Save the communication before adding attachments." }, 409);
       }
       const path = announcementId + "/" + crypto.randomUUID() + "-" + fileName;
-      const { data, error } = await db.storage.from(BUCKET).createSignedUploadUrl(path, { upsert: false });
+      const { data, error } = await db.storage.from(BUCKET).createSignedUploadUrl(path);
       if (error || !data?.token) throw new Error("Unable to prepare the attachment upload");
       return response({ success: true, path, token: data.token });
     }

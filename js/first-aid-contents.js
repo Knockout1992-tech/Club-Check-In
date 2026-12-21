@@ -41,15 +41,24 @@
 .fa-contents-screen .fa-expiry-toggle strong{font-size:12px!important;font-weight:800!important}
 .fa-contents-screen .fa-expiry-toggle small{margin-top:3px!important;color:#777!important;font-size:10px!important;line-height:1.4!important}
 .fa-contents-screen .sp-editor-actions{display:flex!important;justify-content:flex-start!important;margin-top:12px!important}
+.fa-contents-screen .fa-master-intro{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:16px!important;margin:18px 0 12px!important;padding:17px!important;border:1px solid #d7e3ec!important;border-radius:15px!important;background:linear-gradient(135deg,#f4f8fb,#fff)!important}
+.fa-contents-screen .fa-master-intro h2{margin:5px 0 4px!important;color:#222!important;font-size:20px!important;font-weight:850!important}
+.fa-contents-screen .fa-master-intro p{max-width:540px!important;margin:0!important;color:#697985!important;font-size:12px!important;line-height:1.5!important}
+.fa-contents-screen .fa-master-intro .primary-button{flex:0 0 auto!important;min-height:40px!important;padding:9px 14px!important;border-radius:9px!important}
+.fa-contents-screen .fa-master-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important;margin:0 0 14px!important}
+.fa-contents-screen .fa-master-stats>div{display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0!important;padding:12px!important;border:1px solid #e2e7eb!important;border-radius:12px!important;background:#fff!important}
+.fa-contents-screen .fa-master-stats strong{color:#1c4e70!important;font-size:20px!important;font-weight:850!important}
+.fa-contents-screen .fa-master-stats span{color:#74818b!important;font-size:10px!important;font-weight:750!important}
+@media(max-width:560px){.fa-contents-screen .fa-master-intro{align-items:stretch!important;flex-direction:column!important}.fa-contents-screen .fa-master-intro .primary-button{width:100%!important}.fa-contents-screen .fa-master-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .fa-contents-screen .fa-empty{padding:20px!important;border:1px dashed #d8d8d8!important;border-radius:12px!important;background:#fafafa!important;color:#777!important;font-size:12px!important;text-align:center!important}
 @media(max-width:480px){.fa-contents-screen .sp-form-panel{padding:13px!important}.fa-contents-screen .sp-editor-page-heading h2{font-size:19px!important}}
 
 /* Master contents is rendered outside the First-Aider dashboard style block, so give the shared navigation the same complete styling here. */
-.fa-contents-screen .fa-admin-nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;box-sizing:border-box;margin:20px -1px -1px;padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px));border:1px solid #cbdbe7;border-radius:15px;background:rgba(247,251,254,.97);box-shadow:0 -6px 20px rgba(17,50,76,.12);backdrop-filter:blur(12px)}
+.fa-contents-screen .fa-admin-nav{position:sticky;bottom:12px;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;box-sizing:border-box;margin:20px 0 0;padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px));border:1px solid #cbdbe7;border-radius:15px;background:rgba(247,251,254,.97);box-shadow:0 -6px 20px rgba(17,50,76,.12);backdrop-filter:blur(12px)}
 .fa-contents-screen .fa-admin-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:54px;width:100%;padding:7px 3px;border:1px solid transparent;border-radius:11px;background:transparent;color:#587184;font-size:10px;font-weight:750;line-height:1.15;white-space:normal}
 .fa-contents-screen .fa-admin-nav button svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .fa-contents-screen .fa-admin-nav button.is-active{border-color:#1d5275;background:linear-gradient(135deg,#143a58,#21658a);color:#fff;box-shadow:0 3px 9px rgba(20,58,88,.2)}
-@media(max-width:560px){.fa-contents-screen .fa-admin-nav{gap:4px;margin:16px -1px -1px;padding:8px 5px calc(8px + env(safe-area-inset-bottom,0px))}.fa-contents-screen .fa-admin-nav button{min-height:51px;padding:6px 2px;font-size:9px}}
+@media(max-width:560px){.fa-contents-screen .fa-admin-nav{gap:4px;margin:16px 0 0;padding:8px 5px calc(8px + env(safe-area-inset-bottom,0px))}.fa-contents-screen .fa-admin-nav button{min-height:51px;padding:6px 2px;font-size:9px}}
 
 /* Individual bag contents screen styling is self-contained in this renderer. */
 .fa-contents-screen .fa-bag-items{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;width:100%!important}
@@ -73,11 +82,12 @@
 </style>`;;
 
 
-    window.showFirstAidMasterContents = function (editId) {
+    window.showFirstAidMasterContents = function () {
         if (!requireFirstAiderManagementSession() || !firstAiderAdminData) return;
         const items = catalogue();
-        const edit = editId == null ? null : items.find(i => Number(i.id) === Number(editId));
-        if (editId != null && !edit) return;
+        const activeItems = items.filter(item => item.active);
+        const expiryItems = activeItems.filter(item => item.expiry_required);
+        const archivedItems = items.filter(item => !item.active);
         const rows = items.map(item => `
             <div class="fa-catalogue-row">
               <div class="fa-catalogue-copy">
@@ -85,7 +95,7 @@
                 <span class="fa-catalogue-expiry ${item.expiry_required ? "is-required" : ""}">${item.expiry_required ? "Expiry required" : "No expiry required"}${item.active ? "" : " · Archived"}</span>
               </div>
               <div class="fa-catalogue-actions">
-                <button class="secondary-button small-button" onclick="showFirstAidMasterContents(${Number(item.id)})">Edit</button>
+                <button class="secondary-button small-button" onclick="showFirstAidMasterContentForm(${Number(item.id)})">Edit</button>
                 ${item.active ? `<button class="secondary-button small-button" onclick="archiveFirstAidMasterContent(${Number(item.id)})">Archive</button>` : ""}
                 <button class="red-button small-button" onclick="deleteFirstAidMasterContent(${Number(item.id)})">Delete</button>
               </div>
@@ -93,20 +103,48 @@
         renderShell(`
           <div class="card system-admin-home fa-admin fa-contents-screen">${contentsScreenStyles}
             <button class="back-button" onclick="setFirstAiderPanel('equipment')">← Equipment register</button>
-            <div class="sp-editor-page-heading"><div><h2>Master contents</h2><p>Reusable equipment items. Expiry and check details are recorded separately for each bag.</p></div></div>
-            <section class="sp-form-panel"><h3>${edit ? "Edit catalogue item" : "Add catalogue item"}</h3>
-              <div class="form-group"><label for="fa-master-name">Item name</label><input id="fa-master-name" class="text-input" maxlength="100" value="${firstAiderEscape(edit?.item_name || "")}" placeholder="e.g. Sterile dressing"></div>
-              <div class="fa-expiry-setting">
-                <label class="fa-expiry-toggle" for="fa-master-expiry">
-                  <input id="fa-master-expiry" type="checkbox" ${edit?.expiry_required ? "checked" : ""}>
-                  <span><strong>Expiry date required</strong><small>Missing or expired dates flag affected bags for review.</small></span>
-                </label>
-              </div>
-              <div class="sp-editor-actions"><button class="primary-button" onclick="saveFirstAidMasterContent(${edit ? Number(edit.id) : "null"})">Save item</button></div>
+            <header class="system-admin-hero fa-overview-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB OPERATIONS</span><h2>First-Aider Management</h2><p>Manage first aiders and age-group cover.</p></div></header>
+            <section class="fa-master-intro">
+              <div><span class="system-admin-kicker">EQUIPMENT SETUP</span><h2>Master contents</h2><p>Maintain the reusable items available to add to first-aid bags. Expiry and check details are recorded separately for each bag.</p></div>
+              <button type="button" class="primary-button" onclick="showFirstAidMasterContentForm()">＋ Add item</button>
             </section>
-            <section class="sp-form-panel"><h3>Catalogue items</h3><div class="fa-catalogue-list">${rows || '<div class="fa-empty">No master contents have been added yet.</div>'}</div></section>
+            <section class="fa-master-stats" aria-label="Master contents summary">
+              <div><strong>${items.length}</strong><span>Catalogue items</span></div>
+              <div><strong>${activeItems.length}</strong><span>Active</span></div>
+              <div><strong>${expiryItems.length}</strong><span>Expiry required</span></div>
+              <div><strong>${archivedItems.length}</strong><span>Archived</span></div>
+            </section>
+            <section class="sp-form-panel"><div class="fa-catalogue-list">${rows || '<div class="fa-empty">No master contents have been added yet. Add an item to start building the catalogue.</div>'}</div></section>
             ${window.renderFirstAiderNavigation("master")}
           </div>`);
+    };
+
+    window.showFirstAidMasterContentForm = function (editId) {
+        if (!requireFirstAiderManagementSession() || !firstAiderAdminData) return;
+        const edit = editId == null ? null : catalogue().find(item => Number(item.id) === Number(editId));
+        if (editId != null && !edit) return;
+        openClubFormModal({
+            id: "firstAidMasterContentModal",
+            kicker: "FIRST-AIDER MANAGEMENT · MASTER CONTENTS",
+            title: edit ? "Edit catalogue item" : "Add catalogue item",
+            description: "Set the item name and whether an expiry date must be recorded for each bag.",
+            body: `
+                <div class="um-create-field">
+                    <label class="um-create-field-label" for="fa-master-name">Item name</label>
+                    <input class="um-create-input" id="fa-master-name" type="text" maxlength="100" autocomplete="off" value="${firstAiderEscape(edit?.item_name || "")}" placeholder="e.g. Sterile dressing">
+                </div>
+                <div class="um-create-field">
+                    <label class="um-create-check-row" for="fa-master-expiry">
+                        <input id="fa-master-expiry" type="checkbox" ${edit?.expiry_required ? "checked" : ""}>
+                        <span><strong>Expiry date required</strong><small class="um-create-hint">Missing or expired dates flag affected bags for review.</small></span>
+                    </label>
+                </div>`,
+            submitLabel: edit ? "Save changes" : "Add item",
+            onSubmit: () => saveFirstAidMasterContent(edit ? Number(edit.id) : null),
+            focusId: "fa-master-name",
+            submitOnEnter: true,
+            onEnter: () => saveFirstAidMasterContent(edit ? Number(edit.id) : null)
+        });
     };
 
     window.saveFirstAidMasterContent = async function (id) {
@@ -119,6 +157,7 @@
             requested_name: name, requested_expiry_required: expiry, requested_active: true
         });
         if (error || !data?.success) { await appAlert(data?.message || error?.message || "The item could not be saved.", "Save failed", "danger"); return; }
+        closeClubFormModal("firstAidMasterContentModal");
         if (!await loadFirstAiderAdminData()) return;
         showFirstAidMasterContents();
     };

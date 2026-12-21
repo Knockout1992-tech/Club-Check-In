@@ -90,9 +90,9 @@ const linkedReadRpc = linkedInstallationFixMigration.slice(
   linkedInstallationFixMigration.indexOf("$function$;", linkedInstallationFixMigration.indexOf("CREATE OR REPLACE FUNCTION public.mark_personal_notification_read"))
 );
 for (const body of [linkedInboxRpc, linkedReadRpc]) {
-  assert.match(body, /join public\\.installations i[\\s\\S]*?i\\.installation_id=s\\.installation_id[\\s\\S]*?i\\.active is true/i);
-  assert.match(body, /join public\\.installation_user_access a[\\s\\S]*?a\\.person_id=s\\.person_id[\\s\\S]*?a\\.installation_id=s\\.installation_id[\\s\\S]*?a\\.active is true/i);
-  assert.doesNotMatch(body, /i\\.person_id\\s*=\\s*s\\.person_id/i,
+  assert.match(body, /join public\.installations i[\s\S]*?i\.installation_id=s\.installation_id[\s\S]*?i\.active is true/i);
+  assert.match(body, /join public\.installation_user_access a[\s\S]*?a\.person_id=s\.person_id[\s\S]*?a\.installation_id=s\.installation_id[\s\S]*?a\.active is true/i);
+  assert.doesNotMatch(body, /i\.person_id\s*=\s*s\.person_id/i,
     "Linked users may share an active installation owned by another person; the active installation_user_access row enforces their own access");
 }
 

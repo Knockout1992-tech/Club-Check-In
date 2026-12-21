@@ -281,7 +281,7 @@ function showRetentionAdmin() {
     renderShell(
       '<div class="card retention-admin system-admin-home">'+systemAdminDashboardStyles+
       '<button class="back-button" onclick="closeSystemAdmin()">← Admin Dashboard</button>'+
-      '<header class="system-admin-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB CHECK-IN · SYSTEM CONTROL</span><h2>System Admin</h2><p>Platform security, privacy and maintenance</p></div><button class="system-admin-pin-button" onclick="showSystemAdminChangePin(false)">Change PIN <span aria-hidden="true">↗</span></button></header>'+
+      '<header class="system-admin-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB CHECK-IN · SYSTEM CONTROL</span><h2>System Admin</h2><p>Whole-system health, security and recovery evidence</p></div><button class="system-admin-pin-button" onclick="showSystemAdminChangePin(false)">Change PIN <span aria-hidden="true">↗</span></button></header>'+
       '<section data-system-admin-panel="security" class="system-admin-section"><div id="system-admin-security-content"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">SECURITY &amp; PRIVACY</span><h3>Loading privacy workspace…</h3><p>Preparing the club’s security and privacy controls.</p></div></div></section>'+
       renderSystemAdminAssurancePanel()+
       '<section data-system-admin-panel="operations" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">CLUB OPERATIONS</span><h3>Operational maintenance</h3><p>Manage specialist club records and demonstration data.</p></div><div class="system-admin-tools system-admin-tools-operations">'+

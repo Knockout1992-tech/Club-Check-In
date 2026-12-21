@@ -394,7 +394,7 @@ begin
 
     update public.notification_events
        set status='dispatched'
-     where rule_key='system_privacy_action' and source_id=v_privacy_pdr::text;
+     where rule_key='system_privacy_action' and source_type='personal_data_requests' and source_id=v_privacy_pdr::text;
 
     update public.notification_rules set enabled=false
      where rule_key='system_privacy_action';
@@ -406,7 +406,7 @@ begin
       raise exception 'Disabling privacy alerts did not cancel pending events';
     end if;
     if (select status from public.notification_events
-         where rule_key='system_privacy_action' and source_id=v_privacy_pdr::text) <> 'dispatched' then
+         where rule_key='system_privacy_action' and source_type='personal_data_requests' and source_id=v_privacy_pdr::text) <> 'dispatched' then
       raise exception 'Disabling privacy alerts incorrectly reclassified an already-delivered event';
     end if;
     update public.notification_rules set enabled=true
@@ -419,7 +419,7 @@ begin
       raise exception 'Re-enabling privacy alerts did not restore still-overdue pending events';
     end if;
     if (select status from public.notification_events
-         where rule_key='system_privacy_action' and source_id=v_privacy_pdr::text) <> 'dispatched' then
+         where rule_key='system_privacy_action' and source_type='personal_data_requests' and source_id=v_privacy_pdr::text) <> 'dispatched' then
       raise exception 'Re-enabling privacy alerts duplicated an already-delivered event';
     end if;
     update public.personal_data_requests set status='completed' where id=v_privacy_pdr;

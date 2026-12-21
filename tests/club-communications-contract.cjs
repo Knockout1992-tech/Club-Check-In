@@ -1,0 +1,50 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const root = path.resolve(__dirname, "..");
+const read = file => fs.readFileSync(path.join(root, file), "utf8");
+
+const migration = read("supabase/migrations/20261221160000_club_communication_board.sql");
+const endpoint = read("supabase/functions/manage_club_communications/index.ts");
+const adminUi = read("js/club-communications.js");
+const html = read("index.html");
+
+for (const table of [
+  "club_announcements",
+  "club_announcement_attachments",
+  "club_announcement_reads",
+  "club_announcement_audit"
+]) {
+  assert.ok(migration.includes("alter table public." + table + " enable row level security"));
+  assert.ok(migration.includes("revoke all on public." + table + " from anon, authenticated"));
+}
+assert.ok(migration.includes("public = false"));
+assert.ok(migration.includes("file_size_limit"));
+assert.ok(migration.includes("'application/pdf'"));
+assert.ok(migration.includes("grant all on public.club_announcements to service_role"));
+
+assert.ok(endpoint.includes("get_authenticated_person_id"));
+assert.ok(endpoint.includes('role === "admin" ? "senior" : "coach"'));
+assert.ok(endpoint.includes("system_admin_authorised === true"));
+assert.ok(endpoint.includes('if (role !== "admin")'),
+  "All communication mutations must be restricted to the existing Admin role");
+assert.ok(endpoint.includes("createSignedUploadUrl"));
+assert.ok(endpoint.includes("createSignedUrl"));
+assert.ok(endpoint.includes('action === "history"'));
+assert.ok(adminUi.includes("showClubCommunicationHistory"));
+assert.ok(adminUi.includes("Recorded publishing, editing and attachment changes."));
+for (const action of ["archive", "save", "add_attachment", "remove_attachment"]) {
+  assert.ok(endpoint.includes('action === "' + action + '"'));
+}
+
+assert.ok(adminUi.includes("currentAuthSessionToken"));
+assert.ok(adminUi.includes("getInstallationID()"));
+assert.ok(adminUi.includes('currentRole === "coach"'));
+assert.ok(adminUi.includes("Share Parent Portal link"));
+assert.ok(adminUi.includes("https://rhrufc-mini.pages.dev/?communication="));
+assert.ok(adminUi.includes("uploadToSignedUrl"));
+assert.ok(html.includes("js/club-communications.js"));
+assert.ok(html.includes("showClubCommunications()"));
+
+console.log("Club Communications contract checks passed: Admin-only publishing, Coach read-only sharing, private attachments and existing session enforcement.");

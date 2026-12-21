@@ -6686,3 +6686,77 @@ body:has(.welcome),
     .header-notification-button{width:38px;height:38px}
     .header-notification-panel{border-radius:16px}
 }
+
+
+/* Club Communications */
+.club-communications-page{max-width:900px;margin:0 auto}
+.club-communications-hero{margin:12px 0 20px;padding:22px 22px 20px;border:1px solid #263f53;border-radius:16px;background:linear-gradient(125deg,#183247 0%,#263d50 58%,#172a3a 100%);color:#fff;box-shadow:0 8px 22px rgba(18,39,55,.12)}
+.club-communications-kicker{display:block;margin:0 0 9px;color:#c5d5e1;font-size:9px;font-weight:850;letter-spacing:1.2px}
+.club-communications-hero h2{margin:0;color:#fff;font-size:25px;font-weight:850;letter-spacing:-.4px}
+.club-communications-hero p{margin:8px 0 0;color:#d5e0e7;font-size:12px;line-height:1.55}
+.club-communications-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px;padding:12px 14px;border:1px solid #e2e6e9;border-radius:12px;background:#fafbfc}
+.club-communications-toolbar>div{display:flex;align-items:center;gap:7px;color:#737d84;font-size:10px}
+.club-communications-toolbar>div strong{margin-left:8px;color:#263746;font-size:18px}
+.club-communications-toolbar>div strong:first-child{margin-left:0}
+.club-communications-toolbar button,.club-communication-card-actions button,.club-communication-editor-actions button{width:auto;min-height:38px;margin:0;padding:9px 13px;border-radius:9px;font-size:11px;font-weight:800}
+.club-communications-share-note{margin:0 0 14px;padding:12px 14px;border:1px solid #dfe7ec;border-radius:11px;background:#f6f9fb;color:#4d5d68;font-size:11px;line-height:1.55}
+.club-communication-card{margin:0 0 13px;padding:16px;border:1px solid #e1e5e8;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(20,34,44,.035)}
+.club-communication-card.is-important{border-left:4px solid #b47c2d}
+.club-communication-card.is-pinned{background:linear-gradient(180deg,#fbfcfd,#fff)}
+.club-communication-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.club-communication-status{display:inline-flex;padding:4px 8px;border:1px solid #d9e0e5;border-radius:20px;background:#f5f7f8;color:#53616a;font-size:8px;font-weight:850;letter-spacing:.55px;text-transform:uppercase}
+.club-communication-date{color:#7a858d;font-size:10px}
+.club-communication-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.club-communication-title-row h3{margin:0;color:#263541;font-size:17px;font-weight:850;line-height:1.3}
+.club-communication-flags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+.club-communication-flags span{padding:4px 7px;border:1px solid #e8d8b8;border-radius:20px;background:#fff8eb;color:#8a6325;font-size:8px;font-weight:850;letter-spacing:.45px}
+.club-communication-preview{margin:9px 0 0;color:#53616a;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.club-communication-attachments{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.club-communication-attachments>a{display:flex;flex-direction:column;gap:5px;max-width:150px;color:#42515c;text-decoration:none;font-size:10px;overflow-wrap:anywhere}
+.club-communication-attachments img{width:112px;height:82px;object-fit:cover;border:1px solid #dce2e6;border-radius:8px;background:#f3f5f6}
+.club-communication-attachments .club-communication-file{min-width:145px;min-height:60px;justify-content:center;padding:10px;border:1px solid #dce2e6;border-radius:9px;background:#f7f9fa}
+.club-communication-file span{color:#8b3434;font-size:9px;font-weight:900;letter-spacing:.8px}
+.club-communication-file strong{font-size:10px}
+.club-communication-card-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;padding-top:12px;border-top:1px solid #edf0f2}
+.club-communication-card-actions .primary-button{background:#24465d;border-color:#24465d;color:#fff}
+.club-communication-editor{padding:17px;border:1px solid #e1e5e8;border-radius:14px;background:#fff}
+.club-communication-editor-head{margin-bottom:17px}
+.club-communication-editor-head .back-button{width:auto;margin:0 0 15px;padding:7px 0;border:0;background:transparent;color:#52616b;font-size:11px}
+.club-communication-editor-head h3{margin:0;color:#293944;font-size:20px;font-weight:850}
+.club-communication-editor-head p{margin:6px 0 0;color:#74808a;font-size:11px;line-height:1.5}
+.club-communication-editor>label,.club-communication-form-grid label,.club-communication-upload>label{display:block;margin:14px 0 6px;color:#354550;font-size:11px;font-weight:800}
+.club-communication-editor>input,.club-communication-editor>textarea,.club-communication-form-grid input,.club-communication-form-grid select{box-sizing:border-box;width:100%;min-height:42px;margin:0;padding:10px 11px;border:1px solid #d8e0e5;border-radius:9px;background:#fbfcfd;color:#25333d;font:inherit;font-size:12px}
+.club-communication-editor>textarea{min-height:150px;resize:vertical;line-height:1.55}
+.club-communication-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.club-communication-form-grid label{margin-top:13px}
+.club-communication-pin-option{display:flex!important;align-items:center;gap:8px;margin:14px 0!important;padding:10px 11px;border:1px solid #e2e7ea;border-radius:9px;background:#f8fafb}
+.club-communication-pin-option input{width:16px;height:16px;margin:0;accent-color:#24465d}
+.club-communication-upload{margin-top:14px;padding:13px;border:1px dashed #cbd5dc;border-radius:11px;background:#fafcfd}
+.club-communication-upload input[type=file]{width:100%;font-size:11px}
+.club-communication-existing-files{display:grid;gap:7px;margin-top:10px}
+.club-communication-existing-files>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #e4e8eb;border-radius:8px;background:#fff;color:#4c5a64;font-size:10px}
+.club-communication-existing-files button{width:auto;min-height:30px;margin:0;padding:6px 9px;font-size:10px}
+.club-communication-editor-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid #edf0f2}
+.club-communication-editor-actions .primary-button{background:#24465d;border-color:#24465d;color:#fff}
+.club-communication-feedback{min-height:16px;margin:10px 0 0;color:#65727b;font-size:11px}
+@media(max-width:600px){
+ .club-communications-hero{padding:18px 16px}
+ .club-communications-hero h2{font-size:22px}
+ .club-communications-toolbar{align-items:flex-start;flex-direction:column}
+ .club-communication-card{padding:13px}
+ .club-communication-title-row{display:block}
+ .club-communication-flags{justify-content:flex-start;margin-top:7px}
+ .club-communication-form-grid{grid-template-columns:1fr}
+ .club-communication-editor-actions{display:grid;grid-template-columns:1fr 1fr}
+ .club-communication-editor-actions button{width:100%}
+}
+
+
+.club-communication-history{padding:17px;border:1px solid #e1e5e8;border-radius:14px;background:#fff}
+.club-communication-history>.back-button{width:auto;margin:0 0 14px;padding:7px 0;border:0;background:transparent;color:#52616b;font-size:11px}
+.club-communication-history h3{margin:0;color:#293944;font-size:19px;font-weight:850}
+.club-communication-history>p{margin:6px 0 15px;color:#74808a;font-size:11px}
+.club-communication-history-row{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-top:1px solid #edf0f2}
+.club-communication-history-row strong{color:#354550;font-size:11px}
+.club-communication-history-row span{color:#74808a;font-size:10px;text-align:right}
+@media(max-width:520px){.club-communication-history-row{flex-direction:column;gap:4px}.club-communication-history-row span{text-align:left}}

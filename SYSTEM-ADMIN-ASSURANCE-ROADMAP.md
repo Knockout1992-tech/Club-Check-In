@@ -57,7 +57,7 @@ Each indicator must identify its evidence source and last checked/updated time. 
 
 ### P1 — connect operational monitoring
 - **Implemented on this branch:** connect notification queue and delivery health to Overview through a read-only, PIN-gated aggregate RPC; flag failed/overdue work and link directly to Notifications.
-- Connect backup completion, 30-day artifact expiry, and restore-test evidence from the separate `Knockout1992-tech/Club-Check-In-Backups` repository. Do not duplicate the backup process or store backup secrets in the application.
+- **Implemented in this feature branch:** connect the Recovery panel and Overview to a protected, read-only Supabase Edge Function that reads the private backup repository's latest canonical backup run, encrypted artifact expiry, encryption/decryption verification steps and isolated restore rehearsal. The function reuses the existing System Admin PIN verifier and returns metadata only. Configure `BACKUP_EVIDENCE_GITHUB_TOKEN` as a Supabase Edge Function secret; it must be a fine-grained, read-only token limited to Actions read access on `Knockout1992-tech/Club-Check-In-Backups`. Never put it in app JavaScript. The endpoint is intentionally deployed separately after review; no production deployment is part of this PR.
 - Connect app release/version, Supabase connectivity, Edge Function and scheduled-operation health.
 - Add age/staleness thresholds and clear failure handling.
 - Provide drill-down to existing Operations, Notifications, Recovery and Audit screens.
@@ -67,6 +67,10 @@ Each indicator must identify its evidence source and last checked/updated time. 
 - Confirm retention run outcomes, holds and personal-data request safeguards are visible without exposing sensitive data.
 - Test the full administrator journey for each Attention item, including mobile layout and error states, without changing the design.
 - Maintain a short list of known limitations and next actions.
+
+## Backup evidence feed setup
+
+The `system-admin-backup-evidence` Edge Function requires one server-side secret: `BACKUP_EVIDENCE_GITHUB_TOKEN`. Create a fine-grained GitHub token scoped only to `Knockout1992-tech/Club-Check-In-Backups` with Actions read and Contents read permissions, then add it to the Supabase project's Edge Function secrets. Do not add it to GitHub Pages variables, `js/config.js`, source control or browser storage. The function has custom PIN verification through the existing PIN-gated `get_system_admin_notification_health` RPC; deployment must keep JWT verification disabled only because this PWA uses the established System Admin PIN gate rather than a Supabase user session. The function itself validates the PIN before reading GitHub. No token or artifact contents are returned to the browser.
 
 ## Existing backup and recovery evidence
 

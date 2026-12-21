@@ -1095,6 +1095,13 @@ begin
        and d.status in ('queued','sent','failed')
        and e.status not in ('cancelled','resolved')
        and d.scheduled_for <= now()
+       and (
+           d.status='sent'
+           or exists (
+               select 1 from public.notification_rules r
+                where r.rule_key=e.rule_key and r.enabled
+           )
+       )
        and exists (
            select 1 from public.user_role_assignments ura
             where ura.person_id=v_person_id and ura.role_key=d.recipient_role
@@ -1143,6 +1150,17 @@ begin
     update public.notification_deliveries d
        set read_at=coalesce(d.read_at,now()),updated_at=now()
      where d.id=supplied_delivery_id and d.recipient_id=v_person_id and d.channel='dashboard'
+       and exists (
+           select 1 from public.notification_events e
+            where e.id=d.event_id
+              and (
+                  d.status='sent'
+                  or exists (
+                      select 1 from public.notification_rules r
+                       where r.rule_key=e.rule_key and r.enabled
+                  )
+              )
+       )
        and exists (
            select 1 from public.user_role_assignments ura
             where ura.person_id=v_person_id and ura.role_key=d.recipient_role

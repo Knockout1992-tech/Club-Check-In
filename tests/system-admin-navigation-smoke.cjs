@@ -15,7 +15,7 @@ for (const tab of nav) {
 assert.match(admin, /setSystemAdminTab\('assurance'\)/, "System Admin should open on Overview");
 assert.ok(admin.includes("loadSystemAdminAuditLog(null,"), "Audit tab must open the existing protected audit log");
 assert.match(admin, /NOT VERIFIED/, "Recovery panel must not claim unverified backup evidence is healthy");
-assert.match(privacy, /Advanced privacy governance/, "Advanced governance tools must remain available in the Security area");
+assert.doesNotMatch(privacy, /Advanced privacy governance|pgc-advanced-governance/, "The Security workspace must stay focused and must not expose a full GDPR governance suite");
 
 assert.match(admin, /class="policy-module"/, "Club privacy editor should group related fields into modular sections.");
 assert.match(admin, /Document control/, "The modular privacy editor should separate document control.");

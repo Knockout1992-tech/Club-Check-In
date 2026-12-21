@@ -47,8 +47,7 @@ const path = require("node:path");
 
   await page.evaluate(() => window.showPrivacyGdprCentre());
   assert.equal(await page.getByRole("heading", { name: "Security & System Protection" }).count(), 2, "Hero and section heading should both identify the security workspace");
-  assert.equal(await page.locator(".pgc-advanced-governance").count(), 1, "Advanced governance should remain available in a secondary disclosure");
-  assert.equal(await page.locator(".pgc-advanced-governance").evaluate(node => node.open), false, "Advanced governance should be collapsed by default");
+  assert.equal(await page.locator(".pgc-advanced-governance").count(), 0, "The primary Security workspace must not expose a full GDPR governance suite");
   assert.deepEqual(calls.map(x => x.name), ["list_privacy_security_alerts"], "Security landing should not load optional governance or incident registers");
   assert.equal(await page.locator(".pgc-lifecycle.pgc-workspaces").first().locator(":scope > .pgc-stage").count(), 1, "Only security monitoring should be a primary workspace");
   assert.match(await page.locator(".pgc-attention").innerText(), /No high or critical security alerts/);
@@ -58,10 +57,6 @@ const path = require("node:path");
     "Centre should link directly to System Admin Privacy Settings");
   assert.equal(await page.locator(".pgc-kpi").evaluateAll(nodes => nodes.every(node => node.tagName === "DIV")), true,
     "Security indicators should be read-only summaries");
-  await page.locator(".pgc-advanced-governance").evaluate(node => { node.open = true; });
-  assert.deepEqual(await page.locator(".pgc-advanced-governance .pgc-stage-content strong").allTextContents(), ["Governance registers", "Incident case management", "Compliance register"], "All advanced workspaces should remain reachable");
-  await page.locator(".pgc-advanced-governance").evaluate(node => { node.open = false; });
-
   await page.evaluate(() => window.showPrivacySecurityMonitoring());
   assert.match(await page.locator("#psm-content").innerText(), /No active security alerts/);
   await page.getByRole("button", { name: "View history" }).click();

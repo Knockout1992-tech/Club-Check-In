@@ -222,7 +222,7 @@ begin
        and d.channel='dashboard'
        and d.status in ('queued','sent','failed')
        and e.status not in ('cancelled','resolved')
-       and (e.rule_key <> 'admin_parent_verification' or exists (
+       and (e.rule_key <> 'admin_parent_verification' or e.source_type <> 'match_parent_access' or exists (
            select 1 from public.match_parent_access p
             where p.id::text=e.source_id
               and p.disabled_at is null
@@ -290,7 +290,7 @@ begin
            select 1 from public.notification_events e
             where e.id=d.event_id
               and e.status not in ('cancelled','resolved')
-              and (e.rule_key <> 'admin_parent_verification' or exists (
+              and (e.rule_key <> 'admin_parent_verification' or e.source_type <> 'match_parent_access' or exists (
            select 1 from public.match_parent_access p
             where p.id::text=e.source_id
               and p.disabled_at is null

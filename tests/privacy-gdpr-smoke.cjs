@@ -44,7 +44,7 @@ const path = require("node:path");
   await page.evaluate(s => window.eval(s), operations);
 
   await page.evaluate(() => window.showPrivacyGdprCentre());
-  assert.equal(await page.getByRole("heading", { name: "Security & System Protection" }).count(), 1);
+  assert.equal(await page.getByRole("heading", { name: "Security & System Protection" }).count(), 2, "Hero and section heading should both identify the security workspace");
   assert.equal(await page.locator(".pgc-advanced-governance").count(), 1, "Advanced governance should remain available in a secondary disclosure");
   assert.equal(await page.locator(".pgc-advanced-governance").evaluate(node => node.open), false, "Advanced governance should be collapsed by default");
   assert.deepEqual(calls.map(x => x.name), ["list_privacy_security_alerts"], "Security landing should not load optional governance or incident registers");

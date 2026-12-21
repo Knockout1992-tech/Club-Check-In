@@ -57,7 +57,7 @@ const fs = require("node:fs");
       key + " must not be reported as healthy without an evidence source.");
   }
   assert.match(await page.locator(".sa-overview-clean").innerText(), /Attention required/);
-  assert.match(await page.locator(".sa-overview-clean").innerText(), /Running app version\s+V1\.5\.4/);
+  assert.match(await page.locator(".sa-overview-clean").innerText(), /App version V1\.5\.4/);
   assert.equal(await page.locator(".sa-overview-row").count(), 7);
   assert.deepEqual(await page.evaluate(() => window.__calls.map(call => call.name)),
     ["get_system_admin_assurance", "list_privacy_security_alerts"]);

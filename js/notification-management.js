@@ -163,10 +163,10 @@ function renderNotificationManagement() {
     const quietStart = String(globalSettings.quiet_hours_start || "21:00").slice(0,5);
     const quietEnd = String(globalSettings.quiet_hours_end || "08:00").slice(0,5);
     host.innerHTML =
-        '<div class="notification-management"><section class="fa-section notification-global-settings"><div class="fa-section-heading"><div><span class="fa-hero-kicker">GLOBAL DELIVERY SETTINGS</span><h3>Quiet hours</h3><p>Hold non-urgent notifications during these hours. Critical security alerts always bypass this setting.</p></div></div>' +
+        '<div class="notification-management"><details class="fa-section notification-global-settings"><summary class="fa-section-heading"><div><span class="fa-hero-kicker">GLOBAL DELIVERY SETTINGS</span><h3>Quiet hours</h3><p>Hold non-urgent notifications during these hours. Critical security alerts always bypass this setting.</p></div><span>Adjust settings ↓</span></summary><div class="notification-global-settings-body">' +
         '<div class="notification-global-time-grid"><label>From<input id="notification-global-quiet-start" type="time" value="' + notificationEscape(quietStart) + '"></label><label>Until<input id="notification-global-quiet-end" type="time" value="' + notificationEscape(quietEnd) + '"></label></div>' +
         '<label class="notification-global-toggle"><input id="notification-global-quiet-enabled" type="checkbox"' + (quietEnabled ? ' checked' : '') + '> Apply quiet hours to non-critical notifications</label>' +
-        '<button type="button" class="primary-button" onclick="saveGlobalNotificationQuietHours()">Save quiet hours</button></section><div class="fa-summary notification-summary">' +
+        '<button type="button" class="primary-button" onclick="saveGlobalNotificationQuietHours()">Save quiet hours</button></div></details><div class="fa-summary notification-summary">' +
         '<div class="fa-summary-card"><strong>' + Number(rules.filter(r=>r.enabled).length) + '</strong><span>Rules enabled</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.queued || 0) + '</strong><span>Queued · 30 days</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.sent || 0) + '</strong><span>Sent · 30 days</span></div>' +
@@ -175,19 +175,19 @@ function renderNotificationManagement() {
         '<label class="notification-filter-label">Filter rules<select id="notification-rule-filter" onchange="setNotificationManagementFilter(this.value)">' + options + '</select></label>' +
         '<p class="notification-capability-note">Dashboard alerts and existing Coach push are available. Other push/email channels are not enabled by this foundation.</p></section>' +
         sections +
-        '<section class="fa-section"><div class="fa-section-heading"><div><h3>Recent delivery activity</h3><p>Delivery history for the notification service.</p></div></div>' +
-        '<div class="fa-catalogue-list">' + (deliveryRows || '<p class="fa-empty">No notification deliveries have been recorded yet.</p>') + '</div></section>' +
-        '<section class="fa-section"><div class="fa-section-heading"><div><h3>Notification event history</h3><p>Source events, milestones and current resolution state.</p></div></div>' +
+        '<details class="fa-section notification-history"><summary class="fa-section-heading"><div><h3>Recent delivery activity</h3><p>Latest delivery attempts from the notification service.</p></div><span>View history ↓</span></summary>' +
+        '<div class="fa-catalogue-list">' + (deliveryRows || '<p class="fa-empty">No notification deliveries have been recorded yet.</p>') + '</div></details>' +
+        '<details class="fa-section notification-history"><summary class="fa-section-heading"><div><h3>Notification event history</h3><p>Source events, milestones and current resolution state.</p></div><span>View history ↓</span></summary>' +
         '<div class="fa-catalogue-list">' + ((notificationManagementData.recent_events || []).map(item =>
             '<div class="fa-catalogue-row"><div><strong>' + notificationEscape(item.title || item.rule_key) + '</strong><p>' +
             notificationEscape(item.rule_key + " · " + item.status + " · " + new Date(item.occurred_at || item.created_at).toLocaleString("en-GB")) +
             (item.resolved_at ? " · Resolved " + new Date(item.resolved_at).toLocaleString("en-GB") : "") +
-            '</p></div></div>').join("") || '<p class="fa-empty">No notification events have been recorded yet.</p>') + '</div></section>' +
-        '<section class="fa-section"><div class="fa-section-heading"><div><h3>Configuration history</h3><p>Recent System Admin rule changes.</p></div></div>' +
+            '</p></div></div>').join("") || '<p class="fa-empty">No notification events have been recorded yet.</p>') + '</div></details>' +
+        '<details class="fa-section notification-history"><summary class="fa-section-heading"><div><h3>Configuration history</h3><p>Recent System Admin rule changes.</p></div><span>View history ↓</span></summary>' +
         '<div class="fa-catalogue-list">' + ((notificationManagementData.audit || []).map(item =>
             '<div class="fa-catalogue-row"><div><strong>' + notificationEscape(item.rule_key) + '</strong><p>' +
             notificationEscape(item.change_type + " · " + new Date(item.changed_at).toLocaleString("en-GB")) +
-            '</p></div></div>').join("") || '<p class="fa-empty">No configuration changes yet.</p>') + '</div></section>';
+            '</p></div></div>').join("") || '<p class="fa-empty">No configuration changes yet.</p>') + '</div></details>';
 }
 
 

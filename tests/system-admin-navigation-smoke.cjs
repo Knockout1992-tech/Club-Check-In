@@ -17,6 +17,11 @@ for (const panel of ["assurance", "security", "data", "notifications", "recovery
 assert.match(admin, /organiseSystemAdminAreas\(\)/, "System Admin should assemble the four simple areas.");
 assert.match(admin, /data-system-admin-nav=/, "System Admin should retain its app-style bottom navigation.");
 assert.match(admin, /setSystemAdminTab\('overview'\)/, "System Admin should open on the Overview area.");
+const initialWorkspace = admin.slice(admin.indexOf("function showRetentionAdmin"), admin.indexOf("function organiseSystemAdminAreas"));
+assert.doesNotMatch(initialWorkspace, /showPrivacyGdprCentre\(\)/, "The Security workspace should load only when its navigation destination is selected.");
+assert.match(admin, /if\(areaId==='security-data'&&!preserveSecurityContent\)/, "Selecting Security should initialise its content on demand.");
+assert.match(initialWorkspace, /setSystemAdminTab\('overview'\)/, "A fresh System Admin launch must select Overview.");
+assert.match(initialWorkspace, /system-admin-audit-launch/, "Records & Activity should present the audit log as a clear tool card.");
 assert.match(admin, /area\.hidden=index!==0/, "Only the selected System Admin area should be visible.");
 assert.match(admin, /root\.querySelectorAll\('\[data-system-admin-area\]'\)/, "Bottom navigation should switch between the four areas.");
 assert.ok(admin.includes('<span>Overview</span>'), "Bottom navigation should include Overview.");
@@ -32,7 +37,8 @@ assert.doesNotMatch(privacy, /onclick="showRetentionHolds\(\)"/, "Detailed reten
 const activeWorkspace = admin.slice(admin.indexOf("function showRetentionAdmin"), admin.indexOf("function organiseSystemAdminAreas"));
 assert.doesNotMatch(activeWorkspace, /renderClubPolicyEditor\(retentionAdminData\.policy_content/, "Detailed club privacy policy editing must not appear in active System Admin.");
 assert.doesNotMatch(activeWorkspace, /<summary>Retention rules/, "Detailed retention rule administration must remain parked.");
-assert.match(admin, /Retention safeguard status/, "System Admin should retain a basic technical retention status.");
+assert.match(admin, /system-admin-data-snapshot/, "System Admin should retain a compact technical data-safeguard snapshot.");
+assert.match(admin, /Configured retention rules enabled/, "The data-safeguard snapshot should show enabled retention rules.");
 assert.match(admin, /onclick="showNotificationManagement\(\)">Manage notifications/, "System Configuration should provide a direct entry to notification settings.");
 assert.doesNotMatch(privacy, /onclick="loadSystemAdminAuditLog\(\)"/, "Audit access should be consolidated under Records & Activity.");
 
@@ -44,5 +50,7 @@ assert.match(admin, /function runRetentionDryRun\(/, "Retention preview handler 
 assert.match(notifications, /<details class="notification-form-module" open><summary>Rule and recipients<\/summary>/, "Notification rule editor should open on its primary settings module.");
 assert.match(notifications, /<summary>Delivery method<\/summary>/, "Notification delivery method should have its own module.");
 assert.match(notifications, /<summary>Timing and behaviour<\/summary>/, "Notification timing and behaviour should be grouped separately.");
+assert.match(notifications, /<details class="fa-section notification-global-settings">/, "Quiet hours should be tucked into a compact expandable settings section.");
+assert.equal((notifications.match(/<details class="fa-section notification-history"/g)||[]).length, 3, "Delivery, event and configuration histories should be collapsed by default.");
 assert.match(notifications, /saveNotificationRule\(ruleKey\)/, "Modular notification editor must retain its existing save handler.");
 console.log("System Admin four-area workspace smoke checks passed.");

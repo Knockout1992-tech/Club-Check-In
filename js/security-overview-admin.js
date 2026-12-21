@@ -170,7 +170,7 @@ function renderSystemAdminAssurance() {
 function renderSystemAdminAssuranceDetails() {
  const host=document.getElementById("system-admin-assurance-details-content");
  if(!host)return;
- host.innerHTML='<div class="sa-detail-register"><div class="sa-detail-register-heading"><strong>Technical checks</strong><span>All seven checks and their evidence are shown below.</span></div><div class="sa-detail-register-body">'+(systemAdminAssuranceDetailMarkup||'<p class="subtitle">Run system checks to load the assurance detail.</p>')+'</div></div>';
+ host.innerHTML='<details class="sa-detail-register" open><summary class="sa-detail-register-heading"><strong>Technical checks · 7</strong><span>All checks and evidence · tap to collapse</span></summary><div class="sa-detail-register-body">'+(systemAdminAssuranceDetailMarkup||'<p class="subtitle">Run system checks to load the assurance detail.</p>')+'</div></details>';
 }
 function renderSystemAdminIdeasPanel() {
  const host=document.getElementById("system-admin-ideas-content");

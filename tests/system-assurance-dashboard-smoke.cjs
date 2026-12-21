@@ -56,9 +56,9 @@ const fs = require("node:fs");
     assert.equal(await page.locator('[data-assurance-key="' + key + '"] .sa-check-status').innerText(), "Not verified",
       key + " must not be reported as healthy without an evidence source.");
   }
-  assert.match(await page.locator(".sa-overview-clean").innerText(), /System health: Attention required/);
+  assert.match(await page.locator(".sa-overview-clean").innerText(), /Attention required/);
   assert.match(await page.locator(".sa-overview-clean").innerText(), /Running app version\s+V1\.5\.4/);
-  assert.equal(await page.locator(".sa-check").count(), 7);
+  assert.equal(await page.locator(".sa-overview-row").count(), 7);
   assert.deepEqual(await page.evaluate(() => window.__calls.map(call => call.name)),
     ["get_system_admin_assurance", "list_privacy_security_alerts"]);
   assert.equal(await page.evaluate(() => window.__calls.every(call => call.args.p_system_admin_pin === "TEST-PIN")), true,

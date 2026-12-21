@@ -44,7 +44,7 @@ const path = require("node:path");
   await page.evaluate(s => window.eval(s), operations);
 
   await page.evaluate(() => window.showPrivacyGdprCentre());
-  assert.equal(await page.getByRole("heading", { name: "Privacy & GDPR Centre" }).count(), 1);
+  assert.equal(await page.getByRole("heading", { name: "Security & System Protection" }).count(), 1);
   assert.equal(await page.getByRole("heading", { name: "GDPR Compliance Register" }).count(), 0,
     "Centre should link to the compliance register rather than duplicate its content");
   const lifecycleText = await page.locator(".pgc-lifecycle").innerText();

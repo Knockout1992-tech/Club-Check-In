@@ -710,6 +710,7 @@ begin
     join public.notification_rules r on r.rule_key=x.rule_key and r.enabled
     where b.issued is true
       and c.removed_at is null
+      and c.condition_status='serviceable'
       and c.expiry_date is not null
       and (
         (x.milestone='expiry_approaching' and c.expiry_date >= v_today + 30)

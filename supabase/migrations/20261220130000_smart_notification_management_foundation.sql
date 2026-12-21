@@ -1014,6 +1014,16 @@ begin
 
     select s.person_id into v_person_id
       from public.user_auth_sessions s
+      join public.approved_users u
+        on u.person_id=s.person_id and u.active is true
+      join public.installations i
+        on i.installation_id=s.installation_id
+       and i.person_id=s.person_id
+       and i.active is true
+      join public.installation_user_access a
+        on a.person_id=s.person_id
+       and a.installation_id=s.installation_id
+       and a.active is true
      where s.installation_id=btrim(supplied_installation_id)
        and s.token_hash=encode(extensions.digest(convert_to(supplied_session_token,'UTF8'),'sha256'),'hex')
        and s.revoked_at is null
@@ -1080,6 +1090,16 @@ begin
 
     select s.person_id into v_person_id
       from public.user_auth_sessions s
+      join public.approved_users u
+        on u.person_id=s.person_id and u.active is true
+      join public.installations i
+        on i.installation_id=s.installation_id
+       and i.person_id=s.person_id
+       and i.active is true
+      join public.installation_user_access a
+        on a.person_id=s.person_id
+       and a.installation_id=s.installation_id
+       and a.active is true
      where s.installation_id=btrim(supplied_installation_id)
        and s.token_hash=encode(extensions.digest(convert_to(supplied_session_token,'UTF8'),'sha256'),'hex')
        and s.revoked_at is null and s.expires_at>now()

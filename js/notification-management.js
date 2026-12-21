@@ -10,7 +10,7 @@ function notificationEscape(value) {
 
 async function showNotificationManagement() {
     if (!requireSystemAdminSession()) return;
-    await loadNotificationManagement();
+    await Promise.all([loadNotificationManagement(), loadSystemAdminNotificationInbox()]);
 }
 
 async function loadNotificationManagement() {
@@ -154,10 +154,13 @@ function renderNotificationManagement() {
         filtered.filter(rule => rule.category === category).length + ' rules <span class="notification-category-chevron" aria-hidden="true">⌄</span></span></summary><div class="notification-rule-list notification-rule-list-compact">' +
         filtered.filter(rule => rule.category === category).map(notificationRuleRow).join("") + '</div></details>').join("");
     const recent = (notificationManagementData.recent_deliveries || []).slice(0,10);
-    const deliveryRows = recent.map(item => '<div class="fa-catalogue-row"><div><strong>' +
+    const deliveryRows = recent.map(item => {
+        const deliveryLabel = item.channel === "dashboard" && item.status === "sent" ? "Available in dashboard inbox" : item.status;
+        return '<div class="fa-catalogue-row"><div><strong>' +
         notificationEscape(item.recipient_role + " · " + item.channel) + '</strong><p>' +
-        notificationEscape(item.status + " · " + new Date(item.created_at).toLocaleString("en-GB")) +
-        (item.last_error ? " · " + notificationEscape(item.last_error) : "") + '</p></div></div>').join("");
+        notificationEscape(deliveryLabel + " · " + new Date(item.created_at).toLocaleString("en-GB")) +
+        (item.last_error ? " · " + notificationEscape(item.last_error) : "") + '</p></div></div>';
+    }).join("");
     const globalSettings = notificationManagementData.global_settings || {};
     const quietEnabled = globalSettings.quiet_hours_enabled !== false;
     const quietStart = String(globalSettings.quiet_hours_start || "21:00").slice(0,5);
@@ -169,7 +172,7 @@ function renderNotificationManagement() {
         '<button type="button" class="primary-button" onclick="saveGlobalNotificationQuietHours()">Save quiet hours</button></section><div class="fa-summary notification-summary">' +
         '<div class="fa-summary-card"><strong>' + Number(rules.filter(r=>r.enabled).length) + '</strong><span>Rules enabled</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.queued || 0) + '</strong><span>Queued · 30 days</span></div>' +
-        '<div class="fa-summary-card"><strong>' + Number(summary.sent || 0) + '</strong><span>Sent · 30 days</span></div>' +
+        '<div class="fa-summary-card"><strong>' + Number(summary.sent || 0) + '</strong><span>Dispatched · 30 days</span></div>' +
         '<div class="fa-summary-card"><strong>' + Number(summary.failed || 0) + '</strong><span>Failed · 30 days</span></div></div>' +
         '<section class="fa-section"><div class="fa-section-heading"><div><h3>Notification rules</h3><p>Choose which alerts are enabled and who receives them. Source workflows control the exact trigger schedule.</p></div></div>' +
         '<label class="notification-filter-label">Filter rules<select id="notification-rule-filter" onchange="setNotificationManagementFilter(this.value)">' + options + '</select></label>' +
@@ -247,4 +250,63 @@ async function saveNotificationRule(ruleKey) {
     closeClubFormModal("notificationRuleModal");
     await loadNotificationManagement();
     await appAlert("Notification rule saved.", "Settings updated", "success");
+}
+
+
+// System Admin notification centre — separate from personal-user sessions.
+// The System Admin PIN is the authority for the system_admin recipient stream.
+let systemAdminNotificationItems = [];
+
+async function loadSystemAdminNotificationInbox() {
+    if (!requireSystemAdminSession()) return;
+    const host = document.getElementById("system-admin-notification-inbox");
+    if (!host) return;
+    host.innerHTML = '<p class="subtitle">Loading notifications…</p>';
+    const { data, error } = await supabaseClient.rpc("get_system_admin_notification_inbox", {
+        p_system_admin_pin: currentSystemAdminPIN
+    });
+    if (error || !data?.success) {
+        host.innerHTML = '<p class="notification-inbox-error">Notifications could not be loaded. Check your System Admin session and try again.</p>';
+        console.error("System Admin notification inbox failed:", error || data?.message);
+        return;
+    }
+    systemAdminNotificationItems = Array.isArray(data.notifications) ? data.notifications : [];
+    renderSystemAdminNotificationInbox();
+}
+
+function renderSystemAdminNotificationInbox() {
+    const host = document.getElementById("system-admin-notification-inbox");
+    if (!host) return;
+    const unread = systemAdminNotificationItems.filter(item => !item.read_at).length;
+    const rows = systemAdminNotificationItems.map(item => {
+        const test = item.is_test === true;
+        const severity = String(item.severity || "info").toLowerCase();
+        const date = item.created_at ? new Date(item.created_at).toLocaleString("en-GB") : "";
+        return '<article class="system-admin-notification-row' + (item.read_at ? ' is-read' : '') + '">' +
+            '<div class="system-admin-notification-row-top"><strong>' + notificationEscape(item.title || "System notification") + '</strong>' +
+            '<span class="system-admin-notification-severity">' + notificationEscape(severity) + '</span></div>' +
+            '<p>' + notificationEscape(item.body || "Review the recorded event in Security &amp; Access.") + '</p>' +
+            '<div class="system-admin-notification-meta"><span>' + notificationEscape(date) + '</span>' +
+            (test ? '<span class="system-admin-notification-test">TEST DATA</span>' : '<span>LIVE SOURCE</span>') +
+            '<span>' + (item.read_at ? 'Read' : 'Unread') + '</span></div>' +
+            (!item.read_at ? '<button type="button" class="secondary-button small-button" onclick="markSystemAdminNotificationRead(\'' +
+                notificationEscape(item.delivery_id) + '\')">Mark as read</button>' : '') +
+            '</article>';
+    }).join("");
+    host.innerHTML = '<div class="system-admin-notification-summary"><strong>' + unread +
+        '</strong><span>Unread notifications</span><span>' + systemAdminNotificationItems.length + ' in history</span></div>' +
+        (rows || '<p class="system-admin-notification-empty">No notifications have been recorded.</p>');
+}
+
+async function markSystemAdminNotificationRead(deliveryId) {
+    if (!requireSystemAdminSession() || !deliveryId) return;
+    const { data, error } = await supabaseClient.rpc("mark_system_admin_notifications_read", {
+        p_system_admin_pin: currentSystemAdminPIN,
+        p_delivery_ids: [deliveryId]
+    });
+    if (error || !data?.success) {
+        await appAlert("The notification could not be marked as read. " + (error?.message || ""), "Update failed", "danger");
+        return;
+    }
+    await loadSystemAdminNotificationInbox();
 }

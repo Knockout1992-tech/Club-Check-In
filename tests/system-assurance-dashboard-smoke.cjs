@@ -118,6 +118,7 @@ const fs = require("node:fs");
   assert.equal(await page.locator(".sa-check-detail").count(), 7, "All seven assurance checks should remain available in the collapsed detail register.");
 
   await page.evaluate(() => { window.__backupStatus = "pass"; return loadSystemAdminBackupEvidence(); });
+  await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
   assert.equal(await page.locator('[data-assurance-key="backup"].sa-check-detail .sa-check-status').innerText(), "Pass",
     "Backup may pass only when the live evidence feed reports current backup integrity, valid retention and an isolated restore.");
   assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /VERIFIED/);

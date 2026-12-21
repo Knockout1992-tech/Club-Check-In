@@ -217,6 +217,13 @@ assert.match(retention, /if\(areaId==='records'[\s\S]*?renderNotificationHistory
   "Opening Activity must populate notification history");
 assert.match(management, /function renderNotificationHistory\(\)/,
   "Notification history must have its own Activity renderer");
+assert.match(management, /system-admin-history-grid/);
+assert.match(management, /system-admin-history-card/);
+assert.match(management, /Open history/);
+assert.match(management, /No notification deliveries have been recorded yet/);
+assert.match(retention, /system-admin-audit-launch/);
+assert.match(retention, /system-admin-history-card/);
+
 const configureRendererStart = management.indexOf("function renderNotificationManagement()");
 const configureRendererEnd = management.indexOf("\nfunction ", configureRendererStart + 1);
 assert.notEqual(configureRendererStart, -1, "Configure renderer must exist");

@@ -21,7 +21,7 @@ function cleanText(value: unknown, max: number) {
 }
 
 function safeFileName(value: string) {
-  return value.split("/").join("_").split("\\\\").join("_").replace(/[^a-zA-Z0-9._() -]/g, "_").slice(0, 180) || "attachment";
+  return value.replaceAll("/", "_").replaceAll("\\", "_").replace(/[^a-zA-Z0-9._() -]/g, "_").slice(0, 180) || "attachment";
 }
 
 async function resolveActor(db: any, token: string, installationId: string, role: "admin" | "coach") {

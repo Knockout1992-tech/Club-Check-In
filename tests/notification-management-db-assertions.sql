@@ -239,6 +239,27 @@ begin
         raise exception 'Coach received an Admin-only notification';
     end if;
 
+    -- A second approved person can use an installation they are explicitly
+    -- linked to, even when another person owns that installation.
+    insert into public.installation_user_access(person_id,installation_id,active)
+    values ('admin-b','install-a',true);
+    insert into public.user_auth_sessions
+        (person_id,installation_id,token_hash,expires_at)
+    values ('admin-b','install-a',encode(extensions.digest(convert_to('token-b-shared','UTF8'),'sha256'),'hex'),now()+interval '1 day');
+
+    v_inbox := public.get_personal_notification_inbox('token-b-shared','install-a');
+    if jsonb_array_length(v_inbox->'notifications') <> 1 then
+        raise exception 'Linked Admin could not access their own inbox on an installation owned by another person';
+    end if;
+    if v_inbox->'notifications'->0->>'delivery_id' = v_delivery_id::text then
+        raise exception 'Linked Admin was shown the installation owner''s notification';
+    end if;
+    if not public.mark_personal_notification_read(
+        'token-b-shared','install-a',(v_inbox->'notifications'->0->>'delivery_id')::uuid
+    ) then
+        raise exception 'Linked Admin could not mark their own notification read on a shared installation';
+    end if;
+
     if not public.mark_personal_notification_read('token-a','install-a',v_delivery_id) then
         raise exception 'The owning Admin could not mark their notification as read';
     end if;

@@ -5,6 +5,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261220130000_smart_notification_management_foundation.sql"), "utf8");
 const systemAdminInboxMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261221130000_system_admin_notification_inbox.sql"), "utf8");
+const linkedInstallationFixMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261221143000_fix_personal_notification_installation_access.sql"), "utf8");
 const assuranceMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261221115015_system_admin_notification_health.sql"), "utf8");
 const inbox = fs.readFileSync(path.join(root, "js/notification-inbox.js"), "utf8");
 const firstAider = fs.readFileSync(path.join(root, "js/first-aider-admin.js"), "utf8");
@@ -80,6 +81,21 @@ assert.match(readRpc, /recipient_id=v_person_id/);
 assert.match(readRpc, /d\.status='sent'[\s\S]*?r\.rule_key=e\.rule_key and r\.enabled/);
 assert.match(readRpc, /ura\.role_key=d\.recipient_role/);
 assert.match(readRpc, /id=supplied_delivery_id/);
+const linkedInboxRpc = linkedInstallationFixMigration.slice(
+  linkedInstallationFixMigration.indexOf("CREATE OR REPLACE FUNCTION public.get_personal_notification_inbox"),
+  linkedInstallationFixMigration.indexOf("$function$;", linkedInstallationFixMigration.indexOf("CREATE OR REPLACE FUNCTION public.get_personal_notification_inbox"))
+);
+const linkedReadRpc = linkedInstallationFixMigration.slice(
+  linkedInstallationFixMigration.indexOf("CREATE OR REPLACE FUNCTION public.mark_personal_notification_read"),
+  linkedInstallationFixMigration.indexOf("$function$;", linkedInstallationFixMigration.indexOf("CREATE OR REPLACE FUNCTION public.mark_personal_notification_read"))
+);
+for (const body of [linkedInboxRpc, linkedReadRpc]) {
+  assert.match(body, /join public\.installations i[\s\S]*?i\.installation_id=s\.installation_id[\s\S]*?i\.active is true/i);
+  assert.match(body, /join public\.installation_user_access a[\s\S]*?a\.person_id=s\.person_id[\s\S]*?a\.installation_id=s\.installation_id[\s\S]*?a\.active is true/i);
+  assert.doesNotMatch(body, /i\.person_id\s*=\s*s\.person_id/i,
+    "Linked users may share an active installation owned by another person; the active installation_user_access row enforces their own access");
+}
+
 assert.match(worker, /notification_global_settings/);
 assert.match(worker, /v_quiet_end at time zone 'Europe\/London'/);
 assert.match(worker, /not coalesce\(\(e\.payload->>'bypass_quiet_hours'\)::boolean,false\)/);
@@ -149,6 +165,9 @@ assert.match(inbox, /event_status \|\| ""\)\.toLowerCase\(\)/);
 assert.match(inbox, /activePersonalNotificationRole/);
 assert.match(inbox, /notificationRoleForRule/);
 assert.match(inbox, /headerNotificationItems = all\.filter\(item => notificationRoleForRule/);
+assert.match(inbox, /summary\.textContent = unread \? unread \+ " unread" : "You're all caught up"/);
+assert.match(inbox, /headerNotificationLoadError \? "Notifications are unavailable\." : "No notifications to show\."/);
+
 assert.match(inbox, /currentRole === "senior" && currentUserRoles\.includes\("admin"\)/);
 assert.match(inbox, /currentRole === "coach" && currentUserRoles\.includes\("coach"\)/);
 assert.match(inbox, /currentRole === "first_aider" && currentUserRoles\.includes\("first_aider"\)/);

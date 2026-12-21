@@ -46,6 +46,8 @@ assert.match(privacyPlanner, /'needs_review','in_progress','action_required'/);
 assert.match(privacyPlanner, /p\.status in \('needs_review','action_required'\)/);
 assert.match(saveRuleRpc, /p_timing_mode is distinct from v_old\.timing_mode/);
 assert.match(saveRuleRpc, /p_grouping_enabled is distinct from v_old\.grouping_enabled/);
+assert.match(saveRuleRpc, /p_recipient_age_group_ids.*is distinct from v_old\.recipient_age_group_ids/);
+assert.match(saveRuleRpc, /p_quiet_hours_enabled.*is distinct from v_old\.quiet_hours_enabled/);
 assert.match(management, /notificationRuleTimingSummary/);
 assert.match(management, /notificationRuleFrequencySummary/);
 assert.match(management, /notificationRuleGroupingSummary/);

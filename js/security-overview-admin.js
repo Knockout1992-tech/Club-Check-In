@@ -3,6 +3,8 @@ let systemAdminAssuranceData = null;
 let systemAdminIdeaEditingId = null;
 let systemAdminSecurityAlerts = null;
 let systemAdminSecurityAlertsError = null;
+let systemAdminNotificationHealth = null;
+let systemAdminNotificationHealthError = null;
 let systemAdminAssuranceClientCheckedAt = null;
 const SYSTEM_ADMIN_FEATURE_CONTEXT = "Club Check-In PWA for Rushden & Higham RUFC. Static JavaScript PWA hosted on GitHub/Cloudflare Pages with Supabase project muxxlewtqhpckhoqeinn. Source repository Knockout1992-tech/Club-Check-In; production mirror Club-Match-Availability/club-check-in. Reuse existing System Admin session, currentSystemAdminPIN, requireSystemAdminSession(), supabaseClient, escapeHTML(), appAlert() and appConfirm(). Never invent parallel authentication. Never expose service-role keys, PINs, hashes, tokens or secrets. Use feature branches and PRs, migrations, tests and deployment verification. Preserve working functionality; do not alter auth, RLS, JWT, retention or production data without justified review. Parent self-registration is intentional. Record follow-up work and accepted gaps in the central ideas register.";
 function renderSystemAdminAssurancePanel() {
@@ -14,9 +16,10 @@ async function loadSystemAdminAssurance() {
  if(host) host.textContent="Checking database, security alerts and scheduled operations…";
  systemAdminSecurityAlerts = null;
  systemAdminSecurityAlertsError = null;
- const [assuranceResult, alertResult] = await Promise.all([
+ const [assuranceResult, alertResult, notificationResult] = await Promise.all([
   supabaseClient.rpc("get_system_admin_assurance",{p_system_admin_pin:currentSystemAdminPIN}),
-  supabaseClient.rpc("list_privacy_security_alerts",{p_system_admin_pin:currentSystemAdminPIN})
+  supabaseClient.rpc("list_privacy_security_alerts",{p_system_admin_pin:currentSystemAdminPIN}),
+  supabaseClient.rpc("get_system_admin_notification_health",{p_system_admin_pin:currentSystemAdminPIN})
  ]);
  if(assuranceResult.error||!assuranceResult.data){
   if(host)host.textContent="System assurance could not be confirmed. Check your System Admin session and retry.";
@@ -27,6 +30,14 @@ async function loadSystemAdminAssurance() {
  if(alertResult.error||!alertResult.data||!Array.isArray(alertResult.data.alerts)){
   systemAdminSecurityAlertsError=alertResult.error||new Error("Security alert data was incomplete.");
  } else systemAdminSecurityAlerts=alertResult.data.alerts;
+ if(notificationResult.error||!notificationResult.data||!Number.isFinite(Number(notificationResult.data.queued_count))||
+    !Number.isFinite(Number(notificationResult.data.failed_count))||!Number.isFinite(Number(notificationResult.data.overdue_count))){
+  systemAdminNotificationHealthError=notificationResult.error||new Error("Notification health data was incomplete.");
+  systemAdminNotificationHealth=null;
+ } else {
+  systemAdminNotificationHealth=notificationResult.data;
+  systemAdminNotificationHealthError=null;
+ }
  systemAdminAssuranceClientCheckedAt=new Date().toISOString();
  renderSystemAdminAssurance();
 }
@@ -46,6 +57,16 @@ function buildSystemAssuranceOverview() {
  const alertsKnown=Array.isArray(systemAdminSecurityAlerts)&&!systemAdminSecurityAlertsError;
  const alertCount=alertsKnown?systemAdminSecurityAlerts.length:null;
  const alertsStatus=!alertsKnown?"not-verified":alertCount?"attention":"pass";
+ const notificationKnown=!!systemAdminNotificationHealth&&!systemAdminNotificationHealthError;
+ const notificationHealth=systemAdminNotificationHealth||{};
+ const notificationQueued=Number(notificationHealth.queued_count||0);
+ const notificationFailed=Number(notificationHealth.failed_count||0);
+ const notificationOverdue=Number(notificationHealth.overdue_count||0);
+ const notificationEventOverdue=Number(notificationHealth.overdue_event_count||0);
+ const notificationStatus=!notificationKnown?"not-verified":(notificationFailed>0||notificationOverdue>0||notificationEventOverdue>0)?"attention":"pass";
+ const notificationSummary=!notificationKnown?"Notification queue health could not be verified.":notificationFailed||notificationOverdue||notificationEventOverdue?
+  (notificationFailed+" failed delivery(s), "+notificationOverdue+" overdue queued delivery(s) and "+notificationEventOverdue+" overdue event(s) need review."):
+  "No failed or overdue notification work was reported.";
  const runs=typeof retentionAdminData!=="undefined"&&Array.isArray(retentionAdminData?.runs)?retentionAdminData.runs:[];
  const latest=runs.filter(r=>String(r.run_mode||"").toLowerCase()!=="dry_run").sort((a,b)=>new Date(b.started_at||0)-new Date(a.started_at||0))[0]||null;
  let retentionStatus="not-verified",retentionSummary="No completed retention run is available.";
@@ -63,7 +84,13 @@ function buildSystemAssuranceOverview() {
   {key:"database",title:"Database & access",status:dbStatus,summary:complete?(dbStatus==="pass"?"Automated catalogue checks returned no review flags.":"Database catalogue items need review; counts alone do not prove a vulnerability."):"The database report is incomplete or unavailable.",detail:"Tables without RLS: "+(d.tables_without_rls??"unknown")+" · Anonymous grants: "+(d.anon_table_grants??"unknown")+" · Definer functions without explicit search_path: "+(d.definer_without_explicit_search_path??"unknown")+" · Anonymous-executable definer functions: "+(d.anon_executable_definer_functions??"unknown")+". Review each intended public endpoint and its guards."},
   {key:"alerts",title:"Security alerts",status:alertsStatus,summary:!alertsKnown?"The security alert feed could not be confirmed.":alertCount?alertCount+" active alert(s) need review.":"No active security alerts were returned.",detail:!alertsKnown?"Refresh the checks; an unavailable feed is not a clear result.":systemAdminSecurityAlerts.filter(a=>["critical","high"].includes(String(a.severity||"").toLowerCase())).length+" high or critical alert(s). Existing alert rules do not cover every possible event."},
   {key:"retention",title:"Data retention",status:retentionStatus,summary:retentionSummary,detail:retentionDetail},
-  {key:"notifications",title:"Notifications",status:"not-verified",summary:"Queue health is not yet connected to this overview.",detail:"Pending age, failed deliveries and backlog monitoring are not surfaced here."},
+  {key:"notifications",title:"Notifications",status:notificationStatus,summary:notificationSummary,detail:!notificationKnown?
+  "The read-only notification health check is unavailable. Open Notifications to inspect the queue directly.":
+  notificationQueued+" queued · "+notificationFailed+" failed · "+notificationOverdue+" queued over 15 minutes late · "+
+  Number(notificationHealth.sent_last_24h||0)+" sent in the last 24 hours · "+
+  Number(notificationHealth.pending_event_count||0)+" pending/scheduled events. "+
+  "A 15-minute overdue threshold is used for queued deliveries and due events. Last health check: "+
+  (notificationHealth.checked_at?new Date(notificationHealth.checked_at).toLocaleString("en-GB"):"not recorded")+". Open Notifications for recipient-level investigation."},
   {key:"backup",title:"Backups & recovery",status:"not-verified",summary:"An isolated restore has not yet been demonstrated.",detail:"Backup retention, integrity and successful restore are separate checks."},
   {key:"release",title:"Production release",status:"not-verified",summary:"The live release is not checked automatically here.",detail:"Source sync and Cloudflare deployment need a joined, verifiable release signal."},
   {key:"boundaries",title:"Parent, child & role access",status:"not-verified",summary:"Synthetic boundary tests are not connected.",detail:"Existing safeguards remain in place; repeatable isolated end-to-end tests are still needed."}

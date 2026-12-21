@@ -106,11 +106,11 @@ const fs = require("node:fs");
   assert.match(await page.locator(".sa-overview-clean").innerText(), /App version V1\.5\.4/);
   assert.equal(await page.locator('[data-assurance-key="notifications"].sa-overview-row .sa-check-status').innerText(), "Pass");
   await page.locator('[data-assurance-key="notifications"].sa-check-detail').evaluate(element => { element.open = true; });
-  assert.match(await page.locator('[data-assurance-key="notifications"]').innerText(), /2 queued/);
+  assert.match(await page.locator('[data-assurance-key="notifications"].sa-check-detail').innerText(), /2 queued/);
   await page.locator(".sa-overview-row").filter({ hasText: "Notifications" }).getByRole("button").click();
   await page.locator('[data-assurance-key="backup"].sa-check-detail').evaluate(element => { element.open = true; });
   assert.equal(await page.locator('[data-assurance-key="backup"].sa-check-detail .sa-check-status').innerText(), "Not verified");
-  assert.match(await page.locator('[data-assurance-key="backup"]').innerText(), /Artifact retention: 30 days/);
+  assert.match(await page.locator('[data-assurance-key="backup"].sa-check-detail').innerText(), /Artifact retention: 30 days/);
   assert.match(await page.locator('[data-assurance-key="backup"]').innerText(), /isolated restore/);
   assert.equal(await page.evaluate(() => window.__tab), "configuration",
     "The Overview notification alert must open the existing Notification Management screen.");
@@ -118,7 +118,7 @@ const fs = require("node:fs");
   assert.equal(await page.locator(".sa-check-detail").count(), 7, "All seven assurance checks should remain available in the collapsed detail register.");
 
   await page.evaluate(() => { window.__backupStatus = "pass"; return loadSystemAdminBackupEvidence(); });
-  assert.equal(await page.locator('[data-assurance-key="backup"] .sa-check-status').innerText(), "Pass",
+  assert.equal(await page.locator('[data-assurance-key="backup"].sa-check-detail .sa-check-status').innerText(), "Pass",
     "Backup may pass only when the live evidence feed reports current backup integrity, valid retention and an isolated restore.");
   assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /VERIFIED/);
   assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /30 days/);

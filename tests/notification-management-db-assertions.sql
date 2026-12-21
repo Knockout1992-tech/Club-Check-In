@@ -327,11 +327,11 @@ begin
     -- Overdue privacy planners cover all three existing registers and resolve
     -- notifications as soon as the source item is no longer outstanding.
     insert into public.personal_data_requests(request_ref,status,due_at)
-    values ('PDR-FIXTURE','in_review',now()-interval '1 day') returning id into v_privacy_pdr;
+    values ('PDR-FIXTURE','awaiting_identity',now()-interval '1 day') returning id into v_privacy_pdr;
     insert into public.privacy_compliance_register(control_key,status,due_at)
-    values ('CONTROL-FIXTURE','in_progress',now()-interval '1 day') returning id into v_privacy_compliance;
+    values ('CONTROL-FIXTURE','action_required',now()-interval '1 day') returning id into v_privacy_compliance;
     insert into public.privacy_processing_inventory(processing_key,status,review_due_at)
-    values ('PROCESSING-FIXTURE','needs_review',now()-interval '1 day') returning id into v_privacy_inventory;
+    values ('PROCESSING-FIXTURE','action_required',now()-interval '1 day') returning id into v_privacy_inventory;
 
     perform public.plan_privacy_action_notification_events();
     if (select count(*) from public.notification_events

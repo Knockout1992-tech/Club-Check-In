@@ -25,6 +25,10 @@ declare
     v_bag_id bigint;
     v_bag_due_soon bigint;
     v_settings jsonb;
+    v_health jsonb;
+    v_health_event uuid;
+    v_health_queued uuid;
+    v_health_failed uuid;
     v_item_approaching bigint;
     v_item_expired bigint;
     v_item_remains_expired bigint;
@@ -558,6 +562,43 @@ begin
     v_settings := public.get_notification_management_data('4321');
     if v_settings is null or jsonb_array_length(v_settings->'recent_events')=0 then
         raise exception 'PIN-protected System Admin view did not return the event ledger';
+    end if;
+
+    -- Overview health is aggregate-only, PIN protected and read-only.
+    insert into public.notification_events
+        (rule_key,source_type,source_id,event_key,title,status,scheduled_for)
+    values ('admin_parent_verification','fixture','overview-health','overview-health-event',
+        'Synthetic overview health event','pending',now()-interval '20 minutes')
+    returning id into v_health_event;
+
+    insert into public.notification_deliveries
+        (event_id,recipient_role,recipient_id,channel,status,scheduled_for,dedupe_key)
+    values
+        (v_health_event,'admin','fixture-recipient','dashboard','queued',now()-interval '20 minutes','overview-health-queued')
+    returning id into v_health_queued;
+
+    insert into public.notification_deliveries
+        (event_id,recipient_role,recipient_id,channel,status,last_error,dedupe_key)
+    values
+        (v_health_event,'admin','fixture-recipient','dashboard','failed','synthetic private error','overview-health-failed')
+    returning id into v_health_failed;
+
+    v_health := public.get_system_admin_notification_health('4321');
+    if v_health is null
+       or (v_health->>'queued_count')::integer < 1
+       or (v_health->>'failed_count')::integer < 1
+       or (v_health->>'overdue_count')::integer < 1
+       or (v_health->>'overdue_event_count')::integer < 1 then
+        raise exception 'System Admin notification health did not report the synthetic overdue and failed work';
+    end if;
+    if v_health ? 'recipient_id' or v_health ? 'last_error' or v_health ? 'payload' then
+        raise exception 'Notification health summary exposed recipient or message detail';
+    end if;
+    if public.get_system_admin_notification_health('wrong-pin') is not null then
+        raise exception 'Notification health RPC did not reject an invalid System Admin PIN';
+    end if;
+    if (select count(*) from public.system_admin_audit_log where event_type='notification_management_opened') <> 1 then
+        raise exception 'Read-only Overview health check unexpectedly wrote a notification-management audit event';
     end if;
 end;
 $tests$;

@@ -163,6 +163,8 @@ assert.ok(openNotification.indexOf("await navigateToNotification(item)") < openN
 assert.match(inbox, /markAllHeaderNotificationsRead/);
 assert.match(shell, /notificationBellMarkup\(\)/);
 assert.match(html, /js\/notification-inbox\.js\?v=header-notification-centre-3/);
+assert.match(html, /js\/shell\.js\?v=header-notification-centre-3/);
+assert.match(html, /js\/notification-management\.js\?v=notification-rules-centre-1/);
 assert.match(html, /js\/first-aider-admin\.js\?v=header-notification-centre-3/);
 assert.match(firstAider, /Central notification bell owns all dashboard reminders/);
 assert.doesNotMatch(firstAider, /id="fa-notification-inbox"/);

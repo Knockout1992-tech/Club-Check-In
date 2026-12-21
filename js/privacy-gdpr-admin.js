@@ -78,20 +78,20 @@ async function showPrivacyGdprCentre(){
  '<div id="pgc-kpi-host"></div>'+
  '<style>'+
  '.pgc-security-workspaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 16px}'+
- '.pgc-security-card{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:11px;min-width:0;min-height:0;padding:13px;border:1px solid #d2e0ea;border-radius:13px;background:linear-gradient(145deg,#fff 0%,#f1f6fa 100%);color:#203447;text-align:left;box-shadow:0 4px 12px rgba(18,42,62,.045);cursor:pointer}'+
+ '.pgc-security-card{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr) 18px;align-items:center;gap:11px;min-width:0;min-height:0;padding:13px;border:1px solid #d2e0ea;border-radius:13px;background:linear-gradient(145deg,#fff 0%,#f1f6fa 100%);color:#203447;text-align:left;box-shadow:0 4px 12px rgba(18,42,62,.045);cursor:pointer}'+
  '.pgc-security-card:focus-visible{outline:3px solid #55b5e2;outline-offset:2px}'+
  '.pgc-security-card-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid rgba(41,112,151,.2);border-radius:12px;background:linear-gradient(145deg,#e8f5fa,#dceaf4);color:#176184;font-size:19px}'+
  '.pgc-security-card-copy{display:grid;gap:4px;min-width:0}'+
  '.pgc-security-card-copy strong{font-size:12px;line-height:1.25;color:#172b3b}'+
  '.pgc-security-card-copy small{font-size:10px;line-height:1.4;color:#667988}'+
- '.pgc-security-card-action{grid-column:auto;display:flex;align-items:center;justify-content:center;padding:0;border:0;color:#176184;font-size:19px;font-weight:800}'+
+ '.pgc-security-card-action{grid-column:3;display:flex;align-items:center;justify-content:center;padding:0;border:0;color:#176184;font-size:17px;font-weight:700}'+
  '.pgc-security-card-tag{font-size:8px;font-weight:850;letter-spacing:1px;text-transform:uppercase;color:#39758e}'+
  '.pgc-dashboard-status{margin:0 0 10px;padding:9px 11px;border-radius:10px;font-size:10px}'+
  '@media(max-width:560px){.pgc-security-workspaces{grid-template-columns:1fr}.pgc-security-card{grid-template-columns:40px minmax(0,1fr) 18px}}'+
  '</style>'+
  '<div class="pgc-security-workspaces">'+
- '<button type="button" class="pgc-security-card" onclick="showPrivacySecurityMonitoring()"><span class="pgc-security-card-icon" aria-hidden="true">⌁</span><span class="pgc-security-card-copy"><span class="pgc-security-card-tag">MONITORING</span><strong>Security alerts</strong><small>Review active signals and access events.</small></span><span class="pgc-security-card-action">Open monitoring <b>→</b></span></button>'+
- '<button type="button" class="pgc-security-card" onclick="showEssentialDataSafeguards()"><span class="pgc-security-card-icon" aria-hidden="true">⚙</span><span class="pgc-security-card-copy"><span class="pgc-security-card-tag">DATA SAFEGUARDS</span><strong>Data safeguards</strong><small>Check configured retention rules and processing evidence.</small></span><span class="pgc-security-card-action">View safeguards <b>→</b></span></button>'+
+ '<button type="button" class="pgc-security-card" onclick="showPrivacySecurityMonitoring()"><span class="pgc-security-card-icon" aria-hidden="true">⌁</span><span class="pgc-security-card-copy"><span class="pgc-security-card-tag">MONITORING</span><strong>Security alerts</strong><small>Review active signals and access events.</small></span><span class="pgc-security-card-action">→</span></button>'+
+ '<button type="button" class="pgc-security-card" onclick="showEssentialDataSafeguards()"><span class="pgc-security-card-icon" aria-hidden="true">⚙</span><span class="pgc-security-card-copy"><span class="pgc-security-card-tag">DATA SAFEGUARDS</span><strong>Data safeguards</strong><small>Check configured retention rules and processing evidence.</small></span><span class="pgc-security-card-action">→</span></button>'+
  '</div>';
  renderPrivacySuitePage('Security &amp; System Protection','SYSTEM SECURITY','Live security signals, access events and application safeguards.','',body,null,false);
  const status=document.getElementById("pgc-dashboard-status"),attention=document.getElementById("pgc-attention-host"),kpis=document.getElementById("pgc-kpi-host");

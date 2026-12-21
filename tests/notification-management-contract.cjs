@@ -4,7 +4,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261220130000_smart_notification_management_foundation.sql"), "utf8");
-const assuranceMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261221120000_system_admin_notification_health.sql"), "utf8");
+const assuranceMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261221115015_system_admin_notification_health.sql"), "utf8");
 const inbox = fs.readFileSync(path.join(root, "js/notification-inbox.js"), "utf8");
 const firstAider = fs.readFileSync(path.join(root, "js/first-aider-admin.js"), "utf8");
 const management = fs.readFileSync(path.join(root, "js/notification-management.js"), "utf8");

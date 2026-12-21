@@ -261,6 +261,23 @@ begin
          and rule_key='first_aid_check_due_soon' and status='pending'
     ) then raise exception 'A bag entering the 30-day due window did not receive an immediate reminder'; end if;
 
+    update public.notification_rules set enabled=false
+     where rule_key='first_aid_check_due_soon';
+    perform public.plan_first_aid_notification_events();
+    if (select status from public.notification_events
+         where source_type='first_aid_bag' and source_id=v_bag_due_soon::text
+           and rule_key='first_aid_check_due_soon') <> 'cancelled' then
+      raise exception 'Disabling a First-Aider rule did not cancel its pending event';
+    end if;
+    update public.notification_rules set enabled=true
+     where rule_key='first_aid_check_due_soon';
+    perform public.plan_first_aid_notification_events();
+    if (select status from public.notification_events
+         where source_type='first_aid_bag' and source_id=v_bag_due_soon::text
+           and rule_key='first_aid_check_due_soon') <> 'pending' then
+      raise exception 'Re-enabling a First-Aider rule did not restore its still-valid event';
+    end if;
+
     -- First-Aider due-date rescheduling and cancellation.
     insert into public.first_aid_bags(issued,next_check_due_date)
     values (true,(now() at time zone 'Europe/London')::date + 45)
@@ -373,6 +390,25 @@ begin
            and source_id in (v_privacy_pdr::text,v_privacy_compliance::text,v_privacy_inventory::text)
            and status='pending') <> 3 then
       raise exception 'Overdue privacy planner did not create events for all three source registers';
+    end if;
+
+    update public.notification_rules set enabled=false
+     where rule_key='system_privacy_action';
+    perform public.plan_privacy_action_notification_events();
+    if (select count(*) from public.notification_events
+         where rule_key='system_privacy_action'
+           and source_id in (v_privacy_pdr::text,v_privacy_compliance::text,v_privacy_inventory::text)
+           and status='cancelled') <> 3 then
+      raise exception 'Disabling privacy alerts did not cancel pending events';
+    end if;
+    update public.notification_rules set enabled=true
+     where rule_key='system_privacy_action';
+    perform public.plan_privacy_action_notification_events();
+    if (select count(*) from public.notification_events
+         where rule_key='system_privacy_action'
+           and source_id in (v_privacy_pdr::text,v_privacy_compliance::text,v_privacy_inventory::text)
+           and status='pending') <> 3 then
+      raise exception 'Re-enabling privacy alerts did not restore still-overdue events';
     end if;
     update public.personal_data_requests set status='completed' where id=v_privacy_pdr;
     perform public.plan_privacy_action_notification_events();

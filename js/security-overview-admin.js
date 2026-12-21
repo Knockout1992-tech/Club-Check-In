@@ -5,6 +5,8 @@ let systemAdminSecurityAlerts = null;
 let systemAdminSecurityAlertsError = null;
 let systemAdminNotificationHealth = null;
 let systemAdminNotificationHealthError = null;
+let systemAdminBackupEvidence = null;
+let systemAdminBackupEvidenceError = null;
 let systemAdminAssuranceClientCheckedAt = null;
 const SYSTEM_ADMIN_FEATURE_CONTEXT = "Club Check-In PWA for Rushden & Higham RUFC. Static JavaScript PWA hosted on GitHub/Cloudflare Pages with Supabase project muxxlewtqhpckhoqeinn. Source repository Knockout1992-tech/Club-Check-In; production mirror Club-Match-Availability/club-check-in. Reuse existing System Admin session, currentSystemAdminPIN, requireSystemAdminSession(), supabaseClient, escapeHTML(), appAlert() and appConfirm(). Never invent parallel authentication. Never expose service-role keys, PINs, hashes, tokens or secrets. Use feature branches and PRs, migrations, tests and deployment verification. Preserve working functionality; do not alter auth, RLS, JWT, retention or production data without justified review. Parent self-registration is intentional. Record follow-up work and accepted gaps in the central ideas register.";
 function renderSystemAdminAssurancePanel() {
@@ -38,8 +40,57 @@ async function loadSystemAdminAssurance() {
   systemAdminNotificationHealth=notificationResult.data;
   systemAdminNotificationHealthError=null;
  }
+ await loadSystemAdminBackupEvidence(false);
  systemAdminAssuranceClientCheckedAt=new Date().toISOString();
  renderSystemAdminAssurance();
+}
+async function loadSystemAdminBackupEvidence(refreshOverview = true) {
+ if (!requireSystemAdminSession()) return;
+ const host=document.getElementById("system-admin-recovery-evidence");
+ if(host) host.textContent="Checking encrypted backup, artifact retention and isolated restore evidence…";
+ try {
+  const result=await supabaseClient.functions.invoke("system-admin-backup-evidence",{body:{system_admin_pin:currentSystemAdminPIN}});
+  if(result.error||result.data?.success!==true) throw result.error||new Error("Backup evidence was incomplete.");
+  systemAdminBackupEvidence=result.data;
+  systemAdminBackupEvidenceError=null;
+ } catch(error) {
+  systemAdminBackupEvidence=null;
+  systemAdminBackupEvidenceError=error||new Error("Backup evidence feed unavailable.");
+ }
+ renderSystemAdminBackupEvidence();
+ if(refreshOverview && systemAdminAssuranceData) renderSystemAdminAssurance();
+}
+function renderSystemAdminBackupEvidence() {
+ const host=document.getElementById("system-admin-recovery-evidence");
+ if(!host) return;
+ if(!systemAdminBackupEvidence) {
+  host.innerHTML='<div class="system-admin-recovery-card"><strong>Recovery evidence unavailable</strong><p>The protected backup feed could not be reached or did not return complete evidence. The configured 30-day retention policy is not proof of recoverability.</p><span class="system-admin-evidence-status">NOT VERIFIED</span></div>';
+  return;
+ }
+ const e=systemAdminBackupEvidence, b=e.backup||{}, r=e.restore||{};
+ const status=b.status||"not-verified";
+ const label=status==="pass"?"VERIFIED":status==="attention"?"ATTENTION REQUIRED":"NOT VERIFIED";
+ const backupLink=b.run_url?'<a href="'+escapeHTML(b.run_url)+'" target="_blank" rel="noopener noreferrer">View backup run #'+escapeHTML(b.run_number)+'</a>':"No backup run link available.";
+ const restoreLink=r.run_url?'<a href="'+escapeHTML(r.run_url)+'" target="_blank" rel="noopener noreferrer">View isolated restore run #'+escapeHTML(r.run_number)+'</a>':"No isolated restore run link available.";
+ const expiry=b.artifact_expires_at?new Date(b.artifact_expires_at).toLocaleString("en-GB"):"Not reported";
+ const retention=Number.isFinite(Number(b.retention_days))?b.retention_days+" days":"Not verified";
+ const integrity=b.integrity_verified?"PASS — encryption and decryption verification steps succeeded.":"NOT VERIFIED — archive integrity steps have not been confirmed.";
+ const restoreStatus=r.verified?"PASS — isolated restore rehearsal completed successfully.":r.conclusion==="failure"?"FAILED — the latest isolated restore rehearsal did not pass.":"NOT VERIFIED — a successful isolated restore rehearsal is not available.";
+ const limitations=Array.isArray(e.limitations)?e.limitations:[];
+ host.innerHTML='<div class="system-admin-recovery-card"><strong>Backup and recovery evidence</strong><p>'+escapeHTML(b.summary||"Backup status could not be confirmed.")+'</p><p><b>Latest backup:</b> '+backupLink+'<br><b>Artifact retention:</b> '+escapeHTML(retention)+'<br><b>Artifact expiry:</b> '+escapeHTML(expiry)+'<br><b>Integrity:</b> '+escapeHTML(integrity)+'<br><b>Isolated restore:</b> '+escapeHTML(restoreStatus)+'<br>'+restoreLink+'</p><p><b>Evidence checked:</b> '+escapeHTML(new Date(e.checked_at).toLocaleString("en-GB"))+'</p><span class="system-admin-evidence-status">'+label+'</span><p><b>Scope limitation:</b> '+escapeHTML(limitations.join(" "))+'</p></div>';
+}
+function systemAdminBackupEvidenceDetail(evidence) {
+ const backup=evidence.backup||{}, restore=evidence.restore||{};
+ const parts=[];
+ if(backup.run_url) parts.push("Latest encrypted backup: run #"+backup.run_number+" ("+backup.conclusion+") — "+backup.run_url+".");
+ if(backup.artifact_expires_at) parts.push("Encrypted artifact expires: "+new Date(backup.artifact_expires_at).toLocaleString("en-GB")+".");
+ if(Number.isFinite(Number(backup.retention_days))) parts.push("Artifact retention: "+backup.retention_days+" days.");
+ parts.push("Archive encryption/decryption verification: "+(backup.integrity_verified?"passed":"not verified")+".");
+ parts.push("Current backup workflow version: "+(backup.workflow_current?"confirmed":"not yet exercised by a successful run")+".");
+ if(restore.run_url) parts.push("Latest isolated restore: run #"+restore.run_number+" ("+restore.conclusion+") — "+restore.run_url+".");
+ parts.push("Restore scope: disposable PostgreSQL "+(restore.postgres_version||"environment")+"; roles, schema and data restored and reviewed migration checks exercised.");
+ parts.push("Full clean-room Supabase rebuild, Auth/Storage recovery, Edge Function deployment/cutover and measured recovery time remain outstanding.");
+ return parts.join(" ");
 }
 function systemAssuranceStatusLabel(status) {
  return status==="pass"?"Pass":status==="attention"?"Attention required":"Not verified";
@@ -91,7 +142,7 @@ function buildSystemAssuranceOverview() {
   Number(notificationHealth.pending_event_count||0)+" pending/scheduled events. "+
   "A 15-minute overdue threshold is used for queued deliveries and due events. Last health check: "+
   (notificationHealth.checked_at?new Date(notificationHealth.checked_at).toLocaleString("en-GB"):"not recorded")+". Open Notifications for recipient-level investigation."},
-  {key:"backup",title:"Backups & recovery",status:"not-verified",summary:"Daily encrypted backups and a successful isolated restore rehearsal are recorded in the separate backup repository; live telemetry is not yet connected to this Overview.",detail:"Evidence checked 21 Dec 2026: successful encrypted backup run #30 and isolated restore rehearsal #28. The backup repository enforces 30-day artifact retention and verifies decryption before upload. This card remains Not verified until live run, expiry and restore-test status are reported here. Full clean-room Supabase rebuild and measured recovery time remain outstanding."},
+  {key:"backup",title:"Backups & recovery",status:systemAdminBackupEvidence?.backup?.status||"not-verified",summary:systemAdminBackupEvidence?.backup?.summary||"Live backup evidence is unavailable; recovery cannot be verified.",detail:systemAdminBackupEvidence?systemAdminBackupEvidenceDetail(systemAdminBackupEvidence):"The protected backup evidence feed is not connected or could not be reached. Retention is configured for 30 days, but this alone does not prove recoverability."},
   {key:"release",title:"Production release",status:"not-verified",summary:"The live release is not checked automatically here.",detail:"Source sync and Cloudflare deployment need a joined, verifiable release signal."},
   {key:"boundaries",title:"Parent, child & role access",status:"not-verified",summary:"Synthetic boundary tests are not connected.",detail:"Existing safeguards remain in place; repeatable isolated end-to-end tests are still needed."}
  ];

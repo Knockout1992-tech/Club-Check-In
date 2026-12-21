@@ -174,15 +174,11 @@ function renderNotificationManagement() {
     const quietStart = String(globalSettings.quiet_hours_start || "21:00").slice(0,5);
     const quietEnd = String(globalSettings.quiet_hours_end || "08:00").slice(0,5);
     host.innerHTML =
-        '<div class="notification-management"><style>.notification-global-launch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:13px 15px;border:1px solid #cbdce8;border-radius:13px;background:linear-gradient(120deg,#edf5fa,#fff)}.notification-global-launch>div{min-width:0}.notification-global-launch .fa-hero-kicker{color:#397b9e;font-size:9px;font-weight:850;letter-spacing:1px}.notification-global-launch h3{margin:4px 0;font-size:13px;color:#1c3d56}.notification-global-launch p{margin:0;font-size:10px;line-height:1.4;color:#708596}.notification-global-launch button{flex:0 0 auto;min-height:38px;padding:8px 11px;font-size:10px}.notification-management .notification-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.notification-management .notification-summary .fa-summary-card{min-width:0;padding:11px 8px;border-radius:11px}.notification-management .notification-summary .fa-summary-card strong{font-size:20px}.notification-management .notification-summary .fa-summary-card span{font-size:9px}.notification-management .fa-section{margin-top:10px;padding:13px}.notification-management .fa-section-heading h3{font-size:14px}.notification-management .fa-section-heading p{font-size:10px}.notification-management .notification-capability-note{font-size:10px;line-height:1.4}@media(max-width:420px){.notification-global-launch{align-items:flex-start}.notification-global-launch button{padding:7px 8px}.notification-management .notification-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><section class="fa-section notification-global-launch"><div><span class="fa-hero-kicker">GLOBAL DELIVERY SETTINGS</span><h3>Quiet hours</h3><p>Control when non-critical notifications are held.</p></div><button type="button" class="secondary-button" onclick="openGlobalNotificationSettings()">Manage settings</button></section><div class="fa-summary notification-summary">' +
-        '<div class="fa-summary-card"><strong>' + Number(rules.filter(r=>r.enabled).length) + '</strong><span>Rules enabled</span></div>' +
-        '<div class="fa-summary-card"><strong>' + Number(summary.queued || 0) + '</strong><span>Queued · 30 days</span></div>' +
-        '<div class="fa-summary-card"><strong>' + Number(summary.sent || 0) + '</strong><span>Dispatched · 30 days</span></div>' +
-        '<div class="fa-summary-card"><strong>' + Number(summary.failed || 0) + '</strong><span>Failed · 30 days</span></div></div>' +
+        '<div class="notification-management"><style>.notification-config-container{padding:14px;border:1px solid #cbdce8;border-radius:14px;background:linear-gradient(145deg,#fff 0%,#f5f9fc 100%);box-shadow:0 4px 12px rgba(20,48,72,.045)}.notification-config-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 12px;padding:2px 1px 11px;border-bottom:1px solid #e2ebf2}.notification-config-heading strong{display:block;color:#1d3e56;font-size:14px}.notification-config-heading p{margin:4px 0 0;color:#718596;font-size:11px;line-height:1.4}.notification-global-launch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:12px 13px;border:1px solid #d5e3ed;border-radius:11px;background:linear-gradient(120deg,#edf5fa,#fff)}.notification-global-launch>div{min-width:0}.notification-global-launch .fa-hero-kicker{color:#397b9e;font-size:9px;font-weight:850;letter-spacing:1px}.notification-global-launch h3{margin:4px 0;font-size:13px;color:#1c3d56}.notification-global-launch p{margin:0;font-size:10px;line-height:1.4;color:#708596}.notification-global-launch button{flex:0 0 auto;min-height:38px;padding:8px 11px;font-size:10px}.notification-management .fa-section{margin-top:10px;padding:13px;border-color:#d8e5ed;border-radius:11px;background:#fff}.notification-management .fa-section-heading h3{font-size:14px}.notification-management .fa-section-heading p{font-size:10px}.notification-management .notification-capability-note{font-size:10px;line-height:1.4}.notification-management .notification-category{margin-top:9px;padding:0;border:1px solid #d8e5ed;border-radius:11px;background:#fff;overflow:hidden}.notification-management .notification-category-heading{padding:12px 13px;margin:0;background:#f6f9fc}.notification-management .notification-category[open] .notification-category-heading{border-bottom:1px solid #e5edf3;background:#edf5fa}.notification-management .notification-rule-list{padding:8px 12px}@media(max-width:520px){.notification-global-launch{align-items:flex-start;flex-direction:column}.notification-global-launch button{width:100%}.notification-config-container{padding:11px}}</style><div class="notification-config-container"><div class="notification-config-heading"><div><strong>Club notifications</strong><p>Manage notification delivery settings and the alerts used across the club.</p></div></div><section class="fa-section notification-global-launch"><div><span class="fa-hero-kicker">GLOBAL DELIVERY SETTINGS</span><h3>Quiet hours</h3><p>Control when non-critical notifications are held.</p></div><button type="button" class="secondary-button" onclick="openGlobalNotificationSettings()">Manage settings</button></section>' +
         '<section class="fa-section"><div class="fa-section-heading"><div><h3>Notification rules</h3><p>Choose which alerts are enabled and who receives them. Source workflows control the exact trigger schedule.</p></div></div>' +
         '<label class="notification-filter-label">Filter rules<select id="notification-rule-filter" onchange="setNotificationManagementFilter(this.value)">' + options + '</select></label>' +
         '<p class="notification-capability-note">Dashboard alerts and existing Coach push are available. Other push/email channels are not enabled by this foundation.</p></section>' +
-        sections;
+        sections + '</div></div>';
     renderNotificationHistory();
 }
 
@@ -226,21 +222,32 @@ function openGlobalNotificationSettings() {
     const quietEnabled = settings.quiet_hours_enabled !== false;
     const quietStart = String(settings.quiet_hours_start || "21:00").slice(0,5);
     const quietEnd = String(settings.quiet_hours_end || "08:00").slice(0,5);
-    const body =
-        '<div class="um-create-field"><span class="um-create-field-label">Quiet hours</span><label style="display:flex;align-items:center;gap:10px"><input id="notification-global-quiet-enabled" type="checkbox"' + (quietEnabled ? ' checked' : '') + '> Hold non-critical notifications during quiet hours</label></div>' +
-        '<div class="um-create-field"><label class="um-create-field-label" for="notification-global-quiet-start">From</label><input class="um-create-input" id="notification-global-quiet-start" type="time" value="' + notificationEscape(quietStart) + '"></div>' +
-        '<div class="um-create-field"><label class="um-create-field-label" for="notification-global-quiet-end">Until</label><input class="um-create-input" id="notification-global-quiet-end" type="time" value="' + notificationEscape(quietEnd) + '"></div>' +
-        '<p class="notification-capability-note">Critical security alerts always bypass quiet hours.</p>';
-    openClubFormModal({
-        id: "notificationGlobalSettingsModal",
-        kicker: "CLUB NOTIFICATIONS · GLOBAL DELIVERY",
-        title: "Global delivery settings",
-        description: "Set when non-critical notifications are held.",
-        body,
-        submitLabel: "Save settings",
-        focusId: "notification-global-quiet-start",
-        onSubmit: saveGlobalNotificationQuietHours
-    });
+    const root = document.querySelector(".system-admin-home");
+    if (!root) return;
+    closeGlobalNotificationSettingsModal();
+    const modal = document.createElement("div");
+    modal.id = "notificationGlobalSettingsModal";
+    modal.className = "system-admin-audit-modal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Global delivery settings");
+    modal.setAttribute("onclick", "if(event.target===this)closeGlobalNotificationSettingsModal()");
+    modal.innerHTML =
+        '<div class="system-admin-audit-dialog notification-global-dialog"><header class="system-admin-audit-heading"><div><span class="system-admin-kicker">CLUB NOTIFICATIONS · GLOBAL DELIVERY</span><h2>Global delivery settings</h2><p>Set when non-critical notifications are held.</p></div><div><button class="secondary-button small-button" type="button" onclick="closeGlobalNotificationSettingsModal()">Close</button></div></header>' +
+        '<style>.system-admin-audit-modal{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(5,17,29,.78);backdrop-filter:blur(7px)}.system-admin-audit-dialog{width:min(100%,980px);max-height:92dvh;overflow:auto;padding:18px;border:1px solid #b7d0e2;border-radius:18px;background:#f2f6fa;color:#203447;box-shadow:0 25px 80px rgba(0,0,0,.4)}.system-admin-audit-heading{position:sticky;top:-18px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-18px -18px 14px;padding:17px 18px;border-bottom:1px solid #315c79;background:linear-gradient(125deg,#102b43,#17496b);color:#fff}.system-admin-audit-heading h2{margin:5px 0;color:#fff;font-size:22px}.system-admin-audit-heading p{margin:0;color:#c9dce9;font-size:11px}.system-admin-audit-heading .system-admin-kicker{color:#9ed8f0}.system-admin-audit-heading>div:last-child{display:flex;gap:6px}.system-admin-audit-heading button{border-color:rgba(190,220,239,.35);background:rgba(255,255,255,.09);color:#fff}.notification-global-dialog{width:min(100%,620px)}.notification-global-dialog .notification-global-form{display:grid;gap:12px}.notification-global-dialog .notification-global-field{display:grid;gap:7px;padding:13px;border:1px solid #d8e3ec;border-radius:11px;background:#fff;color:#294b65}.notification-global-dialog .notification-global-field>label,.notification-global-dialog .notification-global-label{font-size:12px;font-weight:750;color:#294b65}.notification-global-dialog .notification-global-field input[type=time]{width:100%;box-sizing:border-box;min-height:42px;padding:9px 11px;border:1px solid #cbd9e4;border-radius:8px;background:#fff;color:#203447;font:inherit}.notification-global-dialog .notification-global-toggle{display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.45;font-weight:600}.notification-global-dialog .notification-global-toggle input{width:18px;height:18px;margin:0;accent-color:#176c91}.notification-global-dialog .notification-capability-note{margin:0;padding:11px 12px;border:1px solid #d8e5ed;border-radius:9px;background:#edf4f9;color:#60788a;font-size:11px;line-height:1.45}.notification-global-dialog .notification-global-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}.notification-global-dialog .notification-global-actions button{min-height:42px;padding:9px 15px;border-radius:9px}@media(max-width:560px){.notification-global-dialog{padding:14px}.notification-global-dialog .system-admin-audit-heading{align-items:flex-start;flex-direction:column}.notification-global-dialog .system-admin-audit-heading>div:last-child{width:100%;justify-content:flex-end}.notification-global-dialog .notification-global-actions{flex-direction:column}.notification-global-dialog .notification-global-actions button{width:100%}}</style>' +
+        '<div class="notification-global-form"><div class="notification-global-field"><span class="notification-global-label">Quiet hours</span><label class="notification-global-toggle"><input id="notification-global-quiet-enabled" type="checkbox"' + (quietEnabled ? ' checked' : '') + '> <span>Hold non-critical notifications during quiet hours</span></label></div>' +
+        '<div class="notification-global-field"><label for="notification-global-quiet-start">From</label><input id="notification-global-quiet-start" type="time" value="' + notificationEscape(quietStart) + '"></div>' +
+        '<div class="notification-global-field"><label for="notification-global-quiet-end">Until</label><input id="notification-global-quiet-end" type="time" value="' + notificationEscape(quietEnd) + '"></div>' +
+        '<p class="notification-capability-note">Critical security alerts always bypass quiet hours.</p>' +
+        '<div class="notification-global-actions"><button class="secondary-button" type="button" onclick="closeGlobalNotificationSettingsModal()">Cancel</button><button class="primary-button" type="button" onclick="saveGlobalNotificationQuietHours()">Save settings</button></div></div></div>';
+    root.appendChild(modal);
+    document.body.style.overflow = "hidden";
+    document.getElementById("notification-global-quiet-start")?.focus();
+}
+
+function closeGlobalNotificationSettingsModal() {
+    document.getElementById("notificationGlobalSettingsModal")?.remove();
+    document.body.style.overflow = "";
 }
 
 async function saveGlobalNotificationQuietHours() {
@@ -262,7 +269,7 @@ async function saveGlobalNotificationQuietHours() {
         await appAlert("Quiet hours could not be saved. " + (error?.message || "Check your System Admin session."), "Save failed", "danger");
         return;
     }
-    closeClubFormModal("notificationGlobalSettingsModal");
+    closeGlobalNotificationSettingsModal();
     await loadNotificationManagement();
     await appAlert("Global delivery settings updated.", "Settings updated", "success");
 }

@@ -9,7 +9,7 @@ const panels = admin + security;
 const nav = ["assurance", "security", "data", "notifications", "recovery", "operations", "audit"];
 for (const tab of nav) {
   assert.match(admin, new RegExp('data-system-admin-nav="' + tab + '"'), "missing nav item: " + tab);
-  assert.match(admin, new RegExp('data-system-admin-panel="' + tab + '"'), "missing panel: " + tab);
+  assert.match(panels, new RegExp('data-system-admin-panel="' + tab + '"'), "missing panel: " + tab);
 }
 assert.match(admin, /setSystemAdminTab\('assurance'\)/, "System Admin should open on Overview");
 assert.match(admin, /loadSystemAdminAuditLog\(null, 'reset'\)/, "Audit tab must open the existing protected audit log");

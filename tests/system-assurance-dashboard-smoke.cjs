@@ -134,7 +134,7 @@ const fs = require("node:fs");
   assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /VERIFIED/);
   assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /30 days/);
   await page.evaluate(() => { window.__backupMode = "error"; return loadSystemAdminBackupEvidence(); });
-  assert.equal(await page.locator('[data-assurance-key="backup"].sa-check-detail .sa-check-status').innerText(), "Not verified",
+  assert.equal(await page.locator('#system-admin-recovery-evidence .system-admin-evidence-status').innerText(), "NOT VERIFIED",
     "An unavailable backup feed must fail closed rather than show Pass.");
   assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /backup evidence is unavailable/);
   assert.deepEqual(await page.evaluate(() => window.__calls.map(call => call.name)),

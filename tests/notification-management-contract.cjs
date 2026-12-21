@@ -4,10 +4,12 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const migration = fs.readFileSync(path.join(root, "supabase/migrations/20261220130000_smart_notification_management_foundation.sql"), "utf8");
+const systemAdminInboxMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261221130000_system_admin_notification_inbox.sql"), "utf8");
 const inbox = fs.readFileSync(path.join(root, "js/notification-inbox.js"), "utf8");
 const firstAider = fs.readFileSync(path.join(root, "js/first-aider-admin.js"), "utf8");
 const management = fs.readFileSync(path.join(root, "js/notification-management.js"), "utf8");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+const retention = fs.readFileSync(path.join(root, "js/retention-admin.js"), "utf8");
 const coachDispatcher = fs.readFileSync(path.join(root, "supabase/functions/coach_push_dispatch/index.ts"), "utf8");
 
 function functionBody(name) {
@@ -132,7 +134,9 @@ assert.match(securitySignalCapture, /privacy_security_alerts where fingerprint=v
 
 assert.match(inbox, /get_personal_notification_inbox/);
 assert.match(inbox, /showParentGovernance\("admin"\)/);
-assert.match(inbox, /notifications\.map\(item => item\.delivery_id\)/);
+assert.match(inbox, /notifications\.map\(item =>/);
+assert.match(inbox, /currentUserRoles\.includes\("admin"\)/);
+assert.match(inbox, /You are up to date/);
 assert.match(inbox, /openAdminParentNotification\(encodedDeliveryIds\)/);
 assert.match(html, /js\/notification-inbox\.js/);
 assert.match(html, /refreshAdminNotificationInbox\(\)/);
@@ -143,7 +147,23 @@ assert.match(firstAider, /group\.items\.map\(item => item\.delivery_id\)/);
 assert.match(management, /Notification event history/);
 assert.doesNotMatch(management, /notificationPreview|preview_only/,
   "The notification screen must not expose the retired preview mode");
-assert.match(html, /js\/notification-management\.js\?v=smart-notifications-4/);
+assert.match(html, /js\/notification-management\.js\?v=system-admin-inbox-1/);
+assert.match(retention, /id="system-admin-notification-inbox"/);
+assert.match(management, /get_system_admin_notification_inbox/);
+assert.match(management, /mark_system_admin_notifications_read/);
+assert.match(management, /TEST DATA/);
+assert.match(management, /systemAdminNotificationItems\.filter\(item => !item\.read_at\)/);
+assert.match(systemAdminInboxMigration, /_verify_system_admin_pin\(p_system_admin_pin\)/);
+assert.match(systemAdminInboxMigration, /recipient_id='system_admin'/);
+assert.match(systemAdminInboxMigration, /recipient_role='system_admin'/);
+assert.match(systemAdminInboxMigration, /NEW\.source_system='club_check_in_test' then return NEW/);
+assert.match(systemAdminInboxMigration, /e\.source_type <> 'match_parent_access'/);
+assert.match(systemAdminInboxMigration, /p\.disabled_at is null/);
+assert.match(systemAdminInboxMigration, /p\.verification_status='pending'/);
+assert.match(systemAdminInboxMigration, /like '%:club_check_in_test:%'/);
+assert.match(systemAdminInboxMigration, /mark_system_admin_notifications_read/);
+assert.match(systemAdminInboxMigration, /grant execute on function public\.get_system_admin_notification_inbox\(text\) to anon, authenticated/);
+assert.match(management, /Available in dashboard inbox/);
 assert.match(management, /notificationManagementData\.recent_events/);
 
 console.log("Notification management contract tests passed: session-bound recipient access, read ownership, quiet-hours delivery, critical-only protected-event bypass, deduplication, scheduled worker and dashboard/event-history integration.");

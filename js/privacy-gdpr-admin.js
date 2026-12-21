@@ -48,8 +48,7 @@ async function showPrivacyGdprCentre(){
  '<button type="button" class="pgc-record-row" onclick="showPersonalDataManagement()"><span class="pgc-record-icon">◎</span><span><strong>Personal Data Management</strong><small>Controlled access, export, erasure and request safeguards.</small></span><b>Open →</b></button>'+
  '<button type="button" class="pgc-record-row" onclick="showRetentionHolds()"><span class="pgc-record-icon">▣</span><span><strong>Retention Holds</strong><small>Review records protected from routine retention processing.</small></span><b>Open →</b></button>'+
  '<button type="button" class="pgc-record-row" onclick="setSystemAdminTab(\'data\')"><span class="pgc-record-icon">⚙</span><span><strong>Privacy Settings &amp; Retention Policies</strong><small>Review club policy content and technical retention controls.</small></span><b>Open →</b></button>'+
- '</div>'+
- ;
+ '</div>';
  renderPrivacySuitePage('Security &amp; System Protection','SYSTEM SECURITY','A focused view of application security signals, access monitoring and technical safeguards.','',body);
  const status=document.getElementById("pgc-dashboard-status"),attention=document.getElementById("pgc-attention-host"),kpis=document.getElementById("pgc-kpi-host");
  try{

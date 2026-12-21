@@ -51,7 +51,7 @@ const fs = require("node:fs");
   assert.equal(await page.locator('[data-assurance-key="alerts"] .sa-check-status').innerText(), "Attention required");
   assert.equal(await page.locator('[data-assurance-key="retention"] .sa-check-status').innerText(), "Pass");
   await page.locator("[data-assurance-key=retention] details").evaluate(element => { element.open = true; });
-  assert.match(await page.locator("[data-assurance-key=retention]").innerText(), /scheduler-trigger verification is separate/);
+  assert.match(await page.locator("[data-assurance-key=retention]").innerText(), /Scheduler-trigger verification is separate/);
   for (const key of ["notifications", "backup", "release", "boundaries"]) {
     assert.equal(await page.locator('[data-assurance-key="' + key + '"] .sa-check-status').innerText(), "Not verified",
       key + " must not be reported as healthy without an evidence source.");

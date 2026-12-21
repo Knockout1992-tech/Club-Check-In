@@ -34,7 +34,7 @@ function showPrivacyPriorityQueue(){
 async function showPrivacyGdprCentre(){
  if(!requireSystemAdminSession())return;
  const body=
- '<div class="pgc-command-hero"><div><span class="pgc-dashboard-eyebrow">SYSTEM ADMIN / SECURITY</span><h3>Security &amp; System Protection</h3><p>Application security signals, access events and technical protection monitoring.</p></div><div class="pgc-hero-actions"><button type="button" class="secondary-button small-button" onclick="showPrivacyGdprCentre()">↻ Refresh</button><button type="button" class="primary-button small-button" onclick="setSystemAdminTab(\\'data\\')">Privacy settings →</button></div></div>'+
+ '<div class="pgc-command-hero"><div><span class="pgc-dashboard-eyebrow">SYSTEM ADMIN / SECURITY</span><h3>Security &amp; System Protection</h3><p>Application security signals, access events and technical protection monitoring.</p></div><div class="pgc-hero-actions"><button type="button" class="secondary-button small-button" onclick="showPrivacyGdprCentre()">↻ Refresh</button><button type="button" class="primary-button small-button" onclick="setSystemAdminTab(\'data\')">Privacy settings →</button></div></div>'+
  '<div id="pgc-dashboard-status" class="pgc-dashboard-status">Loading security signals…</div>'+
  '<div id="pgc-attention-host"></div>'+
  '<div id="pgc-kpi-host"></div>'+
@@ -47,7 +47,7 @@ async function showPrivacyGdprCentre(){
  '<button type="button" class="pgc-record-row" onclick="loadSystemAdminAuditLog()"><span class="pgc-record-icon">⌕</span><span><strong>Security Audit Log</strong><small>Review recorded access and security events.</small></span><b>Open →</b></button>'+
  '<button type="button" class="pgc-record-row" onclick="showPersonalDataManagement()"><span class="pgc-record-icon">◎</span><span><strong>Personal Data Management</strong><small>Controlled access, export, erasure and request safeguards.</small></span><b>Open →</b></button>'+
  '<button type="button" class="pgc-record-row" onclick="showRetentionHolds()"><span class="pgc-record-icon">▣</span><span><strong>Retention Holds</strong><small>Review records protected from routine retention processing.</small></span><b>Open →</b></button>'+
- '<button type="button" class="pgc-record-row" onclick="setSystemAdminTab(\\'data\\')"><span class="pgc-record-icon">⚙</span><span><strong>Privacy Settings &amp; Retention Policies</strong><small>Review club policy content and technical retention controls.</small></span><b>Open →</b></button>'+
+ '<button type="button" class="pgc-record-row" onclick="setSystemAdminTab(\'data\')"><span class="pgc-record-icon">⚙</span><span><strong>Privacy Settings &amp; Retention Policies</strong><small>Review club policy content and technical retention controls.</small></span><b>Open →</b></button>'+
  '</div>'+
  '<details class="pgc-advanced-governance"><summary><strong>Advanced privacy governance</strong><span>Optional club-owned registers and case-management tools · open when required</span></summary><div class="pgc-lifecycle pgc-workspaces">'+
  '<button type="button" class="pgc-stage pgc-workspace-governance" onclick="showPrivacyGovernanceRegisters()"><span class="pgc-stage-number">A</span><span class="pgc-stage-content"><strong>Governance registers</strong><small>Data map · processing · suppliers · DPIA</small><b>Open workspace →</b></span></button>'+

@@ -1,6 +1,7 @@
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const path = require("node:path");
+const fs = require("node:fs");
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -32,6 +33,11 @@ const path = require("node:path");
       throw new Error("Unexpected RPC: " + name);
     } };
   </script></body></html>`);
+  const adminSource = fs.readFileSync(path.resolve(__dirname, "../js/retention-admin.js"), "utf8");
+  assert.ok(adminSource.indexOf('<span>Overview</span>') < adminSource.indexOf('<span>Security</span>'),
+    "System Admin should place Overview before Security in its navigation.");
+  assert.match(adminSource, /setSystemAdminTab\('assurance'\);/,
+    "System Admin should open on the live assurance overview.");
   await page.addScriptTag({ path: path.resolve(__dirname, "../js/security-overview-admin.js") });
 
   await page.evaluate(() => loadSystemAdminAssurance());

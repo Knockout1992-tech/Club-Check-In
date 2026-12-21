@@ -1,0 +1,97 @@
+# System Admin — practical assurance and operations roadmap
+
+## Purpose
+
+System Admin is the operational control centre for Club Check-In. It should let an authorised administrator understand the state of the whole application, see what needs attention, reach the existing management tools and verify that important safeguards are working.
+
+This is an operational workspace, not a full GDPR compliance platform. Keep the existing visual design, navigation position, colours, CSS and established workflows unchanged while improving the evidence and usefulness behind them.
+
+## Current System Admin areas to retain
+
+The existing navigation is the foundation:
+
+- **Overview** — one honest whole-system summary, with clear Pass / Attention / Not verified states and a last-checked time.
+- **Security & Access** — authentication and role/access safeguards, security alerts, database/RLS signals and access-related audit activity.
+- **Data** — club privacy information, personal-data handling, retention settings and retention holds.
+- **Notifications** — notification rules, recipients, dispatch/outbox, delivery history, failures and queue backlog.
+- **Recovery** — backup status, retention, integrity and evidence of a successful restore. A configured backup is not proof of recoverability.
+- **Operations** — application/service health, connectivity, scheduled jobs, Edge Function failures, data-processing jobs and operational diagnostics.
+- **Audit** — searchable, protected history of significant administrator and system actions.
+
+Keep existing management pages and their safeguards. Improve their visibility and cross-linking rather than replacing them with parallel systems.
+
+## Whole-system overview requirements
+
+The Overview should be useful at a glance and should never imply that an unchecked area is healthy.
+
+1. **Security and access:** show the latest verified checks, open security alerts, failed or unusual access signals where available, and the time/source of each check.
+2. **Data and privacy safeguards:** show whether the essential personal-data controls and retention processes are available and whether any holds or unresolved requests need attention. Do not expose personal records in the overview.
+3. **Notifications:** surface queued, overdue, failed and retrying notifications, with a route to the actual queue/history and a clear indication of whether delivery is blocked.
+4. **Backups and recovery:** show the last successful backup evidence, retention coverage, integrity/verification state and latest restore-test evidence. Distinguish backup completion from restore success.
+5. **Application and service health:** show current app version/release evidence, Supabase connectivity, Edge Function/service errors and scheduled-job status where reliable signals exist.
+6. **Audit and administration:** show recent significant events and unresolved administrator actions, with protected drill-down to the audit log.
+7. **Actionable attention list:** consolidate the items that need action, identify their source and age, and link directly to the existing management screen. Avoid duplicate alerts and dead-end dashboard notices.
+
+Each indicator must identify its evidence source and last checked/updated time. If a source is missing, stale, incomplete or unavailable, show **Not verified** or **Attention**—never a reassuring zero or Pass. Avoid presenting raw catalogue counts as proof of a vulnerability without reviewing the relevant endpoint and intended access.
+
+## Delivery approach
+
+- Work in small, isolated changes on feature branches and pull requests.
+- Preserve the current UI/CSS exactly. No restyling, navigation relocation or theme changes as part of this work.
+- Reuse existing RPCs, tables, audit mechanisms, notification outbox/dispatch, retention jobs and authentication boundaries wherever possible.
+- Do not create duplicate queues, registers, credentials or parallel authentication.
+- Do not weaken RLS, role checks, PIN/session checks, retention safeguards or audit protections to make a dashboard easier to populate.
+- Add tests for both positive evidence and unavailable/stale/error states.
+- Do not change production data, deploy, or enable Cloudflare previews without explicit approval.
+- Keep Parent Portal out of scope unless a separately approved change requires a verified integration.
+
+## Prioritised practical work
+
+### P0 — make the existing System Admin trustworthy
+- Keep the current seven-tab navigation and existing visual presentation.
+- Ensure every Overview status maps to a real, documented evidence source.
+- Replace static “Not verified” placeholders only when a safe, reliable source and test exist.
+- Make each Attention item lead to the existing page where it can be investigated.
+- Confirm that notification dashboard alerts have a visible destination and cannot silently disappear.
+- Keep backup/recovery status conservative until restore evidence exists.
+
+### P1 — connect operational monitoring
+- Connect notification queue and delivery health to Overview.
+- Connect backup completion, retention and restore-test evidence.
+- Connect app release/version, Supabase connectivity, Edge Function and scheduled-operation health.
+- Add age/staleness thresholds and clear failure handling.
+- Provide drill-down to existing Operations, Notifications, Recovery and Audit screens.
+
+### P2 — close evidence and usability gaps
+- Review role/access monitoring and significant audit events.
+- Confirm retention run outcomes, holds and personal-data request safeguards are visible without exposing sensitive data.
+- Test the full administrator journey for each Attention item, including mobile layout and error states, without changing the design.
+- Maintain a short list of known limitations and next actions.
+
+## Parked work — advanced GDPR/privacy governance
+
+**Status: PARKED — intentionally deferred, not deleted.**
+
+The following advanced work must be retained for a later, separately scoped decision. It is not part of the normal System Admin workflow or the current practical assurance delivery:
+
+- Data mapping / records of processing activities.
+- Processor and supplier registers.
+- DPIA workflow and records.
+- A broad GDPR compliance/control register.
+- Expanded privacy governance and case-management workflows beyond the essential operational safeguards.
+
+Existing specialist screens, code, database records, RPCs and audit history are to remain preserved unless a future, explicitly approved review decides otherwise. Do not surface this parked suite in the everyday Security workspace. When revisited, assess what the club genuinely needs, avoid duplicating existing records and keep club-owned legal decisions clearly separate from technical system evidence.
+
+## Acceptance standard
+
+System Admin is useful when an administrator can answer, without guessing:
+
+- Is the application and its critical services operating?
+- Are access and security safeguards reporting correctly?
+- Are notifications being queued and delivered?
+- Are data retention safeguards operating?
+- Do we have verified backups and a tested recovery route?
+- What needs attention, how long has it been outstanding, and where do I resolve it?
+- What happened recently, and can I trace it in the audit history?
+
+A green dashboard is not the objective. An honest, actionable and verifiable view of the whole system is.

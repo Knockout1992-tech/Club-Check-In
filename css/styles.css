@@ -6566,3 +6566,21 @@ body:has(.welcome),
 .notification-form-module-content{padding:15px 16px 2px}
 .notification-form-module-content .um-create-field{margin-bottom:17px}
 @media(max-width:560px){.notification-form-module>summary{padding:13px}.notification-form-module-content{padding:13px 12px 1px}}
+
+
+/* Targeted notification-centre additions; retain the existing System Admin theme. */
+.system-admin-home .system-admin-notification-centre{margin:14px 0 18px;padding:15px;border:1px solid #dedede;border-radius:14px;background:#f7f7f7}
+.system-admin-home .system-admin-notification-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border:1px solid #e1e1e1;border-radius:10px;background:#fff;color:#555;font-size:11px}
+.system-admin-home .system-admin-notification-summary strong{font-size:22px;color:#222}
+.system-admin-home .system-admin-notification-summary span:last-child{margin-left:auto;color:#888}
+.system-admin-home .system-admin-notification-row{padding:12px 0;border-top:1px solid #e1e1e1}
+.system-admin-home .system-admin-notification-row:first-of-type{border-top:0}
+.system-admin-home .system-admin-notification-row-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.system-admin-home .system-admin-notification-row-top strong{font-size:13px;color:#222}
+.system-admin-home .system-admin-notification-row p{margin:5px 0;color:#666;font-size:11px;line-height:1.5}
+.system-admin-home .system-admin-notification-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:7px 0;color:#888;font-size:9px}
+.system-admin-home .system-admin-notification-severity{padding:3px 7px;border:1px solid #ddd;border-radius:12px;color:#555;font-size:9px;font-weight:800;text-transform:uppercase}
+.system-admin-home .system-admin-notification-test{padding:3px 7px;border-radius:10px;background:#f3eadb;color:#76551f;font-weight:800}
+.system-admin-home .system-admin-notification-row.is-read{opacity:.72}
+.system-admin-home .system-admin-notification-empty,.system-admin-home .notification-inbox-error{margin:10px 0;color:#777;font-size:11px}
+@media(max-width:560px){.system-admin-home .system-admin-notification-centre{padding:12px}.system-admin-home .system-admin-notification-summary{gap:7px}}

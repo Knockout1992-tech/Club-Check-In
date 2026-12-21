@@ -31,7 +31,7 @@ async function loadNotificationManagement() {
 }
 
 function notificationRuleCategoryLabel(category) {
-    return ({coach:"Coach notifications",admin:"Admin notifications",security:"Security alerts",privacy:"Privacy & GDPR",first_aid:"First-aider equipment"})[category] || "Other";
+    return ({coach:"Coach notifications",admin:"Admin notifications",security:"Security alerts",privacy:"Data protection alerts",first_aid:"First-aider equipment"})[category] || "Other";
 }
 
 function notificationRuleRow(rule) {

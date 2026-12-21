@@ -106,7 +106,7 @@
 .fa-contents-screen .fa-master-kicker{color:#bdbdbd!important;font-size:10px!important;font-weight:800!important;letter-spacing:1.5px!important;text-transform:uppercase!important}
 .fa-contents-screen .fa-master-hero h2{margin:7px 0 5px!important;color:#fff!important;font-size:25px!important;line-height:1.2!important}
 .fa-contents-screen .fa-master-hero p{margin:0!important;color:#d0d0d0!important;font-size:13px!important;line-height:1.45!important}
-.fa-contents-screen .fa-master-summary{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;margin:0 0 18px!important}
+.fa-contents-screen .fa-master-summary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0 0 18px!important}
 .fa-contents-screen .fa-master-summary-card{position:relative!important;display:block!important;overflow:hidden!important;box-sizing:border-box!important;min-width:0!important;padding:14px 12px!important;border:1px solid #303030!important;border-radius:13px!important;background:#222!important;color:#fff!important;text-align:left!important}
 .fa-contents-screen .fa-master-summary-card:after{content:""!important;position:absolute!important;right:-38px!important;top:-72px!important;width:170px!important;height:170px!important;border:1.5px solid rgba(255,255,255,.28)!important;border-radius:50%!important;box-shadow:0 0 0 18px rgba(255,255,255,.10),0 0 0 38px rgba(255,255,255,.075)!important;pointer-events:none!important}
 .fa-contents-screen .fa-master-summary-card strong,.fa-contents-screen .fa-master-summary-card span{position:relative!important;z-index:1!important;display:block!important}
@@ -144,7 +144,7 @@
             </article>`).join("");
         renderShell(`
           <div class="card system-admin-home fa-admin fa-contents-screen">${contentsScreenStyles}
-            <header class="fa-master-hero"><div class="fa-master-hero-copy"><span class="fa-master-kicker">CLUB OPERATIONS</span><h2>First-Aider Management</h2><p>Manage first aiders and age-group cover.</p></div></header>
+            <header class="fa-master-hero"><div class="fa-master-hero-copy"><span class="fa-master-kicker">CLUB OPERATIONS</span><h2>First-Aider Management</h2><p>Manage the shared first-aid catalogue and set expiry requirements for items held in each bag.</p></div></header>
             <section class="fa-master-summary" aria-label="Master contents summary">
               <div class="fa-master-summary-card"><strong>${items.length}</strong><span>Catalogue items</span></div>
               <div class="fa-master-summary-card"><strong>${activeItems.length}</strong><span>Active</span></div>

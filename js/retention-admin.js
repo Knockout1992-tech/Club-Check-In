@@ -474,11 +474,9 @@ function organiseSystemAdminAreas() {
                 disclosure.appendChild(panel);
                 area.appendChild(disclosure);
             }else if(definition.id==='security-data'&&name==='assurance-details'){
-                const disclosure=document.createElement('details');
-                disclosure.className='system-admin-workspace-disclosure';
-                disclosure.innerHTML='<summary><span>Detailed technical checks</span><small>Database catalogue and safeguard evidence</small></summary>';
-                disclosure.appendChild(panel);
-                area.appendChild(disclosure);
+                // Keep the seven technical checks directly visible on Security.
+                // The previous nested disclosure required two separate taps.
+                area.appendChild(panel);
             }else if(definition.id==='configuration'&&name==='operations'){
                 const disclosure=document.createElement('details');
                 disclosure.className='system-admin-workspace-disclosure';

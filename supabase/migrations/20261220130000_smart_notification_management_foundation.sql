@@ -871,7 +871,7 @@ begin
         jsonb_build_object('record_id',p.id,'processing_key',p.processing_key,'destination','privacy-gdpr'),
         now(),'privacy-overdue:' || to_char(v_today,'YYYYMMDD')
     from public.privacy_processing_inventory p
-    where p.status in ('needs_review','action_required')
+    where p.status in ('needs_review','in_progress','action_required')
       and p.review_due_at is not null
       and p.review_due_at < now();
 

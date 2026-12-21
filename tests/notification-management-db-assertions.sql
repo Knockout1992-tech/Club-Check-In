@@ -19,6 +19,8 @@ declare
     v_future_event_id uuid;
     v_future_delivery_id uuid;
     v_inbox jsonb;
+    v_system_admin_inbox jsonb;
+    v_system_admin_delivery_id uuid;
     v_count integer;
     v_old_key text;
     v_new_key text;
@@ -56,6 +58,17 @@ begin
      where id=v_parent_id;
     if (select status from public.notification_events where id=v_parent_event_id) <> 'resolved' then
         raise exception 'Parent verification event was not resolved when source was approved';
+    end if;
+
+    -- Demonstration audit sources must not create production security alerts.
+    insert into public.system_admin_audit_log
+        (source_system,severity,event_type,outcome,actor_type,actor_reference)
+    values
+        ('club_check_in_test','info','coach_admin_pin_verification','failed','system_admin','test-only-actor'),
+        ('club_check_in_test','info','coach_admin_pin_verification','failed','system_admin','test-only-actor'),
+        ('club_check_in_test','info','coach_admin_pin_verification','failed','system_admin','test-only-actor');
+    if exists (select 1 from public.privacy_security_alerts where source_system='club_check_in_test') then
+        raise exception 'Test-origin audit events created production security alerts';
     end if;
 
     -- Three actor-scoped Coach Admin PIN failures must create one security alert
@@ -145,6 +158,27 @@ begin
        and scheduled_for<=now();
     if v_count <> 1 then
         raise exception 'Critical System Admin alert did not bypass quiet hours into the protected workspace feed';
+    end if;
+
+    -- System Admin must have a separate PIN-authenticated inbox for the
+    -- system_admin recipient stream; personal sessions cannot see these rows.
+    v_system_admin_inbox := public.get_system_admin_notification_inbox('4321');
+    if coalesce((v_system_admin_inbox->>'success')::boolean,false) is not true
+       or jsonb_array_length(v_system_admin_inbox->'notifications') < 2 then
+        raise exception 'System Admin inbox did not return the protected dashboard notifications';
+    end if;
+    select (item->>'delivery_id')::uuid into v_system_admin_delivery_id
+      from jsonb_array_elements(v_system_admin_inbox->'notifications') item
+     where item->>'rule_key'='system_security_incident'
+     limit 1;
+    if v_system_admin_delivery_id is null then
+        raise exception 'System Admin inbox did not include a security notification delivery';
+    end if;
+    if not coalesce((public.mark_system_admin_notifications_read('4321',array[v_system_admin_delivery_id])->>'success')::boolean,false) then
+        raise exception 'System Admin could not mark their own notification as read';
+    end if;
+    if coalesce((public.get_system_admin_notification_inbox('wrong-pin')->>'success')::boolean,true) then
+        raise exception 'System Admin inbox accepted an invalid PIN';
     end if;
 
     -- Disable quiet hours for a new parent event, then verify role-bound inbox
@@ -248,6 +282,14 @@ begin
     v_inbox := public.get_personal_notification_inbox('token-a','install-a');
     if jsonb_array_length(v_inbox->'notifications') <> 2 then
         raise exception 'Re-enabling a rule did not restore its still-valid queued notification';
+    end if;
+    -- Disabled parent registrations disappear from the actionable inbox,
+    -- while their delivery rows remain available for audit history.
+    update public.match_parent_access set disabled_at=now()
+     where id=(select source_id::bigint from public.notification_events where id=v_parent_event_id);
+    v_inbox := public.get_personal_notification_inbox('token-a','install-a');
+    if jsonb_array_length(v_inbox->'notifications') <> 1 then
+        raise exception 'Disabled parent registration remained in the actionable Admin inbox';
     end if;
 
     -- A future queued delivery is not yet visible and cannot be marked read.

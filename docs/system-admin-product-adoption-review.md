@@ -549,3 +549,20 @@ This is a proposed information-architecture boundary, not an implementation chan
 4. Reconcile the product's current assurance dashboard with the full RLS/grant inventory, rather than extrapolating from the selected 18 tables.
 5. Test the PIN boundary and sensitive RPCs in an isolated environment. Do not deliberately submit invalid or missing PINs against production because the live verifier writes audit events and can trigger lockout.
 6. Before moving any advanced screen, create a separate feature branch and map all navigation, event handlers, CSS dependencies, lazy-loaded scripts and RPC call paths. Keep the current screens reachable in the preview until regression tests pass.
+
+
+### Frontend RPC reconciliation — current `main` source
+
+A fresh static scan of the five System Admin JavaScript modules on `main` identified the following direct RPC call families. This confirms the earlier inventory and resolves the dynamically selected governance-save RPC:
+
+- `retention-admin.js`: `get_retention_admin_data`, `change_system_admin_pin`, `manage_retention_hold`, `update_retention_policy`, `update_parent_retention_review_period`, `set_retention_enforcement`, `run_retention_admin_check`, `update_club_policy_content`, `get_system_admin_audit_log_page`.
+- `security-overview-admin.js`: `get_system_admin_assurance`, `manage_system_admin_idea`.
+- `privacy-gdpr-admin.js`: `get_privacy_gdpr_dashboard`, `list_privacy_security_alerts`, `list_privacy_incidents`, `list_personal_data_requests`, `list_privacy_compliance_register`.
+- `privacy-incident-admin.js`: `list_privacy_security_alerts`, `get_privacy_gdpr_dashboard`, `list_privacy_security_alert_history`, `save_privacy_incident`, `update_privacy_security_alert`, `list_privacy_incidents`, `list_privacy_incident_events`, `add_privacy_incident_event`, `list_privacy_compliance_register`, `update_privacy_compliance_control`, `list_privacy_governance_registers`. Its `savePrivacyGovernanceRecord` helper selects one of three save routines by the active register tab: `save_privacy_processing_activity`, `save_privacy_processor` or `save_privacy_dpia`.
+- `personal-data-admin.js`: `list_personal_data_requests`, `search_personal_data_subjects`, `create_personal_data_request`, `get_personal_data_request_detail`, `get_personal_data_request_history`, `get_personal_data_subject_bundle`, `preview_personal_data_erasure`, `record_personal_data_erasure_review`, `execute_personal_data_erasure`, `record_personal_data_response`, `update_personal_data_request`.
+
+The live database routine inventory also contains older or otherwise unmatched candidates: `save_privacy_data_inventory`, `save_privacy_dpia_screening` and `list_privacy_governance_records`. They were not found as direct call names in the five current System Admin modules. This does not prove they are unused: before retirement, search the entire repository, migration history, other modules, external clients and indirect SQL/function callers. Keep them intact meanwhile.
+
+The routine inventory shows many System Admin SECURITY DEFINER functions are executable by `anon` at the Postgres privilege layer, and a subset by `authenticated`. This is an exposed RPC surface, not proof of unauthorised access: the reviewed application calls supply a System Admin PIN and prior inspection found server-side PIN checks in the relevant routines. The required next security step is isolated direct-API testing of every sensitive read/write path, not blanket grant revocation. The public policy reader is the deliberate exception. Preserve the previously identified least-privilege review candidates and resolve callers and regression coverage before any grant changes.
+
+Static call-site extraction has limits: it cannot prove runtime reachability, inspect every dynamically assembled name, or discover external clients and indirect calls. Treat this as a current-source map to validate during implementation, not a complete call graph.

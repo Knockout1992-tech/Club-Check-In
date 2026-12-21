@@ -61,17 +61,17 @@ function buildSystemAssuranceOverview() {
  const alertsSummary=!alertsKnown?"Security alert feed could not be confirmed.":alertCount===0?"No open or acknowledged security alerts were returned.":alertCount+" active security alert(s) need review.";
  const alertsDetail=!alertsKnown?"Refresh the checks; do not treat an unavailable feed as clear.":highAlertCount+" high or critical alert(s). This covers existing alert rules, not every possible security event.";
  const runs=typeof retentionAdminData!=="undefined"&&Array.isArray(retentionAdminData?.runs)?retentionAdminData.runs:[];
- const latestScheduled=runs.filter(r=>String(r.run_mode||"").toLowerCase()==="scheduled").sort((a,b)=>new Date(b.started_at||0)-new Date(a.started_at||0))[0]||null;
- let retentionStatus="not-verified",retentionSummary="No scheduled retention run is available in the current evidence.",retentionDetail="A configured schedule is not proof that a run completed.";
- if(latestScheduled){
-  const runState=String(latestScheduled.status||"").toLowerCase();
-  const completedAt=latestScheduled.completed_at?new Date(latestScheduled.completed_at):null;
+ const latestRun=runs.filter(r=>String(r.run_mode||"").toLowerCase()!=="dry_run").sort((a,b)=>new Date(b.started_at||0)-new Date(a.started_at||0))[0]||null;
+ let retentionStatus="not-verified",retentionSummary="No completed retention execution is available in the current evidence.",retentionDetail="A configured schedule is not proof that a run completed.";
+ if(latestRun){
+  const runState=String(latestRun.status||"").toLowerCase();
+  const completedAt=latestRun.completed_at?new Date(latestRun.completed_at):null;
   const ageHours=completedAt?((Date.now()-completedAt.getTime())/3600000):Infinity;
-  if(/fail|error|cancel|aborted/.test(runState)){retentionStatus="attention";retentionSummary="The latest scheduled retention run did not complete successfully.";}
-  else if(!completedAt||!Number.isFinite(ageHours)){retentionStatus="not-verified";retentionSummary="The latest scheduled run has no verified completion timestamp.";}
-  else if(ageHours>30){retentionStatus="attention";retentionSummary="The latest scheduled run is overdue for a daily process.";}
-  else if(/complete|success|succeed/.test(runState)){retentionStatus="pass";retentionSummary="The latest scheduled retention run completed.";}
-  retentionDetail="Last scheduled run: "+(completedAt?completedAt.toLocaleString("en-GB"):"completion not recorded")+". A successful run does not prove every retention pathway has been tested.";
+  if(/fail|error|cancel|aborted/.test(runState)){retentionStatus="attention";retentionSummary="The latest retention execution did not complete successfully.";}
+  else if(!completedAt||!Number.isFinite(ageHours)){retentionStatus="not-verified";retentionSummary="The latest retention execution has no verified completion timestamp.";}
+  else if(ageHours>30){retentionStatus="attention";retentionSummary="The latest retention execution is older than the expected daily run window.";}
+  else if(/complete|success|succeed/.test(runState)){retentionStatus="pass";retentionSummary="The latest recorded retention execution completed successfully.";}
+  retentionDetail="Last recorded run: "+(completedAt?completedAt.toLocaleString("en-GB"):"completion not recorded")+". Run mode: "+String(latestRun.run_mode||"not recorded")+". The database records scheduled and manual enforcement under the same mode, so this confirms execution only; scheduler trigger verification remains separate. A successful run does not prove every retention pathway has been tested.";
  }
  const appVersion=typeof APP_VERSION!=="undefined"?APP_VERSION:"Version unavailable";
  const checks=[

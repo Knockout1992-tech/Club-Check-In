@@ -31,6 +31,9 @@ assert.ok(endpoint.includes('if (role !== "admin")'),
   "All communication mutations must be restricted to the existing Admin role");
 assert.ok(endpoint.includes("createSignedUploadUrl"));
 assert.ok(endpoint.includes("createSignedUrl"));
+assert.ok(endpoint.includes('action === "history"'));
+assert.ok(adminUi.includes("showClubCommunicationHistory"));
+assert.ok(adminUi.includes("Recorded publishing, editing and attachment changes."));
 for (const action of ["archive", "save", "add_attachment", "remove_attachment"]) {
   assert.ok(endpoint.includes('action === "' + action + '"'));
 }

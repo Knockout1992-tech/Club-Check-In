@@ -35,7 +35,8 @@ const path = require("node:path");
   const securityPanel = systemAdmin.slice(systemAdmin.indexOf('data-system-admin-panel="security"'), systemAdmin.indexOf('renderSystemAdminAssurancePanel()'));
   assert.match(securityPanel, /Loading privacy workspace/, "Security landing should mount the Privacy Centre directly");
   assert.match(systemAdmin, /setSystemAdminTab\('assurance'\);/, "System Admin should open on Overview rather than loading the Security workspace first");
-  assert.ok(systemAdmin.includes("if (tab === 'security' && !preserveSecurityContent)") && systemAdmin.includes("showPrivacyGdprCentre();"), "System Admin should load the Privacy Centre when Security is selected");
+  assert.match(systemAdmin, /if\(tab==='security'&&!preserveSecurityContent\)/, "System Admin should load the Privacy Centre when Security is selected.");
+  assert.ok(systemAdmin.includes("showPrivacyGdprCentre();"), "System Admin should retain the existing Security Centre loader.");
   assert.doesNotMatch(securityPanel, /loadSystemAdminAuditLog\(\)|showPersonalDataManagement\(\)|showRetentionHolds\(\)/,
     "Privacy operations must not be duplicated on the Security landing panel");
   assert.match(systemAdmin, /\.system-admin-nav\{[^}]*position:sticky;bottom:0[^}]*display:grid/, "Existing navigation styling should remain untouched in CSS while the old System Admin tabs are retired");

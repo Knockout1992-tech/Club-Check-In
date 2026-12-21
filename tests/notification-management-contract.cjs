@@ -42,10 +42,14 @@ assert.match(firstAidPlanner, /c\.condition_status='serviceable'/);
 assert.match(firstAidPlanner, /b\.next_check_due_date >= v_today/);
 assert.match(firstAidPlanner, /c\.expiry_date > v_today/);
 assert.match(firstAidPlanner, /on conflict \(event_key\) do update[\s\S]*?status in \('cancelled','resolved'\)/);
+assert.match(firstAidPlanner, /resolved_at=null/);
+
 assert.match(privacyPlanner, /p\.status not in \('completed','partially_completed','refused','withdrawn'\)/);
 assert.match(privacyPlanner, /'needs_review','in_progress','action_required'/);
 assert.match(privacyPlanner, /p\.status in \('needs_review','action_required'\)/);
 assert.match(privacyPlanner, /on conflict \(event_key\) do update[\s\S]*?status in \('cancelled','resolved'\)/);
+assert.match(privacyPlanner, /resolved_at=null/);
+
 assert.match(saveRuleRpc, /p_timing_mode is distinct from v_old\.timing_mode/);
 assert.match(saveRuleRpc, /p_grouping_enabled is distinct from v_old\.grouping_enabled/);
 assert.match(saveRuleRpc, /p_recipient_age_group_ids.*is distinct from v_old\.recipient_age_group_ids/);

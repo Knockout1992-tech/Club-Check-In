@@ -278,6 +278,12 @@ const systemAdminDashboardStyles = `<style>
 function showRetentionAdmin() {
     if (!requireSystemAdminSession() || !retentionAdminData) return;
     const policies=retentionAdminData.policies||[], runs=retentionAdminData.runs||[], changes=retentionAdminData.changes||[];
+    const activeRetentionPolicies=policies.filter(policy=>policy.enabled===true);
+    const latestRetentionRun=runs.filter(run=>String(run.run_mode||"").toLowerCase()!=="dry_run")
+        .sort((a,b)=>new Date(b.completed_at||b.started_at||0)-new Date(a.completed_at||a.started_at||0))[0]||null;
+    const retentionRunState=!latestRetentionRun||!latestRetentionRun.completed_at?"NOT VERIFIED":
+        /fail|error|cancel|abort/i.test(String(latestRetentionRun.status||""))?"ATTENTION":
+        /complete|success|succeed/i.test(String(latestRetentionRun.status||""))?"VERIFIED":"NOT VERIFIED";
     renderShell(
       '<div class="card retention-admin system-admin-home">'+systemAdminDashboardStyles+
       '<button class="back-button" onclick="closeSystemAdmin()">← Admin Dashboard</button>'+
@@ -291,30 +297,8 @@ function showRetentionAdmin() {
       '<article class="system-admin-tool"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></div><div class="system-admin-tool-copy"><strong>First-Aider Management</strong><p>Manage volunteer names, main age-group cover, shared cover and pitch allocations.</p></div><button class="primary-button small-button" onclick="showFirstAiderManagement()">Manage first aiders <span aria-hidden="true">→</span></button></article>'+
       '<article class="system-admin-tool system-admin-tool-danger"><div class="system-admin-tool-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></div><div class="system-admin-tool-copy"><strong>DUMMY Data</strong><p>Review and clear demonstration records. Access, security, audit and retention records remain protected.</p></div><button class="red-button small-button" onclick="showDummyDataManagement()">Review DUMMY data <span aria-hidden="true">→</span></button></article>'+
       '</div></section>'+
-      '<section data-system-admin-panel="data" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">DATA GOVERNANCE</span><h3>Retention &amp; privacy settings</h3><p>Control how long records are kept and review scheduled processing.</p></div>'+
-      renderClubPolicyEditor(retentionAdminData.policy_content||{})+
-      '<details class="admin-collapse"><summary>Retention rules <span>Configure how long each record type is kept</span></summary><div class="admin-collapse-body"><div class="retention-policy-list">'+
-      (policies.map(p=>{
-        const key=escapeHTML(p.policy_key);
-        const amount=Number(p.retention_value)||0;
-        const isInvitation=/invitation|invite/i.test(String(p.policy_key||"")+" "+String(p.record_type||""));
-        const isParentFamily=String(p.policy_key||"")==="parent_family_links";
-        const unit=String(p.retention_unit||"").replace(/s$/,"")+(amount===1?"":"s");
-        const manual=String(p.action||"").toLowerCase()==="review"&&!/archiv|parent|family/i.test(String(p.policy_key||"")+" "+String(p.record_type||""));
-        return '<details class="retention-policy admin-policy-item"><summary class="retention-policy-title"><strong>'+escapeHTML(p.record_type||retentionHumanLabel(p.policy_key))+'</strong><span class="retention-status '+(manual?"":p.enforcement_enabled?"is-on":"")+'">'+(manual?"Manual review only":p.enforcement_enabled?"Automatic removal ON":"Automatic removal OFF")+'</span></summary>'+
-        '<p class="retention-description">'+escapeHTML(retentionPolicyDescription(p))+'</p>'+
-        (manual?'<p class="retention-manual-note">No retention period has been approved. Keep under manual review; automatic deletion and anonymisation are unavailable until a documented period is approved and configured.</p>':
-          (isInvitation?'<div class="retention-period-line"><strong>Keep until:</strong><span class="retention-unit">Accepted, revoked/cancelled or expired</span></div>':'<div class="retention-period-line"><label for="retention-value-'+key+'">Keep for</label><input type="number" min="0" max="120" step="1" id="retention-value-'+key+'" value="'+amount+'"><span class="retention-unit">'+escapeHTML(unit)+'</span></div>')+
-          (isParentFamily?'<div class="retention-period-line"><label for="retention-review-months">Additional review period</label><input type="number" min="1" max="24" step="1" id="retention-review-months" value="'+Number(p.review_period_months||3)+'"><span class="retention-unit">months before deletion</span></div>':'')+
-          '<label class="retention-active"><input type="checkbox" id="retention-enabled-'+key+'" '+(p.enabled?"checked":"")+'><span>This rule is active</span></label>'+
-          '<div class="retention-actions"><button class="secondary-button small-button" onclick="saveRetentionPolicy(\''+key+'\')">Save changes</button><button class="'+(p.enforcement_enabled?"red-button":"secondary-button")+' small-button" onclick="toggleRetentionEnforcement(\''+key+'\','+(!p.enforcement_enabled)+')">'+(p.enforcement_enabled?"Turn automatic removal OFF":"Turn automatic removal ON")+'</button></div>'+
-          (/archiv|parent|family/i.test(String(p.policy_key||"")+" "+String(p.record_type||""))?'<p class="retention-manual-note">Automatic processing runs daily at 03:15 UTC when enforcement is enabled.</p>':""))+'</details>';
-      }).join("")||'<div class="empty">No record-keeping rules are available</div>')+
-      '</div></div></details>'+
-      '<details class="admin-collapse"><summary>Preview check <span>Check eligibility without changing or deleting records</span></summary><div class="admin-collapse-body"><p>Checks which records meet the rules above. It does not change or delete anything.</p><button class="primary-button" onclick="runRetentionDryRun()">Run preview check</button><div id="retentionDryRunResult"></div></div></details>'+
-      '<details class="admin-collapse"><summary>Previous checks <span>View earlier retention runs</span></summary><div class="admin-collapse-body">'+
-      (runs.map(r=>'<div class="retention-history"><strong>'+escapeHTML(retentionFriendlyMode(r.run_mode))+' — '+escapeHTML(retentionFriendlyStatus(r.status))+'</strong><div class="subtitle">'+escapeHTML(retentionFriendlyDate(r.started_at))+'</div>'+renderRetentionRunSummary(r.summary,r.run_mode)+'</div>').join("")||'<div class="empty">No checks have been run yet</div>')+
-      '</div></details></section>'+
+      '<section data-system-admin-panel="data" hidden class="system-admin-section"><div class="system-admin-section-heading"><span class="system-admin-section-kicker">ESSENTIAL DATA SAFEGUARDS</span><h3>Retention &amp; data protection</h3><p>A basic technical status check of the safeguards configured in Club Check-In.</p></div>'+
+      '<div class="system-admin-recovery-card"><strong>Retention safeguard status</strong><p>'+activeRetentionPolicies.length+' of '+policies.length+' configured retention rules are enabled.</p><p><b>Latest processing run:</b> '+escapeHTML(latestRetentionRun?retentionFriendlyStatus(latestRetentionRun.status)+' · '+retentionFriendlyDate(latestRetentionRun.completed_at||latestRetentionRun.started_at):'No completed run recorded')+'</p><span class="system-admin-evidence-status">'+retentionRunState+'</span><p>This confirms the application’s recorded configuration and processing evidence only. It is not a GDPR compliance assessment or approval of the club’s retention decisions.</p></div></section>'+
       '</div>'
     );
     organiseSystemAdminAreas();

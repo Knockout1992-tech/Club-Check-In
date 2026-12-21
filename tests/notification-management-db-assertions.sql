@@ -352,6 +352,11 @@ begin
          ((now() at time zone 'Europe/London')::date - 1)::text
          and status='pending'
     ) then raise exception 'First-Aider expired-item milestone was not created'; end if;
+    if exists (
+      select 1 from public.notification_events
+       where source_type='first_aid_item' and source_id=v_item_remains_expired::text
+         and rule_key='first_aid_item_expired'
+    ) then raise exception 'A late-recorded item generated both expired and remains-expired notifications'; end if;
     if not exists (
       select 1 from public.notification_events
        where event_key='first-aid-item:' || v_item_remains_expired::text || ':remains_expired:' ||

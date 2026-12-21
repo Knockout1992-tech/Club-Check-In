@@ -98,27 +98,39 @@ function renderPrivacyIncidentForm(x,events=[]) {
   const v=(k,def="")=>pgEscape(x[k]??def);
   const dateLocal=d=>d?new Date(d).toISOString().slice(0,16):"";
   const opts=(items,current)=>items.map(([val,label])=>'<option value="'+val+'" '+(current===val?'selected':'')+'>'+label+'</option>').join("");
+  const field=(label,control)=>'<div class="form-group"><label>'+label+'</label>'+control+'</div>';
+  const module=(title,description,body,open=false)=>'<details class="pgc-form-module"'+(open?' open':'')+'><summary><span><strong>'+title+'</strong><small>'+description+'</small></span><span aria-hidden="true">⌄</span></summary><div class="pgc-form-module-body">'+body+'</div></details>';
+  const incidentBasics =
+    field('Incident title','<input id="pi-title" required minlength="5" maxlength="180" value="'+v("title")+'" placeholder="Brief description of the incident">')+
+    field('What happened? (avoid unnecessary personal data)','<textarea id="pi-description" rows="3" maxlength="8000">'+v("description")+'</textarea>')+
+    '<div class="pgc-grid">'+
+    field('Status','<select id="pi-status">'+opts([["open","Open"],["investigating","Investigating"],["contained","Contained"],["awaiting_decision","Awaiting decision"],["closed","Closed"]],x.status||"open")+'</select>')+
+    field('Severity','<select id="pi-severity">'+opts([["low","Low"],["medium","Medium"],["high","High"],["critical","Critical"]],x.severity||"medium")+'</select>')+
+    field('Discovered at','<input id="pi-discovered" type="datetime-local" value="'+dateLocal(x.discovered_at||new Date())+'">')+
+    field('Club awareness time (starts 72h assessment)','<input id="pi-awareness" type="datetime-local" value="'+dateLocal(x.awareness_at)+'">')+'</div>';
+  const assessment =
+    '<div class="pgc-grid">'+
+    field('Personal data assessment','<select id="pi-assessment">'+opts([["not_assessed","Not assessed"],["not_a_breach","Not a personal data breach"],["personal_data_breach","Personal data breach"]],x.breach_assessment||"not_assessed")+'</select>')+
+    field('People potentially affected','<input id="pi-people" type="number" min="0" step="1" value="'+v("affected_people_count")+'" placeholder="Unknown? Leave blank">')+
+    '</div><div class="pgc-grid"><label class="pgc-card"><span><input type="checkbox" id="pi-special" '+(x.special_category_data?'checked':'')+'> Special-category data may be involved</span><small>For example, health information.</small></label><label class="pgc-card"><span><input type="checkbox" id="pi-children" '+(x.children_data?'checked':'')+'> Children’s data may be involved</span><small>Consider the nature and likely impact of the data.</small></label><label class="pgc-card"><span><input type="checkbox" id="pi-risk" '+(x.likely_high_risk?'checked':'')+'> Potential high risk to individuals</span><small>Requires documented assessment.</small></label></div>';
+  const decisions =
+    '<div class="pgc-grid">'+
+    field('ICO decision','<select id="pi-ico">'+opts([["pending","Pending assessment"],["not_required","Not required — reason recorded"],["required","Required"]],x.ico_decision||"pending")+'</select>')+
+    field('ICO notified at (if required)','<input id="pi-ico-date" type="datetime-local" value="'+dateLocal(x.ico_notified_at)+'">')+
+    field('Individual notification decision','<select id="pi-individuals">'+opts([["pending","Pending assessment"],["not_required","Not required — reason recorded"],["required","Required"]],x.individuals_decision||"pending")+'</select>')+
+    field('Individuals notified at (if required)','<input id="pi-individuals-date" type="datetime-local" value="'+dateLocal(x.individuals_notified_at)+'">')+'</div>'+
+    field('Assessment, rationale and notification decision','<textarea id="pi-decision" rows="4" maxlength="8000">'+v("decision_notes")+'</textarea>');
+  const response =
+    field('Case owner','<input id="pi-owner" maxlength="160" value="'+v("owner")+'" placeholder="Responsible person">')+
+    field('Containment actions and current position','<textarea id="pi-containment" rows="3" maxlength="8000">'+v("containment_notes")+'</textarea>');
   renderPrivacySuitePage('Incident case','CASE MANAGEMENT · EVIDENCE','Update the incident record and maintain its timeline.','','<button class="back-button" onclick="showPrivacyIncidentManagement()">← Incident register</button><div class="pgc-hero"><span class="pgc-kicker">CASE '+v("incident_ref","NEW")+'</span><h2>'+(x.id?'Incident assessment':'Record suspected incident')+'</h2><p>Capture facts, response actions and the decision trail. Do not enter unnecessary personal or medical details here.</p></div>'+
-  '<form id="privacy-incident-form" class="pgc-wrap" onsubmit="savePrivacyIncident(event)">'+
-  '<div class="form-group"><label>Incident title</label><input id="pi-title" required minlength="5" maxlength="180" value="'+v("title")+'" placeholder="Brief description of the incident"></div>'+
-  '<div class="form-group"><label>What happened? (avoid unnecessary personal data)</label><textarea id="pi-description" rows="3" maxlength="8000">'+v("description")+'</textarea></div>'+
-  '<div class="pgc-grid">'+
-  '<div class="form-group"><label>Status</label><select id="pi-status">'+opts([["open","Open"],["investigating","Investigating"],["contained","Contained"],["awaiting_decision","Awaiting decision"],["closed","Closed"]],x.status||"open")+'</select></div>'+
-  '<div class="form-group"><label>Severity</label><select id="pi-severity">'+opts([["low","Low"],["medium","Medium"],["high","High"],["critical","Critical"]],x.severity||"medium")+'</select></div>'+
-  '<div class="form-group"><label>Discovered at</label><input id="pi-discovered" type="datetime-local" value="'+dateLocal(x.discovered_at||new Date())+'"></div>'+
-  '<div class="form-group"><label>Club awareness time (starts 72h assessment)</label><input id="pi-awareness" type="datetime-local" value="'+dateLocal(x.awareness_at)+'"></div>'+
-  '<div class="form-group"><label>Personal data assessment</label><select id="pi-assessment">'+opts([["not_assessed","Not assessed"],["not_a_breach","Not a personal data breach"],["personal_data_breach","Personal data breach"]],x.breach_assessment||"not_assessed")+'</select></div>'+
-  '<div class="form-group"><label>People potentially affected</label><input id="pi-people" type="number" min="0" step="1" value="'+v("affected_people_count")+'" placeholder="Unknown? Leave blank"></div>'+
-  '<div class="form-group"><label>ICO decision</label><select id="pi-ico">'+opts([["pending","Pending assessment"],["not_required","Not required — reason recorded"],["required","Required"]],x.ico_decision||"pending")+'</select></div>'+
-  '<div class="form-group"><label>ICO notified at (if required)</label><input id="pi-ico-date" type="datetime-local" value="'+dateLocal(x.ico_notified_at)+'"></div>'+
-  '<div class="form-group"><label>Individual notification decision</label><select id="pi-individuals">'+opts([["pending","Pending assessment"],["not_required","Not required — reason recorded"],["required","Required"]],x.individuals_decision||"pending")+'</select></div>'+
-  '<div class="form-group"><label>Individuals notified at (if required)</label><input id="pi-individuals-date" type="datetime-local" value="'+dateLocal(x.individuals_notified_at)+'"></div>'+
-  '<div class="form-group"><label>Case owner</label><input id="pi-owner" maxlength="160" value="'+v("owner")+'" placeholder="Responsible person"></div>'+
-  '</div>'+
-  '<div class="pgc-grid"><label class="pgc-card"><span><input type="checkbox" id="pi-special" '+(x.special_category_data?'checked':'')+'> Special-category data may be involved</span><small>For example, health information.</small></label><label class="pgc-card"><span><input type="checkbox" id="pi-children" '+(x.children_data?'checked':'')+'> Children’s data may be involved</span><small>Consider the nature and likely impact of the data.</small></label><label class="pgc-card"><span><input type="checkbox" id="pi-risk" '+(x.likely_high_risk?'checked':'')+'> Potential high risk to individuals</span><small>Requires documented assessment.</small></label></div>'+
-  '<div class="form-group"><label>Containment actions and current position</label><textarea id="pi-containment" rows="3" maxlength="8000">'+v("containment_notes")+'</textarea></div>'+
-  '<div class="form-group"><label>Assessment, rationale and notification decision</label><textarea id="pi-decision" rows="4" maxlength="8000">'+v("decision_notes")+'</textarea></div>'+
-  '<button class="primary-button" type="submit">Save incident record</button></form>'+
+  '<style>.pgc-form-modules{display:grid;gap:10px}.pgc-form-module{border:1px solid #e2e2e2;border-radius:11px;background:#fff;overflow:hidden}.pgc-form-module>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;list-style:none}.pgc-form-module>summary::-webkit-details-marker{display:none}.pgc-form-module>summary span:first-child{display:grid;gap:4px}.pgc-form-module>summary strong{font-size:13px;color:#222}.pgc-form-module>summary small{font-size:11px;color:#777}.pgc-form-module[open]>summary{border-bottom:1px solid #e8e8e8;background:#fafafa}.pgc-form-module-body{display:grid;gap:11px;padding:14px}.pgc-form-save{position:sticky;bottom:8px;z-index:2;padding:10px;border:1px solid #e5e5e5;border-radius:11px;background:rgba(255,255,255,.97);box-shadow:0 3px 14px rgba(0,0,0,.08)}.pgc-form-save button{width:100%}</style>'+
+  '<form id="privacy-incident-form" class="pgc-wrap" onsubmit="savePrivacyIncident(event)"><div class="pgc-form-modules">'+
+  module('Incident details','Description, status and key dates',incidentBasics,true)+
+  module('Impact assessment','Data types, people affected and potential risk',assessment)+
+  module('Decisions & notifications','Document the club’s assessment and notification decisions',decisions)+
+  module('Response & ownership','Containment actions and accountable owner',response)+
+  '</div><div class="pgc-form-save"><button class="primary-button" type="submit">Save incident record</button></div></form>'+
   (x.id?'<div class="pgc-wrap"><div class="pgc-section-title"><div><h3>Case timeline</h3><p>Chronological record of case actions.</p></div></div><div class="pgc-grid">'+events.map(e=>'<article class="pgc-card"><h4>'+pgEscape(e.event_type.replaceAll("_"," "))+'</h4><p>'+pgEscape(e.event_notes)+'<br>'+pgDate(e.occurred_at)+'</p></article>').join("")+'</div><form class="pgc-card" onsubmit="addPrivacyIncidentEvent(event,'+Number(x.id)+')"><div class="form-group"><label>Record an action / decision</label><input id="pi-event-type" required maxlength="80" placeholder="e.g. access_disabled"></div><div class="form-group"><textarea id="pi-event-notes" required maxlength="8000" rows="2" placeholder="What was done and why?"></textarea></div><button class="secondary-button" type="submit">Add timeline entry</button></form></div>':'')+
   '<div class="pgc-note">This is a case-management record, not an automated legal decision. Notification decisions must be based on the facts and documented rationale.</div></div>');
 }

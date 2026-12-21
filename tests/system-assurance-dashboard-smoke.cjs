@@ -94,6 +94,7 @@ const fs = require("node:fs");
   await page.evaluate(() => { window.__mode = "notification-overdue"; return loadSystemAdminAssurance(); });
   assert.equal(await page.locator('[data-assurance-key="notifications"] .sa-check-status').innerText(), "Attention required",
     "Failed and overdue notification work must raise an actionable attention state.");
+  await page.locator('[data-assurance-key="notifications"] details').evaluate(element => { element.open = true; });
   assert.match(await page.locator('[data-assurance-key="notifications"]').innerText(), /1 failed delivery/);
 
   await page.evaluate(() => { window.__mode = "notification-error"; return loadSystemAdminAssurance(); });

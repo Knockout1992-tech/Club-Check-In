@@ -226,6 +226,12 @@ begin
 
     update public.notification_rules set enabled=false
      where rule_key='admin_parent_verification';
+    -- The scheduled worker must not turn a held delivery into a sent one
+    -- after its rule has been disabled.
+    perform public.materialize_notification_dashboard_deliveries();
+    if (select status from public.notification_deliveries where id=v_queued_delivery_id) <> 'queued' then
+        raise exception 'The delivery worker released a queued notification while its rule was disabled';
+    end if;
     v_inbox := public.get_personal_notification_inbox('token-a','install-a');
     if jsonb_array_length(v_inbox->'notifications') <> 0 then
         raise exception 'Unsent queued notifications remained visible while their rule was disabled';
@@ -235,6 +241,10 @@ begin
     end if;
     update public.notification_rules set enabled=true
      where rule_key='admin_parent_verification';
+    perform public.materialize_notification_dashboard_deliveries();
+    if (select status from public.notification_deliveries where id=v_queued_delivery_id) <> 'sent' then
+        raise exception 'A valid queued notification was not released after its rule was re-enabled';
+    end if;
     v_inbox := public.get_personal_notification_inbox('token-a','install-a');
     if jsonb_array_length(v_inbox->'notifications') <> 2 then
         raise exception 'Re-enabling a rule did not restore its still-valid queued notification';

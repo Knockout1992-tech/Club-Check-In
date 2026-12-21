@@ -270,6 +270,28 @@ const systemAdminDashboardStyles = `<style>
 .system-admin-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:54px;padding:7px 4px;border:1px solid transparent;border-radius:11px;background:transparent;color:#777;font-size:10px;font-weight:750}
 .system-admin-nav button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .system-admin-nav button.is-active{border-color:#dedede;background:#242424;color:#fff}
+.system-admin-history-grid{display:grid;grid-template-columns:1fr;gap:11px}
+.system-admin-history-card{margin:0!important;padding:0!important;border:1px solid #e1e5eb!important;border-radius:14px!important;background:linear-gradient(145deg,#fff 0%,#f7f9fc 100%)!important;overflow:hidden}
+.system-admin-history-card>summary{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none}
+.system-admin-history-card>summary::-webkit-details-marker{display:none}
+.system-admin-history-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid #dce4ef;border-radius:12px;background:#edf3fb;color:#294d78}
+.system-admin-history-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.system-admin-history-copy{min-width:0}
+.system-admin-history-copy strong,.system-admin-history-copy small,.system-admin-history-meta small{display:block}
+.system-admin-history-copy strong{font-size:13px;color:#202b39}
+.system-admin-history-copy small{margin-top:4px;font-size:10px;line-height:1.4;color:#778292}
+.system-admin-history-meta{text-align:right;white-space:nowrap}
+.system-admin-history-meta>strong{display:block;font-size:18px;line-height:1.1;color:#263f60;font-variant-numeric:tabular-nums}
+.system-admin-history-meta>small{margin-top:2px;font-size:9px;color:#8792a0}
+.system-admin-history-action{display:block;margin-top:6px;font-size:10px;font-weight:750;color:#315d8d}
+.system-admin-history-action b{font-size:15px;margin-left:3px}
+.system-admin-history-card[open]>summary{border-bottom:1px solid #e6eaf0;background:#f5f8fc}
+.system-admin-history-card>.fa-catalogue-list{padding:3px 14px 10px}
+.system-admin-history-card .fa-catalogue-row{padding:11px 2px;border-bottom:1px solid #edf0f4}
+.system-admin-history-card .fa-catalogue-row:last-child{border-bottom:0}
+.system-admin-audit-launch{position:relative;border-color:#d9e2ee!important;background:linear-gradient(145deg,#fff 0%,#f5f8fc 100%)!important}
+.system-admin-audit-launch .system-admin-tool-icon{background:#eaf1fa;border-color:#d7e2f0;color:#294d78}
+@media(max-width:420px){.system-admin-history-card>summary{grid-template-columns:38px minmax(0,1fr);gap:10px}.system-admin-history-icon{width:36px;height:36px}.system-admin-history-meta{grid-column:2;display:flex;align-items:center;gap:8px;text-align:left}.system-admin-history-meta>strong,.system-admin-history-meta>small{display:inline;margin:0}.system-admin-history-action{margin:0 0 0 auto}}
 .system-admin-home [data-system-admin-panel][hidden]{display:none!important}
 @media(max-width:560px){.system-admin-nav{margin:16px -1px -1px;gap:4px}.system-admin-nav button{min-height:51px;font-size:9px}}
 </style>`;

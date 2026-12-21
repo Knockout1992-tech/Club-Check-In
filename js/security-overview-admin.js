@@ -10,7 +10,7 @@ let systemAdminBackupEvidenceError = null;
 let systemAdminAssuranceClientCheckedAt = null;
 const SYSTEM_ADMIN_FEATURE_CONTEXT = "Club Check-In PWA for Rushden & Higham RUFC. Static JavaScript PWA hosted on GitHub/Cloudflare Pages with Supabase project muxxlewtqhpckhoqeinn. Source repository Knockout1992-tech/Club-Check-In; production mirror Club-Match-Availability/club-check-in. Reuse existing System Admin session, currentSystemAdminPIN, requireSystemAdminSession(), supabaseClient, escapeHTML(), appAlert() and appConfirm(). Never invent parallel authentication. Never expose service-role keys, PINs, hashes, tokens or secrets. Use feature branches and PRs, migrations, tests and deployment verification. Preserve working functionality; do not alter auth, RLS, JWT, retention or production data without justified review. Parent self-registration is intentional. Record follow-up work and accepted gaps in the central ideas register.";
 function renderSystemAdminAssurancePanel() {
- return '<section data-system-admin-panel="assurance" hidden class="system-admin-section"><div id="system-admin-assurance-content"><p class="subtitle">Open Assurance to run checks.</p></div></section>';
+ return '<section data-system-admin-panel="assurance" class="system-admin-section"><div id="system-admin-assurance-content"><p class="subtitle">Checking system assurance…</p></div></section>';
 }
 async function loadSystemAdminAssurance() {
  if (!requireSystemAdminSession()) return;

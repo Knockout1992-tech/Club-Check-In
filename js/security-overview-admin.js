@@ -65,7 +65,7 @@ function renderSystemAdminBackupEvidence() {
  const host=document.getElementById("system-admin-recovery-evidence");
  if(!host)return;
  if(!systemAdminBackupEvidence){
-  host.innerHTML='<div class="system-admin-recovery-card"><strong>Backup &amp; recovery</strong><span class="system-admin-evidence-status">NOT VERIFIED</span><p>Protected backup evidence is unavailable. Retention alone does not prove recoverability.</p></div>';
+  host.innerHTML='<div class="system-admin-recovery-card system-admin-recovery-compact"><div class="system-admin-recovery-top"><strong>Backup &amp; recovery</strong><span class="system-admin-evidence-status">NOT VERIFIED</span></div><div class="system-admin-recovery-snapshot"><span><b>30 days</b> configured backup retention</span><span><b>NOT VERIFIED</b> integrity</span><span><b>NOT VERIFIED</b> isolated restore</span></div><p>Thirty days is the selected backup retention policy. Backup integrity and an isolated restore have not yet been verified.</p></div>';
   return;
  }
  const e=systemAdminBackupEvidence,b=e.backup||{},r=e.restore||{};
@@ -74,7 +74,7 @@ function renderSystemAdminBackupEvidence() {
  const backupLink=b.run_url?'<a href="'+escapeHTML(b.run_url)+'" target="_blank" rel="noopener noreferrer">Backup run #'+escapeHTML(b.run_number)+'</a>':"No backup run link available.";
  const restoreLink=r.run_url?'<a href="'+escapeHTML(r.run_url)+'" target="_blank" rel="noopener noreferrer">Restore run #'+escapeHTML(r.run_number)+'</a>':"No isolated restore run link available.";
  const expiry=b.artifact_expires_at?new Date(b.artifact_expires_at).toLocaleString("en-GB"):"Not reported";
- const retention=Number.isFinite(Number(b.retention_days))?b.retention_days+" days":"Not verified";
+ const retention=Number.isFinite(Number(b.retention_days))?b.retention_days+" days":"30 days";
  const integrity=b.integrity_verified?"PASS":"NOT VERIFIED";
  const restoreStatus=r.verified?"PASS":r.conclusion==="failure"?"FAILED":"NOT VERIFIED";
  const limitations=Array.isArray(e.limitations)?e.limitations:[];

@@ -113,7 +113,7 @@ function openNotificationRule(ruleKey) {
             notificationHelpField("Trigger schedule","timing","Timing is controlled by the source workflow so reminders stay aligned with the real event, due date or security milestone.",'<p class="um-create-hint">' + notificationEscape(notificationRuleTimingSummary(rule)) + '</p>',true) +
             notificationHelpField("Frequency","frequency","The source workflow controls deduplication, milestone repetition and when an outstanding alert is resolved.",'<p class="um-create-hint">' + notificationEscape(notificationRuleFrequencySummary(rule)) + '</p>',true) +
             notificationHelpField("Notification grouping","grouping","Grouping is applied by the destination workflow. Separate security incidents are never merged.",'<p class="um-create-hint">' + notificationEscape(notificationRuleGroupingSummary(rule)) + '</p>',true) +
-            (rule.protected ? '<p class="notification-protected-note">Protected critical security rule · always enabled · immediate System Admin alert · quiet hours bypassed.</p>' : '') +
+            (rule.protected ? '<p class="notification-protected-note">Protected critical security rule · always enabled · immediate System Admin alert · quiet hours bypassed.</p>' : ''),
         submitLabel:locked ? "" : "Save notification", onSubmit:() => saveNotificationRule(ruleKey), focusId:"notification-channel"
     });
     const modal = document.getElementById("notificationRuleModal");

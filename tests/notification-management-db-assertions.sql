@@ -16,6 +16,8 @@ declare
     v_delivery_id uuid;
     v_queued_event_id uuid;
     v_queued_delivery_id uuid;
+    v_future_event_id uuid;
+    v_future_delivery_id uuid;
     v_inbox jsonb;
     v_count integer;
     v_old_key text;
@@ -236,6 +238,22 @@ begin
     v_inbox := public.get_personal_notification_inbox('token-a','install-a');
     if jsonb_array_length(v_inbox->'notifications') <> 2 then
         raise exception 'Re-enabling a rule did not restore its still-valid queued notification';
+    end if;
+
+    -- A future queued delivery is not yet visible and cannot be marked read.
+    insert into public.notification_events
+        (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,status,scheduled_for,group_key)
+    values
+        ('admin_parent_verification','test_future_parent','future-parent','test-future-parent','pending',
+         'Future parent verification','Future test notification','{}'::jsonb,'scheduled',now()+interval '1 day','parent-verification')
+    returning id into v_future_event_id;
+    insert into public.notification_deliveries
+        (event_id,recipient_role,recipient_id,installation_id,channel,status,scheduled_for,dedupe_key)
+    values
+        (v_future_event_id,'admin','admin-a','install-a','dashboard','queued',now()+interval '1 day','test-future-parent-admin-a')
+    returning id into v_future_delivery_id;
+    if public.mark_personal_notification_read('token-a','install-a',v_future_delivery_id) then
+        raise exception 'A future queued notification could be marked read before it became visible';
     end if;
 
     -- Session tokens must stop working immediately when the user, installation

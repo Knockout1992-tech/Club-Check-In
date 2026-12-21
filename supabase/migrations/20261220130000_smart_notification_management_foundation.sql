@@ -777,6 +777,7 @@ begin
        set status=excluded.status,
            scheduled_for=excluded.scheduled_for,
            payload=excluded.payload,
+           resolved_at=null,
            updated_at=now()
      where existing_events.status in ('cancelled','resolved');
 
@@ -896,6 +897,7 @@ begin
        set status=excluded.status,
            scheduled_for=excluded.scheduled_for,
            payload=excluded.payload,
+           resolved_at=null,
            updated_at=now()
      where existing_events.status in ('cancelled','resolved');
 

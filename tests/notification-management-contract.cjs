@@ -206,3 +206,16 @@ assert.match(systemAdminInboxMigration, /mark_system_admin_notifications_read/);
 assert.match(systemAdminInboxMigration, /d\.scheduled_for<=now\(\)/);
 
 console.log("Notification management contract tests passed: session-bound recipient access, read ownership, quiet-hours delivery, critical-only protected-event bypass, deduplication, scheduled worker and dashboard/event-history integration.");
+
+
+// System Admin workspace separation: settings stay in Configure; delivery/configuration history lives in Activity.
+assert.match(retention, /panels:\['notification-history','audit'\]/,
+  "Activity must include notification history alongside the protected audit log");
+assert.match(retention, /data-system-admin-panel="notification-history"[\s\S]*?id="notification-history-content"/,
+  "Activity must provide a dedicated notification history destination");
+assert.match(retention, /if\(areaId==='records'[\s\S]*?renderNotificationHistory\(\)/,
+  "Opening Activity must populate notification history");
+assert.match(management, /function renderNotificationHistory\(\)/,
+  "Notification history must have its own Activity renderer");
+assert.doesNotMatch(management.slice(management.indexOf("function renderNotificationManagement()"), management.indexOf("async function saveGlobalNotificationQuietHours()")), /Recent delivery activity|Notification event history|Configuration history/,
+  "Configure must not contain delivery, event or configuration history sections");

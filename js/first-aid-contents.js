@@ -22,7 +22,7 @@
 
 
 
-@media(max-width:560px){.fa-contents-screen{padding:12px!important}}
+@media(max-width:480px){.fa-contents-screen{padding:12px!important}}
 @media(max-width:520px){.fa-contents-screen .fa-catalogue-row{gap:9px!important;padding:11px!important}.fa-contents-screen .fa-catalogue-copy strong{font-size:14px!important}.fa-contents-screen .fa-catalogue-copy span{font-size:11px!important}.fa-contents-screen .fa-catalogue-actions{gap:5px!important}.fa-contents-screen .fa-catalogue-actions button{min-height:33px!important;height:33px!important;padding:6px 8px!important;font-size:10px!important}}
 @media(max-width:360px){.fa-contents-screen .fa-catalogue-row{grid-template-columns:minmax(0,1fr)!important;align-items:stretch!important}.fa-contents-screen .fa-catalogue-actions{justify-content:flex-start!important;flex-wrap:wrap!important}}
 
@@ -41,11 +41,11 @@
 .fa-contents-screen .fa-expiry-toggle strong{font-size:12px!important;font-weight:800!important}
 .fa-contents-screen .fa-expiry-toggle small{margin-top:3px!important;color:#777!important;font-size:10px!important;line-height:1.4!important}
 .fa-contents-screen .sp-editor-actions{display:flex!important;justify-content:flex-start!important;margin-top:12px!important}
-.fa-contents-screen .fa-section{margin:18px 0 0!important;padding:18px!important;border:1px solid #e1e1e1!important;border-radius:15px!important;background:#fff!important;box-shadow:0 3px 10px rgba(0,0,0,.035)!important}
-.fa-contents-screen .fa-section-heading{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:12px!important;margin:0 0 14px!important}
-.fa-contents-screen .fa-section-heading h3{margin:0 0 4px!important;color:#222!important;font-size:17px!important;font-weight:800!important}
+.fa-contents-screen .fa-section{margin:18px 0 0!important;padding:18px!important;border:1px solid #e1e1e1!important;border-radius:16px!important;background:#fff!important;box-shadow:0 3px 10px rgba(0,0,0,.035)!important}
+.fa-contents-screen .fa-section-heading{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:12px!important;margin:0 0 12px!important}
+.fa-contents-screen .fa-section-heading h3{margin:5px 0 3px!important;color:#222!important;font-size:17px!important;font-weight:800!important}
 .fa-contents-screen .fa-section-heading p{margin:0!important;color:#888!important;font-size:11px!important;line-height:1.45!important}
-.fa-contents-screen .fa-section-heading .primary-button{flex:0 0 auto!important;min-height:40px!important;padding:9px 14px!important;border-radius:9px!important}
+.fa-contents-screen .fa-section-heading .primary-button{flex:0 0 auto!important;width:auto!important;white-space:nowrap!important;padding:11px 14px!important;font-size:13px!important;border-radius:10px!important}
 .fa-contents-screen .fa-equipment-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%!important}
 .fa-contents-screen .fa-equipment-card{box-sizing:border-box!important;width:100%!important;min-width:0!important;padding:13px!important;border:1px solid #e2e2e2!important;border-radius:13px!important;background:#fff!important}
 .fa-contents-screen .fa-equipment-card-ready{border-left:4px solid #39845a!important}.fa-contents-screen .fa-equipment-card-unissued{border-left:4px solid #aaa!important}
@@ -62,7 +62,7 @@
 .fa-contents-screen .fa-equipment-meta strong{display:block!important;color:#333!important;font-size:11px!important}
 .fa-contents-screen .fa-equipment-footer{display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;margin-top:13px!important;padding-top:10px!important;border-top:1px solid #eee!important}
 .fa-contents-screen .fa-equipment-state{font-size:10px!important;font-weight:850!important}.fa-contents-screen .fa-equipment-ready{color:#176b37!important}.fa-contents-screen .fa-equipment-warning{color:#946200!important}
-@media(max-width:560px){.fa-contents-screen .fa-section{padding:13px!important}.fa-contents-screen .fa-section-heading{align-items:stretch!important;flex-direction:column!important}.fa-contents-screen .fa-section-heading .primary-button{width:100%!important}.fa-contents-screen .fa-equipment-card{padding:13px!important}.fa-contents-screen .fa-equipment-footer{justify-content:flex-start!important}.fa-contents-screen .fa-equipment-state{flex:1 0 100%!important}}
+@media(max-width:480px){.fa-contents-screen .fa-section{padding:13px!important}.fa-contents-screen .fa-section-heading{align-items:flex-start!important}.fa-contents-screen .fa-section-heading .primary-button{padding:10px!important;font-size:12px!important}.fa-contents-screen .fa-equipment-card{padding:13px!important}.fa-contents-screen .fa-equipment-footer{justify-content:flex-start!important}.fa-contents-screen .fa-equipment-state{flex:1 0 100%!important}}
 .fa-contents-screen .fa-master-expiry-copy{display:block!important;min-width:0!important}
 .fa-contents-screen .fa-master-expiry-copy strong,.fa-contents-screen .fa-master-expiry-copy small{display:block!important;white-space:normal!important}
 .fa-contents-screen .fa-master-expiry-copy small{margin-top:4px!important;line-height:1.4!important}
@@ -99,13 +99,13 @@
 .fa-contents-screen .fa-bag-items .fa-empty{padding:18px!important;border:1px dashed #ccc!important;border-radius:11px!important;background:#fafafa!important;color:#777!important;text-align:center!important;font-size:13px!important}
 @media(max-width:560px){.fa-contents-screen .fa-bag-item{padding:14px!important;gap:13px!important}.fa-contents-screen .fa-bag-item-head{align-items:flex-start!important;flex-direction:column!important;gap:8px!important}.fa-contents-screen .fa-bag-item-head strong{font-size:15px!important}.fa-contents-screen .fa-bag-item-fields{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}.fa-contents-screen .fa-bag-item-foot{align-items:stretch!important;flex-direction:column!important;gap:11px!important}.fa-contents-screen .fa-bag-item-foot>div{justify-content:flex-start!important;width:100%!important}.fa-contents-screen .fa-bag-item-foot button{min-height:40px!important}}
 
-/* Match the Equipment tab's actual hero and counter styling; keep Master Contents at 2 × 2. */
-.fa-contents-screen .fa-hero{position:relative!important;overflow:hidden!important;padding:22px!important;border-radius:17px!important;background:linear-gradient(135deg,#171717,#303030)!important;color:#fff!important;margin:4px 0 18px!important}
-.fa-contents-screen .fa-hero:after{content:""!important;position:absolute!important;right:-45px!important;top:-85px!important;width:190px!important;height:190px!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:50%!important;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025)!important;pointer-events:none!important}
-.fa-contents-screen .fa-hero-copy{position:relative!important;z-index:1!important}
-.fa-contents-screen .fa-hero-kicker{font-size:10px!important;font-weight:800!important;letter-spacing:1.5px!important;color:#bdbdbd!important;text-transform:uppercase!important}
-.fa-contents-screen .fa-hero h2{position:relative!important;z-index:1!important;color:#fff!important;margin:7px 0 5px!important;font-size:25px!important}
-.fa-contents-screen .fa-hero p{position:relative!important;z-index:1!important;color:#d0d0d0!important;margin:0!important;font-size:13px!important;line-height:1.45!important}
+/* Match the Equipment tab's actual shared hero; keep Master Contents counters at 2 × 2. */
+.fa-contents-screen .fa-overview-hero{position:relative!important;overflow:hidden!important;border:0!important;border-radius:19px!important;background:linear-gradient(135deg,#171717 0%,#292929 100%)!important;box-shadow:none!important;padding:22px!important;margin:4px 0 18px!important;color:#fff!important}
+.fa-contents-screen .fa-overview-hero:after{content:""!important;position:absolute!important;right:-48px!important;top:-88px!important;width:210px!important;height:210px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:50%!important;box-shadow:0 0 0 22px rgba(255,255,255,.045),0 0 0 48px rgba(255,255,255,.03)!important;pointer-events:none!important}
+.fa-contents-screen .fa-overview-hero .system-admin-hero-copy{position:relative!important;z-index:1!important}
+.fa-contents-screen .fa-overview-hero .system-admin-kicker{color:#bdbdbd!important}
+.fa-contents-screen .fa-overview-hero h2{color:#fff!important}
+.fa-contents-screen .fa-overview-hero p{color:#d0d0d0!important}
 .fa-contents-screen .fa-summary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0 0 18px!important}
 .fa-contents-screen .fa-summary-card{display:block!important;position:relative!important;overflow:hidden!important;box-sizing:border-box!important;padding:14px 12px!important;border:1px solid #303030!important;border-radius:13px!important;background:#222!important;color:#fff!important;min-width:0!important;text-align:left!important}
 .fa-contents-screen .fa-summary-card:after{content:""!important;position:absolute!important;right:-38px!important;top:-72px!important;width:170px!important;height:170px!important;border:1.5px solid rgba(255,255,255,.28)!important;border-radius:50%!important;box-shadow:0 0 0 18px rgba(255,255,255,.10),0 0 0 38px rgba(255,255,255,.075)!important;pointer-events:none!important}
@@ -145,7 +145,7 @@
         renderShell(`
           <div class="card system-admin-home fa-admin fa-contents-screen">${contentsScreenStyles}
             ${(currentUserRoles.includes("coach") || currentUserRoles.includes("admin")) ? '<button type="button" class="back-button fa-return-link" onclick="returnToPrimaryRole()">' + firstAiderReturnLabel() + '</button>' : ""}
-            <header class="fa-hero"><div class="fa-hero-copy"><span class="fa-hero-kicker">CLUB OPERATIONS</span><h2>First-Aider Management</h2><p>Manage the shared first-aid catalogue and set expiry requirements for items held in each bag.</p></div></header>
+            <header class="system-admin-hero fa-overview-hero"><div class="system-admin-hero-copy"><span class="system-admin-kicker">CLUB OPERATIONS</span><h2>First-Aider Management</h2><p>Manage the shared first-aid catalogue and set expiry requirements for items held in each bag.</p></div></header>
             <section class="fa-summary" aria-label="Master contents summary">
               <div class="fa-summary-card"><strong>${items.length}</strong><span>Catalogue items</span></div>
               <div class="fa-summary-card"><strong>${activeItems.length}</strong><span>Active</span></div>

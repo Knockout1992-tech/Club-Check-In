@@ -1798,6 +1798,8 @@ async function showSessionHistory() {
                                                 register.closed_automatically ||
                                                 register.submitted
                                             );
+                                            // An open register is only in progress after at least one player is marked present.
+                                            const isInProgress = !isClosed && presentCount > 0;
                                             const date = new Date(register.register_date + "T00:00:00");
                                             const day = date.toLocaleDateString("en-GB", { day: "2-digit" });
                                             const month = date.toLocaleDateString("en-GB", { month: "short" });
@@ -1809,7 +1811,7 @@ async function showSessionHistory() {
                                             });
 
                                             return `
-                                                <article class="session-history-session ${isClosed ? "is-closed" : "is-open"}">
+                                                <article class="session-history-session ${isClosed ? "is-closed" : (isInProgress ? "is-open" : "is-not-started")}">
                                                     <div class="session-history-date-tile">
                                                         <strong>${day}</strong>
                                                         <span>${month}</span>
@@ -1820,7 +1822,7 @@ async function showSessionHistory() {
                                                             <div class="session-history-date-copy">
                                                                 <strong>${fullDate}</strong>
                                                             </div>
-                                                            ${!isClosed ? `
+                                                            ${isInProgress ? `
                                                                 <span class="session-history-status">
                                                                     <i></i>
                                                                     In Progress

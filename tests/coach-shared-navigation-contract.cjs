@@ -33,13 +33,13 @@ assert.doesNotMatch(communications, /showCoachDashboard\(\)/, "Club Comms should
 assert.doesNotMatch(communications, /role === "admin" \? '<button class="back-button"/, "Admin Club Comms should use persistent navigation instead of its old dashboard return control.");
 assert.doesNotMatch(styles, /club-communication-section>summary::after/, "Club Comms sections should not render a chevron.");
 assert.doesNotMatch(styles, /club-communication-section\[open\]>summary::after/, "Club Comms sections should not rotate a chevron when opened.");
-assert.match(html, /const isInProgress = !isClosed;/, "Every open attendance-history register must show In Progress, including 0 present.");
-assert.match(html, /class="session-history-session \$\{isClosed \? "is-closed" : "is-open"\}"/, "Attendance-history card state must depend only on whether the register is closed.");
-assert.match(html, /\$\{isInProgress \? `\s*<span class="session-history-status">/, "Every open register must display the In Progress badge.");
-assert.match(html, /const attendanceStarted = groups\.some\(ageGroup =>/, "Take Attendance must determine whether attendance has started.");
-assert.match(html, /player => register\.attendance\[player\.id\] === true/, "Take Attendance must start only after a player is marked present.");
-assert.match(html, /attendanceStarted\s*\? "Register in progress — you can edit it throughout today\."\s*: "Register open — mark the first player present to start attendance\."/,
-    "Take Attendance must distinguish an open empty register from one with a player present.");
+assert.match(html, /const isInProgress = !isClosed && hasAttendanceMarks;/, "Only open registers with an explicit present or absent mark should show In Progress.");
+assert.match(html, /class="session-history-session \\$\\{isClosed \\? "is-closed" : "is-open"\\}"/, "Attendance-history card state must depend only on whether the register is closed.");
+assert.match(html, /\\$\\{isInProgress \\? `\\s*<span class="session-history-status">/, "Only started open registers should display the In Progress badge.");
+assert.match(html, /const attendanceStarted = groups\\.some\\(ageGroup =>/, "Take Attendance must determine whether attendance has started.");
+assert.match(html, /player => register\\.marked\\?\\.\\[player\\.id\\] === true/, "Take Attendance must start after a player is explicitly marked present or absent.");
+assert.match(html, /attendanceStarted\\s*\\? "Register in progress — you can edit it throughout today\\."\\s*: "Register open — mark a player present or absent to start attendance\\."/,
+    "Take Attendance must distinguish an untouched register from one with an explicit attendance mark.");
 assert.doesNotMatch(styles, /\.session-history-attendance-line > strong \{ color: #171717; \}/, "Attendance history must retain its existing theme-aware count colours.");
 assert.doesNotMatch(styles, /\.session-history-session\.is-not-started/, "Attendance history must not use the unwanted not-started card styling.");
 assert.match(planner, /inline\|\|currentRole==="coach"\?'':/, "Coach event detail should rely on the Fixtures navigation instead of a back button.");

@@ -2492,7 +2492,7 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
         </div>
         <section class="attendance-overview">
             <div class="attendance-overview-copy">
-                <span class="attendance-overview-kicker">YOUR CLUB AT A GLANCE</span>
+                <span class="attendance-overview-kicker">OVERALL CLUB ATTENDANCE</span>
                 <h3>Overall attendance</h3>
                 <p>Across all age groups in the selected period</p>
             </div>
@@ -2505,7 +2505,7 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
             <div class="attendance-groups-list">${groupHtml}</div>
         </section>
         <section class="attendance-insights-section attendance-trend-section">
-            <div class="attendance-section-heading"><span class="attendance-section-kicker">WEEK BY WEEK</span><h3>Club attendance trend</h3><p>One combined club-wide percentage across all age groups · Monday–Sunday</p></div>
+            <div class="attendance-section-heading"><span class="attendance-section-kicker">WEEK BY WEEK</span><h3>Weekly club attendance trend</h3><p>One combined club-wide percentage across all age groups · Monday–Sunday</p></div>
             <div class="attendance-week-list">${weekHtml}</div>
         </section>
     `;

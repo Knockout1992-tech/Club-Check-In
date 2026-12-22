@@ -73,3 +73,21 @@ console.log("Attendance register lifecycle and insights checks passed.");
 
 assert.match(insightsMigration, /bool_or\(rec\.updated_at > rec\.created_at\)/,
     "A register with no explicit marks must be excluded, while any mark starts the full-squad session.");
+
+
+const senior = fs.readFileSync(path.join(root, "js/senior.js"), "utf8");
+const insightsRender = senior.slice(
+    senior.indexOf("function renderAttendanceInsights("),
+    senior.indexOf("\n\nasync function loadAdminAttendanceSnapshot")
+);
+assert.ok(insightsRender.includes("weekTotals[key].potential += row.potential;") &&
+    insightsRender.includes("weekTotals[key].present += row.present;"),
+    "Weekly club trend must aggregate attendance across all age groups into one weekly percentage.");
+assert.match(insightsRender, /Weekly club attendance trend[\s\S]*?One combined club-wide percentage across all age groups · Monday–Sunday/,
+    "Weekly trend must be clearly labelled as one combined club-wide figure.");
+assert.match(insightsRender, /OVERALL CLUB ATTENDANCE[\s\S]*?\$\{overallPct\}/,
+    "The overall club summary must show only the attendance percentage.");
+assert.match(insightsRender, /Attendance by age group[\s\S]*?\$\{pct\}%/,
+    "Age-group summaries must show attendance percentages.");
+assert.doesNotMatch(insightsRender, /item\.present\} \/ \$\{item\.potential|register\$\{|item\.present\}\/\$\{item\.potential|totalAbsent|player places|Not present/,
+    "Admin Attendance Insights must not show player-place, register, present or absent totals.");

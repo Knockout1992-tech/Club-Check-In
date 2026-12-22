@@ -90,6 +90,7 @@ function parentGovernanceStyles() {
 }
 
 async function showParentGovernance(requestedContext) {
+    if (requestedContext === "coach" && typeof setCoachNavTab === "function") setCoachNavTab("parent-verification");
     const entryContext = requestedContext === "admin" || requestedContext === "coach" ? requestedContext : null;
     if (!entryContext || !currentAuthSessionToken ||
         (entryContext === "admin" && !currentUserRoles.includes("admin")) ||

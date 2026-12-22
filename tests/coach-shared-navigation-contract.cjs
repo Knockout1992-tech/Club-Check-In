@@ -37,6 +37,7 @@ assert.match(html, /const isInProgress = !isClosed && presentCount > 0;/, "An at
 assert.match(html, /isInProgress \? "is-open" : "is-not-started"/, "An opened register with nobody present must remain not started.");
 assert.match(html, /\$\{isInProgress \? `\s*<span class="session-history-status">/, "The In Progress badge must only appear after attendance starts.");
 assert.match(styles, /\.session-history-attendance-line > strong \{ color: #171717; \}/, "The attendance count must remain visible on light session cards.");
+assert.match(styles, /\.session-history-session\.is-open \.session-history-attendance-line > strong \{ color: #171717; \}/, "In-progress attendance counts must override the legacy white text colour.");
 assert.match(styles, /\.session-history-attendance-line > strong span \{ color: #777; \}/, "The total-player count must remain readable.");
 assert.match(planner, /inline\|\|currentRole==="coach"\?'':/, "Coach event detail should rely on the Fixtures navigation instead of a back button.");
 assert.match(planner, /currentRole==="coach"\?"":'<button class="secondary-button"/, "Coach availability review should rely on the Fixtures navigation.");

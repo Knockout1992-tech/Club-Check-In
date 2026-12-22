@@ -11,8 +11,16 @@ assert.match(html, /const isInProgress = !isClosed && hasAttendanceMarks;/,
     "Only open registers with an explicit attendance mark should show as in progress.");
 assert.match(html, /class="session-history-session \$\{isClosed \? "is-closed" : "is-open"\}"/,
     "Attendance-history card styling must depend only on whether the register is closed.");
-assert.match(html, /const hasAttendanceMarks = activeRecords\.some\(record =>\s*record\.marked === true\s*\);/,
-    "History cards must identify whether a coach actually recorded attendance.");
+assert.match(html, /const hasAttendanceMarks = sessionRecords\.some\(record =>\s*record\.marked === true\s*\);/,
+    "History cards must identify whether a coach actually recorded attendance from the historical register roster.");
+assert.match(html, /const totalCount = sessionRecords\.length;/,
+    "History cards must use the roster size saved with each historical register.");
+assert.match(html, /overallPossible \+= records\.length;/,
+    "Overall Coach Attendance must use each marked register's historical roster size.");
+assert.doesNotMatch(html, /getActivePlayers\(register\.age_group\)/,
+    "Historical Coach Attendance must not filter attendance using today's active roster.");
+assert.match(html, /css\/styles\.css\?v=admin-attendance-insights-178-cache-2/,
+    "The Admin Attendance Insights stylesheet cache key must be refreshed.");
 assert.match(html, /if \(!hasAttendanceMarks\) return;/,
     "Empty registers must not contribute to overall attendance percentages.");
 assert.match(html, /<strong>\$\{presentCount\}<span> \/ \$\{totalCount\}<\/span><\/strong>[\s\S]*?<b>\$\{percentage\}%<\/b>/,

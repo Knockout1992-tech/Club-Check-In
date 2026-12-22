@@ -7,7 +7,7 @@
 
 <title>Club Check-In</title>
 
-<link rel="stylesheet" href="css/styles.css?v=attendance-status-correct-screen-3">
+<link rel="stylesheet" href="css/styles.css?v=admin-attendance-insights-178-cache-2">
 <link rel="manifest" href="manifest.json">
 
 <style>
@@ -1715,18 +1715,17 @@ async function showSessionHistory() {
     let overallPossible = 0;
 
     eligibleRegisters.forEach(register => {
-        const activePlayers = getActivePlayers(register.age_group);
-        const activeIDs = new Set(
-            activePlayers.map(player => String(player.id))
-        );
-        const records = (register.attendance || []).filter(record =>
-            activeIDs.has(String(record.player_id))
-        );
+        // Attendance belongs to the roster captured by this register.
+        // Do not compare it with today's active roster: players may since
+        // have been archived, become inactive or left the age group.
+        const records = register.attendance || [];
         const hasAttendanceMarks = records.some(record => record.marked === true);
         if (!hasAttendanceMarks) return;
 
-        overallPresent += records.filter(record => record.present === true).length;
-        overallPossible += activePlayers.length;
+        overallPresent += records.filter(record =>
+            record.marked === true && record.present === true
+        ).length;
+        overallPossible += records.length;
     });
 
     const overallRate = overallPossible
@@ -1789,18 +1788,14 @@ async function showSessionHistory() {
                                 <div class="session-history-list">
                                     ${
                                         groupRegisters.map(register => {
-                                            const activePlayers = getActivePlayers(register.age_group);
-                                            const activeIDs = new Set(
-                                                activePlayers.map(player => String(player.id))
-                                            );
-                                            const activeRecords = (register.attendance || []).filter(record =>
-                                                activeIDs.has(String(record.player_id))
-                                            );
-                                            const presentCount = activeRecords.filter(record =>
-                                                record.present === true
+                                            // Use the roster saved with this historical register.
+                                            // Current active-player status must not rewrite past attendance.
+                                            const sessionRecords = register.attendance || [];
+                                            const presentCount = sessionRecords.filter(record =>
+                                                record.marked === true && record.present === true
                                             ).length;
-                                            const totalCount = activePlayers.length;
-                                            const hasAttendanceMarks = activeRecords.some(record =>
+                                            const totalCount = sessionRecords.length;
+                                            const hasAttendanceMarks = sessionRecords.some(record =>
                                                 record.marked === true
                                             );
                                             const percentage = totalCount

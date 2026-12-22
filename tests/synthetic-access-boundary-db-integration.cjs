@@ -57,13 +57,16 @@ async function main() {
     // Apply the actual saved-child table security statements from the migration
     // to this disposable database, then inspect effective privileges and RLS.
     await client.query("DO $roles$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF; IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF; IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN; END IF; END $roles$;");
-    const normalizedParentMigration = parentMigration.replaceAll("\n  ", " ");
-    assert.ok(normalizedParentMigration.includes("ALTER TABLE public.match_parent_saved_children ENABLE ROW LEVEL SECURITY;"), "Migration must enable RLS on saved children");
-    await client.query("ALTER TABLE public.match_parent_saved_children ENABLE ROW LEVEL SECURITY;");
-    assert.ok(normalizedParentMigration.includes("REVOKE ALL ON TABLE public.match_parent_rejected_register, public.match_parent_verification_history, public.match_parent_saved_children FROM anon, authenticated;"), "Migration must revoke direct anon/authenticated access");
-    await client.query("REVOKE ALL ON TABLE public.match_parent_rejected_register, public.match_parent_verification_history, public.match_parent_saved_children FROM anon, authenticated;");
-    assert.ok(normalizedParentMigration.includes("GRANT ALL ON TABLE public.match_parent_rejected_register, public.match_parent_verification_history, public.match_parent_saved_children TO service_role;"), "Migration must grant service_role access");
-    await client.query("GRANT ALL ON TABLE public.match_parent_rejected_register, public.match_parent_verification_history, public.match_parent_saved_children TO service_role;");
+    const normalizeSql = sql => sql.replace(/\\s+/g, " ").trim();
+    const rlsStatement = parentMigration.match(/ALTER TABLE public\\.match_parent_saved_children ENABLE ROW LEVEL SECURITY;/i)?.[0];
+    const revokeStatement = parentMigration.match(/REVOKE ALL ON TABLE[\\s\\S]*?FROM anon, authenticated;/i)?.[0];
+    const grantStatement = parentMigration.match(/GRANT ALL ON TABLE[\\s\\S]*?TO service_role;/i)?.[0];
+    assert.ok(rlsStatement, "Migration must enable RLS on saved children");
+    await client.query(rlsStatement);
+    assert.ok(revokeStatement && normalizeSql(revokeStatement).includes("public.match_parent_saved_children"), "Migration must revoke direct anon/authenticated access");
+    await client.query(revokeStatement);
+    assert.ok(grantStatement && normalizeSql(grantStatement).includes("public.match_parent_saved_children"), "Migration must grant service_role access");
+    await client.query(grantStatement);
     assert.equal(await scalar("SELECT relrowsecurity AS value FROM pg_class WHERE oid='public.match_parent_saved_children'::regclass"), true, "Saved-child RLS must be enabled");
     assert.equal(await scalar("SELECT has_table_privilege('anon','public.match_parent_saved_children','SELECT') AS value"), false, "anon must not have direct saved-child SELECT");
     assert.equal(await scalar("SELECT has_table_privilege('authenticated','public.match_parent_saved_children','SELECT') AS value"), false, "authenticated must not have direct saved-child SELECT");

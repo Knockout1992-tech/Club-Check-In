@@ -83,6 +83,7 @@ async function main() {
     }
 
     const scalar = async (sql, params = []) => (await client.query(sql, params)).rows[0].value;
+    await client.query("SELECT set_config('request.headers',$1,false)", [JSON.stringify({ "x-client-info": "club-check-in-installation=install-a" })]);
     assert.equal(await scalar("SELECT public.verify_coach_age_group_access($1,'U7') AS value",[tokens.coachA]),true,"Assigned active age group must pass");
     assert.equal(await scalar("SELECT public.verify_coach_age_group_access($1,'U8') AS value",[tokens.coachA]),false,"Unassigned age group must fail");
     assert.equal(await scalar("SELECT public.verify_coach_age_group_access($1,'U9') AS value",[tokens.coachA]),false,"Inactive age group must fail");
@@ -93,7 +94,9 @@ async function main() {
     await client.query("UPDATE public.approved_users SET active=false WHERE person_id='coach-a'");
     assert.equal(await scalar("SELECT public.verify_coach_age_group_access($1,'U7') AS value",[tokens.inactive]),false,"Deactivated user must fail");
     await client.query("UPDATE public.approved_users SET active=true WHERE person_id='coach-a'");
+    await client.query("SELECT set_config('request.headers',$1,false)", [JSON.stringify({ "x-client-info": "club-check-in-installation=install-admin" })]);
     assert.equal(await scalar("SELECT public.verify_coach_age_group_access($1,'U7') AS value",[tokens.admin]),false,"Admin session must not be treated as Coach");
+    await client.query("SELECT set_config('request.headers',$1,false)", [JSON.stringify({ "x-client-info": "club-check-in-installation=install-a" })]);
     assert.equal(await scalar("SELECT public.verify_coach_age_groups_access($1,ARRAY['U7','U8']) AS value",[tokens.coachA]),false,"Mixed authorised and unauthorised groups must fail as a whole");
     assert.equal(await scalar("SELECT public.verify_coach_age_group_ids_access($1,ARRAY[7,8]::bigint[]) AS value",[tokens.coachA]),false,"Mixed age-group IDs must fail as a whole");
     assert.equal(await scalar("SELECT public.verify_coach_register_access($1,101) AS value",[tokens.coachA]),true,"Assigned register must pass");

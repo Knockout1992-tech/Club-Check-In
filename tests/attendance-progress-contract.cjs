@@ -101,6 +101,12 @@ assert.ok(populatedHeroPosition >= 0 && populatedFilterPosition > populatedHeroP
     "The overall attendance hero must appear before the collapsible period filters in the populated state.");
 assert.match(insightsRender, /No registers recorded[\s\S]*?Try another period/,
     "An empty period must use a designed empty state with helpful guidance.");
+assert.match(insightsRender, /const hasTodayHistory = attendanceInsightsRows\.some\(row => row\.date === attendanceDateKey\(today\) && row\.potential > 0\);[\s\S]*?\.\.\.\(hasTodayHistory \? \[\["today", "Today"\]\] : \[\]\)/,
+    "The Today filter must only appear when there is attendance history dated today.");
+assert.match(insightsRender, /attendanceInsightsFiltersOpen = true;[\s\S]*?renderAttendanceInsights\(\);/,
+    "Selecting a period must keep the filter disclosure open after its content is re-rendered.");
+assert.match(insightsRender, /const filtersOpen = attendanceInsightsFiltersOpen \|\| customSelected;/,
+    "The filter disclosure must preserve its open state while rendering custom date selections.");
 assert.match(insightsRender, /<strong>\$\{pct\}<small>%<\/small><\/strong>/,
     "Redesigned age-group cards must show attendance percentages.");
 assert.doesNotMatch(insightsRender, /item\.present\} \/ \$\{item\.potential|register\$\{|item\.present\}\/\$\{item\.potential|totalAbsent|player places|Not present/,

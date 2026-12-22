@@ -1618,6 +1618,7 @@ function searchArchivedPlayers(
 // Session History ===========================
 
 async function showSessionHistory() {
+    if (currentRole === "coach" && typeof setCoachNavTab === "function") setCoachNavTab("attendance");
 
     const groups =
         selectedAgeGroups.length

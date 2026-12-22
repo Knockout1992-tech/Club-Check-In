@@ -34,7 +34,7 @@ assert.doesNotMatch(communications, /role === "admin" \? '<button class="back-bu
 assert.doesNotMatch(styles, /club-communication-section>summary::after/, "Club Comms sections should not render a chevron.");
 assert.doesNotMatch(styles, /club-communication-section\[open\]>summary::after/, "Club Comms sections should not rotate a chevron when opened.");
 assert.match(html, /const isInProgress = !isClosed && hasAttendanceMarks;/, "Only open registers with an explicit present or absent mark should show In Progress.");
-assert.match(html, /class="session-history-session \\$\\{isClosed \\? "is-closed" : "is-open"\\}"/, "Attendance-history card state must depend only on whether the register is closed.");
+assert.match(html, /class="session-history-session \$\{isClosed \? "is-closed" : "is-open"\}"/, "Attendance-history card state must depend only on whether the register is closed.");
 assert.match(html, /\$\{isInProgress \? `\s*<span class="session-history-status">/, "Only started open registers should display the In Progress badge.");
 assert.match(html, /const attendanceStarted = groups\.some\(ageGroup =>/, "Take Attendance must determine whether attendance has started.");
 assert.match(html, /player => register\.marked\?\.\[player\.id\] === true/, "Take Attendance must start after a player is explicitly marked present or absent.");

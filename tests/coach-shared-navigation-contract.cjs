@@ -27,4 +27,11 @@ assert.match(communications, /setCoachNavTab\("communications"\)/, "Coach commun
 assert.doesNotMatch(html, /aria-label="Coach shortcuts"/, "The old Coach shortcut navigation must be removed.");
 assert.match(styles, /\.page > \.coach-bottom-nav\s*\{[^}]*grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/s, "Coach navigation should use six equal mobile destinations.");
 assert.match(styles, /\.coach-bottom-nav button\.is-active/, "Coach active state should match the Admin navy/blue navigation.");
+assert.doesNotMatch(html, /class="back-button" onclick="showCoachDashboard\(\)"/, "Coach pages should use the persistent navigation instead of dashboard back buttons.");
+assert.doesNotMatch(pg, /showCoachDashboard\(\)/, "Parent verification should not contain a Coach dashboard back action.");
+assert.doesNotMatch(communications, /showCoachDashboard\(\)/, "Club Comms should not contain a Coach dashboard back action.");
+assert.match(communications, /role === "admin" \? '<button class="back-button"/, "Admin should retain its dashboard return control.");
+assert.doesNotMatch(styles, /club-communication-section>summary>span:last-child/, "The section count must not be styled as the expand chevron.");
+assert.match(styles, /club-communication-section>summary::after/, "Club Comms sections should use a separate expand chevron.");
+assert.match(styles, /club-communication-section\[open\]>summary::after/, "Only the chevron should rotate when a section opens.");
 console.log("Coach shared navigation contract checks passed.");

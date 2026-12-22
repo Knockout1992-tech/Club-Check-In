@@ -6688,12 +6688,33 @@ body:has(.welcome),
 }
 
 
-/* Club Communications */
+/* Club Communications — use the same main Club Overview hero treatment, not System Admin styling. */
 .club-communications-page{max-width:900px;margin:0 auto}
-.club-communications-hero{margin:12px 0 20px;padding:22px 22px 20px;border:1px solid #263f53;border-radius:16px;background:linear-gradient(125deg,#183247 0%,#263d50 58%,#172a3a 100%);color:#fff;box-shadow:0 8px 22px rgba(18,39,55,.12)}
-.club-communications-kicker{display:block;margin:0 0 9px;color:#c5d5e1;font-size:9px;font-weight:850;letter-spacing:1.2px}
-.club-communications-hero h2{margin:0;color:#fff;font-size:25px;font-weight:850;letter-spacing:-.4px}
-.club-communications-hero p{margin:8px 0 0;color:#d5e0e7;font-size:12px;line-height:1.55}
+.club-communications-hero{
+    position:relative;overflow:hidden;display:block;
+    margin:2px 0 15px;padding:15px 19px;
+    border:0;border-radius:17px;
+    background:linear-gradient(135deg,#171717,#303030);
+    color:#fff;box-shadow:none;
+}
+.club-communications-hero::after{
+    content:"";position:absolute;right:-48px;top:-78px;width:150px;height:150px;
+    border:1px solid rgba(255,255,255,.1);border-radius:50%;
+    box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025);
+    pointer-events:none;
+}
+.club-communications-kicker{
+    position:relative;z-index:1;display:block;margin:0;
+    color:#bdbdbd;font-size:9px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
+}
+.club-communications-hero h2{
+    position:relative;z-index:1;margin:4px 0 3px;
+    color:#fff;font-size:21px;font-weight:850;line-height:1.15;letter-spacing:0;
+}
+.club-communications-hero p{
+    position:relative;z-index:1;max-width:440px;margin:0;
+    color:#d0d0d0;font-size:11px;line-height:1.35;
+}
 .club-communications-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px;padding:12px 14px;border:1px solid #e2e6e9;border-radius:12px;background:#fafbfc}
 .club-communications-toolbar>div{display:flex;align-items:center;gap:7px;color:#737d84;font-size:10px}
 .club-communications-toolbar>div strong{margin-left:8px;color:#263746;font-size:18px}

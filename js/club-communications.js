@@ -100,7 +100,6 @@ async function shareClubCommunication(id, title = "Club update") {
 }
 
 async function showClubCommunications() {
-    if (role === "coach" && typeof setCoachNavTab === "function") setCoachNavTab("communications");
     clubCommunicationDiagnostic("info", "Button/action: Open Club Communications");
     const role = clubCommunicationRole();
     if (!role) {
@@ -108,7 +107,7 @@ async function showClubCommunications() {
         return;
     }
     clubCommunicationReadOnly = role !== "admin";
-    if (role === "coach") setCoachNavTab("communications");
+    if (role === "coach" && typeof setCoachNavTab === "function") setCoachNavTab("communications");
     renderShell(`
         <div class="card club-communications-page">
             <button class="back-button" onclick="${role === "admin" ? "showSeniorDashboard()" : "showCoachDashboard()"}">← Back to ${role === "admin" ? "Admin" : "Coach"} dashboard</button>

@@ -2406,7 +2406,6 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
     const sum = values => values.reduce((a, b) => a + b, 0);
     const totalPotential = sum(rows.map(r => r.potential));
     const totalPresent = sum(rows.map(r => r.present));
-    const totalAbsent = Math.max(0, totalPotential - totalPresent);
     const overallPct = totalPotential ? Math.round(totalPresent / totalPotential * 100) : 0;
 
     const periods = [
@@ -2434,10 +2433,9 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
 
     const groupTotals = {}, weekTotals = {};
     rows.forEach(row => {
-        if (!groupTotals[row.group]) groupTotals[row.group] = { potential: 0, present: 0, sessions: 0 };
+        if (!groupTotals[row.group]) groupTotals[row.group] = { potential: 0, present: 0 };
         groupTotals[row.group].potential += row.potential;
         groupTotals[row.group].present += row.present;
-        groupTotals[row.group].sessions++;
         const d = attendanceStartOfWeek(new Date(row.date + "T12:00:00"));
         const key = attendanceDateKey(d);
         if (!weekTotals[key]) weekTotals[key] = { potential: 0, present: 0 };
@@ -2453,9 +2451,8 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
     const groupHtml = groupNames.map(name => {
         const item = groupTotals[name], pct = Math.round(item.present / item.potential * 100);
         return `<div class="attendance-group-row">
-            <div class="attendance-group-top"><strong>${escapeHTML(name)}</strong><span><b>${pct}%</b><small>${item.present} / ${item.potential}</small></span></div>
+            <div class="attendance-group-top"><strong>${escapeHTML(name)}</strong><span><b>${pct}%</b></span></div>
             <div class="attendance-progress-track"><div class="attendance-progress-fill" style="width:${Math.min(100, pct)}%"></div></div>
-            <div class="attendance-group-foot">${item.sessions} register${item.sessions === 1 ? "" : "s"} recorded</div>
         </div>`;
     }).join("");
 
@@ -2478,7 +2475,6 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
             <div class="attendance-week-label">${dateLabel(week).replace(/, \\d{4}$/, "")} – ${dateLabel(attendanceDateKey(end)).replace(/, \\d{4}$/, "")}</div>
             <div class="attendance-week-track"><div class="attendance-week-fill" style="width:${Math.min(100, pct)}%"></div></div>
             <strong class="attendance-week-result ${trend}"><span class="attendance-week-arrow" aria-hidden="true">${arrow}</span>${pct}%</strong>
-            <small>${item.present}/${item.potential}</small>
         </div>`;
     }).join("");
 
@@ -2494,22 +2490,16 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
             </div>
         </div>
         <section class="attendance-overview">
-            <div class="attendance-overview-main"><span>CLUB ATTENDANCE</span><strong>${overallPct}<small>%</small></strong><div>${totalPresent.toLocaleString("en-GB")} present from ${totalPotential.toLocaleString("en-GB")} player places</div></div>
-            <div class="attendance-overview-side">
-                <div><strong>${totalPresent.toLocaleString("en-GB")}</strong><span>Present</span></div>
-                <div><strong>${totalAbsent.toLocaleString("en-GB")}</strong><span>Not present</span></div>
-                <div><strong>${rows.length}</strong><span>Registers</span></div>
-            </div>
+            <div class="attendance-overview-main"><span>OVERALL CLUB ATTENDANCE</span><strong>${overallPct}<small>%</small></strong></div>
         </section>
         <div class="attendance-insights-section">
-            <div class="attendance-section-heading"><h3>By age group</h3><p>Attendance across registers in the selected period</p></div>
+            <div class="attendance-section-heading"><h3>Attendance by age group</h3><p>Overall attendance percentage for each age group in the selected period</p></div>
             <div class="attendance-groups-list">${groupHtml}</div>
         </div>
         <div class="attendance-insights-section">
-            <div class="attendance-section-heading"><h3>Weekly trend</h3><p>Monday–Sunday · up to eight weeks in the selected period</p></div>
+            <div class="attendance-section-heading"><h3>Weekly club attendance trend</h3><p>One combined club-wide percentage across all age groups · Monday–Sunday</p></div>
             <div class="attendance-week-list">${weekHtml}</div>
         </div>
-        <div class="attendance-insights-footnote">Based on saved register snapshots from 1 November 2026. Figures represent player-session attendance, not unique children. Showing ${dateLabel(rows[0].date)} to ${dateLabel(rows[rows.length - 1].date)}.</div>
     `;
 }
 

@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
       if (role === "admin") {
         // Admins can see drafts, scheduled items and archived communications.
       } else {
-        query = query.in("status", ["published", "archived"]).lte("published_at", new Date().toISOString());
+        query = query.eq("status", "published").lte("published_at", new Date().toISOString());
       }
       const { data, error } = await query;
       if (error) throw new Error("Unable to load club communications");

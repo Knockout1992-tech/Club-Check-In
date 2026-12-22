@@ -52,4 +52,15 @@ assert.ok(adminUi.includes('item.body?.trim()'));
 assert.ok(adminUi.includes('aria-label="Open announcement image"'));
 assert.ok(read("css/styles.css").includes(".club-communication-attachments img{display:block;width:100%;height:auto;max-height:none;object-fit:contain"));
 
-console.log("Club Communications contract checks passed: Admin-only publishing, Coach read-only sharing, private attachments and existing session enforcement.");
+assert.ok(adminUi.includes("clubCommunicationBuckets"));
+assert.ok(adminUi.includes("Current announcements"));
+assert.ok(adminUi.includes("Previous announcements"));
+assert.ok(adminUi.includes('section("Archive"'));
+assert.ok(adminUi.includes("clubCommsImportance"));
+assert.ok(adminUi.includes("clubCommsStatus"));
+assert.ok(adminUi.includes("clubCommsFrom"));
+assert.ok(adminUi.includes("clubCommsTo"));
+assert.ok(adminUi.includes("clearClubCommunicationFilters"));
+assert.ok(adminUi.includes('item.status !== "archived"'));
+
+console.log("Club Communications contract checks passed: Admin-only publishing, Coach read-only sharing, private attachments, section grouping, archive separation and filters.");

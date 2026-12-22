@@ -59,6 +59,8 @@ assert.doesNotMatch(communications, /Back to Admin dashboard/,
     "Admin Club Comms should use persistent navigation instead of a back button.");
 assert.match(styles, /\.page > \.club-communications-admin-nav/,
     "Admin Club Comms navigation should use the shared persistent bottom navigation layout.");
+assert.match(styles, /\.page > \.club-communications-admin-nav button\.is-active[\s\S]*?linear-gradient\(135deg,#143a58,#21658a\)/,
+    "Admin Club Comms active navigation should use the Coach navy-blue treatment.");
 
 
 assert.match(html, /function showPINManagement\(\)/, "Admin PIN management should have a dedicated page.");

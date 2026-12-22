@@ -7,7 +7,7 @@
 
 <title>Club Check-In</title>
 
-<link rel="stylesheet" href="css/styles.css?v=attendance-status-correct-screen-1">
+<link rel="stylesheet" href="css/styles.css?v=attendance-status-correct-screen-2">
 <link rel="manifest" href="manifest.json">
 
 <style>
@@ -718,15 +718,15 @@ async function showRegister() {
 
     renderShell(`
 
-        <div class="card">
+        <div class="card coach-attendance-page">
 
 
 
-            <h2>
+            <h2 class="coach-attendance-title">
                 Take Attendance
             </h2>
 
-            <div class="subtitle">
+            <div class="subtitle coach-attendance-subtitle">
 
                 ${groups.join(" + ")}
 
@@ -771,7 +771,7 @@ async function showRegister() {
                 : `
 
                     <div class="
-                        register-status
+                        register-status coach-attendance-status-card
                         register-open
                     ">
 
@@ -836,7 +836,7 @@ async function showRegister() {
                                     <div class="age-section">
 
                                         <div class="
-                                            age-section-title
+                                            age-section-title coach-attendance-group-heading
                                         ">
 
                                             <span>
@@ -845,7 +845,7 @@ async function showRegister() {
 
                                             <span
                                                 class="
-                                                    age-section-count
+                                                    age-section-count coach-attendance-group-count
                                                 ">
 
                                                 ${active.length}
@@ -884,7 +884,7 @@ async function showRegister() {
 
                                                         <div
                                                             class="
-                                                                player-row
+                                                                player-row coach-attendance-player-row
                                                             ">
 
                                                             <div
@@ -907,7 +907,7 @@ async function showRegister() {
 
                                                             <label
                                                                 class="
-                                                                    toggle
+                                                                    toggle coach-attendance-toggle
                                                                     ${
                                                                         present
                                                                         ? "present"
@@ -963,29 +963,14 @@ async function showRegister() {
                         ).join("")
                     }
 
-                    <br>
-
-                    <button
-                        class="green-button"
-                        onclick="
-                            showCoachAddPlayer()
-                        ">
-
-                        + Add Player
-
-                    </button>
-
-                    <br><br>
-
-                    <button
-                        class="primary-button"
-                        onclick="
-                            saveSession()
-                        ">
-
-                        Save Attendance
-
-                    </button>
+                    <div class="coach-attendance-actions">
+                        <button class="coach-attendance-add" onclick="showCoachAddPlayer()">
+                            <span aria-hidden="true">＋</span> Add Player
+                        </button>
+                        <button class="coach-attendance-save" onclick="saveSession()">
+                            Save Attendance <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
 
                 `
 

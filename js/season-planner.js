@@ -140,18 +140,18 @@ async function openDashboardEvent(eventId, role) {
                 if (fixtureId) seasonPlannerAvailabilityByEvent.set(Number(event.id), fixtureId);
             }
             if (fixtureId) {
-                renderShell('<div class="card season-planner-shell"><button id="spHeaderBack" class="back-button">← Back to Dashboard</button><h2 id="spPageTitle">Event Availability</h2><div id="spPageDescription" class="subtitle">Loading event responses…</div><div id="seasonPlannerContent">Loading...</div></div>');
+                renderShell('<div class="card season-planner-shell"><h2 id="spPageTitle">Event Availability</h2><div id="spPageDescription" class="subtitle">Loading event responses…</div><div id="seasonPlannerContent">Loading...</div></div>');
                 seasonPlannerPage = "availability-review";
                 await spReviewAvailability(fixtureId);
                 const back = document.getElementById("spHeaderBack");
-                if (back) back.onclick = role === "senior" ? showSeniorDashboard : showCoachDashboard;
+                if (back && role === "senior") back.onclick = showSeniorDashboard;
                 return;
             }
         }
 
         seasonPlannerSelectedEventId = Number(event.id);
         seasonPlannerPage = "event-detail";
-        renderShell('<div class="card season-planner-shell"><button id="spHeaderBack" class="back-button">← Back to Dashboard</button><h2 id="spPageTitle">Event details</h2><div id="spPageDescription" class="subtitle">Event information</div><div id="seasonPlannerContent"></div></div>');
+        renderShell('<div class="card season-planner-shell"><h2 id="spPageTitle">Event details</h2><div id="spPageDescription" class="subtitle">Event information</div><div id="seasonPlannerContent"></div></div>');
         renderSeasonPlanner();
     } catch (error) {
         console.error("Dashboard event could not be opened:", error);
@@ -196,7 +196,7 @@ async function showCoachSeasonPlanner() {
     if (currentRole === "coach") setCoachNavTab("fixtures");
     seasonPlannerPage = "calendar";
     seasonPlannerAgeFilter = "all";
-    renderShell('<div class="card season-planner-shell"><button id="spHeaderBack" class="back-button" onclick="showCoachDashboard()">← Back to Dashboard</button><div id="seasonPlannerContent">Loading...</div></div>');
+    renderShell('<div class="card season-planner-shell"><div id="seasonPlannerContent">Loading...</div></div>');
     await loadCoachSeasonPlanner();
 }
 
@@ -763,7 +763,7 @@ function renderSeasonPlanner() {
     const back=document.getElementById("spHeaderBack");
     if(title) title.textContent=header[0];
     if(description) description.textContent=header[1];
-    if(back) {
+    if(back && currentRole !== "coach") {
         back.textContent=currentRole==="coach"
             ? (seasonPlannerPage==="calendar"?"← Back to Dashboard":"← Back to Fixtures & Events")
             : (seasonPlannerPage==="home"?"← Back to Dashboard":(["edit-event","availability-review","new-event"].includes(seasonPlannerPage)?"← Back to Calendar":"← Back to Season Planner"));

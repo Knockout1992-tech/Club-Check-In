@@ -193,6 +193,7 @@ window.openDashboardEvent = openDashboardEvent;
 
 async function showCoachSeasonPlanner() {
     if (!spCoachOrSenior()) return;
+    if (currentRole === "coach") setCoachNavTab("fixtures");
     seasonPlannerPage = "calendar";
     seasonPlannerAgeFilter = "all";
     renderShell('<div class="card season-planner-shell"><button id="spHeaderBack" class="back-button" onclick="showCoachDashboard()">← Back to Dashboard</button><div id="seasonPlannerContent">Loading...</div></div>');

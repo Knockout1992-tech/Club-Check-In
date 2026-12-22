@@ -7,7 +7,7 @@
 
 <title>Club Check-In</title>
 
-<link rel="stylesheet" href="css/styles.css?v=attendance-start-state-1-admin-club-comms-1">
+<link rel="stylesheet" href="css/styles.css?v=attendance-status-correct-screen-1">
 <link rel="manifest" href="manifest.json">
 
 <style>
@@ -707,6 +707,15 @@ async function showRegister() {
                 )
         );
 
+    // The register is only in progress once at least one player is marked present.
+    const attendanceStarted = groups.some(ageGroup => {
+        const register = getTodayRegister(ageGroup);
+        if (!register) return false;
+        return getActivePlayers(ageGroup).some(
+            player => register.attendance[player.id] === true
+        );
+    });
+
     renderShell(`
 
         <div class="card">
@@ -766,8 +775,10 @@ async function showRegister() {
                         register-open
                     ">
 
-                        Register open — you can
-                        edit it throughout today.
+                        ${attendanceStarted
+                            ? "Register in progress — you can edit it throughout today."
+                            : "Register open — mark the first player present to start attendance."
+                        }
 
                     </div>
 
@@ -1798,8 +1809,8 @@ async function showSessionHistory() {
                                                 register.closed_automatically ||
                                                 register.submitted
                                             );
-                                            // An open register is only in progress after at least one player is marked present.
-                                            const isInProgress = !isClosed && presentCount > 0;
+                                            // An open register remains in progress even before anyone is marked present.
+                                            const isInProgress = !isClosed;
                                             const date = new Date(register.register_date + "T00:00:00");
                                             const day = date.toLocaleDateString("en-GB", { day: "2-digit" });
                                             const month = date.toLocaleDateString("en-GB", { month: "short" });
@@ -1811,7 +1822,7 @@ async function showSessionHistory() {
                                             });
 
                                             return `
-                                                <article class="session-history-session ${isClosed ? "is-closed" : (isInProgress ? "is-open" : "is-not-started")}">
+                                                <article class="session-history-session ${isClosed ? "is-closed" : "is-open"}">
                                                     <div class="session-history-date-tile">
                                                         <strong>${day}</strong>
                                                         <span>${month}</span>

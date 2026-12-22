@@ -84,6 +84,8 @@ assert.match(insightsMigration, /bool_or\(rec\.updated_at > rec\.created_at\)/,
 
 
 const senior = fs.readFileSync(path.join(root, "js/senior.js"), "utf8");
+assert.match(senior, /function filterAttendanceInsights\(period\)[\s\S]*?attendanceInsightsFiltersOpen = true;[\s\S]*?renderAttendanceInsights\(\);/,
+    "Selecting a period must keep the filter disclosure open after its content is re-rendered.");
 const insightsRender = senior.slice(
     senior.indexOf("function renderAttendanceInsights("),
     senior.indexOf("\n\nasync function loadAdminAttendanceSnapshot")
@@ -101,6 +103,13 @@ assert.ok(populatedHeroPosition >= 0 && populatedFilterPosition > populatedHeroP
     "The overall attendance hero must appear before the collapsible period filters in the populated state.");
 assert.match(insightsRender, /No registers recorded[\s\S]*?Try another period/,
     "An empty period must use a designed empty state with helpful guidance.");
+assert.match(insightsRender, /const periodHasHistory = key => \{/);
+assert.match(insightsRender, /attendanceInsightsRows\.some\(row =>/ ,
+    "Period availability must be based on saved attendance history.");
+assert.match(insightsRender, /\.filter\(\(\[key\]\) => periodHasHistory\(key\)\)/,
+    "Every standard period must be filtered by its saved-history availability.");
+assert.match(insightsRender, /const filtersOpen = attendanceInsightsFiltersOpen \\|\\| attendanceInsightsPeriod === "custom";[\\s\\S]*?\\$\\{filtersOpen \\? "open" : ""\\}/,
+    "The filter disclosure must preserve its open state while rendering custom date selections.");
 assert.match(insightsRender, /<strong>\$\{pct\}<small>%<\/small><\/strong>/,
     "Redesigned age-group cards must show attendance percentages.");
 assert.doesNotMatch(insightsRender, /item\.present\} \/ \$\{item\.potential|register\$\{|item\.present\}\/\$\{item\.potential|totalAbsent|player places|Not present/,

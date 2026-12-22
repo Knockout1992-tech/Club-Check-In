@@ -37,3 +37,13 @@ assert.match(html, /coach-attendance-group-heading/, "Age groups must use the re
 assert.match(html, /coach-attendance-player-row/, "Player rows must use the refreshed attendance row styling.");
 assert.match(styles, /\.coach-attendance-page\{padding:18px/, "The refreshed Take Attendance styles must be present.");
 assert.match(styles, /\.coach-attendance-save\{/, "Save Attendance must use the refreshed Coach styling.");
+
+
+assert.match(html, /const attendanceStarted = hasOpenRegister && presentCount > 0;/,
+    "The Coach dashboard must distinguish an empty open register from attendance in progress.");
+assert.match(html, /attendanceStarted \? "Register in progress" : hasOpenRegister \? "Register open" : "Ready when you are"/,
+    "An open register with nobody marked present must display Register open.");
+assert.match(html, /attendanceStarted \? "LIVE" : hasOpenRegister \? "OPEN" : "TODAY"/,
+    "An empty open register must use OPEN rather than LIVE.");
+assert.match(styles, /\.session-history-session\.is-open \.session-history-attendance-line > strong \{\s*color: #171717;\s*\}/,
+    "The attendance count on light open-register history cards must use readable dark text.");

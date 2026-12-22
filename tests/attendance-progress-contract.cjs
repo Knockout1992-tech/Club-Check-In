@@ -39,7 +39,9 @@ assert.match(html, /coach-attendance-player-row/, "Player rows must use the refr
 assert.match(styles, /\.coach-attendance-page\{padding:18px/, "The refreshed Take Attendance styles must be present.");
 assert.match(styles, /\.coach-attendance-save\{/, "Save Attendance must use the refreshed Coach styling.");
 
-assert.match(html, /const toCheckCount = attendancePlayerCount - markedCount;/,\n    "The Coach dashboard must count only unmarked players as still to check.");\nassert.match(html, /const attendanceStarted = hasOpenRegister && markedCount > 0;/,
+assert.match(html, /const toCheckCount = attendancePlayerCount - markedCount;/,
+    "The Coach dashboard must count only unmarked players as still to check.");
+assert.match(html, /const attendanceStarted = hasOpenRegister && markedCount > 0;/,
     "The Coach dashboard must distinguish an empty open register from attendance in progress.");
 assert.match(html, /attendanceStarted \? "Register in progress" : hasOpenRegister \? "Register open" : "Ready when you are"/,
     "An empty open register must display Register open.");
@@ -54,7 +56,9 @@ assert.match(attendance, /register\.marked\[playerID\] = true;/,
     "Present and absent changes must both count as explicit attendance marks.");
 assert.match(insightsMigration, /rec\.updated_at > rec\.created_at/,
     "Attendance insights must count only records changed after their default row was created.");
-assert.match(insightsMigration, /total_players = case when counts\.has_any_mark then counts\.record_count else 0 end/,\n    "A started register must retain the full squad as the attendance denominator.");\nassert.match(insightsMigration, /'marked', rec\.updated_at > rec\.created_at/,
+assert.match(insightsMigration, /total_players = case when counts\.has_any_mark then counts\.record_count else 0 end/,
+    "A started register must retain the full squad as the attendance denominator.");
+assert.match(insightsMigration, /'marked', rec\.updated_at > rec\.created_at/,
     "Attendance RPCs must expose explicit mark state to Coach screens.");
 
 console.log("Attendance register lifecycle and insights checks passed.");

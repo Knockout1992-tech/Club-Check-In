@@ -68,6 +68,7 @@ function notificationRuleTimingSummary(rule) {
     const fixed = {
         coach_fixture_published: "Immediately when the existing Coach dispatcher records a published fixture.",
         coach_club_event_published: "Immediately when the existing Coach dispatcher records a published club event.",
+        coach_club_communication_published: "Immediately when a Club Communication is first published. The existing Coach push dispatcher sends it to all active Coaches.",
         coach_fixture_updated: "Immediately when the existing Coach dispatcher records a material fixture update.",
         coach_fixture_cancelled: "Immediately when the existing Coach dispatcher records a fixture cancellation.",
         coach_club_event_updated: "Immediately when the existing Coach dispatcher records a material club-event update.",

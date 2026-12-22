@@ -37,11 +37,13 @@ Deno.serve(async (req: Request) => {
     // Re-check the live rule at dispatch time as well as at outbox insertion.
     // This suppresses events already queued or waiting for retry when an Admin
     // switches a Coach notification rule off.
-    const coachRuleKey = event.source_type === "match_fixture"
-      ? ({ published: "coach_fixture_published", updated: "coach_fixture_updated", cancelled: "coach_fixture_cancelled" } as Record<string, string>)[event.event_kind]
-      : event.source_type === "season_planner"
-        ? ({ published: "coach_club_event_published", updated: "coach_club_event_updated", cancelled: "coach_club_event_cancelled" } as Record<string, string>)[event.event_kind]
-        : null;
+    const coachRuleKey = event.source_type === "club_communication"
+      ? (event.event_kind === "published" ? "coach_club_communication_published" : null)
+      : event.source_type === "match_fixture"
+        ? ({ published: "coach_fixture_published", updated: "coach_fixture_updated", cancelled: "coach_fixture_cancelled" } as Record<string, string>)[event.event_kind]
+        : event.source_type === "season_planner"
+          ? ({ published: "coach_club_event_published", updated: "coach_club_event_updated", cancelled: "coach_club_event_cancelled" } as Record<string, string>)[event.event_kind]
+          : null;
 
     if (coachRuleKey) {
       const { data: rule, error: ruleError } = await db.from("notification_rules")
@@ -59,18 +61,27 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    const isClubCommunication = event.source_type === "club_communication";
     const groupIds = event.age_group_ids?.length ? event.age_group_ids :
       (event.age_group_id ? [event.age_group_id] : []);
-    if (!groupIds.length) {
-      await db.from("coach_notification_outbox").update({ processed_at: new Date().toISOString(), attempts: event.attempts + 1 })
-        .eq("id", outboxId);
-      return new Response(JSON.stringify({ success: true, recipients: 0 }), { headers: corsHeaders });
+    let people: string[] = [];
+    if (isClubCommunication) {
+      // Club-wide communications are not age-group scoped: target every active Coach role.
+      const { data: coachRoles, error: coachRoleError } = await db.from("user_role_assignments")
+        .select("person_id").eq("role_key", "coach");
+      if (coachRoleError) throw coachRoleError;
+      people = [...new Set((coachRoles ?? []).map((row: any) => String(row.person_id)))];
+    } else {
+      if (!groupIds.length) {
+        await db.from("coach_notification_outbox").update({ processed_at: new Date().toISOString(), attempts: event.attempts + 1 })
+          .eq("id", outboxId);
+        return new Response(JSON.stringify({ success: true, recipients: 0 }), { headers: corsHeaders });
+      }
+      const { data: assignments, error: assignmentError } = await db.from("user_age_group_assignments")
+        .select("person_id,age_group_id").in("age_group_id", groupIds);
+      if (assignmentError) throw assignmentError;
+      people = [...new Set((assignments ?? []).map((row: any) => String(row.person_id)))];
     }
-
-    const { data: assignments, error: assignmentError } = await db.from("user_age_group_assignments")
-      .select("person_id,age_group_id").in("age_group_id", groupIds);
-    if (assignmentError) throw assignmentError;
-    const people = [...new Set((assignments ?? []).map((row: any) => row.person_id))];
     if (!people.length) {
       await db.from("coach_notification_outbox").update({ processed_at: new Date().toISOString(), attempts: event.attempts + 1 })
         .eq("id", outboxId);
@@ -85,7 +96,8 @@ Deno.serve(async (req: Request) => {
     webpush.setVapidDetails(subject, publicKey, privateKey);
     const kindText = event.event_kind === "published" ? "New event" :
       event.event_kind === "cancelled" ? "Event cancelled" : "Event updated";
-    const title = event.event_kind === "published" ? "New club event" :
+    const title = isClubCommunication ? "New club communication" :
+      event.event_kind === "published" ? "New club event" :
       event.event_kind === "cancelled" ? "Club event cancelled" : "Club event updated";
     const dateText = event.event_date ? new Date(event.event_date + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
     const bodyText = [event.event_title, dateText].filter(Boolean).join(" · ");
@@ -96,7 +108,7 @@ Deno.serve(async (req: Request) => {
       body: bodyText || kindText,
       url: "./?notification=1&source=" + encodeURIComponent(String(event.source_type || "")) +
         "&id=" + encodeURIComponent(String(event.source_id || "")),
-      tag: "club-event-" + event.event_key,
+      tag: (isClubCommunication ? "club-communication-" : "club-event-") + event.event_key,
     });
 
     let sent = 0;
@@ -109,7 +121,7 @@ Deno.serve(async (req: Request) => {
         db.from("user_role_assignments").select("person_id").eq("person_id", sub.person_id).eq("role_key", "coach").maybeSingle(),
         db.from("user_age_group_assignments").select("age_group_id").eq("person_id", sub.person_id),
       ]);
-      const assigned = (personGroups ?? []).some((row: any) => groupIds.includes(Number(row.age_group_id)));
+      const assigned = isClubCommunication || (personGroups ?? []).some((row: any) => groupIds.includes(Number(row.age_group_id)));
       if (user?.active !== true || installation?.active !== true || access?.active !== true || !role || !assigned) {
         await db.from("coach_push_subscriptions").update({ revoked_at: new Date().toISOString() }).eq("id", sub.id);
         continue;

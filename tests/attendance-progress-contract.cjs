@@ -84,6 +84,8 @@ assert.match(insightsMigration, /bool_or\(rec\.updated_at > rec\.created_at\)/,
 
 
 const senior = fs.readFileSync(path.join(root, "js/senior.js"), "utf8");
+assert.match(senior, /function filterAttendanceInsights\(period\)[\s\S]*?attendanceInsightsFiltersOpen = true;[\s\S]*?renderAttendanceInsights\(\);/,
+    "Selecting a period must keep the filter disclosure open after its content is re-rendered.");
 const insightsRender = senior.slice(
     senior.indexOf("function renderAttendanceInsights("),
     senior.indexOf("\n\nasync function loadAdminAttendanceSnapshot")
@@ -103,8 +105,6 @@ assert.match(insightsRender, /No registers recorded[\s\S]*?Try another period/,
     "An empty period must use a designed empty state with helpful guidance.");
 assert.match(insightsRender, /const hasTodayHistory = attendanceInsightsRows\.some\(row => row\.date === attendanceDateKey\(today\) && row\.potential > 0\);[\s\S]*?\.\.\.\(hasTodayHistory \? \[\["today", "Today"\]\] : \[\]\)/,
     "The Today filter must only appear when there is attendance history dated today.");
-assert.match(insightsRender, /attendanceInsightsFiltersOpen = true;[\s\S]*?renderAttendanceInsights\(\);/,
-    "Selecting a period must keep the filter disclosure open after its content is re-rendered.");
 assert.match(insightsRender, /const filtersOpen = attendanceInsightsFiltersOpen \|\| customSelected;/,
     "The filter disclosure must preserve its open state while rendering custom date selections.");
 assert.match(insightsRender, /<strong>\$\{pct\}<small>%<\/small><\/strong>/,

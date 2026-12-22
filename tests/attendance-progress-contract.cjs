@@ -95,8 +95,8 @@ assert.match(insightsRender, /Weekly club attendance trend[\s\S]*?One combined c
     "Weekly trend must be clearly labelled as one combined club-wide figure.");
 assert.match(insightsRender, /OVERALL CLUB ATTENDANCE[\s\S]*?\$\{overallPct\}/,
     "The overall club summary must show only the attendance percentage.");
-assert.match(insightsRender, /<b>\$\{pct\}%<\/b>/,
-    "Age-group summaries must show attendance percentages.");
+assert.match(insightsRender, /<strong>\$\{pct\}<small>%<\/small><\/strong>/,
+    "Redesigned age-group cards must show attendance percentages.");
 assert.doesNotMatch(insightsRender, /item\.present\} \/ \$\{item\.potential|register\$\{|item\.present\}\/\$\{item\.potential|totalAbsent|player places|Not present/,
     "Admin Attendance Insights must not show player-place, register, present or absent totals.");
 

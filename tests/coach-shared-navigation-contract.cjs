@@ -30,7 +30,7 @@ assert.match(styles, /\.coach-bottom-nav button\.is-active/, "Coach active state
 assert.doesNotMatch(html, /class="back-button" onclick="showCoachDashboard\(\)"/, "Coach pages should use the persistent navigation instead of dashboard back buttons.");
 assert.doesNotMatch(pg, /showCoachDashboard\(\)/, "Parent verification should not contain a Coach dashboard back action.");
 assert.doesNotMatch(communications, /showCoachDashboard\(\)/, "Club Comms should not contain a Coach dashboard back action.");
-assert.match(communications, /role === "admin" \? '<button class="back-button"/, "Admin should retain its dashboard return control.");
+assert.doesNotMatch(communications, /role === "admin" \? '<button class="back-button"/, "Admin Club Comms should use persistent navigation instead of its old dashboard return control.");
 assert.doesNotMatch(styles, /club-communication-section>summary::after/, "Club Comms sections should not render a chevron.");
 assert.doesNotMatch(styles, /club-communication-section\[open\]>summary::after/, "Club Comms sections should not rotate a chevron when opened.");
 assert.match(html, /const isInProgress = !isClosed && presentCount > 0;/, "An attendance session must have at least one player marked present before it is in progress.");

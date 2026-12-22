@@ -1,6 +1,34 @@
 
 // Render Shell ====================================
 
+
+let currentCoachNavTab = "home";
+
+function setCoachNavTab(tab) {
+    if (["home", "players", "fixtures", "communications"].includes(tab)) {
+        currentCoachNavTab = tab;
+    }
+}
+
+function coachBottomNavMarkup() {
+    const active = currentCoachNavTab;
+    const destinations = [
+        { id: "home", label: "Home", action: "showCoachDashboard()", icon: '<rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="5" rx="1"></rect><rect x="13" y="10" width="8" height="11" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect>' },
+        { id: "players", label: "Players", action: "showRoster()", icon: '<circle cx="9" cy="8" r="3.5"></circle><path d="M2.8 20v-1.2a6.2 6.2 0 0 1 12.4 0V20M16 5.5a3.5 3.5 0 0 0 0 6.8M18 14.5a5.3 5.3 0 0 1 3.2 4.8V20"></path>' },
+        { id: "fixtures", label: "Fixtures", action: "showCoachSeasonPlanner()", icon: '<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M8 14l2 2 5-5"></path>' },
+        { id: "communications", label: "Club Comms", action: "showClubCommunications()", icon: '<path d="M4 5.5h16v13H4zM7 9h10M7 12.5h7M7 16h5"></path>' }
+    ];
+    return '<nav class="system-admin-nav coach-bottom-nav" aria-label="Coach navigation">' +
+        destinations.map(item =>
+            '<button type="button" class="' + (active === item.id ? 'is-active' : '') + '"' +
+            (active === item.id ? ' aria-current="page"' : '') +
+            ' onclick="setCoachNavTab(\'' + item.id + '\');' + item.action + '">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true">' + item.icon + '</svg><span>' + item.label + '</span></button>'
+        ).join("") +
+        '</nav>';
+}
+
+
 function renderShell(
     content,
     showHome = true
@@ -49,6 +77,7 @@ function renderShell(
         <main class="page">
 
             ${content}
+            ${currentRole === "coach" ? coachBottomNavMarkup() : ""}
 
         </main>
 

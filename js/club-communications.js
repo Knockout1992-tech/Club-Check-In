@@ -100,6 +100,7 @@ async function shareClubCommunication(id, title = "Club update") {
 }
 
 async function showClubCommunications() {
+    if (role === "coach" && typeof setCoachNavTab === "function") setCoachNavTab("communications");
     clubCommunicationDiagnostic("info", "Button/action: Open Club Communications");
     const role = clubCommunicationRole();
     if (!role) {

@@ -7013,22 +7013,6 @@ body:has(.welcome),
 }
 
 
-/* Attendance history: keep the count readable on light session cards. */
-.session-history-attendance-line > strong { color: #171717; }
-.session-history-attendance-line > strong span { color: #777; }
-.session-history-session.is-open .session-history-attendance-line > strong { color: #171717; }
-.session-history-session.is-open .session-history-attendance-line > strong span { color: #777; }
-.session-history-session.is-not-started {
-    border-color: #e6e6e6;
-    background: #fff;
-}
-.session-history-session.is-not-started .session-history-attendance-line > strong {
-    color: #171717;
-}
-.session-history-session.is-not-started .session-history-attendance-line > strong span {
-    color: #777;
-}
-
 /* Admin Club Communications: retain the same persistent navigation as the Club Management dashboard. */
 .page > .club-communications-admin-nav {
     position: sticky;
@@ -7096,3 +7080,28 @@ body:has(.welcome),
 
 /* Admin PIN management uses the Club Management page hierarchy. */
 .pin-management-page .pin-management-back { margin: 0 0 12px; }
+
+/* Coach Take Attendance — align the register workspace with the current Coach app styling. */
+.coach-attendance-page{padding:18px;border-radius:18px;background:#f7f8fa;box-shadow:0 4px 16px rgba(16,24,40,.06)}
+.coach-attendance-page>.coach-attendance-title{margin:3px 0 4px;color:#171717;font-size:27px;line-height:1.12;letter-spacing:-.55px}
+.coach-attendance-subtitle{margin-bottom:18px;color:#777;font-size:12px}
+.coach-attendance-status-card{display:flex;align-items:center;gap:10px;margin:0 0 18px;padding:13px 15px;border:1px solid #343b46;border-radius:13px;background:#202a38;color:#fff;font-size:13px;font-weight:700;line-height:1.4}
+.coach-attendance-status-card:before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#58b889;box-shadow:0 0 0 4px rgba(88,184,137,.13)}
+.coach-attendance-group{margin:0 0 16px;padding:13px;border:1px solid #e4e7ec;border-radius:15px;background:#fff;box-shadow:0 2px 7px rgba(16,24,40,.035)}
+.coach-attendance-group-heading{margin:-1px 0 8px;padding:0 0 11px;border-bottom:1px solid #edf0f3;background:transparent;color:#202a38}
+.coach-attendance-group-count{padding:5px 9px;border-radius:20px;background:#edf1f6;color:#586474;font-size:10px}
+.coach-attendance-player-row{padding:11px 2px;border-bottom-color:#f0f1f3}
+.coach-attendance-player-row:last-child{border-bottom:0}
+.coach-attendance-player-row .player-name{color:#202a38;font-size:14px;font-weight:750}
+.coach-attendance-toggle{width:104px;height:34px;border:1px solid rgba(20,30,45,.08)}
+.coach-attendance-toggle .toggle-knob{top:3px;width:26px;height:26px}
+.coach-attendance-toggle.present .toggle-knob{left:74px}
+.coach-attendance-toggle.absent .toggle-knob{left:3px}
+.coach-attendance-toggle .toggle-label{font-size:9px;letter-spacing:.35px}
+.coach-attendance-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:9px;margin-top:18px}
+.coach-attendance-add,.coach-attendance-save{display:flex;align-items:center;justify-content:center;gap:7px;min-height:47px;padding:11px 13px;border-radius:11px;font-family:inherit;font-size:13px;font-weight:800}
+.coach-attendance-add{border:1px solid #d9dee6;background:#fff;color:#34445a}
+.coach-attendance-add span{font-size:18px;line-height:1}
+.coach-attendance-save{border:1px solid #202a38;background:#202a38;color:#fff}
+.coach-attendance-save span{font-size:18px;line-height:1}
+@media(max-width:420px){.coach-attendance-page{padding:14px}.coach-attendance-group{padding:11px}.coach-attendance-actions{grid-template-columns:1fr}.coach-attendance-add{min-height:42px}}

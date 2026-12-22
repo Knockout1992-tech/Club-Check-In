@@ -140,11 +140,14 @@ if (
 }
 
 const attendance = {};
+const marked = {};
 
 registerData.attendance.forEach(record => {
 
     attendance[record.player_id] =
         record.present === true;
+    marked[record.player_id] =
+        record.marked === true;
 
 });
 
@@ -159,7 +162,10 @@ const register = {
         registerData.closed_automatically,
 
     attendance:
-        attendance
+        attendance,
+
+    marked:
+        marked
 };
 
 if (!attendanceRegisters[todayKey]) {
@@ -352,6 +358,8 @@ if (data !== true) {
 
 register.attendance[playerID] =
     present;
+register.marked = register.marked || {};
+register.marked[playerID] = true;
 
 if (present) {
 
@@ -415,6 +423,8 @@ if (data !== true) {
 }
 
 register.attendance[playerID] = false;
+register.marked = register.marked || {};
+register.marked[playerID] = false;
 
 return true;
 

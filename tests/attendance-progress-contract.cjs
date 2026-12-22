@@ -4,11 +4,19 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const styles = fs.readFileSync(path.join(root, "css/styles.css"), "utf8");
+const attendance = fs.readFileSync(path.join(root, "js/attendance.js"), "utf8");
+const insightsMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261222060000_exclude_unmarked_attendance_from_insights.sql"), "utf8");
 
-assert.match(html, /const isInProgress = !isClosed;/,
-    "Every open attendance-history register must show as in progress, including 0 present.");
-assert.match(html, /class="session-history-session \${isClosed \? "is-closed" : "is-open"}"/,
+assert.match(html, /const isInProgress = !isClosed && hasAttendanceMarks;/,
+    "Only open registers with an explicit attendance mark should show as in progress.");
+assert.match(html, /class="session-history-session \$\{isClosed \? "is-closed" : "is-open"\}"/,
     "Attendance-history card styling must depend only on whether the register is closed.");
+assert.match(html, /const hasAttendanceMarks = activeRecords\.some\(record =>\s*record\.marked === true\s*\);/,
+    "History cards must identify whether a coach actually recorded attendance.");
+assert.match(html, /if \(!hasAttendanceMarks\) return;/,
+    "Empty registers must not contribute to overall attendance percentages.");
+assert.match(html, /No attendance recorded/,
+    "Empty registers must not be presented as a 0% attendance session.");
 assert.match(html, /\$\{isInProgress \? `\s*<span class="session-history-status">/,
     "The In Progress badge must appear for every open register.");
 assert.doesNotMatch(html, /is-not-started/,
@@ -16,10 +24,10 @@ assert.doesNotMatch(html, /is-not-started/,
 
 assert.match(html, /const attendanceStarted = groups\.some\(ageGroup =>/,
     "Take Attendance must calculate whether attendance has actually started.");
-assert.match(html, /player => register\.attendance\[player\.id\] === true/,
-    "Take Attendance must start only after a player is marked present.");
-assert.match(html, /attendanceStarted\s*\? "Register in progress — you can edit it throughout today\."\s*: "Register open — mark the first player present to start attendance\."/,
-    "The Take Attendance status must distinguish an open empty register from one with attendance recorded.");
+assert.match(html, /player => register\.marked\?\.\[player\.id\] === true/,
+    "Take Attendance must start only after a player is explicitly marked present or absent.");
+assert.match(html, /Register open — mark a player present or absent to start attendance/,
+    "An empty register must explain how to start recording attendance.");
 
 assert.doesNotMatch(styles, /\.session-history-attendance-line > strong \{ color: #171717; \}/,
     "Do not force light-theme attendance-count colours over the existing dark-theme styling.");
@@ -29,7 +37,6 @@ assert.doesNotMatch(styles, /club-communication-section>summary::after/,
     "Club Comms should not render a chevron.");
 assert.doesNotMatch(styles, /club-communication-section\[open\]>summary::after/,
     "Club Comms should not rotate a chevron when expanded.");
-console.log("Attendance status placement and Club Comms presentation checks passed.");
 
 assert.match(html, /class="card coach-attendance-page"/, "Take Attendance must use the refreshed Coach workspace layout.");
 assert.match(html, /coach-attendance-status-card/, "The register status must use the refreshed status treatment.");
@@ -37,3 +44,32 @@ assert.match(html, /coach-attendance-group-heading/, "Age groups must use the re
 assert.match(html, /coach-attendance-player-row/, "Player rows must use the refreshed attendance row styling.");
 assert.match(styles, /\.coach-attendance-page\{padding:18px/, "The refreshed Take Attendance styles must be present.");
 assert.match(styles, /\.coach-attendance-save\{/, "Save Attendance must use the refreshed Coach styling.");
+
+assert.match(html, /const toCheckCount =\s*attendancePlayerCount - markedCount;/,
+    "The Coach dashboard must count only unmarked players as still to check.");
+assert.match(html, /const attendanceStarted = hasOpenRegister && markedCount > 0;/,
+    "The Coach dashboard must distinguish an empty open register from attendance in progress.");
+assert.match(html, /attendanceStarted \? "Register in progress" : hasOpenRegister \? "Register open" : "Ready when you are"/,
+    "An empty open register must display Register open.");
+assert.match(html, /attendanceStarted \? "LIVE" : hasOpenRegister \? "OPEN" : "TODAY"/,
+    "An empty open register must use OPEN rather than LIVE.");
+assert.match(styles, /\.session-history-session\.is-open \.session-history-attendance-line > strong \{\s*color: #171717;\s*\}/,
+    "The attendance count on light open-register history cards must use readable dark text.");
+
+assert.match(attendance, /marked\[record\.player_id\] =\s*record\.marked === true;/,
+    "Attendance loading must preserve whether a player was explicitly marked.");
+assert.match(attendance, /register\.marked\[playerID\] = true;/,
+    "Present and absent changes must both count as explicit attendance marks.");
+assert.match(insightsMigration, /rec\.updated_at > rec\.created_at/,
+    "Attendance insights must count only records changed after their default row was created.");
+assert.match(insightsMigration, /total_players = case when counts\.has_any_mark then counts\.record_count else 0 end/,
+    "A started register must retain the full squad as the attendance denominator.");
+assert.match(insightsMigration, /create or replace function public\.get_session_history[\s\S]*?'marked', rec\.updated_at > rec\.created_at/,
+    "Coach session history must receive explicit mark state from the database.");
+assert.match(insightsMigration, /'marked', rec\.updated_at > rec\.created_at/,
+    "Attendance RPCs must expose explicit mark state to Coach screens.");
+
+console.log("Attendance register lifecycle and insights checks passed.");
+
+assert.match(insightsMigration, /bool_or\(rec\.updated_at > rec\.created_at\)/,
+    "A register with no explicit marks must be excluded, while any mark starts the full-squad session.");

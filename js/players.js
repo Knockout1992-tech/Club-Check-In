@@ -267,6 +267,8 @@ async function addPlayerToAgeGroup(ageGroup, name, gms) {
             String(loadedRegister.id) === String(register.id)
         ) {
             loadedRegister.attendance[savedPlayer.player_id] = false;
+            loadedRegister.marked = loadedRegister.marked || {};
+            loadedRegister.marked[savedPlayer.player_id] = false;
         }
     }
 
@@ -510,6 +512,8 @@ async function restoreArchivedPlayer(
 
         if (!fromRoster) {
             register.attendance[player.id] = true;
+            register.marked = register.marked || {};
+            register.marked[player.id] = true;
             player.lastAttendanceDate = getTodayKey();
         }
 

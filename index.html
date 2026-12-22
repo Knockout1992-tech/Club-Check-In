@@ -7,7 +7,7 @@
 
 <title>Club Check-In</title>
 
-<link rel="stylesheet" href="css/styles.css?v=attendance-status-correct-screen-2">
+<link rel="stylesheet" href="css/styles.css?v=attendance-status-correct-screen-3">
 <link rel="manifest" href="manifest.json">
 
 <style>
@@ -55,8 +55,8 @@
 <script src="js/storage.js"></script>
 <script src="js/ageGroups.js"></script>
 <script src="js/date-helpers.js"></script>
-<script src="js/players.js?v=shared-charcoal-modals-1"></script>
-<script src="js/attendance.js"></script>
+<script src="js/players.js?v=attendance-marked-state-1"></script>
+<script src="js/attendance.js?v=attendance-marked-state-1"></script>
 <script src="js/senior.js?v=shared-charcoal-modals-1"></script>
 
 <script src="js/retention-admin.js?v=system-admin-page-redesign-1"></script>
@@ -333,6 +333,7 @@ async function showCoachDashboard() {
     let activeCount = 0;
     let attendancePlayerCount = 0;
     let presentCount = 0;
+    let markedCount = 0;
     let openRegisterCount = 0;
 
     const todayKey = getTodayKey();
@@ -395,10 +396,13 @@ async function showCoachDashboard() {
         }
 
         const attendance = {};
+        const marked = {};
 
         (registerRow.attendance || []).forEach(record => {
             attendance[record.player_id] =
                 record.present === true;
+            marked[record.player_id] =
+                record.marked === true;
         });
 
         attendanceRegisters[todayKey] =
@@ -409,7 +413,8 @@ async function showCoachDashboard() {
             submitted: registerRow.submitted,
             closedAutomatically:
                 registerRow.closed_automatically,
-            attendance
+            attendance,
+            marked
         };
 
         // Only show attendance totals for registers that are still open.
@@ -425,11 +430,16 @@ async function showCoachDashboard() {
             player =>
                 attendance[player.id] === true
         ).length;
+        markedCount += active.filter(
+            player =>
+                marked[player.id] === true
+        ).length;
     }
 
-    const absentCount =
-        attendancePlayerCount - presentCount;
+    const toCheckCount =
+        attendancePlayerCount - markedCount;
     const hasOpenRegister = openRegisterCount > 0;
+    const attendanceStarted = hasOpenRegister && markedCount > 0;
 
     renderShell(`
 
@@ -461,9 +471,9 @@ async function showCoachDashboard() {
                 <div class="coach-app-attendance-top">
                     <div>
                         <span class="coach-app-section-label">ATTENDANCE TODAY</span>
-                        <strong class="coach-app-attendance-status">${hasOpenRegister ? "Register in progress" : "Ready when you are"}</strong>
+                        <strong class="coach-app-attendance-status">${attendanceStarted ? "Register in progress" : hasOpenRegister ? "Register open" : "Ready when you are"}</strong>
                     </div>
-                    <span class="coach-app-live-mark"><i></i>${hasOpenRegister ? "LIVE" : "TODAY"}</span>
+                    <span class="coach-app-live-mark"><i></i>${attendanceStarted ? "LIVE" : hasOpenRegister ? "OPEN" : "TODAY"}</span>
                 </div>
                 <div class="coach-app-stats">
                     <div class="coach-app-stat">
@@ -475,7 +485,7 @@ async function showCoachDashboard() {
                         <span>Present</span>
                     </div>
                     <div class="coach-app-stat">
-                        <strong>${hasOpenRegister ? absentCount : "—"}</strong>
+                        <strong>${hasOpenRegister ? toCheckCount : "—"}</strong>
                         <span>To check</span>
                     </div>
                 </div>
@@ -707,12 +717,12 @@ async function showRegister() {
                 )
         );
 
-    // The register is only in progress once at least one player is marked present.
+    // Opening a register alone is not an attendance record. Either a present or absent mark starts it.
     const attendanceStarted = groups.some(ageGroup => {
         const register = getTodayRegister(ageGroup);
         if (!register) return false;
         return getActivePlayers(ageGroup).some(
-            player => register.attendance[player.id] === true
+            player => register.marked?.[player.id] === true
         );
     });
 
@@ -777,7 +787,7 @@ async function showRegister() {
 
                         ${attendanceStarted
                             ? "Register in progress — you can edit it throughout today."
-                            : "Register open — mark the first player present to start attendance."
+                            : "Register open — mark a player present or absent to start attendance."
                         }
 
                     </div>
@@ -1712,13 +1722,16 @@ async function showSessionHistory() {
         const records = (register.attendance || []).filter(record =>
             activeIDs.has(String(record.player_id))
         );
+        const hasAttendanceMarks = records.some(record => record.marked === true);
+        if (!hasAttendanceMarks) return;
+
         overallPresent += records.filter(record => record.present === true).length;
         overallPossible += activePlayers.length;
     });
 
     const overallRate = overallPossible
-        ? Math.round((overallPresent / overallPossible) * 100)
-        : 0;
+        ? Math.round((overallPresent / overallPossible) * 100) + "%"
+        : "—";
 
     renderShell(`
         <div class="card session-history-page">
@@ -1733,8 +1746,8 @@ async function showSessionHistory() {
                         <p>${groups.map(escapeHTML).join(" + ")} · Combined section overview</p>
                     </div>
                     <div class="session-history-overall">
-                        <strong>${overallRate}%</strong>
-                        <span>Overall Attendance</span>
+                        <strong>${overallRate}</strong>
+                        <span>${overallPossible ? "Overall Attendance" : "No recorded attendance yet"}</span>
                     </div>
                 </div>
             </section>
@@ -1787,15 +1800,19 @@ async function showSessionHistory() {
                                                 record.present === true
                                             ).length;
                                             const totalCount = activePlayers.length;
-                                            const percentage = totalCount
+                                            const hasAttendanceMarks = activeRecords.some(record =>
+                                                record.marked === true
+                                            );
+                                            const percentage = hasAttendanceMarks && totalCount
                                                 ? Math.round((presentCount / totalCount) * 100)
-                                                : 0;
+                                                : null;
                                             const isClosed = !!(
                                                 register.closed_automatically ||
                                                 register.submitted
                                             );
-                                            // An open register remains in progress even before anyone is marked present.
-                                            const isInProgress = !isClosed;
+                                            const isInProgress = !isClosed && hasAttendanceMarks;
+                                            const isOpenNotStarted = !isClosed && !hasAttendanceMarks;
+                                            const isClosedWithoutAttendance = isClosed && !hasAttendanceMarks;
                                             const date = new Date(register.register_date + "T00:00:00");
                                             const day = date.toLocaleDateString("en-GB", { day: "2-digit" });
                                             const month = date.toLocaleDateString("en-GB", { month: "short" });
@@ -1823,18 +1840,35 @@ async function showSessionHistory() {
                                                                     <i></i>
                                                                     In Progress
                                                                 </span>
+                                                            ` : isOpenNotStarted ? `
+                                                                <span class="session-history-status">
+                                                                    <i></i>
+                                                                    Register Open
+                                                                </span>
+                                                            ` : isClosedWithoutAttendance ? `
+                                                                <span class="session-history-status">
+                                                                    <i></i>
+                                                                    No Attendance
+                                                                </span>
                                                             ` : ""}
                                                         </div>
 
                                                         <div class="session-history-attendance-line">
-                                                            <strong>${presentCount}<span> / ${totalCount}</span></strong>
-                                                            <span>players present</span>
-                                                            <b>${percentage}%</b>
+                                                            ${hasAttendanceMarks ? `
+                                                                <strong>${presentCount}<span> / ${totalCount}</span></strong>
+                                                                <span>players present</span>
+                                                                <b>${percentage}%</b>
+                                                            ` : `
+                                                                <strong>—</strong>
+                                                                <span>No attendance recorded</span>
+                                                            `}
                                                         </div>
 
-                                                        <div class="session-history-progress">
-                                                            <span style="width:${percentage}%"></span>
-                                                        </div>
+                                                        ${hasAttendanceMarks ? `
+                                                            <div class="session-history-progress">
+                                                                <span style="width:${percentage}%"></span>
+                                                            </div>
+                                                        ` : ""}
                                                     </div>
                                                 </article>
                                             `;

@@ -32,6 +32,8 @@ jobs:
         run: npm install --no-save playwright pg
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Run attendance lifecycle and insights contract tests
+        run: node tests/attendance-progress-contract.cjs
       - name: Run notification management contract tests
         run: node tests/notification-management-contract.cjs
       - name: Run isolated notification database integration tests

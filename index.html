@@ -1722,13 +1722,16 @@ async function showSessionHistory() {
         const records = (register.attendance || []).filter(record =>
             activeIDs.has(String(record.player_id))
         );
+        const hasAttendanceMarks = records.some(record => record.marked === true);
+        if (!hasAttendanceMarks) return;
+
         overallPresent += records.filter(record => record.present === true).length;
         overallPossible += activePlayers.length;
     });
 
     const overallRate = overallPossible
-        ? Math.round((overallPresent / overallPossible) * 100)
-        : 0;
+        ? Math.round((overallPresent / overallPossible) * 100) + "%"
+        : "—";
 
     renderShell(`
         <div class="card session-history-page">
@@ -1743,8 +1746,8 @@ async function showSessionHistory() {
                         <p>${groups.map(escapeHTML).join(" + ")} · Combined section overview</p>
                     </div>
                     <div class="session-history-overall">
-                        <strong>${overallRate}%</strong>
-                        <span>Overall Attendance</span>
+                        <strong>${overallRate}</strong>
+                        <span>${overallPossible ? "Overall Attendance" : "No recorded attendance yet"}</span>
                     </div>
                 </div>
             </section>
@@ -1797,15 +1800,19 @@ async function showSessionHistory() {
                                                 record.present === true
                                             ).length;
                                             const totalCount = activePlayers.length;
-                                            const percentage = totalCount
+                                            const hasAttendanceMarks = activeRecords.some(record =>
+                                                record.marked === true
+                                            );
+                                            const percentage = hasAttendanceMarks && totalCount
                                                 ? Math.round((presentCount / totalCount) * 100)
-                                                : 0;
+                                                : null;
                                             const isClosed = !!(
                                                 register.closed_automatically ||
                                                 register.submitted
                                             );
-                                            // An open register remains in progress even before anyone is marked present.
-                                            const isInProgress = !isClosed;
+                                            const isInProgress = !isClosed && hasAttendanceMarks;
+                                            const isOpenNotStarted = !isClosed && !hasAttendanceMarks;
+                                            const isClosedWithoutAttendance = isClosed && !hasAttendanceMarks;
                                             const date = new Date(register.register_date + "T00:00:00");
                                             const day = date.toLocaleDateString("en-GB", { day: "2-digit" });
                                             const month = date.toLocaleDateString("en-GB", { month: "short" });
@@ -1833,18 +1840,35 @@ async function showSessionHistory() {
                                                                     <i></i>
                                                                     In Progress
                                                                 </span>
+                                                            ` : isOpenNotStarted ? `
+                                                                <span class="session-history-status">
+                                                                    <i></i>
+                                                                    Register Open
+                                                                </span>
+                                                            ` : isClosedWithoutAttendance ? `
+                                                                <span class="session-history-status">
+                                                                    <i></i>
+                                                                    No Attendance
+                                                                </span>
                                                             ` : ""}
                                                         </div>
 
                                                         <div class="session-history-attendance-line">
-                                                            <strong>${presentCount}<span> / ${totalCount}</span></strong>
-                                                            <span>players present</span>
-                                                            <b>${percentage}%</b>
+                                                            ${hasAttendanceMarks ? `
+                                                                <strong>${presentCount}<span> / ${totalCount}</span></strong>
+                                                                <span>players present</span>
+                                                                <b>${percentage}%</b>
+                                                            ` : `
+                                                                <strong>—</strong>
+                                                                <span>No attendance recorded</span>
+                                                            `}
                                                         </div>
 
-                                                        <div class="session-history-progress">
-                                                            <span style="width:${percentage}%"></span>
-                                                        </div>
+                                                        ${hasAttendanceMarks ? `
+                                                            <div class="session-history-progress">
+                                                                <span style="width:${percentage}%"></span>
+                                                            </div>
+                                                        ` : ""}
                                                     </div>
                                                 </article>
                                             `;

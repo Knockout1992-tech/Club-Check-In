@@ -61,6 +61,11 @@ assert.ok(adminUi.includes("clubCommsStatus"));
 assert.ok(adminUi.includes("clubCommsFrom"));
 assert.ok(adminUi.includes("clubCommsTo"));
 assert.ok(adminUi.includes("clearClubCommunicationFilters"));
+assert.ok(styles.includes(".coach-app-dashboard .coach-app-actions{"));
+assert.ok(styles.includes("position:sticky;"));
+assert.ok(styles.includes("bottom:0;"));
+assert.ok(styles.includes("env(safe-area-inset-bottom, 0px)"));
+
 assert.ok(adminUi.includes('item.status !== "archived"'));
 
 console.log("Club Communications contract checks passed: Admin-only publishing, Coach read-only sharing, private attachments, section grouping, archive separation and filters.");

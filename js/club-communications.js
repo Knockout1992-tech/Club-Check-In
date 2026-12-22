@@ -78,7 +78,7 @@ function clubCommunicationShareUrl(id) {
 }
 
 async function shareClubCommunication(id, title = "Club update") {
-    clubCommunicationDiagnostic("info", "Button/action: Share Parent Portal link", { communicationId: id });
+    clubCommunicationDiagnostic("info", "Button/action: Share Club Portal link", { communicationId: id });
     const url = clubCommunicationShareUrl(id);
     try {
         if (navigator.share) {
@@ -87,14 +87,14 @@ async function shareClubCommunication(id, title = "Club update") {
         }
         if (navigator.clipboard?.writeText) {
             await navigator.clipboard.writeText(url);
-            await appAlert("The Parent Portal link has been copied. You can now share it with parents.", "Link copied", "success");
+            await appAlert("The Club Portal link has been copied. You can now share it with families.", "Link copied", "success");
             return;
         }
-        window.prompt("Copy this Parent Portal link:", url);
+        window.prompt("Copy this Club Portal link:", url);
     } catch (error) {
         if (error?.name !== "AbortError") {
             console.warn("Communication link could not be shared:", error);
-            window.prompt("Copy this Parent Portal link:", url);
+            window.prompt("Copy this Club Portal link:", url);
         }
     }
 }
@@ -113,7 +113,7 @@ async function showClubCommunications() {
             <header class="club-communications-hero">
                 <span class="club-communications-kicker">RUSHDEN &amp; HIGHAM RUFC · CLUB UPDATES</span>
                 <h2>Club Communications</h2>
-                <p>${role === "admin" ? "Create and manage announcements for the whole club." : "Read club announcements and share the Parent Portal link with parents."}</p>
+                <p>${role === "admin" ? "Create and manage announcements for the whole club." : "Read club announcements and share the Club Portal link with families."}</p>
             </header>
             <div id="clubCommunicationsContent" class="club-communications-content">
                 <div class="empty-state">Loading club communications…</div>
@@ -187,7 +187,7 @@ function renderClubCommunications() {
                 ` : ""}
                 ${item.body?.trim() ? `<p class="club-communication-preview">${clubCommunicationEscape(item.body)}</p>` : ""}
                 <div class="club-communication-card-actions">
-                    ${item.status !== "draft" && item.status !== "archived" ? `<button type="button" class="secondary-button" onclick='shareClubCommunication(${JSON.stringify(item.id)}, ${JSON.stringify(item.title)})'>Share Parent Portal link ↗</button>` : ""}
+                    ${item.status !== "draft" && item.status !== "archived" ? `<button type="button" class="secondary-button" onclick='shareClubCommunication(${JSON.stringify(item.id)}, ${JSON.stringify(item.title)})'>Share Club Portal link ↗</button>` : ""}
                     ${admin && item.status !== "archived" ? `
                         <button type="button" class="secondary-button" onclick='showClubCommunicationEditor(${JSON.stringify(item.id)})'>Edit</button>
                         ${item.status !== "published" ? `<button type="button" class="primary-button" onclick='publishClubCommunication(${JSON.stringify(item.id)})'>Publish</button>` : ""}
@@ -225,7 +225,7 @@ function renderClubCommunications() {
                 <button type="button" class="secondary-button" onclick="clearClubCommunicationFilters()">Clear filters</button>
             </div>
         ` : `
-            <div class="club-communications-share-note">Need to bring something to parents' attention? Share the Parent Portal link for the relevant announcement.</div>
+            <div class="club-communications-share-note">Need to bring something to families' attention? Share the Club Portal link for the relevant announcement.</div>
         `}
         <div id="clubCommunicationsSections">
             ${section("Current announcements", buckets.current, true, "is-current")}
@@ -293,7 +293,7 @@ function showClubCommunicationEditor(id = null) {
             <div class="club-communication-editor-head">
                 <button class="back-button" type="button" onclick="renderClubCommunications()">← Back to communications</button>
                 <h3>${item ? "Edit announcement" : "New announcement"}</h3>
-                <p>Published communications are visible to parents through the Parent Portal.</p>
+                <p>Published communications are visible to families through the Club Portal.</p>
             </div>
             <label for="clubCommunicationTitle">Title</label>
             <input id="clubCommunicationTitle" maxlength="180" value="${clubCommunicationEscape(item?.title || "")}" placeholder="Announcement title">
@@ -454,7 +454,7 @@ async function publishClubCommunication(id) {
 
 async function archiveClubCommunication(id) {
     clubCommunicationDiagnostic("info", "Button/action: Archive announcement", { communicationId: id });
-    const confirmed = await appConfirm("Archive this communication? It will move out of the active announcements but remain available in the Parent Portal history.", "Archive communication", "Archive");
+    const confirmed = await appConfirm("Archive this communication? It will move out of the active announcements but remain available in the Club Portal history.", "Archive communication", "Archive");
     if (!confirmed) return;
     try {
         await clubCommunicationCall("archive", { announcement_id: id });

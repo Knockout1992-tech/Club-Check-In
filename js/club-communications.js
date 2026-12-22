@@ -7,6 +7,13 @@ let clubCommunications = [];
 let clubCommunicationReadOnly = false;
 let editingClubCommunicationId = null;
 
+// Send Communications activity to the existing app-wide diagnostics panel.
+function clubCommunicationDiagnostic(level, ...details) {
+    const diagnostics = window.clubCheckInDiagnostics;
+    if (diagnostics && typeof diagnostics[level] === "function") {
+        diagnostics[level]("Club Communications |", ...details);
+    }
+}
 function clubCommunicationRole() {
     if (currentRole === "senior" && currentUserRoles?.includes("admin")) return "admin";
     if (currentRole === "coach" && currentUserRoles?.includes("coach")) return "coach";
@@ -15,21 +22,34 @@ function clubCommunicationRole() {
 
 async function clubCommunicationCall(action, extra = {}) {
     const role = clubCommunicationRole();
-    if (!role || !currentAuthSessionToken) throw new Error("Please sign in again to access club communications.");
+    clubCommunicationDiagnostic("section", "Backend action: " + action);
+    clubCommunicationDiagnostic("info", "Request started", { action, role, hasSession: !!currentAuthSessionToken });
+    if (!role || !currentAuthSessionToken) {
+        clubCommunicationDiagnostic("error", "Request blocked before network call", { action, role, hasSession: !!currentAuthSessionToken });
+        throw new Error("Please sign in again to access club communications.");
+    }
     const { data, error } = await supabaseClient.functions.invoke("manage_club_communications", {
-        body: {
-            action,
-            role,
-            session_token: currentAuthSessionToken,
-            installation_id: getInstallationID(),
-            ...extra
-        }
+        body: { action, role, session_token: currentAuthSessionToken, installation_id: getInstallationID(), ...extra }
     });
     if (error) {
+        let responseDetails = null;
+        const response = error.context;
+        if (response && typeof response.clone === "function") {
+            try {
+                responseDetails = { status: response.status, statusText: response.statusText, body: await response.clone().text() };
+            } catch (readError) {
+                responseDetails = { status: response.status, bodyReadError: readError?.message || String(readError) };
+            }
+        }
+        clubCommunicationDiagnostic("error", "Backend request failed", { action, errorName: error.name || null, message: error.message || String(error), response: responseDetails, returnedData: data?.error || null });
         console.error("Club communications request failed:", error);
-        throw new Error(data?.error || "Unable to connect to Club Communications.");
+        throw new Error(data?.error || responseDetails?.body || error.message || "Unable to connect to Club Communications.");
     }
-    if (!data?.success) throw new Error(data?.error || "The request could not be completed.");
+    if (!data?.success) {
+        clubCommunicationDiagnostic("error", "Backend returned an unsuccessful response", { action, response: data?.error || data || null });
+        throw new Error(data?.error || "The request could not be completed.");
+    }
+    clubCommunicationDiagnostic("info", "Request completed", { action, success: true });
     return data;
 }
 
@@ -58,6 +78,7 @@ function clubCommunicationShareUrl(id) {
 }
 
 async function shareClubCommunication(id, title = "Club update") {
+    clubCommunicationDiagnostic("info", "Button/action: Share Parent Portal link", { communicationId: id });
     const url = clubCommunicationShareUrl(id);
     try {
         if (navigator.share) {
@@ -79,6 +100,7 @@ async function shareClubCommunication(id, title = "Club update") {
 }
 
 async function showClubCommunications() {
+    clubCommunicationDiagnostic("info", "Button/action: Open Club Communications");
     const role = clubCommunicationRole();
     if (!role) {
         await appAlert("You do not have access to Club Communications.", "Access denied", "warning");
@@ -102,6 +124,7 @@ async function showClubCommunications() {
 }
 
 async function loadClubCommunications() {
+    clubCommunicationDiagnostic("info", "Button/action: Load communications list");
     const host = document.getElementById("clubCommunicationsContent");
     if (!host) return;
     host.innerHTML = '<div class="empty-state">Loading club communications…</div>';
@@ -110,6 +133,7 @@ async function loadClubCommunications() {
         clubCommunications = Array.isArray(result.announcements) ? result.announcements : [];
         renderClubCommunications();
     } catch (error) {
+        clubCommunicationDiagnostic("error", "Communications list failed", { message: error?.message || String(error) });
         host.innerHTML = '<div class="info-box warning-box">' + clubCommunicationEscape(error.message) + '</div>';
     }
 }
@@ -166,6 +190,7 @@ function renderClubCommunications() {
 }
 
 function showClubCommunicationEditor(id = null) {
+    clubCommunicationDiagnostic("info", id ? "Button/action: Edit announcement" : "Button/action: New announcement", { communicationId: id });
     if (clubCommunicationRole() !== "admin") return;
     const item = id ? clubCommunications.find(x => String(x.id) === String(id)) : null;
     if (id && !item) return;
@@ -206,6 +231,7 @@ function showClubCommunicationEditor(id = null) {
 }
 
 async function saveClubCommunication(status) {
+    clubCommunicationDiagnostic("info", "Button/action: Save announcement", { status, editing: !!editingClubCommunicationId });
     const feedback = document.getElementById("clubCommunicationFeedback");
     const title = document.getElementById("clubCommunicationTitle")?.value.trim() || "";
     const message = document.getElementById("clubCommunicationBody")?.value.trim() || "";
@@ -258,6 +284,7 @@ async function saveClubCommunication(status) {
         await appAlert(status === "published" ? "The club communication has been saved." : "The draft has been saved.", "Communication saved", "success");
         await loadClubCommunications();
     } catch (error) {
+        clubCommunicationDiagnostic("error", "Save/publish flow failed", { message: error?.message || String(error) });
         console.error("Club communication save failed:", error);
         if (feedback) feedback.textContent = error.message || "Unable to save the communication.";
         else await appAlert(error.message || "Unable to save the communication.", "Save failed", "danger");
@@ -266,6 +293,7 @@ async function saveClubCommunication(status) {
 
 
 async function showClubCommunicationHistory(id) {
+    clubCommunicationDiagnostic("info", "Button/action: View announcement history", { communicationId: id });
     const item = clubCommunications.find(x => String(x.id) === String(id));
     const host = document.getElementById("clubCommunicationsContent");
     if (!item || !host || clubCommunicationRole() !== "admin") return;
@@ -300,6 +328,7 @@ async function showClubCommunicationHistory(id) {
 }
 
 async function publishClubCommunication(id) {
+    clubCommunicationDiagnostic("info", "Button/action: Publish announcement", { communicationId: id });
     const item = clubCommunications.find(x => String(x.id) === String(id));
     if (!item) return;
     try {
@@ -311,22 +340,26 @@ async function publishClubCommunication(id) {
         });
         await loadClubCommunications();
     } catch (error) {
+        clubCommunicationDiagnostic("error", "Publish action failed", { communicationId: id, message: error?.message || String(error) });
         await appAlert(error.message, "Publish failed", "danger");
     }
 }
 
 async function archiveClubCommunication(id) {
+    clubCommunicationDiagnostic("info", "Button/action: Archive announcement", { communicationId: id });
     const confirmed = await appConfirm("Archive this communication? It will move out of the active announcements but remain available in the Parent Portal history.", "Archive communication", "Archive");
     if (!confirmed) return;
     try {
         await clubCommunicationCall("archive", { announcement_id: id });
         await loadClubCommunications();
     } catch (error) {
+        clubCommunicationDiagnostic("error", "Archive action failed", { communicationId: id, message: error?.message || String(error) });
         await appAlert(error.message, "Archive failed", "danger");
     }
 }
 
 async function removeClubCommunicationAttachment(id) {
+    clubCommunicationDiagnostic("info", "Button/action: Remove attachment", { attachmentId: id });
     const confirmed = await appConfirm("Remove this attachment from the communication?", "Remove attachment", "Remove");
     if (!confirmed) return;
     try {
@@ -335,6 +368,7 @@ async function removeClubCommunicationAttachment(id) {
         const item = clubCommunications.find(x => String(x.id) === String(editingClubCommunicationId));
         showClubCommunicationEditor(item?.id || null);
     } catch (error) {
+        clubCommunicationDiagnostic("error", "Attachment removal failed", { attachmentId: id, message: error?.message || String(error) });
         await appAlert(error.message, "Attachment could not be removed", "danger");
     }
 }

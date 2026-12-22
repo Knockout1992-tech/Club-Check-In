@@ -436,8 +436,8 @@ async function showCoachDashboard() {
         ).length;
     }
 
-    const absentCount =
-        attendancePlayerCount - presentCount;
+    const toCheckCount =
+        attendancePlayerCount - markedCount;
     const hasOpenRegister = openRegisterCount > 0;
     const attendanceStarted = hasOpenRegister && markedCount > 0;
 
@@ -485,7 +485,7 @@ async function showCoachDashboard() {
                         <span>Present</span>
                     </div>
                     <div class="coach-app-stat">
-                        <strong>${hasOpenRegister ? absentCount : "—"}</strong>
+                        <strong>${hasOpenRegister ? toCheckCount : "—"}</strong>
                         <span>To check</span>
                     </div>
                 </div>

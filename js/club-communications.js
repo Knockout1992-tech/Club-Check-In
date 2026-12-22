@@ -110,7 +110,7 @@ async function showClubCommunications() {
     if (role === "coach" && typeof setCoachNavTab === "function") setCoachNavTab("communications");
     renderShell(`
         <div class="card club-communications-page">
-            <button class="back-button" onclick="${role === "admin" ? "showSeniorDashboard()" : "showCoachDashboard()"}">← Back to ${role === "admin" ? "Admin" : "Coach"} dashboard</button>
+            ${role === "admin" ? '<button class="back-button" onclick="showSeniorDashboard()">← Back to Admin dashboard</button>' : ""}
             <header class="club-communications-hero">
                 <span class="club-communications-kicker">RUSHDEN &amp; HIGHAM RUFC · CLUB UPDATES</span>
                 <h2>Club Communications</h2>

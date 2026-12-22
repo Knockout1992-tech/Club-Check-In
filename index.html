@@ -7,7 +7,7 @@
 
 <title>Club Check-In</title>
 
-<link rel="stylesheet" href="css/styles.css?v=coach-bottom-navigation-2">
+<link rel="stylesheet" href="css/styles.css?v=coach-bottom-navigation-3">
 <link rel="manifest" href="manifest.json">
 
 <style>
@@ -711,13 +711,7 @@ async function showRegister() {
 
         <div class="card">
 
-            <button
-                class="back-button"
-                onclick="showCoachDashboard()">
 
-                ← Back
-
-            </button>
 
             <h2>
                 Take Attendance
@@ -978,7 +972,7 @@ async function showRegister() {
                             saveSession()
                         ">
 
-                        ← Back
+                        Save Attendance
 
                     </button>
 
@@ -1012,8 +1006,8 @@ function showRoster() {
                 Coaches can suggest GMS registration status. Admins confirm registration.
             </div>
 
-            <div class="coach-players-toolbar coach-players-toolbar--split">
-                <button class="back-button" onclick="showCoachDashboard()">← Back</button>
+            <div class="coach-players-toolbar">
+                
                 <button class="green-button" onclick="showCoachAddPlayer(true, null)">+ Add Player</button>
             </div>
 
@@ -1733,9 +1727,7 @@ async function showSessionHistory() {
     renderShell(`
         <div class="card session-history-page">
 
-            <button class="back-button" onclick="showCoachDashboard()">
-                ← Back to dashboard
-            </button>
+            
 
             <section class="session-history-hero">
                 <div class="session-history-hero-top">

@@ -140,18 +140,18 @@ async function openDashboardEvent(eventId, role) {
                 if (fixtureId) seasonPlannerAvailabilityByEvent.set(Number(event.id), fixtureId);
             }
             if (fixtureId) {
-                renderShell('<div class="card season-planner-shell"><button id="spHeaderBack" class="back-button">← Back to Dashboard</button><h2 id="spPageTitle">Event Availability</h2><div id="spPageDescription" class="subtitle">Loading event responses…</div><div id="seasonPlannerContent">Loading...</div></div>');
+                renderShell('<div class="card season-planner-shell">'+(role==="senior"?'<button id="spHeaderBack" class="back-button" onclick="showSeniorDashboard()">← Back to Dashboard</button>':"")+'<h2 id="spPageTitle">Event Availability</h2><div id="spPageDescription" class="subtitle">Loading event responses…</div><div id="seasonPlannerContent">Loading...</div></div>');
                 seasonPlannerPage = "availability-review";
                 await spReviewAvailability(fixtureId);
                 const back = document.getElementById("spHeaderBack");
-                if (back) back.onclick = role === "senior" ? showSeniorDashboard : showCoachDashboard;
+                if (back && role === "senior") back.onclick = showSeniorDashboard;
                 return;
             }
         }
 
         seasonPlannerSelectedEventId = Number(event.id);
         seasonPlannerPage = "event-detail";
-        renderShell('<div class="card season-planner-shell"><button id="spHeaderBack" class="back-button">← Back to Dashboard</button><h2 id="spPageTitle">Event details</h2><div id="spPageDescription" class="subtitle">Event information</div><div id="seasonPlannerContent"></div></div>');
+        renderShell('<div class="card season-planner-shell">'+(role==="senior"?'<button id="spHeaderBack" class="back-button" onclick="showSeniorDashboard()">← Back to Dashboard</button>':"")+'<h2 id="spPageTitle">Event details</h2><div id="spPageDescription" class="subtitle">Event information</div><div id="seasonPlannerContent"></div></div>');
         renderSeasonPlanner();
     } catch (error) {
         console.error("Dashboard event could not be opened:", error);
@@ -180,7 +180,7 @@ function spRenderDashboardEvent(inline=false) {
         actions.push('<button class="secondary-button" onclick="copyMatchFixtureLink('+fixtureIds[0]+')">Copy Fixture Link</button>');
     }
     if(future) actions.push('<button class="secondary-button" onclick="shareSeasonPlannerEventWhatsApp('+Number(event.id)+')">Share via WhatsApp</button>');
-    return (inline?'':'<div class="sp-event-detail-toolbar"><button class="secondary-button" onclick="spSetPage(\'calendar\')">← Back to programme</button></div>')+'<section class="sp-form-panel sp-calendar-event-detail"><span class="sp-section-kicker">'+(isMatch?location:spEsc(type).toUpperCase())+'</span><h3>'+spEsc(event.title||type)+'</h3><div class="sp-event-meta">'+spEsc(date)+'</div>'+
+    return (inline||currentRole==="coach"?'':'<div class="sp-event-detail-toolbar"><button class="secondary-button" onclick="spSetPage(\'calendar\')">← Back to programme</button></div>')+'<section class="sp-form-panel sp-calendar-event-detail"><span class="sp-section-kicker">'+(isMatch?location:spEsc(type).toUpperCase())+'</span><h3>'+spEsc(event.title||type)+'</h3><div class="sp-event-meta">'+spEsc(date)+'</div>'+
         (time?'<p><strong>Time:</strong> '+spEsc(time)+'</p>':'')+
         (groups.length?'<p><strong>Age groups:</strong> '+spEsc(groups.join(" · "))+'</p>':'')+
         (venue?'<p><strong>Venue:</strong> '+spEsc(venue)+' · <a href="'+spEsc(spMapsUrl(venue))+'" target="_blank" rel="noopener">Directions</a></p>':'')+
@@ -196,7 +196,7 @@ async function showCoachSeasonPlanner() {
     if (currentRole === "coach") setCoachNavTab("fixtures");
     seasonPlannerPage = "calendar";
     seasonPlannerAgeFilter = "all";
-    renderShell('<div class="card season-planner-shell"><button id="spHeaderBack" class="back-button" onclick="showCoachDashboard()">← Back to Dashboard</button><div id="seasonPlannerContent">Loading...</div></div>');
+    renderShell('<div class="card season-planner-shell"><div id="seasonPlannerContent">Loading...</div></div>');
     await loadCoachSeasonPlanner();
 }
 
@@ -664,7 +664,7 @@ function spRenderAvailabilityReview() {
         const children=(sub.children||[]).map(ch=>'<div class="sp-response-child"><div class="sp-response-child-details"><strong>'+spEsc(ch.child_name)+'</strong><small>'+spEsc(ch.age_group||"Age group not set")+(ch.school_year?' · School Year '+spEsc(ch.school_year):"")+(ch.duplicate_review_status==="pending"?' · Potential duplicate':"")+'</small></div><div class="sp-response-actions"><select aria-label="Availability for '+spEsc(ch.child_name)+'" '+(sub.edit_locked?'disabled title="Parent is editing this response"':'')+' onchange="spUpdateAvailabilityResponse('+Number(ch.id)+',this.value,'+Number(f.id)+')"><option value="available" '+(ch.availability==="available"?"selected":"")+'>Available</option><option value="unavailable" '+(ch.availability==="unavailable"?"selected":"")+'>Unavailable</option><option value="unsure" '+(ch.availability==="unsure"?"selected":"")+'>Unsure</option></select>'+'<button type="button" class="secondary-button sp-delete-duplicate" '+(sub.edit_locked?'disabled title="Parent is editing this response"':'')+' onclick="spDeleteDuplicateAvailability('+Number(ch.id)+','+Number(f.id)+')">Delete</button>'+'</div></div>').join("");
         return '<section class="sp-response-parent"><div class="sp-response-parent-head"><strong>'+spEsc(sub.parent_name||"Parent")+'</strong><small>Submitted '+spEsc(sub.submitted_at?new Date(sub.submitted_at).toLocaleString("en-GB"):"")+'</small></div>'+(sub.edit_locked?'<div class="sp-field-hint">Parent currently editing this response — changes temporarily disabled</div>':'')+children+'</section>';
     }).join("")||'<div class="sp-empty">No parent responses have been submitted yet.</div>';
-    return '<div class="sp-review-toolbar"><button class="secondary-button" onclick="spSetPage(\'calendar\')">← Back to calendar</button><button class="secondary-button" onclick="copyMatchFixtureLink('+Number(f.id)+')">Copy Fixture Link</button></div><section class="sp-form-panel"><h3>'+spEsc(f.opposition||"Club event")+'</h3><div class="sp-event-meta">'+spDate(f.fixture_date)+' · '+spEsc(matchAdminFixtureType(f.fixture_type,f.status))+'</div><p>'+Number(f.children_count||0)+' player responses from '+Number(f.response_count||0)+' parents</p>'+groups+'</section><section class="sp-form-panel"><h3>Parent responses</h3>'+submissions+'</section>';
+    return '<div class="sp-review-toolbar">'+(currentRole==="coach"?"":'<button class="secondary-button" onclick="spSetPage(\'calendar\')">← Back to calendar</button>')+'<button class="secondary-button" onclick="copyMatchFixtureLink('+Number(f.id)+')">Copy Fixture Link</button></div><section class="sp-form-panel"><h3>'+spEsc(f.opposition||"Club event")+'</h3><div class="sp-event-meta">'+spDate(f.fixture_date)+' · '+spEsc(matchAdminFixtureType(f.fixture_type,f.status))+'</div><p>'+Number(f.children_count||0)+' player responses from '+Number(f.response_count||0)+' parents</p>'+groups+'</section><section class="sp-form-panel"><h3>Parent responses</h3>'+submissions+'</section>';
 }
 async function spDeleteDuplicateAvailability(childId,fixtureId) {
     if (!spCoachOrSenior()) return;
@@ -763,7 +763,7 @@ function renderSeasonPlanner() {
     const back=document.getElementById("spHeaderBack");
     if(title) title.textContent=header[0];
     if(description) description.textContent=header[1];
-    if(back) {
+    if(back && currentRole !== "coach") {
         back.textContent=currentRole==="coach"
             ? (seasonPlannerPage==="calendar"?"← Back to Dashboard":"← Back to Fixtures & Events")
             : (seasonPlannerPage==="home"?"← Back to Dashboard":(["edit-event","availability-review","new-event"].includes(seasonPlannerPage)?"← Back to Calendar":"← Back to Season Planner"));

@@ -7013,3 +7013,68 @@ body:has(.welcome),
         white-space:nowrap;
     }
 }
+
+
+/* Admin Club Communications: retain the same persistent navigation as the Club Management dashboard. */
+.page > .club-communications-admin-nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 14px auto 0;
+    padding: 9px 8px calc(9px + env(safe-area-inset-bottom, 0px));
+    border: 1px solid #dedede;
+    border-radius: 15px;
+    background: rgba(255,255,255,.97);
+    box-shadow: 0 -5px 18px rgba(0,0,0,.07);
+    backdrop-filter: blur(12px);
+}
+.page > .club-communications-admin-nav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+    min-height: 54px;
+    padding: 7px 3px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: #777;
+    font-size: 10px;
+    font-weight: 750;
+    line-height: 1.15;
+}
+.page > .club-communications-admin-nav button svg {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.page > .club-communications-admin-nav button.is-active {
+    border-color: #dedede;
+    background: #242424;
+    color: #fff;
+}
+@media (max-width: 560px) {
+    .page > .club-communications-admin-nav {
+        gap: 4px;
+        margin-top: 12px;
+        padding: 8px 5px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+    .page > .club-communications-admin-nav button {
+        min-height: 51px;
+        padding: 6px 2px;
+        font-size: 9px;
+    }
+}

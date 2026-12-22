@@ -35,6 +35,7 @@ async function main() {
     url.pathname = "/access_boundary_test";
     client = new Client({ connectionString: url.toString() });
     await client.connect();
+    const scalar = async (sql, params = []) => (await client.query(sql, params)).rows[0].value;
 
     await client.query("CREATE SCHEMA extensions; CREATE EXTENSION pgcrypto WITH SCHEMA extensions;");
     await client.query("CREATE TABLE public.approved_users(person_id text PRIMARY KEY, active boolean NOT NULL DEFAULT true);");
@@ -108,7 +109,6 @@ async function main() {
       await client.query("INSERT INTO public.user_auth_sessions(person_id,installation_id,token_hash,revoked_at,expires_at) VALUES ($1,$2,encode(extensions.digest(convert_to($3,'UTF8'),'sha256'),'hex'),$4,now()+$5::interval)", [person,installation,token,revokedAt,expiry]);
     }
 
-    const scalar = async (sql, params = []) => (await client.query(sql, params)).rows[0].value;
     await client.query("SELECT set_config('request.headers',$1,false)", [JSON.stringify({ "x-client-info": "club-check-in-installation=install-a" })]);
     assert.equal(await scalar("SELECT public.verify_coach_age_group_access($1,'U7') AS value",[tokens.coachA]),true,"Assigned active age group must pass");
     assert.equal(await scalar("SELECT public.verify_coach_age_group_access($1,'U8') AS value",[tokens.coachA]),false,"Unassigned age group must fail");

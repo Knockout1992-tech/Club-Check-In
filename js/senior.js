@@ -2417,16 +2417,23 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
     const filters = periods.map(([key, label]) => `<button type="button" class="attendance-filter-btn ${attendanceInsightsPeriod === key ? "active" : ""}" onclick="filterAttendanceInsights('${key}')">${label}</button>`).join("");
 
     if (!rows.length) {
+        const customSelected = attendanceInsightsPeriod === "custom";
         host.innerHTML = `
-            <div class="attendance-filter-panel">
+            <section class="attendance-insights-empty">
+                <div class="attendance-empty-mark" aria-hidden="true">—</div>
+                <span class="attendance-empty-kicker">NO ATTENDANCE DATA</span>
+                <h3>No registers recorded</h3>
+                <p>There are no completed attendance records for <strong>${periodLabel.toLowerCase()}</strong>. Try another period to view club attendance.</p>
+            </section>
+            <details class="attendance-filter-panel attendance-filter-disclosure" ${customSelected ? "open" : ""}>
+                <summary><span>Attendance period</span><strong>${periodLabel}</strong></summary>
                 <div class="attendance-filter-buttons">${filters}</div>
-                <div class="attendance-custom-range">
-                    <label>From <input type="date" id="attendanceCustomFrom" value="${customFrom || ""}"></label>
-                    <label>To <input type="date" id="attendanceCustomTo" value="${customTo || ""}"></label>
+                <div class="attendance-custom-range ${customSelected ? "is-open" : ""}">
+                    <label>From <input type="date" id="attendanceCustomFrom" value="${customFrom || (customSelected ? from : "")}"></label>
+                    <label>To <input type="date" id="attendanceCustomTo" value="${customTo || (customSelected ? to : "")}"></label>
                     <button type="button" class="attendance-custom-apply" onclick="applyAttendanceCustomRange()">Apply</button>
                 </div>
-            </div>
-            <div class="attendance-insights-empty">No attendance registers were recorded for <strong>${periodLabel.toLowerCase()}</strong>.</div>
+            </details>
         `;
         return;
     }
@@ -2481,25 +2488,25 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
 
     const customSelected = attendanceInsightsPeriod === "custom";
     host.innerHTML = `
-        <div class="attendance-filter-panel">
-            <div class="attendance-filter-caption">SHOWING: <strong>${periodLabel.toUpperCase()}</strong></div>
+        <section class="attendance-overview">
+            <div class="attendance-overview-copy">
+                <span class="attendance-overview-kicker">ALL TEAMS · CLUB PERFORMANCE</span>
+                <h3>Overall attendance</h3>
+                <p>All age groups combined · ${periodLabel}</p>
+            </div>
+            <div class="attendance-overview-ring" style="--attendance-pct:${Math.min(100, overallPct)}%">
+                <div class="attendance-overview-ring-inner"><strong>${overallPct}<small>%</small></strong><span>ALL TEAMS</span></div>
+            </div>
+        </section>
+        <details class="attendance-filter-panel attendance-filter-disclosure" ${customSelected ? "open" : ""}>
+            <summary><span>Attendance period</span><strong>${periodLabel}</strong></summary>
             <div class="attendance-filter-buttons">${filters}</div>
             <div class="attendance-custom-range ${customSelected ? "is-open" : ""}">
                 <label>From <input type="date" id="attendanceCustomFrom" value="${customFrom || (customSelected ? from : "")}"></label>
                 <label>To <input type="date" id="attendanceCustomTo" value="${customTo || (customSelected ? to : "")}"></label>
                 <button type="button" class="attendance-custom-apply" onclick="applyAttendanceCustomRange()">Apply</button>
             </div>
-        </div>
-        <section class="attendance-overview">
-            <div class="attendance-overview-copy">
-                <span class="attendance-overview-kicker">OVERALL CLUB ATTENDANCE</span>
-                <h3>Overall attendance</h3>
-                <p>Across all age groups in the selected period</p>
-            </div>
-            <div class="attendance-overview-ring" style="--attendance-pct:${Math.min(100, overallPct)}%">
-                <div class="attendance-overview-ring-inner"><strong>${overallPct}<small>%</small></strong><span>ATTENDANCE</span></div>
-            </div>
-        </section>
+        </details>
         <section class="attendance-insights-section attendance-age-section">
             <div class="attendance-section-heading"><span class="attendance-section-kicker">TEAM BREAKDOWN</span><h3>Age group performance</h3><p>Attendance percentage for each age group</p></div>
             <div class="attendance-groups-list">${groupHtml}</div>

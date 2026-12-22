@@ -14,10 +14,11 @@ const styles = read("css/styles.css");
 assert.match(shell, /function coachBottomNavMarkup\(\)/, "Coach navigation should be rendered by the shared application shell.");
 assert.match(shell, /currentRole === "coach" \? coachBottomNavMarkup\(\)/, "The shared Coach navigation should appear on every Coach page.");
 assert.match(shell, /position:sticky|coach-bottom-nav/, "Coach navigation should use the shared app navigation treatment.");
-for (const label of ["Players", "Parent verification", "Attendance history", "Fixtures & events", "Club Comms"]) {
+for (const label of ["Home", "Players", "Parents", "Attend", "Fixtures", "Club Comms"]) {
     assert.ok(shell.includes('label: "' + label + '"'), "Missing Coach navigation destination: " + label);
 }
 assert.match(shell, /function setCoachNavTab\(tab\)/, "Coach navigation should expose a single active-tab setter.");
+assert.match(html, /setCoachNavTab\("home"\)/, "Coach dashboard should select Home.\n");
 assert.match(html, /setCoachNavTab\("players"\)/, "Coach squad should select Players.");
 assert.match(pg, /setCoachNavTab\("parent-verification"\)/, "Coach parent verification should select its destination.");
 assert.match(html, /setCoachNavTab\("attendance"\)/, "Coach attendance history should select its destination.");

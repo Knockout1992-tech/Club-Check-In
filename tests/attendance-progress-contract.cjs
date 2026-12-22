@@ -4,6 +4,8 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const styles = fs.readFileSync(path.join(root, "css/styles.css"), "utf8");
+const attendance = fs.readFileSync(path.join(root, "js/attendance.js"), "utf8");
+const insightsMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261222060000_exclude_unmarked_attendance_from_insights.sql"), "utf8");
 
 assert.match(html, /const isInProgress = !isClosed;/,
     "Every open attendance-history register must show as in progress, including 0 present.");
@@ -16,9 +18,7 @@ assert.doesNotMatch(html, /is-not-started/,
 
 assert.match(html, /const attendanceStarted = groups\.some\(ageGroup =>/,
     "Take Attendance must calculate whether attendance has actually started.");
-assert.match(html, /player => register\.attendance\[player\.id\] === true/,
-    "Take Attendance must start only after a player is marked present.");
-assert.match(html, /attendanceStarted\s*\? "Register in progress — you can edit it throughout today\."\s*: "Register open — mark the first player present to start attendance\."/,
+assert.match(html, /player => register\.marked\?\.\[player\.id\] === true/,\n    "Take Attendance must start only after a player is explicitly marked present or absent.");\nassert.match(html, /attendanceStarted\s*\? "Register in progress — you can edit it throughout today\."\s*: "Register open — mark the first player present to start attendance\."/,
     "The Take Attendance status must distinguish an open empty register from one with attendance recorded.");
 
 assert.doesNotMatch(styles, /\.session-history-attendance-line > strong \{ color: #171717; \}/,
@@ -39,11 +39,20 @@ assert.match(styles, /\.coach-attendance-page\{padding:18px/, "The refreshed Tak
 assert.match(styles, /\.coach-attendance-save\{/, "Save Attendance must use the refreshed Coach styling.");
 
 
-assert.match(html, /const attendanceStarted = hasOpenRegister && presentCount > 0;/,
-    "The Coach dashboard must distinguish an empty open register from attendance in progress.");
-assert.match(html, /attendanceStarted \? "Register in progress" : hasOpenRegister \? "Register open" : "Ready when you are"/,
+assert.match(html, /const attendanceStarted = hasOpenRegister && markedCount > 0;/,\n    "The Coach dashboard must distinguish an empty open register from attendance in progress.");\nassert.match(html, /attendanceStarted \? "Register in progress" : hasOpenRegister \? "Register open" : "Ready when you are"/,
     "An open register with nobody marked present must display Register open.");
 assert.match(html, /attendanceStarted \? "LIVE" : hasOpenRegister \? "OPEN" : "TODAY"/,
     "An empty open register must use OPEN rather than LIVE.");
 assert.match(styles, /\.session-history-session\.is-open \.session-history-attendance-line > strong \{\s*color: #171717;\s*\}/,
     "The attendance count on light open-register history cards must use readable dark text.");
+
+assert.match(attendance, /marked\[record\.player_id\] =\s*record\.marked === true;/,
+    "Attendance loading must preserve whether a player was explicitly marked.");
+assert.match(attendance, /register\.marked\[playerID\] = true;/,
+    "Present and absent changes must both count as explicit attendance marks.");
+assert.match(insightsMigration, /rec\.updated_at > rec\.created_at/,
+    "Attendance insights must count only records changed after their default row was created.");
+assert.match(insightsMigration, /total_players = counts\.marked_count/,
+    "Existing historical summaries must be recalculated to exclude untouched rows.");
+assert.match(insightsMigration, /'marked', rec\.updated_at > rec\.created_at/,
+    "Attendance RPCs must expose explicit mark state to Coach screens.");

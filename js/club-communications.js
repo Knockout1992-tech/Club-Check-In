@@ -211,7 +211,7 @@ function showClubCommunicationEditor(id = null) {
             <div class="club-communication-form-grid">
                 <div><label for="clubCommunicationPriority">Priority</label><select id="clubCommunicationPriority"><option value="normal" ${item?.priority !== "important" ? "selected" : ""}>Normal</option><option value="important" ${item?.priority === "important" ? "selected" : ""}>Important</option></select></div>
                 <div><label for="clubCommunicationPublishedAt">Publication date</label><input id="clubCommunicationPublishedAt" type="datetime-local" value="${clubCommunicationLocalDate(item?.published_at)}"></div>
-                <div><label for="clubCommunicationExpiresAt">Expiry date (optional)</label><input id="clubCommunicationExpiresAt" type="datetime-local" value="${clubCommunicationLocalDate(item?.expires_at)}"></div>
+                <div><label for="clubCommunicationExpiresAt">Display until</label><input id="clubCommunicationExpiresAt" type="datetime-local" value="${clubCommunicationLocalDate(item?.expires_at)}"></div>
             </div>
             <label class="club-communication-pin-option"><input id="clubCommunicationPinned" type="checkbox" ${item?.pinned ? "checked" : ""}> Pin this announcement at the top</label>
             <div class="club-communication-upload">
@@ -237,6 +237,11 @@ async function saveClubCommunication(status) {
     const message = document.getElementById("clubCommunicationBody")?.value.trim() || "";
     const publishedValue = document.getElementById("clubCommunicationPublishedAt")?.value || "";
     const expiresValue = document.getElementById("clubCommunicationExpiresAt")?.value || "";
+    if (status === "published" && !expiresValue) {
+        if (feedback) feedback.textContent = "Choose a Display until date before publishing.";
+        document.getElementById("clubCommunicationExpiresAt")?.focus();
+        return;
+    }
     const files = Array.from(document.getElementById("clubCommunicationFiles")?.files || []);
     const existingItem = clubCommunications.find(x => String(x.id) === String(editingClubCommunicationId));
     const hasExistingAttachments = Array.isArray(existingItem?.attachments) && existingItem.attachments.length > 0;

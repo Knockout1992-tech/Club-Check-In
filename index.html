@@ -3491,7 +3491,7 @@ function showPINManagement() {
 function showChangePIN(type) {
     if (type !== "coach" && type !== "senior") return;
 
-    const title = isCoach ? "Change Coach PIN" : "Change Admin PIN";
+    const title = type === "coach" ? "Change Coach PIN" : "Change Admin PIN";
 
     openClubFormModal({
         id: "changePINModal",

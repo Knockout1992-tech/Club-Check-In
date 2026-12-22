@@ -41,8 +41,7 @@ assert.match(html, /Save Attendance/, "The attendance save action should have a 
 console.log("Coach shared navigation contract checks passed.");
 
 
-const communications = read("js/club-communications.js");
-assert.match(communications, /function clubCommunicationsAdminNavigationMarkup\(\)/,
+assert.match(communications, /function clubCommunicationsAdminNavigationMarkup\(\)/
     "Admin Club Comms should render persistent Club Management navigation.");
 assert.match(communications, /aria-label="Club management sections"/,
     "Admin Club Comms navigation should be accessible and labelled consistently.");

@@ -2567,6 +2567,8 @@ async function loadAdminAttendanceSnapshot() {
     const detailHost = document.getElementById("adminAttendanceDetail");
     if (!percentHost || !detailHost || currentRole !== "senior" || !currentSeniorPIN) return;
 
+    detailHost.textContent = "All age groups combined";
+
     try {
         const { data, error } = await supabaseClient.rpc("get_attendance_insights", {
             supplied_code: currentSeniorPIN,
@@ -2577,17 +2579,13 @@ async function loadAdminAttendanceSnapshot() {
         const rows = Array.isArray(data) ? data : [];
         const totalPotential = rows.reduce((sum, row) => sum + Math.max(0, Number(row.total_players) || 0), 0);
         const totalPresent = rows.reduce((sum, row) => sum + Math.max(0, Number(row.present_count) || 0), 0);
-        const totalRegisters = rows.length;
         const percent = totalPotential ? Math.round(totalPresent / totalPotential * 100) : 0;
 
         percentHost.textContent = totalPotential ? percent + "%" : "—%";
-        detailHost.textContent = totalPotential
-            ? totalPresent.toLocaleString("en-GB") + " present · " + totalPotential.toLocaleString("en-GB") + " player places · " + totalRegisters.toLocaleString("en-GB") + " registers"
-            : "No saved attendance yet";
+        detailHost.textContent = "All age groups combined";
     } catch (error) {
         console.error("Admin attendance snapshot load failed:", error);
         percentHost.textContent = "—%";
-        detailHost.textContent = "Attendance snapshot unavailable";
     }
 }
 

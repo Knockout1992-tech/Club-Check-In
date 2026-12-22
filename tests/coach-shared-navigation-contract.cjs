@@ -31,9 +31,13 @@ assert.doesNotMatch(html, /class="back-button" onclick="showCoachDashboard\(\)"/
 assert.doesNotMatch(pg, /showCoachDashboard\(\)/, "Parent verification should not contain a Coach dashboard back action.");
 assert.doesNotMatch(communications, /showCoachDashboard\(\)/, "Club Comms should not contain a Coach dashboard back action.");
 assert.match(communications, /role === "admin" \? '<button class="back-button"/, "Admin should retain its dashboard return control.");
-assert.doesNotMatch(styles, /club-communication-section>summary>span:last-child/, "The section count must not be styled as the expand chevron.");
-assert.match(styles, /club-communication-section>summary::after/, "Club Comms sections should use a separate expand chevron.");
-assert.match(styles, /club-communication-section\[open\]>summary::after/, "Only the chevron should rotate when a section opens.");
+assert.doesNotMatch(styles, /club-communication-section>summary::after/, "Club Comms sections should not render a chevron.");
+assert.doesNotMatch(styles, /club-communication-section\[open\]>summary::after/, "Club Comms sections should not rotate a chevron when opened.");
+assert.match(html, /const isInProgress = !isClosed && presentCount > 0;/, "An attendance session must have at least one player marked present before it is in progress.");
+assert.match(html, /isInProgress \? "is-open" : "is-not-started"/, "An opened register with nobody present must remain not started.");
+assert.match(html, /\$\{isInProgress \? `\s*<span class="session-history-status">/, "The In Progress badge must only appear after attendance starts.");
+assert.match(styles, /\.session-history-attendance-line > strong \{ color: #171717; \}/, "The attendance count must remain visible on light session cards.");
+assert.match(styles, /\.session-history-attendance-line > strong span \{ color: #777; \}/, "The total-player count must remain readable.");
 assert.match(planner, /inline\|\|currentRole==="coach"\?'':/, "Coach event detail should rely on the Fixtures navigation instead of a back button.");
 assert.match(planner, /currentRole==="coach"\?"":'<button class="secondary-button"/, "Coach availability review should rely on the Fixtures navigation.");
 assert.match(planner, /if\(back && currentRole !== "coach"\)/, "Only Admin should retain the season planner header back button.");

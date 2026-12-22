@@ -8,7 +8,7 @@ const attendance = fs.readFileSync(path.join(root, "js/attendance.js"), "utf8");
 const insightsMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261222060000_exclude_unmarked_attendance_from_insights.sql"), "utf8");
 
 assert.match(html, /const isInProgress = !isClosed && hasAttendanceMarks;/,
-    "Every open attendance-history register must show as in progress, including 0 present.");
+    "Only open registers with an explicit attendance mark should show as in progress.");
 assert.match(html, /class="session-history-session \$\{isClosed \? "is-closed" : "is-open"\}"/,
     "Attendance-history card styling must depend only on whether the register is closed.");
 assert.match(html, /const hasAttendanceMarks = activeRecords\.some\(record =>\s*record\.marked === true\);/,

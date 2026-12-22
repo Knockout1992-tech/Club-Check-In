@@ -105,7 +105,7 @@ assert.match(insightsRender, /No registers recorded[\s\S]*?Try another period/,
     "An empty period must use a designed empty state with helpful guidance.");
 assert.match(insightsRender, /const hasTodayHistory = attendanceInsightsRows\.some\(row => row\.date === attendanceDateKey\(today\) && row\.potential > 0\);[\s\S]*?\.\.\.\(hasTodayHistory \? \[\["today", "Today"\]\] : \[\]\)/,
     "The Today filter must only appear when there is attendance history dated today.");
-assert.match(insightsRender, /const filtersOpen = attendanceInsightsFiltersOpen \|\| customSelected;/,
+assert.match(insightsRender, /const filtersOpen = attendanceInsightsFiltersOpen \\|\\| attendanceInsightsPeriod === "custom";[\\s\\S]*?\\$\\{filtersOpen \\? "open" : ""\\}/,
     "The filter disclosure must preserve its open state while rendering custom date selections.");
 assert.match(insightsRender, /<strong>\$\{pct\}<small>%<\/small><\/strong>/,
     "Redesigned age-group cards must show attendance percentages.");

@@ -14,12 +14,14 @@ set
 from (
     select
         r.register_id,
+        count(*)::integer as record_count,
         count(*) filter (where r.updated_at > r.created_at)::integer as marked_count,
         count(*) filter (where r.updated_at > r.created_at and r.present is true)::integer as present_count
     from public.attendance_records r
     group by r.register_id
 ) counts
-where counts.register_id = h.register_id;
+where counts.register_id = h.register_id
+  and counts.record_count = h.total_players;
 
 create or replace function public.create_attendance_history_snapshot(requested_register_id bigint)
 returns boolean

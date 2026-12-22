@@ -7106,8 +7106,3 @@ body:has(.welcome),
 .coach-attendance-save span{font-size:18px;line-height:1}
 @media(max-width:420px){.coach-attendance-page{padding:14px}.coach-attendance-group{padding:11px}.coach-attendance-actions{grid-template-columns:1fr}.coach-attendance-add{min-height:42px}}
 
-
-/* Attendance history: keep the 0 / total count readable on light open-register cards. */
-.session-history-session.is-open .session-history-attendance-line > strong {
-    color: #171717;
-}

@@ -15,8 +15,8 @@ assert.match(html, /const hasAttendanceMarks = activeRecords\.some\(record =>\s*
     "History cards must identify whether a coach actually recorded attendance.");
 assert.match(html, /if \(!hasAttendanceMarks\) return;/,
     "Empty registers must not contribute to overall attendance percentages.");
-assert.match(html, /No attendance recorded/,
-    "Empty registers must not be presented as a 0% attendance session.");
+assert.match(html, /<strong>\$\{presentCount\}<span> \/ \$\{totalCount\}<\/span><\/strong>[\s\S]*?<b>\$\{percentage\}%<\/b>/,
+    "Attendance History must retain its original count and percentage presentation for empty registers.");
 assert.match(html, /\$\{isInProgress \? `\s*<span class="session-history-status">/,
     "The In Progress badge must appear for every open register.");
 assert.doesNotMatch(html, /is-not-started/,
@@ -53,8 +53,8 @@ assert.match(html, /attendanceStarted \? "Register in progress" : hasOpenRegiste
     "An empty open register must display Register open.");
 assert.match(html, /attendanceStarted \? "LIVE" : hasOpenRegister \? "OPEN" : "TODAY"/,
     "An empty open register must use OPEN rather than LIVE.");
-assert.match(styles, /\.session-history-session\.is-open \.session-history-attendance-line > strong \{\s*color: #171717;\s*\}/,
-    "The attendance count on light open-register history cards must use readable dark text.");
+assert.doesNotMatch(styles, /\.session-history-session\.is-open \.session-history-attendance-line > strong\s*\{\s*color:\s*#171717;/,
+    "Attendance History must not force the light-theme count colour onto open cards.");
 
 assert.match(attendance, /marked\[record\.player_id\] =\s*record\.marked === true;/,
     "Attendance loading must preserve whether a player was explicitly marked.");

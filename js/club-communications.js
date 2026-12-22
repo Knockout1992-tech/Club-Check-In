@@ -107,6 +107,7 @@ async function showClubCommunications() {
         return;
     }
     clubCommunicationReadOnly = role !== "admin";
+    if (role === "coach") setCoachNavTab("communications");
     renderShell(`
         <div class="card club-communications-page">
             <button class="back-button" onclick="${role === "admin" ? "showSeniorDashboard()" : "showCoachDashboard()"}">← Back to ${role === "admin" ? "Admin" : "Coach"} dashboard</button>

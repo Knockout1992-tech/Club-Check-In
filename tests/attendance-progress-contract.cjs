@@ -11,7 +11,7 @@ assert.match(html, /const isInProgress = !isClosed && hasAttendanceMarks;/,
     "Only open registers with an explicit attendance mark should show as in progress.");
 assert.match(html, /class="session-history-session \$\{isClosed \? "is-closed" : "is-open"\}"/,
     "Attendance-history card styling must depend only on whether the register is closed.");
-assert.match(html, /const hasAttendanceMarks = activeRecords\.some\(record =>\s*record\.marked === true\);/,
+assert.match(html, /const hasAttendanceMarks = activeRecords\.some\(record =>\s*record\.marked === true\s*\);/,
     "History cards must identify whether a coach actually recorded attendance.");
 assert.match(html, /if \(!hasAttendanceMarks\) return;/,
     "Empty registers must not contribute to overall attendance percentages.");

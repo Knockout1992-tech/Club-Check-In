@@ -6912,8 +6912,6 @@ body:has(.welcome),
 .club-communication-section>summary::-webkit-details-marker{display:none}
 .club-communication-section>summary strong{font-size:13px;font-weight:850}
 .club-communication-section>summary>span{display:flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:20px;background:#ededed;color:#333;font-size:10px;font-weight:850}
-.club-communication-section>summary::after{content:"⌄";display:flex;align-items:center;justify-content:center;flex:0 0 20px;width:20px;height:20px;color:#68747c;font-size:17px;line-height:1;transition:transform .15s ease}
-.club-communication-section[open]>summary::after{transform:rotate(180deg)}
 .club-communication-section-list{padding:0 12px 2px}
 .club-communication-section-list>.empty-state{margin:0 0 12px;padding:15px;border-radius:9px;background:#f7f8f9;color:#75818a;font-size:11px;text-align:center}
 .club-communication-section.is-archive>summary{background:#f5f5f5}
@@ -7012,4 +7010,19 @@ body:has(.welcome),
         font-size:8px;
         white-space:nowrap;
     }
+}
+
+
+/* Attendance history: keep the count readable on light session cards. */
+.session-history-attendance-line > strong { color: #171717; }
+.session-history-attendance-line > strong span { color: #777; }
+.session-history-session.is-not-started {
+    border-color: #e6e6e6;
+    background: #fff;
+}
+.session-history-session.is-not-started .session-history-attendance-line > strong {
+    color: #171717;
+}
+.session-history-session.is-not-started .session-history-attendance-line > strong span {
+    color: #777;
 }

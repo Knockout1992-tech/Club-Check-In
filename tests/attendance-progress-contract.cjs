@@ -95,8 +95,10 @@ assert.match(insightsRender, /Weekly club attendance trend[\s\S]*?One combined c
     "Weekly trend must be clearly labelled as one combined club-wide figure.");
 assert.match(insightsRender, /ALL TEAMS · CLUB PERFORMANCE[\s\S]*?\$\{overallPct\}/,
     "The overall club summary must be labelled as all teams and show the combined percentage.");
-assert.ok(insightsRender.indexOf('<section class="attendance-overview">') < insightsRender.indexOf('<details class="attendance-filter-panel'),
-    "The overall attendance hero must appear before the collapsible period filters.");
+const populatedHeroPosition = insightsRender.indexOf('<section class="attendance-overview">');
+const populatedFilterPosition = insightsRender.indexOf('<details class="attendance-filter-panel', populatedHeroPosition);
+assert.ok(populatedHeroPosition >= 0 && populatedFilterPosition > populatedHeroPosition,
+    "The overall attendance hero must appear before the collapsible period filters in the populated state.");
 assert.match(insightsRender, /No registers recorded[\s\S]*?Try another period/,
     "An empty period must use a designed empty state with helpful guidance.");
 assert.match(insightsRender, /<strong>\$\{pct\}<small>%<\/small><\/strong>/,

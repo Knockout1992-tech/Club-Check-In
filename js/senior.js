@@ -2413,13 +2413,48 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
     const totalPresent = sum(rows.map(r => r.present));
     const overallPct = totalPotential ? Math.round(totalPresent / totalPotential * 100) : 0;
 
-    const hasTodayHistory = attendanceInsightsRows.some(row => row.date === attendanceDateKey(today) && row.potential > 0);
+    // Only offer periods that contain saved attendance history. This keeps the
+    // filter useful without leaving empty buttons or gaps for unavailable dates.
+    const periodHasHistory = key => {
+        let periodFrom = null;
+        let periodTo = attendanceDateKey(today);
+
+        if (key === "today") {
+            periodFrom = periodTo;
+        } else if (key === "this-week") {
+            periodFrom = attendanceDateKey(attendanceStartOfWeek(today));
+        } else if (key === "last-week") {
+            const monday = attendanceStartOfWeek(today);
+            monday.setDate(monday.getDate() - 7);
+            const sunday = new Date(monday);
+            sunday.setDate(sunday.getDate() + 6);
+            periodFrom = attendanceDateKey(monday);
+            periodTo = attendanceDateKey(sunday);
+        } else if (key === "this-month") {
+            periodFrom = attendanceDateKey(new Date(today.getFullYear(), today.getMonth(), 1));
+        } else if (key === "last-month") {
+            periodFrom = attendanceDateKey(new Date(today.getFullYear(), today.getMonth() - 1, 1));
+            periodTo = attendanceDateKey(new Date(today.getFullYear(), today.getMonth(), 0));
+        } else if (key === "last-3-months") {
+            periodFrom = attendanceDateKey(new Date(today.getFullYear(), today.getMonth() - 2, 1));
+        } else if (key === "year-to-date") {
+            periodFrom = attendanceDateKey(new Date(today.getFullYear(), 0, 1));
+        } else if (key === "all-time") {
+            return attendanceInsightsRows.length > 0;
+        }
+
+        return attendanceInsightsRows.some(row =>
+            row.potential > 0 &&
+            (!periodFrom || row.date >= periodFrom) &&
+            row.date <= periodTo
+        );
+    };
     const periods = [
-        ...(hasTodayHistory ? [["today", "Today"]] : []), ["this-week", "This week"], ["last-week", "Last week"],
+        ["today", "Today"], ["this-week", "This week"], ["last-week", "Last week"],
         ["this-month", "This month"], ["last-month", "Last month"],
         ["last-3-months", "Last 3 months"], ["year-to-date", "Year to date"],
         ["all-time", "All time"]
-    ];
+    ].filter(([key]) => periodHasHistory(key));
     const filters = periods.map(([key, label]) => `<button type="button" class="attendance-filter-btn ${attendanceInsightsPeriod === key ? "active" : ""}" onclick="filterAttendanceInsights('${key}')">${label}</button>`).join("");
 
     const filtersOpen = attendanceInsightsFiltersOpen || attendanceInsightsPeriod === "custom";

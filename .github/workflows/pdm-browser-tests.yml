@@ -44,6 +44,7 @@ jobs:
           node tests/pdm-browser-smoke.cjs
           node tests/privacy-gdpr-smoke.cjs
           node tests/system-admin-navigation-smoke.cjs
+          node tests/coach-shared-navigation-contract.cjs
           node tests/system-assurance-dashboard-smoke.cjs
       - name: Upload rendered PDM screenshots
         if: always()

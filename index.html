@@ -3436,7 +3436,7 @@ async function confirmNewSeason() {
    ========================================================= */
 
 function showPINManagement() {
-    renderShell(\`
+    renderShell(`
         <div class="card admin-dashboard fa-admin pin-management-page">
             <button type="button" class="coach-app-text-link pin-management-back"
                 onclick="showSeniorDashboard(); showAdminDashboardSection('people')">
@@ -3485,13 +3485,12 @@ function showPINManagement() {
                 </div>
             </section>
         </div>
-    \`);
+    `);
 }
 
 function showChangePIN(type) {
     if (type !== "coach" && type !== "senior") return;
 
-    const isCoach = type === "coach";
     const title = isCoach ? "Change Coach PIN" : "Change Admin PIN";
 
     openClubFormModal({
@@ -3504,7 +3503,7 @@ function showChangePIN(type) {
         submitOnEnter: true,
         onEnter: () => changePIN(type),
         onSubmit: () => changePIN(type),
-        body: \`
+        body: `
             <div class="um-create-field">
                 <label class="um-create-field-label" for="currentSeniorPIN">Current Admin PIN</label>
                 <input class="um-create-input" id="currentSeniorPIN" type="password"
@@ -3525,7 +3524,7 @@ function showChangePIN(type) {
                 <p class="um-create-hint" id="changePINHint">Use 4–8 numbers. Your PIN is not displayed on screen.</p>
             </div>
             <div id="changePINError" class="um-create-message" role="alert" aria-live="polite"></div>
-        \`
+        `
     });
 }
 
@@ -3559,7 +3558,7 @@ async function changePIN(type) {
         showError("The new PINs do not match.");
         return;
     }
-    if (!/^\\d+$/.test(currentSeniorPIN) || !/^\\d+$/.test(newPIN)) {
+    if (!/^\d+$/.test(currentSeniorPIN) || !/^\d+$/.test(newPIN)) {
         showError("PINs must contain numbers only.");
         return;
     }

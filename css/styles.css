@@ -7013,22 +7013,6 @@ body:has(.welcome),
 }
 
 
-/* Attendance history: keep the count readable on light session cards. */
-.session-history-attendance-line > strong { color: #171717; }
-.session-history-attendance-line > strong span { color: #777; }
-.session-history-session.is-open .session-history-attendance-line > strong { color: #171717; }
-.session-history-session.is-open .session-history-attendance-line > strong span { color: #777; }
-.session-history-session.is-not-started {
-    border-color: #e6e6e6;
-    background: #fff;
-}
-.session-history-session.is-not-started .session-history-attendance-line > strong {
-    color: #171717;
-}
-.session-history-session.is-not-started .session-history-attendance-line > strong span {
-    color: #777;
-}
-
 /* Admin Club Communications: retain the same persistent navigation as the Club Management dashboard. */
 .page > .club-communications-admin-nav {
     position: sticky;

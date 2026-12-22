@@ -47,4 +47,9 @@ assert.ok(adminUi.includes("uploadToSignedUrl"));
 assert.ok(html.includes("js/club-communications.js"));
 assert.ok(html.includes("showClubCommunications()"));
 
+assert.ok(adminUi.includes("either a message or an attachment before saving"));
+assert.ok(adminUi.includes('item.body?.trim()'));
+assert.ok(adminUi.includes('aria-label="Open announcement image"'));
+assert.ok(read("css/styles.css").includes(".club-communication-attachments img{display:block;width:100%;height:auto;max-height:none;object-fit:contain"));
+
 console.log("Club Communications contract checks passed: Admin-only publishing, Coach read-only sharing, private attachments and existing session enforcement.");

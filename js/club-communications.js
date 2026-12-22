@@ -141,15 +141,15 @@ function renderClubCommunications() {
                         <h3>${clubCommunicationEscape(item.title)}</h3>
                         <div class="club-communication-flags">${item.priority === "important" ? '<span>IMPORTANT</span>' : ""}${item.pinned ? '<span>PINNED</span>' : ""}</div>
                     </div>
-                    <p class="club-communication-preview">${clubCommunicationEscape(item.body)}</p>
                     ${item.attachments?.length ? `
                         <div class="club-communication-attachments">
                             ${item.attachments.map(file => file.content_type?.startsWith("image/")
-                                ? `<a href="${clubCommunicationEscape(file.url)}" target="_blank" rel="noopener noreferrer"><img src="${clubCommunicationEscape(file.url)}" alt="${clubCommunicationEscape(file.file_name)}"><span>${clubCommunicationEscape(file.file_name)}</span></a>`
-                                : `<a class="club-communication-file" href="${clubCommunicationEscape(file.url)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">PDF</span><strong>${clubCommunicationEscape(file.file_name)}</strong></a>`
+                                ? `<a href="${clubCommunicationEscape(file.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open announcement image"><img src="${clubCommunicationEscape(file.url)}" alt="Announcement attachment"></a>`
+                                : `<a class="club-communication-file" href="${clubCommunicationEscape(file.url)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">PDF</span><strong>Open PDF attachment</strong></a>`
                             ).join("")}
                         </div>
                     ` : ""}
+                    ${item.body?.trim() ? `<p class="club-communication-preview">${clubCommunicationEscape(item.body)}</p>` : ""}
                     <div class="club-communication-card-actions">
                         ${item.status !== "draft" ? `<button type="button" class="secondary-button" onclick='shareClubCommunication(${JSON.stringify(item.id)}, ${JSON.stringify(item.title)})'>Share Parent Portal link ↗</button>` : ""}
                         ${admin ? `
@@ -212,13 +212,14 @@ async function saveClubCommunication(status) {
     const publishedValue = document.getElementById("clubCommunicationPublishedAt")?.value || "";
     const expiresValue = document.getElementById("clubCommunicationExpiresAt")?.value || "";
     const files = Array.from(document.getElementById("clubCommunicationFiles")?.files || []);
-    if (!title || !message) {
-        if (feedback) feedback.textContent = "Enter a title and message before saving.";
+    const existingItem = clubCommunications.find(x => String(x.id) === String(editingClubCommunicationId));
+    const hasExistingAttachments = Array.isArray(existingItem?.attachments) && existingItem.attachments.length > 0;
+    if (!title || (!message && files.length === 0 && !hasExistingAttachments)) {
+        if (feedback) feedback.textContent = "Enter a title and either a message or an attachment before saving.";
         return;
     }
     if (feedback) feedback.textContent = "Saving announcement…";
     try {
-        const existingItem = clubCommunications.find(x => String(x.id) === String(editingClubCommunicationId));
         const stagingStatus = status === "published" && existingItem?.status !== "published" ? "draft" : status;
         const priority = document.getElementById("clubCommunicationPriority")?.value || "normal";
         const pinned = document.getElementById("clubCommunicationPinned")?.checked === true;

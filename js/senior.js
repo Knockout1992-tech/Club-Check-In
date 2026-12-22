@@ -2456,10 +2456,10 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
         </div>`;
     }).join("");
 
-    const weeks = Object.entries(weekTotals).sort((a, b) => a[0].localeCompare(b[0])).slice(-8);
+    const weeks = Object.entries(weekTotals).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 8);
     const weekHtml = weeks.map(([week, item], index) => {
         const pct = Math.round(item.present / item.potential * 100);
-        const previousItem = index > 0 ? weeks[index - 1][1] : null;
+        const previousItem = index < weeks.length - 1 ? weeks[index + 1][1] : null;
         const previousPct = previousItem
             ? Math.round(previousItem.present / previousItem.potential * 100)
             : null;

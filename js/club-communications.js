@@ -156,7 +156,7 @@ function renderClubCommunications() {
             const scheduled = item.published_at && new Date(item.published_at).getTime() > Date.now();
             const statusLabel = item.status === "draft" ? "Draft" : item.status === "archived" ? "Archived" : scheduled ? "Scheduled" : "Published";
             return `
-                <article class="club-communication-card ${item.priority === "important" ? "is-important" : ""} ${item.pinned ? "is-pinned" : ""}">
+                <article id="club-communication-${clubCommunicationEscape(item.id)}" class="club-communication-card ${item.priority === "important" ? "is-important" : ""} ${item.pinned ? "is-pinned" : ""}">
                     <div class="club-communication-card-top">
                         <span class="club-communication-status">${statusLabel}</span>
                         <span class="club-communication-date">${clubCommunicationEscape(clubCommunicationDate(item.published_at || item.created_at))}</span>

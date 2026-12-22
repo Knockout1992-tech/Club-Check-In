@@ -87,7 +87,9 @@ async function main() {
     assert.equal(await scalar("SELECT public.verify_coach_age_group_access($1,'U7') AS value",[tokens.coachA]),true,"Assigned active age group must pass");
     assert.equal(await scalar("SELECT public.verify_coach_age_group_access($1,'U8') AS value",[tokens.coachA]),false,"Unassigned age group must fail");
     assert.equal(await scalar("SELECT public.verify_coach_age_group_access($1,'U9') AS value",[tokens.coachA]),false,"Inactive age group must fail");
+    await client.query("SELECT set_config('request.headers',$1,false)", [JSON.stringify({ "x-client-info": "club-check-in-installation=install-b" })]);
     assert.equal(await scalar("SELECT public.verify_coach_age_group_access($1,'U7') AS value",[tokens.coachB]),false,"Another Coach's assignment must not be inherited");
+    await client.query("SELECT set_config('request.headers',$1,false)", [JSON.stringify({ "x-client-info": "club-check-in-installation=install-a" })]);
     assert.equal(await scalar("SELECT public.verify_coach_age_group_access($1,'U7') AS value",["shared-coach-pin"]),false,"Shared legacy Coach PIN must not grant operational access");
     assert.equal(await scalar("SELECT public.verify_coach_age_group_access($1,'U7') AS value",[tokens.expired]),false,"Expired session must fail");
     assert.equal(await scalar("SELECT public.verify_coach_age_group_access($1,'U7') AS value",[tokens.revoked]),false,"Revoked session must fail");

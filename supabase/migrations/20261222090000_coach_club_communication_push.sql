@@ -11,7 +11,7 @@ values
      'New club communication published',
      'Notify all active Coaches when a new club communication is published.',
      'event', 'club_communication.published',
-     array['coach'], 'dashboard', 'immediate', 0, 'once', false, 0, 70)
+     array['coach'], 'push', 'immediate', 0, 'once', false, 0, 70)
 on conflict (rule_key) do nothing;
 
 -- Extend the existing outbox rule gate. The dispatcher also rechecks this

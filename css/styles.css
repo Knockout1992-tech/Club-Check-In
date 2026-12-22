@@ -6810,3 +6810,93 @@ body:has(.welcome),
     .coach-app-action strong{font-size:9px}
     .coach-app-action small{font-size:7px}
 }
+
+/* Coach shortcuts: mirror the Club Management navigation treatment. */
+.coach-app-dashboard .coach-app-actions{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:6px;
+    width:100%;
+    box-sizing:border-box;
+    margin:20px 0 0;
+    padding:9px 8px;
+    border:1px solid #dedede;
+    border-radius:15px;
+    background:rgba(255,255,255,.96);
+    box-shadow:0 -5px 18px rgba(0,0,0,.07);
+    backdrop-filter:blur(12px);
+}
+.coach-app-dashboard .coach-app-action{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    width:100%;
+    min-width:0;
+    min-height:54px;
+    padding:7px 3px;
+    border:1px solid transparent;
+    border-radius:11px;
+    background:transparent;
+    color:#777;
+    text-align:center;
+}
+.coach-app-dashboard .coach-app-action:hover{
+    background:#f2f2f2;
+    color:#222;
+}
+.coach-app-dashboard .coach-app-action-icon{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 19px;
+    width:19px;
+    height:19px;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    color:inherit;
+}
+.coach-app-dashboard .coach-app-action-icon svg{
+    width:19px;
+    height:19px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.7;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+.coach-app-dashboard .coach-app-action>span:nth-child(2){
+    display:flex;
+    flex:0 1 auto;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    min-width:0;
+}
+.coach-app-dashboard .coach-app-action strong{
+    color:inherit;
+    font-size:10px;
+    font-weight:750;
+    line-height:1.15;
+}
+.coach-app-dashboard .coach-app-action small{
+    color:#777;
+    font-size:8px;
+    line-height:1.15;
+}
+.coach-app-dashboard .coach-app-action-arrow{display:none}
+.coach-app-dashboard .coach-app-action-players,
+.coach-app-dashboard .coach-app-action-fixtures,
+.coach-app-dashboard .coach-app-action-fixtures .coach-app-action-icon{
+    border-color:transparent;
+    background:transparent;
+    color:#777;
+}
+@media(max-width:560px){
+    .coach-app-dashboard .coach-app-actions{gap:4px;padding:8px 5px}
+    .coach-app-dashboard .coach-app-action{min-height:51px;padding:6px 2px}
+    .coach-app-dashboard .coach-app-action strong{font-size:9px}
+    .coach-app-dashboard .coach-app-action small{font-size:7px}
+}

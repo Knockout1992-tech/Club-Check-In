@@ -2422,6 +2422,8 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
     ];
     const filters = periods.map(([key, label]) => `<button type="button" class="attendance-filter-btn ${attendanceInsightsPeriod === key ? "active" : ""}" onclick="filterAttendanceInsights('${key}')">${label}</button>`).join("");
 
+    const filtersOpen = attendanceInsightsFiltersOpen || attendanceInsightsPeriod === "custom";
+
     if (!rows.length) {
         const customSelected = attendanceInsightsPeriod === "custom";
         host.innerHTML = `
@@ -2493,7 +2495,6 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
     }).join("");
 
     const customSelected = attendanceInsightsPeriod === "custom";
-    const filtersOpen = attendanceInsightsFiltersOpen || customSelected;
     host.innerHTML = `
         <section class="attendance-overview">
             <div class="attendance-overview-copy">

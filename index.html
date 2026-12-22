@@ -306,6 +306,7 @@ async function openSelectedCoachAgeGroups() {
 
 
 async function showCoachDashboard() {
+    if (typeof setCoachNavTab === "function") setCoachNavTab("home");
 
     setCoachNavTab("home");
 
@@ -995,6 +996,7 @@ async function showRegister() {
 // Roster ===========================
 
 function showRoster() {
+    if (typeof setCoachNavTab === "function") setCoachNavTab("players");
     setCoachNavTab("players");
     const groups = selectedAgeGroups.length
         ? selectedAgeGroups

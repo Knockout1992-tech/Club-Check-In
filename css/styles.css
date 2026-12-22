@@ -7727,3 +7727,12 @@ body:has(.welcome),
     position:relative;
     z-index:1;
 }
+
+
+/* Match the Admin dashboard active navigation colour to the Coach bottom navigation. */
+.admin-dashboard .fa-admin-nav button.is-active {
+    border-color: #1d5275;
+    background: linear-gradient(135deg, #143a58, #21658a);
+    color: #fff;
+    box-shadow: 0 3px 9px rgba(20,58,88,.2);
+}

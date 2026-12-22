@@ -7706,3 +7706,24 @@ body:has(.welcome),
     .attendance-insights-page .attendance-overview-ring-inner strong{font-size:29px}
     .attendance-insights-page .attendance-filter-disclosure summary{min-height:38px}
 }
+
+
+/* Attendance Insights: restore the subtle circular hero rings used across the app. */
+.attendance-insights-page .attendance-overview:after{
+    display:block;
+    position:absolute;
+    top:-82px;
+    right:-62px;
+    bottom:auto;
+    width:228px;
+    height:228px;
+    border:14px solid rgba(255,255,255,.055);
+    border-radius:50%;
+    box-shadow:0 0 0 12px rgba(255,255,255,.025),0 0 0 27px rgba(255,255,255,.018);
+    content:"";
+    pointer-events:none;
+}
+.attendance-insights-page .attendance-overview-ring{
+    position:relative;
+    z-index:1;
+}

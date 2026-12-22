@@ -20,6 +20,35 @@ function clubCommunicationRole() {
     return null;
 }
 
+function showClubCommunicationsAdminSection(section) {
+    if (section === "communications") {
+        showClubCommunications();
+        return;
+    }
+    showSeniorDashboard();
+    if (typeof showAdminDashboardSection === "function") {
+        showAdminDashboardSection(section);
+    }
+}
+
+function clubCommunicationsAdminNavigationMarkup() {
+    const destinations = [
+        { id: "overview", label: "Overview", action: "showClubCommunicationsAdminSection('overview')", icon: '<rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="5" rx="1"></rect><rect x="13" y="10" width="8" height="11" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect>' },
+        { id: "players", label: "Player Mgmt", action: "showClubCommunicationsAdminSection('players')", icon: '<circle cx="9" cy="8" r="3.5"></circle><path d="M2.8 20v-1.2a6.2 6.2 0 0 1 12.4 0V20M16 5.5a3.5 3.5 0 0 0 0 6.8M18 14.5a5.3 5.3 0 0 1 3.2 4.8V20"></path>' },
+        { id: "people", label: "People", action: "showClubCommunicationsAdminSection('people')", icon: '<circle cx="9" cy="8" r="3"></circle><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"></path>' },
+        { id: "planning", label: "Planning", action: "showClubCommunicationsAdminSection('planning')", icon: '<rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M8 14l2 2 5-5"></path>' },
+        { id: "communications", label: "Club Comms", action: "showClubCommunicationsAdminSection('communications')", icon: '<path d="M4 5.5h16v13H4zM7 9h10M7 12.5h7M7 16h5"></path>' }
+    ];
+    return '<nav class="system-admin-nav fa-admin-nav club-communications-admin-nav" aria-label="Club management sections">' +
+        destinations.map(item =>
+            '<button type="button" class="' + (item.id === "communications" ? "is-active" : "") + '"' +
+            (item.id === "communications" ? ' aria-current="page"' : "") +
+            ' onclick="' + item.action + '">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true">' + item.icon + '</svg><span>' + item.label + '</span></button>'
+        ).join("") +
+        '</nav>';
+}
+
 async function clubCommunicationCall(action, extra = {}) {
     const role = clubCommunicationRole();
     clubCommunicationDiagnostic("section", "Backend action: " + action);
@@ -110,7 +139,6 @@ async function showClubCommunications() {
     if (role === "coach" && typeof setCoachNavTab === "function") setCoachNavTab("communications");
     renderShell(`
         <div class="card club-communications-page">
-            ${role === "admin" ? '<button class="back-button" onclick="showSeniorDashboard()">← Back to Admin dashboard</button>' : ""}
             <header class="club-communications-hero">
                 <span class="club-communications-kicker">RUSHDEN &amp; HIGHAM RUFC · CLUB UPDATES</span>
                 <h2>Club Communications</h2>
@@ -120,6 +148,7 @@ async function showClubCommunications() {
                 <div class="empty-state">Loading club communications…</div>
             </div>
         </div>
+        ${role === "admin" ? clubCommunicationsAdminNavigationMarkup() : ""}
     `);
     await loadClubCommunications();
 }

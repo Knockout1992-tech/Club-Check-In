@@ -171,6 +171,22 @@ async function navigateToNotification(item) {
         }
         return;
     }
+    if (key === "coach_club_communication_published") {
+        if (activePersonalNotificationRole() !== "coach") throw new Error("This Coach notification is not available in the active role.");
+        if (typeof showClubCommunications !== "function") throw new Error("Club Communications is unavailable.");
+        await showClubCommunications();
+        if (!document.querySelector(".club-communications-page")) {
+            throw new Error("Club Communications did not open. Your notification has been left unread.");
+        }
+        const communicationId = item.payload?.communication_id;
+        if (communicationId) {
+            const target = document.getElementById("club-communication-" + String(communicationId));
+            if (!target) throw new Error("The relevant communication could not be found. Your notification has been left unread.");
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+            target.classList.add("is-notification-target");
+        }
+        return;
+    }
     if (key.startsWith("coach_")) {
         if (activePersonalNotificationRole() !== "coach") throw new Error("This Coach notification is not available in the active role.");
         if (typeof showCoachDashboard !== "function") throw new Error("The Coach destination is unavailable.");

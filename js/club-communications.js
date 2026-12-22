@@ -211,7 +211,7 @@ function showClubCommunicationEditor(id = null) {
             <div class="club-communication-form-grid">
                 <div><label for="clubCommunicationPriority">Priority</label><select id="clubCommunicationPriority"><option value="normal" ${item?.priority !== "important" ? "selected" : ""}>Normal</option><option value="important" ${item?.priority === "important" ? "selected" : ""}>Important</option></select></div>
                 <div><label for="clubCommunicationPublishedAt">Publication date</label><input id="clubCommunicationPublishedAt" type="datetime-local" value="${clubCommunicationLocalDate(item?.published_at)}"></div>
-                <div><label for="clubCommunicationExpiresAt">Display until</label><input id="clubCommunicationExpiresAt" type="datetime-local" value="${clubCommunicationLocalDate(item?.expires_at)}"></div>
+                <div><label for="clubCommunicationExpiresAt">Display until</label><input id="clubCommunicationExpiresAt" type="datetime-local" value="${clubCommunicationLocalDate(item?.expires_at)}"><small>Required before publishing. Older announcements move to Previous announcements automatically.</small></div>
             </div>
             <label class="club-communication-pin-option"><input id="clubCommunicationPinned" type="checkbox" ${item?.pinned ? "checked" : ""}> Pin this announcement at the top</label>
             <div class="club-communication-upload">
@@ -256,6 +256,10 @@ async function saveClubCommunication(status) {
         const pinned = document.getElementById("clubCommunicationPinned")?.checked === true;
         const publishedAt = publishedValue ? new Date(publishedValue).toISOString() : new Date().toISOString();
         const expiresAt = expiresValue ? new Date(expiresValue).toISOString() : null;
+        if (status === "published" && (!Number.isFinite(new Date(expiresAt).getTime()) || new Date(expiresAt).getTime() <= Date.now() || new Date(expiresAt).getTime() <= new Date(publishedAt).getTime())) {
+            if (feedback) feedback.textContent = "Display until must be a future date after the publication date.";
+            return;
+        }
         const result = await clubCommunicationCall("save", {
             announcement_id: editingClubCommunicationId,
             title, body: message, status: stagingStatus,
@@ -336,6 +340,13 @@ async function publishClubCommunication(id) {
     clubCommunicationDiagnostic("info", "Button/action: Publish announcement", { communicationId: id });
     const item = clubCommunications.find(x => String(x.id) === String(id));
     if (!item) return;
+    if (!item.expires_at) {
+        showClubCommunicationEditor(id);
+        const feedback = document.getElementById("clubCommunicationFeedback");
+        if (feedback) feedback.textContent = "Choose a Display until date before publishing.";
+        document.getElementById("clubCommunicationExpiresAt")?.focus();
+        return;
+    }
     try {
         await clubCommunicationCall("save", {
             announcement_id: id, title: item.title, body: item.body, status: "published",

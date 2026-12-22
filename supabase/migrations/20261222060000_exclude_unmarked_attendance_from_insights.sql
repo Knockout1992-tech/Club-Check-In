@@ -8,15 +8,15 @@ begin;
 -- do not remain in the club attendance percentages.
 update public.attendance_history h
 set
-    total_players = counts.marked_count,
+    total_players = case when counts.has_any_mark then counts.record_count else 0 end,
     present_count = counts.present_count,
-    absent_count = counts.marked_count - counts.present_count
+    absent_count = case when counts.has_any_mark then counts.record_count - counts.present_count else 0 end
 from (
     select
         r.register_id,
         count(*)::integer as record_count,
-        count(*) filter (where r.updated_at > r.created_at)::integer as marked_count,
-        count(*) filter (where r.updated_at > r.created_at and r.present is true)::integer as present_count
+        bool_or(r.updated_at > r.created_at) as has_any_mark,
+        count(*) filter (where r.present is true)::integer as present_count
     from public.attendance_records r
     group by r.register_id
 ) counts
@@ -58,8 +58,8 @@ begin
     end if;
 
     select
-        count(*) filter (where updated_at > created_at)::integer,
-        count(*) filter (where updated_at > created_at and present is true)::integer
+        case when coalesce(bool_or(updated_at > created_at), false) then count(*)::integer else 0 end,
+        count(*) filter (where present is true)::integer
     into v_total, v_present
     from public.attendance_records
     where register_id = requested_register_id;
@@ -118,9 +118,12 @@ begin
                 select
                     r.register_date,
                     r.age_group,
-                    count(rec.id) filter (where rec.updated_at > rec.created_at)::integer as total_players,
-                    count(rec.id) filter (where rec.updated_at > rec.created_at and rec.present is true)::integer as present_count,
-                    count(rec.id) filter (where rec.updated_at > rec.created_at and rec.present is distinct from true)::integer as absent_count
+                    case when coalesce(bool_or(rec.updated_at > rec.created_at), false)
+                         then count(rec.id)::integer else 0 end as total_players,
+                    count(rec.id) filter (where rec.present is true)::integer as present_count,
+                    case when coalesce(bool_or(rec.updated_at > rec.created_at), false)
+                         then count(rec.id) filter (where rec.present is distinct from true)::integer
+                         else 0 end as absent_count
                 from public.attendance_registers r
                 left join public.attendance_records rec on rec.register_id = r.id
                 where r.register_date = current_date

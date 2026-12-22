@@ -46,13 +46,13 @@ assert.match(html, /Save Attendance/, "The attendance save action should have a 
 console.log("Coach shared navigation contract checks passed.");
 
 
-assert.match(communications, /function clubCommunicationsAdminNavigationMarkup\\(\\)/,
+assert.match(communications, /function clubCommunicationsAdminNavigationMarkup\(\)/,
     "Admin Club Comms should render persistent Club Management navigation.");
 assert.match(communications, /aria-label="Club management sections"/,
     "Admin Club Comms navigation should be accessible and labelled consistently.");
-assert.match(communications, /role === "admin" \\? clubCommunicationsAdminNavigationMarkup\\(\\) : ""/,
+assert.match(communications, /role === "admin" \? clubCommunicationsAdminNavigationMarkup\(\) : ""/,
     "The Admin navigation should appear for Admin only.");
 assert.doesNotMatch(communications, /Back to Admin dashboard/,
     "Admin Club Comms should use persistent navigation instead of a back button.");
-assert.match(styles, /\\.page > \\.club-communications-admin-nav/,
+assert.match(styles, /\.page > \.club-communications-admin-nav/,
     "Admin Club Comms navigation should use the shared persistent bottom navigation layout.");

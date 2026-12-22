@@ -15,3 +15,13 @@ assert.match(dispatcher, /New club communication/);
 assert.match(settings, /coach_club_communication_published: "Immediately when a Club Communication is first published/);
 
 console.log("Club communication Coach push contract passed.");
+
+const inbox = fs.readFileSync("js/notification-inbox.js", "utf8");
+const communications = fs.readFileSync("js/club-communications.js", "utf8");
+assert.match(migration, /notification_events/);
+assert.match(migration, /notification_deliveries/);
+assert.match(migration, /'dashboard','sent'/);
+assert.match(inbox, /coach_club_communication_published/);
+assert.match(inbox, /showClubCommunications\(\)/);
+assert.match(inbox, /item\.payload\?\.communication_id/);
+assert.match(communications, /id="club-communication-\$\{clubCommunicationEscape\(item\.id\)\}"/);

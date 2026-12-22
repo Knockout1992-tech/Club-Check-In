@@ -7,7 +7,7 @@
 
 <title>Club Check-In</title>
 
-<link rel="stylesheet" href="css/styles.css?v=coach-bottom-navigation-1">
+<link rel="stylesheet" href="css/styles.css?v=coach-bottom-navigation-2">
 <link rel="manifest" href="manifest.json">
 
 <style>
@@ -306,6 +306,8 @@ async function openSelectedCoachAgeGroups() {
 
 
 async function showCoachDashboard() {
+
+    if (typeof setCoachNavTab === "function") setCoachNavTab("home");
 
     const groups =
         selectedAgeGroups.length

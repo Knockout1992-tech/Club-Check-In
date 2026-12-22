@@ -7106,3 +7106,21 @@ body:has(.welcome),
 .coach-attendance-save span{font-size:18px;line-height:1}
 @media(max-width:420px){.coach-attendance-page{padding:14px}.coach-attendance-group{padding:11px}.coach-attendance-actions{grid-template-columns:1fr}.coach-attendance-add{min-height:42px}}
 
+
+
+/* Admin Attendance Insights: keep the simplified percentage-only layout compact. */
+.attendance-insights-page .attendance-overview {
+    grid-template-columns: 1fr;
+}
+.attendance-insights-page .attendance-week-row {
+    grid-template-columns: 105px minmax(45px, 1fr) 48px;
+}
+.attendance-insights-page .attendance-group-top > span {
+    gap: 0;
+}
+@media (max-width: 480px) {
+    .attendance-insights-page .attendance-week-row {
+        grid-template-columns: 82px minmax(35px, 1fr) 44px;
+        gap: 7px;
+    }
+}

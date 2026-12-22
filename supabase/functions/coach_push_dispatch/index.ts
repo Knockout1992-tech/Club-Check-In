@@ -101,13 +101,16 @@ Deno.serve(async (req: Request) => {
       event.event_kind === "cancelled" ? "Club event cancelled" : "Club event updated";
     const dateText = event.event_date ? new Date(event.event_date + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
     const bodyText = [event.event_title, dateText].filter(Boolean).join(" · ");
+    const communicationId = isClubCommunication
+      ? String(event.event_key || "").replace(/^club-communication-published:/, "")
+      : String(event.source_id || "");
     const notification = JSON.stringify({
       title: event.event_kind === "published" && event.event_type === "match" ? "New fixture" :
         event.event_kind === "cancelled" && event.event_type === "match" ? "Fixture cancelled" :
         event.event_kind === "updated" && event.event_type === "match" ? "Fixture updated" : title,
       body: bodyText || kindText,
       url: "./?notification=1&source=" + encodeURIComponent(String(event.source_type || "")) +
-        "&id=" + encodeURIComponent(String(event.source_id || "")),
+        "&id=" + encodeURIComponent(communicationId),
       tag: (isClubCommunication ? "club-communication-" : "club-event-") + event.event_key,
     });
 

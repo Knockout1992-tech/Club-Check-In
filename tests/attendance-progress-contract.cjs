@@ -54,9 +54,10 @@ assert.match(attendance, /register\.marked\[playerID\] = true;/,
     "Present and absent changes must both count as explicit attendance marks.");
 assert.match(insightsMigration, /rec\.updated_at > rec\.created_at/,
     "Attendance insights must count only records changed after their default row was created.");
-assert.match(insightsMigration, /total_players = counts\.marked_count/,
-    "Existing historical summaries must be recalculated to exclude untouched rows.");
-assert.match(insightsMigration, /'marked', rec\.updated_at > rec\.created_at/,
+assert.match(insightsMigration, /total_players = case when counts\.has_any_mark then counts\.record_count else 0 end/,\n    "A started register must retain the full squad as the attendance denominator.");\nassert.match(insightsMigration, /'marked', rec\.updated_at > rec\.created_at/,
     "Attendance RPCs must expose explicit mark state to Coach screens.");
 
 console.log("Attendance register lifecycle and insights checks passed.");
+
+assert.match(insightsMigration, /bool_or\(rec\.updated_at > rec\.created_at\)/,
+    "A register with no explicit marks must be excluded, while any mark starts the full-squad session.");

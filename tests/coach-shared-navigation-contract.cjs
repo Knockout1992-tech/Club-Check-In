@@ -34,4 +34,8 @@ assert.match(communications, /role === "admin" \? '<button class="back-button"/,
 assert.doesNotMatch(styles, /club-communication-section>summary>span:last-child/, "The section count must not be styled as the expand chevron.");
 assert.match(styles, /club-communication-section>summary::after/, "Club Comms sections should use a separate expand chevron.");
 assert.match(styles, /club-communication-section\[open\]>summary::after/, "Only the chevron should rotate when a section opens.");
+assert.match(planner, /inline\|\|currentRole==="coach"\?'':/, "Coach event detail should rely on the Fixtures navigation instead of a back button.");
+assert.match(planner, /currentRole==="coach"\?"":'<button class="secondary-button"/, "Coach availability review should rely on the Fixtures navigation.");
+assert.match(planner, /if\(back && currentRole !== "coach"\)/, "Only Admin should retain the season planner header back button.");
+assert.match(html, /Save Attendance/, "The attendance save action should have a clear label rather than a back label.");
 console.log("Coach shared navigation contract checks passed.");

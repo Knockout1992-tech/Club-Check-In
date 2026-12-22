@@ -7368,3 +7368,191 @@ body:has(.welcome),
         gap:7px;
     }
 }
+
+
+/* Admin Attendance Insights — performance dashboard redesign.
+   Scoped to this page; calculations, filters and other app screens remain unchanged. */
+.attendance-insights-page .attendance-overview{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    min-height:190px;
+    padding:22px;
+    background:linear-gradient(125deg,#142d46 0%,#1d4968 62%,#176b55 100%);
+}
+.attendance-insights-page .attendance-overview:after{
+    top:auto;
+    right:-68px;
+    bottom:-125px;
+    width:260px;
+    height:260px;
+    border:24px solid rgba(255,255,255,.045);
+}
+.attendance-insights-page .attendance-overview-copy{position:relative;z-index:1;max-width:62%}
+.attendance-insights-page .attendance-overview-kicker,
+.attendance-insights-page .attendance-section-kicker{
+    display:block;
+    margin-bottom:8px;
+    color:#a9c4d7;
+    font-size:9px;
+    font-weight:850;
+    letter-spacing:1.45px;
+}
+.attendance-insights-page .attendance-overview-copy h3{
+    margin:0;
+    color:#fff;
+    font-size:23px;
+    line-height:1.15;
+    font-weight:850;
+    letter-spacing:-.45px;
+}
+.attendance-insights-page .attendance-overview-copy p{
+    margin:7px 0 0;
+    color:#d2e0e9;
+    font-size:11px;
+    line-height:1.45;
+}
+.attendance-insights-page .attendance-overview-ring{
+    position:relative;
+    z-index:1;
+    display:grid;
+    flex:0 0 132px;
+    width:132px;
+    height:132px;
+    place-items:center;
+    border-radius:50%;
+    background:conic-gradient(#70d6a0 var(--attendance-pct),rgba(255,255,255,.18) 0);
+    box-shadow:0 5px 18px rgba(0,0,0,.16);
+}
+.attendance-insights-page .attendance-overview-ring:before{
+    position:absolute;
+    inset:9px;
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:50%;
+    background:#193c56;
+    content:"";
+}
+.attendance-insights-page .attendance-overview-ring-inner{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:3px;
+}
+.attendance-insights-page .attendance-overview-ring-inner strong{
+    color:#fff;
+    font-size:35px;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:-1.5px;
+}
+.attendance-insights-page .attendance-overview-ring-inner strong small{font-size:18px;color:#c9f3dc}
+.attendance-insights-page .attendance-overview-ring-inner span{
+    color:#c4d8e5;
+    font-size:8px;
+    font-weight:850;
+    letter-spacing:1px;
+}
+.attendance-insights-page .attendance-age-section,
+.attendance-insights-page .attendance-trend-section{
+    padding:18px;
+    border-color:#e2e7eb;
+}
+.attendance-insights-page .attendance-section-kicker{
+    margin-bottom:5px;
+    color:#27764e;
+    font-size:8px;
+}
+.attendance-insights-page .attendance-section-heading h3{margin:0;font-size:18px}
+.attendance-insights-page .attendance-section-heading p{margin:5px 0 15px}
+.attendance-insights-page .attendance-groups-list{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+}
+.attendance-insights-page .attendance-group-card{
+    min-width:0;
+    padding:13px 12px 11px;
+    border:1px solid #e5e9ec;
+    border-radius:13px;
+    background:linear-gradient(180deg,#fff 0%,#f8fafb 100%);
+}
+.attendance-insights-page .attendance-group-card-top{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:7px;
+    margin-bottom:11px;
+}
+.attendance-insights-page .attendance-group-name{
+    color:#526170;
+    font-size:11px;
+    font-weight:850;
+    letter-spacing:.25px;
+}
+.attendance-insights-page .attendance-group-card-top strong{
+    color:#183d59;
+    font-size:27px;
+    line-height:1;
+    font-weight:900;
+    letter-spacing:-1px;
+}
+.attendance-insights-page .attendance-group-card-top strong small{font-size:15px;color:#668095}
+.attendance-insights-page .attendance-group-caption{
+    display:block;
+    margin-top:8px;
+    color:#89939b;
+    font-size:8px;
+    font-weight:750;
+    letter-spacing:.35px;
+    text-transform:uppercase;
+}
+.attendance-insights-page .attendance-progress-track{height:6px;background:#e7ecef}
+.attendance-insights-page .attendance-progress-fill{background:linear-gradient(90deg,#26744f,#68bd8d)}
+.attendance-insights-page .attendance-week-row{
+    grid-template-columns:minmax(100px,1.15fr) minmax(45px,1fr) 55px;
+    align-items:center;
+    gap:11px;
+    padding:14px 2px;
+}
+.attendance-insights-page .attendance-week-label{color:#536170;font-size:10px;font-weight:750}
+.attendance-insights-page .attendance-week-track{height:9px;background:#e9eef1}
+.attendance-insights-page .attendance-week-fill{background:linear-gradient(90deg,#1d5275,#3b9a70)}
+.attendance-insights-page .attendance-week-result{
+    display:inline-flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:5px;
+    font-size:12px;
+    font-weight:900;
+}
+.attendance-insights-page .attendance-week-result .attendance-week-arrow{
+    display:inline-grid;
+    width:19px;
+    height:19px;
+    place-items:center;
+    border-radius:50%;
+    background:rgba(39,118,78,.1);
+    font-size:12px;
+}
+.attendance-insights-page .attendance-week-result.is-down .attendance-week-arrow{background:rgba(180,35,24,.09)}
+@media(max-width:520px){
+    .attendance-insights-page .attendance-overview{min-height:158px;padding:16px;gap:10px}
+    .attendance-insights-page .attendance-overview-copy{max-width:calc(100% - 112px)}
+    .attendance-insights-page .attendance-overview-copy h3{font-size:19px}
+    .attendance-insights-page .attendance-overview-copy p{font-size:10px}
+    .attendance-insights-page .attendance-overview-ring{flex-basis:108px;width:108px;height:108px}
+    .attendance-insights-page .attendance-overview-ring:before{inset:7px}
+    .attendance-insights-page .attendance-overview-ring-inner strong{font-size:29px}
+    .attendance-insights-page .attendance-groups-list{gap:7px}
+    .attendance-insights-page .attendance-group-card{padding:10px 8px}
+    .attendance-insights-page .attendance-group-card-top strong{font-size:23px}
+    .attendance-insights-page .attendance-week-row{grid-template-columns:minmax(88px,1.1fr) minmax(35px,1fr) 48px;gap:7px}
+    .attendance-insights-page .attendance-week-label{font-size:9px}
+}
+@media(max-width:360px){
+    .attendance-insights-page .attendance-overview{align-items:flex-start;flex-direction:column}
+    .attendance-insights-page .attendance-overview-copy{max-width:100%}
+    .attendance-insights-page .attendance-overview-ring{align-self:flex-end;margin-top:-4px}
+}

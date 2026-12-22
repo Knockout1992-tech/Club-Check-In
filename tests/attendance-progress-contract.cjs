@@ -19,7 +19,7 @@ assert.match(html, /overallPossible \+= records\.length;/,
     "Overall Coach Attendance must use each marked register's historical roster size.");
 assert.doesNotMatch(html, /getActivePlayers\(register\.age_group\)/,
     "Historical Coach Attendance must not filter attendance using today's active roster.");
-assert.match(html, /css\/styles\.css\?v=admin-attendance-insights-178-cache-2/,
+assert.match(html, /css\/styles\.css\?v=admin-attendance-insights-redesign-180-cache-1/,
     "The Admin Attendance Insights stylesheet cache key must be refreshed.");
 assert.match(html, /if \(!hasAttendanceMarks\) return;/,
     "Empty registers must not contribute to overall attendance percentages.");
@@ -95,8 +95,8 @@ assert.match(insightsRender, /Weekly club attendance trend[\s\S]*?One combined c
     "Weekly trend must be clearly labelled as one combined club-wide figure.");
 assert.match(insightsRender, /OVERALL CLUB ATTENDANCE[\s\S]*?\$\{overallPct\}/,
     "The overall club summary must show only the attendance percentage.");
-assert.match(insightsRender, /<b>\$\{pct\}%<\/b>/,
-    "Age-group summaries must show attendance percentages.");
+assert.match(insightsRender, /<strong>\$\{pct\}<small>%<\/small><\/strong>/,
+    "Redesigned age-group cards must show attendance percentages.");
 assert.doesNotMatch(insightsRender, /item\.present\} \/ \$\{item\.potential|register\$\{|item\.present\}\/\$\{item\.potential|totalAbsent|player places|Not present/,
     "Admin Attendance Insights must not show player-place, register, present or absent totals.");
 

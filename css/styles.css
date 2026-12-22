@@ -7124,3 +7124,247 @@ body:has(.welcome),
         gap: 7px;
     }
 }
+
+
+/* Admin Attendance Insights — match the Club Management dashboard styling.
+   Scoped to this page; no shared dashboard or Coach styles are changed. */
+.attendance-insights-page{
+    padding:20px;
+    border:1px solid #e7e7e7;
+    border-radius:20px;
+    background:#fff;
+    box-shadow:0 5px 18px rgba(0,0,0,.055);
+}
+.attendance-insights-page>.back-button{
+    margin:0 0 16px;
+    padding:8px 11px;
+    border:1px solid #e2e2e2;
+    border-radius:9px;
+    background:#f6f6f6;
+    color:#333;
+    font-size:11px;
+    font-weight:750;
+}
+.attendance-insights-page .attendance-insights-heading{margin:0 0 18px}
+.attendance-insights-page .attendance-insights-eyebrow{
+    color:#777;
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1.35px;
+}
+.attendance-insights-page .attendance-insights-heading h2{
+    margin:4px 0;
+    color:#111;
+    font-size:27px;
+    line-height:1.1;
+    letter-spacing:-.7px;
+}
+.attendance-insights-page .attendance-insights-heading .subtitle{
+    margin:0;
+    color:#777;
+    font-size:12px;
+}
+.attendance-insights-page .attendance-filter-panel{
+    margin:0 0 18px;
+    padding:14px;
+    border:1px solid #e3e3e3;
+    border-radius:15px;
+    background:#f7f7f7;
+}
+.attendance-insights-page .attendance-filter-caption{
+    margin-bottom:10px;
+    color:#777;
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1.2px;
+}
+.attendance-insights-page .attendance-filter-caption strong{color:#222}
+.attendance-insights-page .attendance-filter-buttons{gap:8px}
+.attendance-insights-page .attendance-filter-btn{
+    min-height:39px;
+    padding:8px 12px;
+    border:1px solid #dedede;
+    border-radius:10px;
+    background:#fff;
+    color:#444;
+    font-size:11px;
+    font-weight:750;
+    transition:background .15s,border-color .15s,transform .15s;
+}
+.attendance-insights-page .attendance-filter-btn:active{transform:scale(.985)}
+.attendance-insights-page .attendance-filter-btn.active{
+    border-color:#222;
+    background:#242424;
+    color:#fff;
+    box-shadow:inset 0 -2px 0 #55a77c;
+}
+.attendance-insights-page .attendance-custom-range{
+    gap:9px;
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px solid #e5e5e5;
+}
+.attendance-insights-page .attendance-custom-range label{
+    gap:5px;
+    color:#666;
+    font-size:10px;
+    font-weight:800;
+}
+.attendance-insights-page .attendance-custom-range input{
+    min-height:43px;
+    padding:9px 10px;
+    border:1px solid #dedede;
+    border-radius:9px;
+    background:#fff;
+    color:#222;
+    font-size:12px;
+}
+.attendance-insights-page .attendance-custom-apply{
+    min-height:43px;
+    padding:9px 16px;
+    border:1px solid #222;
+    border-radius:9px;
+    background:#242424;
+    color:#fff;
+    font-size:11px;
+    font-weight:800;
+}
+.attendance-insights-page .attendance-overview{
+    position:relative;
+    display:block;
+    overflow:hidden;
+    margin:0 0 20px;
+    border-radius:17px;
+    background:linear-gradient(135deg,#171717 0%,#292929 100%);
+    color:#fff;
+    box-shadow:0 8px 18px rgba(0,0,0,.13);
+}
+.attendance-insights-page .attendance-overview:after{
+    position:absolute;
+    top:-65px;
+    right:-48px;
+    width:190px;
+    height:190px;
+    border:1px solid rgba(255,255,255,.075);
+    border-radius:50%;
+    content:"";
+}
+.attendance-insights-page .attendance-overview-main{
+    position:relative;
+    z-index:1;
+    padding:20px;
+}
+.attendance-insights-page .attendance-overview-main>span{
+    color:#c7c7c7;
+    font-size:9px;
+    font-weight:800;
+    letter-spacing:1.5px;
+}
+.attendance-insights-page .attendance-overview-main>strong{
+    margin:8px 0 0;
+    color:#fff;
+    font-size:54px;
+    font-weight:850;
+    line-height:1;
+    letter-spacing:-2px;
+}
+.attendance-insights-page .attendance-overview-main>strong small{
+    color:#d1e7dd;
+    font-size:27px;
+}
+.attendance-insights-page .attendance-insights-section{
+    margin:0 0 16px;
+    padding:16px;
+    border:1px solid #e8e8e8;
+    border-radius:15px;
+    background:#fff;
+    box-shadow:0 3px 9px rgba(0,0,0,.035);
+}
+.attendance-insights-page .attendance-section-heading h3{
+    color:#171717;
+    font-size:17px;
+    font-weight:800;
+    letter-spacing:-.25px;
+}
+.attendance-insights-page .attendance-section-heading p{
+    margin:5px 0 13px;
+    color:#777;
+    font-size:11px;
+    line-height:1.5;
+}
+.attendance-insights-page .attendance-group-row{
+    padding:13px 0;
+    border-top:1px solid #ededed;
+}
+.attendance-insights-page .attendance-group-top{margin-bottom:9px}
+.attendance-insights-page .attendance-group-top>strong{
+    color:#202020;
+    font-size:14px;
+    font-weight:800;
+}
+.attendance-insights-page .attendance-group-top b{
+    color:#27764e;
+    font-size:15px;
+    font-weight:850;
+}
+.attendance-insights-page .attendance-progress-track,
+.attendance-insights-page .attendance-week-track{
+    height:7px;
+    border-radius:20px;
+    background:#ededed;
+}
+.attendance-insights-page .attendance-progress-fill,
+.attendance-insights-page .attendance-week-fill{
+    border-radius:20px;
+    background:linear-gradient(90deg,#27764e,#55a77c);
+    transition:width .25s ease;
+}
+.attendance-insights-page .attendance-week-row{
+    grid-template-columns:105px minmax(45px,1fr) 48px;
+    gap:9px;
+    padding:13px 0;
+    border-top:1px solid #ededed;
+}
+.attendance-insights-page .attendance-week-label{
+    color:#666;
+    font-size:10px;
+    font-weight:700;
+}
+.attendance-insights-page .attendance-week-row>strong{
+    color:#222;
+    font-size:12px;
+    font-weight:850;
+}
+.attendance-insights-page .attendance-week-result.is-up{color:#27764e}
+.attendance-insights-page .attendance-week-result.is-down{color:#b42318}
+.attendance-insights-page .attendance-week-result.is-steady,
+.attendance-insights-page .attendance-week-result.is-first{color:#777}
+.attendance-insights-page .attendance-insights-empty{
+    padding:18px;
+    border:1px solid #e5e5e5;
+    border-radius:13px;
+    background:#f7f7f7;
+    color:#666;
+    font-size:12px;
+    line-height:1.5;
+}
+@media(max-width:520px){
+    .attendance-insights-page{padding:15px;border-radius:16px}
+    .attendance-insights-page .attendance-insights-heading h2{font-size:25px}
+    .attendance-insights-page .attendance-filter-panel{padding:12px}
+    .attendance-insights-page .attendance-filter-btn{
+        flex:1 1 auto;
+        min-height:39px;
+        padding:8px 9px;
+        font-size:10px;
+    }
+    .attendance-insights-page .attendance-custom-range{align-items:stretch}
+    .attendance-insights-page .attendance-custom-apply{flex:1 1 100%}
+    .attendance-insights-page .attendance-overview-main{padding:18px}
+    .attendance-insights-page .attendance-overview-main>strong{font-size:50px}
+    .attendance-insights-page .attendance-insights-section{padding:13px}
+    .attendance-insights-page .attendance-week-row{
+        grid-template-columns:82px minmax(35px,1fr) 44px;
+        gap:7px;
+    }
+}

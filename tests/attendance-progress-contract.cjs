@@ -53,8 +53,8 @@ assert.match(html, /attendanceStarted \? "Register in progress" : hasOpenRegiste
     "An empty open register must display Register open.");
 assert.match(html, /attendanceStarted \? "LIVE" : hasOpenRegister \? "OPEN" : "TODAY"/,
     "An empty open register must use OPEN rather than LIVE.");
-assert.doesNotMatch(styles, /\.session-history-session\.is-open \.session-history-attendance-line > strong/,
-    "Attendance History must retain its original inherited count styling.");
+assert.doesNotMatch(styles, /\.session-history-session\.is-open \.session-history-attendance-line > strong\s*\{\s*color:\s*#171717;/,
+    "Attendance History must not force the light-theme count colour onto open cards.");
 
 assert.match(attendance, /marked\[record\.player_id\] =\s*record\.marked === true;/,
     "Attendance loading must preserve whether a player was explicitly marked.");

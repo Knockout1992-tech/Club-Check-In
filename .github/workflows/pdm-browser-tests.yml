@@ -40,6 +40,10 @@ jobs:
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/notification_test
         run: node tests/notification-management-db-integration.cjs
+      - name: Run synthetic parent, child and role access boundary tests
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/notification_test
+        run: node tests/synthetic-access-boundary-db-integration.cjs
       - name: Run PDM and Privacy & GDPR browser smoke tests
         run: |
           mkdir -p test-results

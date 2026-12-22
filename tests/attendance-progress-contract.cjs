@@ -19,7 +19,7 @@ assert.match(html, /overallPossible \+= records\.length;/,
     "Overall Coach Attendance must use each marked register's historical roster size.");
 assert.doesNotMatch(html, /getActivePlayers\(register\.age_group\)/,
     "Historical Coach Attendance must not filter attendance using today's active roster.");
-assert.match(html, /css\/styles\.css\?v=admin-attendance-insights-redesign-180-cache-1/,
+assert.match(html, /css\/styles\.css\?v=admin-attendance-insights-charcoal-181-cache-1/,
     "The Admin Attendance Insights stylesheet cache key must be refreshed.");
 assert.match(html, /if \(!hasAttendanceMarks\) return;/,
     "Empty registers must not contribute to overall attendance percentages.");
@@ -93,8 +93,12 @@ assert.ok(insightsRender.includes("weekTotals[key].potential += row.potential;")
     "Weekly club trend must aggregate attendance across all age groups into one weekly percentage.");
 assert.match(insightsRender, /Weekly club attendance trend[\s\S]*?One combined club-wide percentage across all age groups · Monday–Sunday/,
     "Weekly trend must be clearly labelled as one combined club-wide figure.");
-assert.match(insightsRender, /OVERALL CLUB ATTENDANCE[\s\S]*?\$\{overallPct\}/,
-    "The overall club summary must show only the attendance percentage.");
+assert.match(insightsRender, /ALL TEAMS · CLUB PERFORMANCE[\s\S]*?\$\{overallPct\}/,
+    "The overall club summary must be labelled as all teams and show the combined percentage.");
+assert.ok(insightsRender.indexOf('<section class="attendance-overview">') < insightsRender.indexOf('<details class="attendance-filter-panel'),
+    "The overall attendance hero must appear before the collapsible period filters.");
+assert.match(insightsRender, /No registers recorded[\s\S]*?Try another period/,
+    "An empty period must use a designed empty state with helpful guidance.");
 assert.match(insightsRender, /<strong>\$\{pct\}<small>%<\/small><\/strong>/,
     "Redesigned age-group cards must show attendance percentages.");
 assert.doesNotMatch(insightsRender, /item\.present\} \/ \$\{item\.potential|register\$\{|item\.present\}\/\$\{item\.potential|totalAbsent|player places|Not present/,

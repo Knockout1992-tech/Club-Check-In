@@ -995,6 +995,7 @@ async function showRegister() {
 // Roster ===========================
 
 function showRoster() {
+    setCoachNavTab("players");
     const groups = selectedAgeGroups.length
         ? selectedAgeGroups
         : [currentAgeGroup];

@@ -155,25 +155,46 @@ async function showCoachNotificationSettings() {
     await refreshCoachNotificationButton();
 }
 
+let coachNotificationStatusCheck = 0;
+
 async function refreshCoachNotificationButton() {
     const button = document.getElementById("coachNotificationToggle");
     const control = document.querySelector(".coach-notification-control");
     if (!button || !control) return;
+
     const supported = coachPushIsSupported();
     control.hidden = !supported;
     if (!supported) return;
+
     const state = button.querySelector("[data-notification-state]");
     if (!state) return;
-    let enabled = false;
+
+    // Ignore stale async checks when dashboard rendering triggers overlapping refreshes.
+    const checkId = ++coachNotificationStatusCheck;
+
+    // A denied/default permission is a definitive OFF state. A transient service
+    // worker or PushManager read failure is not proof that the user unsubscribed.
+    if (Notification.permission !== "granted") {
+        button.dataset.state = "off";
+        state.textContent = "OFF";
+        button.setAttribute("aria-label", "Coach notifications off");
+        return;
+    }
+
     try {
-        if (Notification.permission === "granted") {
-            const registration = await navigator.serviceWorker.ready;
-            enabled = !!(await registration.pushManager.getSubscription());
-        }
-    } catch (error) { console.warn("Could not read notification status:", error); }
-    button.dataset.state = enabled ? "on" : "off";
-    state.textContent = enabled ? "ON" : "OFF";
-    button.setAttribute("aria-label", "Coach notifications " + (enabled ? "on" : "off"));
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription();
+        if (checkId !== coachNotificationStatusCheck || !button.isConnected) return;
+
+        const enabled = !!subscription;
+        button.dataset.state = enabled ? "on" : "off";
+        state.textContent = enabled ? "ON" : "OFF";
+        button.setAttribute("aria-label", "Coach notifications " + (enabled ? "on" : "off"));
+    } catch (error) {
+        // Preserve the last displayed state; never switch the user's toggle OFF
+        // merely because a status read temporarily failed.
+        console.warn("Could not read notification status; keeping last known state:", error);
+    }
 }
 
 async function openPendingCoachNotification() {

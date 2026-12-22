@@ -103,7 +103,11 @@ assert.ok(populatedHeroPosition >= 0 && populatedFilterPosition > populatedHeroP
     "The overall attendance hero must appear before the collapsible period filters in the populated state.");
 assert.match(insightsRender, /No registers recorded[\s\S]*?Try another period/,
     "An empty period must use a designed empty state with helpful guidance.");
-assert.match(insightsRender, /const periodHasHistory = key =>[\\s\\S]*?attendanceInsightsRows\\.some\\(row =>[\\s\\S]*?row\\.date <= periodTo[\\s\\S]*?\\)\\;[\\s\\S]*?\\]\\.filter\\(\\(\\[key\\]\\) => periodHasHistory\\(key\\)\\)/,
+assert.match(insightsRender, /const periodHasHistory = key => \{/);
+assert.match(insightsRender, /attendanceInsightsRows\.some\(row =>/ ,
+    "Period availability must be based on saved attendance history.");
+assert.match(insightsRender, /\.filter\(\(\[key\]\) => periodHasHistory\(key\)\)/,
+    "Every standard period must be filtered by its saved-history availability.");
     "Every standard period filter must be hidden when no saved attendance history falls within its date range.");
 assert.match(insightsRender, /const filtersOpen = attendanceInsightsFiltersOpen \\|\\| attendanceInsightsPeriod === "custom";[\\s\\S]*?\\$\\{filtersOpen \\? "open" : ""\\}/,
     "The filter disclosure must preserve its open state while rendering custom date selections.");

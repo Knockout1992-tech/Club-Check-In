@@ -25,5 +25,6 @@ assert.match(html, /setCoachNavTab\("attendance"\)/, "Coach attendance history s
 assert.match(planner, /setCoachNavTab\("fixtures"\)/, "Coach calendar should select Fixtures.");
 assert.match(communications, /setCoachNavTab\("communications"\)/, "Coach communications should select Club Comms.");
 assert.doesNotMatch(html, /aria-label="Coach shortcuts"/, "The old Coach shortcut navigation must be removed.");
+assert.match(styles, /\.page > \.coach-bottom-nav\s*\{[^}]*grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/s, "Coach navigation should use six equal mobile destinations.");
 assert.match(styles, /\.coach-bottom-nav button\.is-active/, "Coach active state should match the Admin navy/blue navigation.");
 console.log("Coach shared navigation contract checks passed.");

@@ -2333,6 +2333,7 @@ async function copyMatchFixtureLink(fixtureId, parentToken = null) {
 
 let attendanceInsightsRows = [];
 let attendanceInsightsPeriod = "this-month";
+let attendanceInsightsFiltersOpen = false;
 
 function attendanceDateKey(date) {
     return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
@@ -2346,6 +2347,9 @@ function attendanceStartOfWeek(date) {
 
 function filterAttendanceInsights(period) {
     attendanceInsightsPeriod = period;
+    // Re-rendering replaces the native details element; preserve its expanded state
+    // so selecting a period does not unexpectedly collapse the filter controls.
+    attendanceInsightsFiltersOpen = true;
     renderAttendanceInsights();
 }
 
@@ -2357,6 +2361,7 @@ function applyAttendanceCustomRange() {
         return;
     }
     attendanceInsightsPeriod = "custom";
+    attendanceInsightsFiltersOpen = true;
     renderAttendanceInsights(from, to);
 }
 
@@ -2408,8 +2413,9 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
     const totalPresent = sum(rows.map(r => r.present));
     const overallPct = totalPotential ? Math.round(totalPresent / totalPotential * 100) : 0;
 
+    const hasTodayHistory = attendanceInsightsRows.some(row => row.date === attendanceDateKey(today) && row.potential > 0);
     const periods = [
-        ["today", "Today"], ["this-week", "This week"], ["last-week", "Last week"],
+        ...(hasTodayHistory ? [["today", "Today"]] : []), ["this-week", "This week"], ["last-week", "Last week"],
         ["this-month", "This month"], ["last-month", "Last month"],
         ["last-3-months", "Last 3 months"], ["year-to-date", "Year to date"],
         ["all-time", "All time"]
@@ -2425,7 +2431,7 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
                 <h3>No registers recorded</h3>
                 <p>There are no completed attendance records for <strong>${periodLabel.toLowerCase()}</strong>. Try another period to view club attendance.</p>
             </section>
-            <details class="attendance-filter-panel attendance-filter-disclosure" ${customSelected ? "open" : ""}>
+            <details class="attendance-filter-panel attendance-filter-disclosure" ${filtersOpen ? "open" : ""}>
                 <summary><span>Attendance period</span><strong>${periodLabel}</strong></summary>
                 <div class="attendance-filter-buttons">${filters}</div>
                 <div class="attendance-custom-range ${customSelected ? "is-open" : ""}">
@@ -2487,6 +2493,7 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
     }).join("");
 
     const customSelected = attendanceInsightsPeriod === "custom";
+    const filtersOpen = attendanceInsightsFiltersOpen || customSelected;
     host.innerHTML = `
         <section class="attendance-overview">
             <div class="attendance-overview-copy">
@@ -2498,7 +2505,7 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
                 <div class="attendance-overview-ring-inner"><strong>${overallPct}<small>%</small></strong><span>ALL TEAMS</span></div>
             </div>
         </section>
-        <details class="attendance-filter-panel attendance-filter-disclosure" ${customSelected ? "open" : ""}>
+        <details class="attendance-filter-panel attendance-filter-disclosure" ${filtersOpen ? "open" : ""}>
             <summary><span>Attendance period</span><strong>${periodLabel}</strong></summary>
             <div class="attendance-filter-buttons">${filters}</div>
             <div class="attendance-custom-range ${customSelected ? "is-open" : ""}">
@@ -2653,6 +2660,7 @@ async function showAttendanceInsights(initialPeriod = "this-month") {
             return;
         }
         attendanceInsightsPeriod = ["all-time", "this-month"].includes(initialPeriod) ? initialPeriod : "this-month";
+        attendanceInsightsFiltersOpen = false;
         renderAttendanceInsights();
     } catch (error) {
         console.error("Attendance insights load failed:", error);

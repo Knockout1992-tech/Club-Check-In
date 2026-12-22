@@ -7060,9 +7060,10 @@ body:has(.welcome),
     stroke-linejoin: round;
 }
 .page > .club-communications-admin-nav button.is-active {
-    border-color: #dedede;
-    background: #242424;
+    border-color: #1d5275;
+    background: linear-gradient(135deg,#143a58,#21658a);
     color: #fff;
+    box-shadow: 0 3px 9px rgba(20,58,88,.2);
 }
 @media (max-width: 560px) {
     .page > .club-communications-admin-nav {

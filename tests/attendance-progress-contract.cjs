@@ -30,3 +30,10 @@ assert.doesNotMatch(styles, /club-communication-section>summary::after/,
 assert.doesNotMatch(styles, /club-communication-section\[open\]>summary::after/,
     "Club Comms should not rotate a chevron when expanded.");
 console.log("Attendance status placement and Club Comms presentation checks passed.");
+
+assert.match(html, /class="card coach-attendance-page"/, "Take Attendance must use the refreshed Coach workspace layout.");
+assert.match(html, /coach-attendance-status-card/, "The register status must use the refreshed status treatment.");
+assert.match(html, /coach-attendance-group-heading/, "Age groups must use the refreshed attendance group styling.");
+assert.match(html, /coach-attendance-player-row/, "Player rows must use the refreshed attendance row styling.");
+assert.match(styles, /\.coach-attendance-page\{padding:18px/, "The refreshed Take Attendance styles must be present.");
+assert.match(styles, /\.coach-attendance-save\{/, "Save Attendance must use the refreshed Coach styling.");

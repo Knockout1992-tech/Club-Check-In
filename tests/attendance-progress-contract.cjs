@@ -91,3 +91,8 @@ assert.match(insightsRender, /Attendance by age group[\s\S]*?\$\{pct\}%/,
     "Age-group summaries must show attendance percentages.");
 assert.doesNotMatch(insightsRender, /item\.present\} \/ \$\{item\.potential|register\$\{|item\.present\}\/\$\{item\.potential|totalAbsent|player places|Not present/,
     "Admin Attendance Insights must not show player-place, register, present or absent totals.");
+
+assert.match(insightsRender, /const weeks = Object\.entries\(weekTotals\)\.sort\(\(a, b\) => b\[0\]\.localeCompare\(a\[0\]\)\)\.slice\(0, 8\)/,
+    "Weekly club attendance trend must display the newest week first.");
+assert.match(insightsRender, /const previousItem = index < weeks\.length - 1 \? weeks\[index \+ 1\]\[1\] : null;/,
+    "Each weekly trend indicator must compare with the next older week when displayed newest first.");

@@ -2450,10 +2450,11 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
     });
     const groupHtml = groupNames.map(name => {
         const item = groupTotals[name], pct = Math.round(item.present / item.potential * 100);
-        return `<div class="attendance-group-row">
-            <div class="attendance-group-top"><strong>${escapeHTML(name)}</strong><span><b>${pct}%</b></span></div>
+        return `<article class="attendance-group-card">
+            <div class="attendance-group-card-top"><span class="attendance-group-name">${escapeHTML(name)}</span><strong>${pct}<small>%</small></strong></div>
             <div class="attendance-progress-track"><div class="attendance-progress-fill" style="width:${Math.min(100, pct)}%"></div></div>
-        </div>`;
+            <span class="attendance-group-caption">Attendance rate</span>
+        </article>`;
     }).join("");
 
     const weeks = Object.entries(weekTotals).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 8);
@@ -2490,16 +2491,23 @@ function renderAttendanceInsights(customFrom = null, customTo = null) {
             </div>
         </div>
         <section class="attendance-overview">
-            <div class="attendance-overview-main"><span>OVERALL CLUB ATTENDANCE</span><strong>${overallPct}<small>%</small></strong></div>
+            <div class="attendance-overview-copy">
+                <span class="attendance-overview-kicker">YOUR CLUB AT A GLANCE</span>
+                <h3>Overall attendance</h3>
+                <p>Across all age groups in the selected period</p>
+            </div>
+            <div class="attendance-overview-ring" style="--attendance-pct:${Math.min(100, overallPct)}%">
+                <div class="attendance-overview-ring-inner"><strong>${overallPct}<small>%</small></strong><span>ATTENDANCE</span></div>
+            </div>
         </section>
-        <div class="attendance-insights-section">
-            <div class="attendance-section-heading"><h3>Attendance by age group</h3><p>Overall attendance percentage for each age group in the selected period</p></div>
+        <section class="attendance-insights-section attendance-age-section">
+            <div class="attendance-section-heading"><span class="attendance-section-kicker">TEAM BREAKDOWN</span><h3>Age group performance</h3><p>Attendance percentage for each age group</p></div>
             <div class="attendance-groups-list">${groupHtml}</div>
-        </div>
-        <div class="attendance-insights-section">
-            <div class="attendance-section-heading"><h3>Weekly club attendance trend</h3><p>One combined club-wide percentage across all age groups · Monday–Sunday</p></div>
+        </section>
+        <section class="attendance-insights-section attendance-trend-section">
+            <div class="attendance-section-heading"><span class="attendance-section-kicker">WEEK BY WEEK</span><h3>Club attendance trend</h3><p>One combined club-wide percentage across all age groups · Monday–Sunday</p></div>
             <div class="attendance-week-list">${weekHtml}</div>
-        </div>
+        </section>
     `;
 }
 

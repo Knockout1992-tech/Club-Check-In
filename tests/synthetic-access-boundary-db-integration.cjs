@@ -57,10 +57,10 @@ async function main() {
     // Apply the actual saved-child table security statements from the migration
     // to this disposable database, then inspect effective privileges and RLS.
     await client.query("DO $roles$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN; END IF; IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF; IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN; END IF; END $roles$;");
-    const normalizeSql = sql => sql.replace(/\\s+/g, " ").trim();
-    const rlsStatement = parentMigration.match(/ALTER TABLE public\\.match_parent_saved_children ENABLE ROW LEVEL SECURITY;/i)?.[0];
-    const revokeStatement = parentMigration.match(/REVOKE ALL ON TABLE[\\s\\S]*?FROM anon, authenticated;/i)?.[0];
-    const grantStatement = parentMigration.match(/GRANT ALL ON TABLE[\\s\\S]*?TO service_role;/i)?.[0];
+    const normalizeSql = sql => sql.replace(/\s+/g, " ").trim();
+    const rlsStatement = parentMigration.match(/ALTER TABLE public\.match_parent_saved_children ENABLE ROW LEVEL SECURITY;/i)?.[0];
+    const revokeStatement = parentMigration.match(/REVOKE ALL ON TABLE[\s\S]*?FROM anon, authenticated;/i)?.[0];
+    const grantStatement = parentMigration.match(/GRANT ALL ON TABLE[\s\S]*?TO service_role;/i)?.[0];
     assert.ok(rlsStatement, "Migration must enable RLS on saved children");
     await client.query(rlsStatement);
     assert.ok(revokeStatement && normalizeSql(revokeStatement).includes("public.match_parent_saved_children"), "Migration must revoke direct anon/authenticated access");

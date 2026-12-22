@@ -1857,7 +1857,7 @@ select {
 .coach-app-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
 .coach-app-section-heading h3{margin:4px 0 0;color:#171717;font-size:18px;letter-spacing:-.3px}
 /* Coach Quick access uses the same compact icon-and-label navigation treatment as Club Management. */
-.coach-app-actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%;box-sizing:border-box;margin:0;padding:9px 8px;border:1px solid #dedede;border-radius:15px;background:rgba(255,255,255,.96);box-shadow:0 -5px 18px rgba(0,0,0,.04)}
+.coach-app-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;box-sizing:border-box;margin:0;padding:9px 8px;border:1px solid #dedede;border-radius:15px;background:rgba(255,255,255,.96);box-shadow:0 -5px 18px rgba(0,0,0,.04)}
 .coach-app-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:68px;padding:7px 3px;border:1px solid transparent;border-radius:11px;background:transparent;color:#777;text-align:center}
 .coach-app-action>span:nth-child(2){display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
 .coach-app-action strong{font-size:10px;line-height:1.15;font-weight:750}
@@ -6954,7 +6954,7 @@ body:has(.welcome),
     bottom:0;
     z-index:20;
     display:grid;
-    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-columns:repeat(6,minmax(0,1fr));
     gap:6px;
     width:100%;
     box-sizing:border-box;

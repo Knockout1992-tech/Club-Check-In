@@ -155,6 +155,65 @@ begin
 end;
 $function$;
 
+create or replace function public.get_session_history(
+    requested_age_groups text[],
+    supplied_code text,
+    supplied_role text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+    v_result jsonb;
+begin
+    if requested_age_groups is null
+       or supplied_role is distinct from 'coach' then
+        return '[]'::jsonb;
+    end if;
+
+    if public.verify_coach_age_groups_access(supplied_code, requested_age_groups) is distinct from true then
+        return '[]'::jsonb;
+    end if;
+
+    select coalesce(
+        jsonb_agg(
+            jsonb_build_object(
+                'id', ar.id,
+                'register_date', ar.register_date,
+                'age_group', ar.age_group,
+                'submitted', ar.submitted,
+                'closed_automatically', ar.closed_automatically,
+                'attendance', coalesce(
+                    (
+                        select jsonb_agg(
+                            jsonb_build_object(
+                                'player_id', rec.player_id,
+                                'present', rec.present,
+                                'marked', rec.updated_at > rec.created_at
+                            )
+                            order by p.name
+                        )
+                        from public.attendance_records rec
+                        join public.players p on p.player_id = rec.player_id
+                        where rec.register_id = ar.id
+                    ),
+                    '[]'::jsonb
+                )
+            )
+            order by ar.register_date desc, ar.age_group
+        ),
+        '[]'::jsonb
+    )
+    into v_result
+    from public.attendance_registers ar
+    where ar.age_group = any(requested_age_groups);
+
+    return v_result;
+end;
+$function$;
+
 create or replace function public.get_attendance_register(
     requested_register_id bigint,
     supplied_code text,

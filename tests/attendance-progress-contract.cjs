@@ -45,7 +45,7 @@ assert.match(html, /coach-attendance-player-row/, "Player rows must use the refr
 assert.match(styles, /\.coach-attendance-page\{padding:18px/, "The refreshed Take Attendance styles must be present.");
 assert.match(styles, /\.coach-attendance-save\{/, "Save Attendance must use the refreshed Coach styling.");
 
-assert.match(html, /const toCheckCount = attendancePlayerCount - markedCount;/,
+assert.match(html, /const toCheckCount =\\s*attendancePlayerCount - markedCount;/,
     "The Coach dashboard must count only unmarked players as still to check.");
 assert.match(html, /const attendanceStarted = hasOpenRegister && markedCount > 0;/,
     "The Coach dashboard must distinguish an empty open register from attendance in progress.");

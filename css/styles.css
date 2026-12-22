@@ -6946,21 +6946,27 @@ body:has(.welcome),
 }
 
 
-/* Coach bottom navigation follows the Club Management app navigation exactly. */
-.coach-app-dashboard .coach-bottom-nav {
+
+
+/* Persistent Coach app navigation, shared by every Coach screen. */
+.page > .coach-bottom-nav {
     position:sticky;
     bottom:0;
-    z-index:10;
+    z-index:20;
+    display:grid;
     grid-template-columns:repeat(4,minmax(0,1fr));
-    margin:20px -1px -1px;
+    gap:6px;
+    width:100%;
+    box-sizing:border-box;
+    margin:14px auto 0;
     padding:9px 8px calc(9px + env(safe-area-inset-bottom, 0px));
     border:1px solid #dedede;
     border-radius:15px;
-    background:rgba(255,255,255,.96);
+    background:rgba(255,255,255,.97);
     box-shadow:0 -5px 18px rgba(0,0,0,.07);
     backdrop-filter:blur(12px);
 }
-.coach-app-dashboard .coach-bottom-nav button {
+.page > .coach-bottom-nav button {
     display:flex;
     flex-direction:column;
     align-items:center;
@@ -6978,7 +6984,7 @@ body:has(.welcome),
     font-weight:750;
     line-height:1.15;
 }
-.coach-app-dashboard .coach-bottom-nav button svg {
+.page > .coach-bottom-nav button svg {
     width:19px;
     height:19px;
     flex:0 0 19px;
@@ -6988,18 +6994,18 @@ body:has(.welcome),
     stroke-linecap:round;
     stroke-linejoin:round;
 }
-.coach-app-dashboard .coach-bottom-nav button.is-active {
+.page > .coach-bottom-nav button.is-active {
     border-color:#dedede;
     background:#242424;
     color:#fff;
 }
 @media(max-width:560px){
-    .coach-app-dashboard .coach-bottom-nav {
+    .page > .coach-bottom-nav {
         gap:4px;
-        margin:16px -1px -1px;
+        margin-top:12px;
         padding:8px 5px calc(8px + env(safe-area-inset-bottom, 0px));
     }
-    .coach-app-dashboard .coach-bottom-nav button {
+    .page > .coach-bottom-nav button {
         min-height:51px;
         padding:6px 2px;
         font-size:9px;

@@ -117,16 +117,35 @@ Deno.serve(async (req: Request) => {
     let sent = 0;
     let failed = 0;
     for (const sub of subscriptions ?? []) {
-      const [{ data: user }, { data: installation }, { data: access }, { data: role }, { data: personGroups }] = await Promise.all([
-        db.from("approved_users").select("active").eq("person_id", sub.person_id).maybeSingle(),
-        db.from("installations").select("active").eq("installation_id", sub.installation_id).maybeSingle(),
-        db.from("installation_user_access").select("active").eq("person_id", sub.person_id).eq("installation_id", sub.installation_id).maybeSingle(),
-        db.from("user_role_assignments").select("person_id").eq("person_id", sub.person_id).eq("role_key", "coach").maybeSingle(),
+      const [
+        { data: users, error: userError },
+        { data: installations, error: installationError },
+        { data: accesses, error: accessError },
+        { data: roles, error: roleError },
+        { data: personGroups, error: groupsError },
+      ] = await Promise.all([
+        db.from("approved_users").select("active").eq("person_id", sub.person_id).limit(1),
+        db.from("installations").select("active").eq("installation_id", sub.installation_id).limit(1),
+        db.from("installation_user_access").select("active").eq("person_id", sub.person_id).eq("installation_id", sub.installation_id).limit(1),
+        db.from("user_role_assignments").select("person_id").eq("person_id", sub.person_id).eq("role_key", "coach").limit(1),
         db.from("user_age_group_assignments").select("age_group_id").eq("person_id", sub.person_id),
       ]);
+      if (userError || installationError || accessError || roleError || groupsError) {
+        console.error("Push eligibility lookup failed; subscription retained", sub.id,
+          userError?.message || installationError?.message || accessError?.message || roleError?.message || groupsError?.message);
+        failed++;
+        continue;
+      }
+      const user = users?.[0];
+      const installation = installations?.[0];
+      const access = accesses?.[0];
+      const role = roles?.[0];
       const assigned = isClubCommunication || (personGroups ?? []).some((row: any) => groupIds.includes(Number(row.age_group_id)));
       if (user?.active !== true || installation?.active !== true || access?.active !== true || !role || !assigned) {
-        await db.from("coach_push_subscriptions").update({ revoked_at: new Date().toISOString() }).eq("id", sub.id);
+        // Eligibility can change temporarily or lookup results can be incomplete.
+        // Do not revoke a device subscription here; only a Web Push 404/410 proves
+        // that the browser endpoint is gone.
+        console.warn("Skipping push for currently ineligible subscription; retaining it", sub.id);
         continue;
       }
       try {

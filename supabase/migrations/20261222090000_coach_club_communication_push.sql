@@ -11,7 +11,7 @@ values
      'New club communication published',
      'Notify all active Coaches when a new club communication is published.',
      'event', 'club_communication.published',
-     array['coach'], 'push', 'immediate', 0, 'once', false, 0, 70)
+     array['coach'], 'dashboard', 'immediate', 0, 'once', false, 0, 70)
 on conflict (rule_key) do nothing;
 
 -- Extend the existing outbox rule gate. The dispatcher also rechecks this
@@ -70,6 +70,7 @@ set search_path = ''
 as $function$
 declare
     v_event_key text;
+    v_dashboard_event_id uuid;
 begin
     if new.status <> 'published'
        or new.published_at is null
@@ -85,6 +86,37 @@ begin
         (v_event_key, v_event_key, 'published', 'club_communication',
          new.id::text, new.title, null, 'communication', '{}'::bigint[])
     on conflict (event_key) do nothing;
+
+    -- Create the matching in-app bell notification for every Coach.
+    -- The push dispatcher uses the same enabled rule and the separate outbox.
+    if exists (
+        select 1 from public.notification_rules
+         where rule_key='coach_club_communication_published' and enabled
+    ) then
+        insert into public.notification_events
+            (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,
+             status,scheduled_for,group_key)
+        values
+            ('coach_club_communication_published','club_communication',new.id::text,
+             'club-communication-dashboard:' || new.id::text,'published',
+             'New club communication',new.title,
+             jsonb_build_object('communication_id',new.id,'destination','club-communications'),
+             'dispatched',now(),'club-communication:' || new.id::text)
+        on conflict (event_key) do nothing;
+
+        select id into v_dashboard_event_id
+          from public.notification_events
+         where event_key='club-communication-dashboard:' || new.id::text;
+
+        insert into public.notification_deliveries
+            (event_id,recipient_role,recipient_id,channel,status,scheduled_for,sent_at,dedupe_key)
+        select v_dashboard_event_id,'coach',ura.person_id,'dashboard','sent',now(),now(),
+               v_dashboard_event_id::text || ':coach:' || ura.person_id || ':dashboard'
+          from public.user_role_assignments ura
+         where ura.role_key='coach'
+           and v_dashboard_event_id is not null
+        on conflict (dedupe_key) do nothing;
+    end if;
 
     return new;
 end;

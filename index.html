@@ -333,6 +333,7 @@ async function showCoachDashboard() {
     let activeCount = 0;
     let attendancePlayerCount = 0;
     let presentCount = 0;
+    let markedCount = 0;
     let openRegisterCount = 0;
 
     const todayKey = getTodayKey();
@@ -395,10 +396,13 @@ async function showCoachDashboard() {
         }
 
         const attendance = {};
+        const marked = {};
 
         (registerRow.attendance || []).forEach(record => {
             attendance[record.player_id] =
                 record.present === true;
+            marked[record.player_id] =
+                record.marked === true;
         });
 
         attendanceRegisters[todayKey] =
@@ -409,7 +413,8 @@ async function showCoachDashboard() {
             submitted: registerRow.submitted,
             closedAutomatically:
                 registerRow.closed_automatically,
-            attendance
+            attendance,
+            marked
         };
 
         // Only show attendance totals for registers that are still open.
@@ -425,12 +430,16 @@ async function showCoachDashboard() {
             player =>
                 attendance[player.id] === true
         ).length;
+        markedCount += active.filter(
+            player =>
+                marked[player.id] === true
+        ).length;
     }
 
     const absentCount =
         attendancePlayerCount - presentCount;
     const hasOpenRegister = openRegisterCount > 0;
-    const attendanceStarted = hasOpenRegister && presentCount > 0;
+    const attendanceStarted = hasOpenRegister && markedCount > 0;
 
     renderShell(`
 
@@ -708,12 +717,12 @@ async function showRegister() {
                 )
         );
 
-    // The register is only in progress once at least one player is marked present.
+    // Opening a register alone is not an attendance record. Either a present or absent mark starts it.
     const attendanceStarted = groups.some(ageGroup => {
         const register = getTodayRegister(ageGroup);
         if (!register) return false;
         return getActivePlayers(ageGroup).some(
-            player => register.attendance[player.id] === true
+            player => register.marked?.[player.id] === true
         );
     });
 
@@ -778,7 +787,7 @@ async function showRegister() {
 
                         ${attendanceStarted
                             ? "Register in progress — you can edit it throughout today."
-                            : "Register open — mark the first player present to start attendance."
+                            : "Register open — mark a player present or absent to start attendance."
                         }
 
                     </div>

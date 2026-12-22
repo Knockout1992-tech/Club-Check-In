@@ -9,6 +9,7 @@ const migration = read("supabase/migrations/20261221160000_club_communication_bo
 const endpoint = read("supabase/functions/manage_club_communications/index.ts");
 const adminUi = read("js/club-communications.js");
 const html = read("index.html");
+const styles = read("css/styles.css");
 
 for (const table of [
   "club_announcements",
@@ -41,7 +42,7 @@ for (const action of ["archive", "save", "add_attachment", "remove_attachment"])
 assert.ok(adminUi.includes("currentAuthSessionToken"));
 assert.ok(adminUi.includes("getInstallationID()"));
 assert.ok(adminUi.includes('currentRole === "coach"'));
-assert.ok(adminUi.includes("Share Parent Portal link"));
+assert.ok(adminUi.includes("Share Club Portal link"));
 assert.ok(adminUi.includes("https://rhrufc-mini.pages.dev/?communication="));
 assert.ok(adminUi.includes("uploadToSignedUrl"));
 assert.ok(html.includes("js/club-communications.js"));

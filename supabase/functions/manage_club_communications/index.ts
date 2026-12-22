@@ -160,7 +160,14 @@ Deno.serve(async (req) => {
       const expiresAt = typeof body?.expires_at === "string" && body.expires_at
         ? new Date(body.expires_at).toISOString()
         : null;
-      if (title.length < 1 || message.length < 1) return response({ error: "Enter a title and message." }, 400);
+      if (title.length < 1) return response({ error: "Enter a title." }, 400);
+      if (status === "published" && !message) {
+        if (!id) return response({ error: "Add a message or attachment before publishing." }, 400);
+        const { count: attachmentCount, error: attachmentCountError } = await db.from("club_announcement_attachments")
+          .select("id", { count: "exact", head: true }).eq("announcement_id", id);
+        if (attachmentCountError) throw new Error("Unable to check communication attachments");
+        if (!attachmentCount) return response({ error: "Add a message or attachment before publishing." }, 400);
+      }
       if (status === "published" && !publishedAt) return response({ error: "Choose a valid publication date." }, 400);
       if (expiresAt && publishedAt && new Date(expiresAt).getTime() <= new Date(publishedAt).getTime()) {
         return response({ error: "The expiry date must be after the publication date." }, 400);

@@ -7,10 +7,16 @@ const styles = fs.readFileSync(path.join(root, "css/styles.css"), "utf8");
 const attendance = fs.readFileSync(path.join(root, "js/attendance.js"), "utf8");
 const insightsMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261222060000_exclude_unmarked_attendance_from_insights.sql"), "utf8");
 
-assert.match(html, /const isInProgress = !isClosed;/,
+assert.match(html, /const isInProgress = !isClosed && hasAttendanceMarks;/,
     "Every open attendance-history register must show as in progress, including 0 present.");
 assert.match(html, /class="session-history-session \$\{isClosed \? "is-closed" : "is-open"\}"/,
     "Attendance-history card styling must depend only on whether the register is closed.");
+assert.match(html, /const hasAttendanceMarks = activeRecords\.some\(record =>\s*record\.marked === true\);/,
+    "History cards must identify whether a coach actually recorded attendance.");
+assert.match(html, /if \(!hasAttendanceMarks\) return;/,
+    "Empty registers must not contribute to overall attendance percentages.");
+assert.match(html, /No attendance recorded/,
+    "Empty registers must not be presented as a 0% attendance session.");
 assert.match(html, /\$\{isInProgress \? `\s*<span class="session-history-status">/,
     "The In Progress badge must appear for every open register.");
 assert.doesNotMatch(html, /is-not-started/,
@@ -58,6 +64,8 @@ assert.match(insightsMigration, /rec\.updated_at > rec\.created_at/,
     "Attendance insights must count only records changed after their default row was created.");
 assert.match(insightsMigration, /total_players = case when counts\.has_any_mark then counts\.record_count else 0 end/,
     "A started register must retain the full squad as the attendance denominator.");
+assert.match(insightsMigration, /create or replace function public\.get_session_history[\s\S]*?'marked', rec\.updated_at > rec\.created_at/,
+    "Coach session history must receive explicit mark state from the database.");
 assert.match(insightsMigration, /'marked', rec\.updated_at > rec\.created_at/,
     "Attendance RPCs must expose explicit mark state to Coach screens.");
 

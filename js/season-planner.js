@@ -192,6 +192,7 @@ function spRenderDashboardEvent(inline=false) {
 window.openDashboardEvent = openDashboardEvent;
 
 async function showCoachSeasonPlanner() {
+    if (typeof setCoachNavTab === "function") setCoachNavTab("fixtures");
     if (!spCoachOrSenior()) return;
     if (currentRole === "coach") setCoachNavTab("fixtures");
     seasonPlannerPage = "calendar";

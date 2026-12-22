@@ -211,7 +211,7 @@ function showClubCommunicationEditor(id = null) {
             <div class="club-communication-form-grid">
                 <div><label for="clubCommunicationPriority">Priority</label><select id="clubCommunicationPriority"><option value="normal" ${item?.priority !== "important" ? "selected" : ""}>Normal</option><option value="important" ${item?.priority === "important" ? "selected" : ""}>Important</option></select></div>
                 <div><label for="clubCommunicationPublishedAt">Publication date</label><input id="clubCommunicationPublishedAt" type="datetime-local" value="${clubCommunicationLocalDate(item?.published_at)}"></div>
-                <div><label for="clubCommunicationExpiresAt">Display until</label><input id="clubCommunicationExpiresAt" type="datetime-local" value="${clubCommunicationLocalDate(item?.expires_at)}"><small>Required before publishing. Older announcements move to Previous announcements automatically.</small></div>
+                <div><label for="clubCommunicationExpiresAt">Display until</label><input id="clubCommunicationExpiresAt" type="datetime-local" value="${clubCommunicationLocalDate(item?.expires_at)}"><small>Choose when this announcement should stop appearing in Current announcements. Once this date and time passes, it moves to Previous announcements. Only the two most recent published announcements remain current; older ones move to Previous automatically. Required before publishing.</small></div>
             </div>
             <label class="club-communication-pin-option"><input id="clubCommunicationPinned" type="checkbox" ${item?.pinned ? "checked" : ""}> Pin this announcement at the top</label>
             <div class="club-communication-upload">

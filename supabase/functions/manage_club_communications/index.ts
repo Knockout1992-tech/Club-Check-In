@@ -169,8 +169,10 @@ Deno.serve(async (req) => {
         if (!attachmentCount) return response({ error: "Add a message or attachment before publishing." }, 400);
       }
       if (status === "published" && !publishedAt) return response({ error: "Choose a valid publication date." }, 400);
+      if (status === "published" && !expiresAt) return response({ error: "Choose a Display until date before publishing." }, 400);
+      if (status === "published" && expiresAt && new Date(expiresAt).getTime() <= Date.now()) return response({ error: "Display until must be a future date." }, 400);
       if (expiresAt && publishedAt && new Date(expiresAt).getTime() <= new Date(publishedAt).getTime()) {
-        return response({ error: "The expiry date must be after the publication date." }, 400);
+        return response({ error: "Display until must be after the publication date." }, 400);
       }
 
       const values = {

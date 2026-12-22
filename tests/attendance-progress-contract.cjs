@@ -5,18 +5,28 @@ const root = path.resolve(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const styles = fs.readFileSync(path.join(root, "css/styles.css"), "utf8");
 
-assert.match(html, /const isInProgress = !isClosed && presentCount > 0;/,
-    "An attendance session must have at least one present player before it is in progress.");
-assert.match(html, /isInProgress \? "is-open" : "is-not-started"/,
-    "An opened register with zero present players must use the not-started state.");
+assert.match(html, /const isInProgress = !isClosed;/,
+    "Every open attendance-history register must show as in progress, including 0 present.");
+assert.match(html, /class="session-history-session \${isClosed \? "is-closed" : "is-open"}"/,
+    "Attendance-history card styling must depend only on whether the register is closed.");
 assert.match(html, /\$\{isInProgress \? `\s*<span class="session-history-status">/,
-    "The In Progress badge must only appear after attendance starts.");
-assert.match(styles, /\.session-history-attendance-line > strong \{ color: #171717; \}/,
-    "Attendance counts must remain visible on light cards.");
-assert.match(styles, /\.session-history-attendance-line > strong span \{ color: #777; \}/,
-    "The total-player part of the attendance count must remain readable.");
+    "The In Progress badge must appear for every open register.");
+assert.doesNotMatch(html, /is-not-started/,
+    "Attendance history must not introduce a separate not-started card appearance.");
+
+assert.match(html, /const attendanceStarted = groups\.some\(ageGroup =>/,
+    "Take Attendance must calculate whether attendance has actually started.");
+assert.match(html, /player => register\.attendance\[player\.id\] === true/,
+    "Take Attendance must start only after a player is marked present.");
+assert.match(html, /attendanceStarted\s*\? "Register in progress — you can edit it throughout today\."\s*: "Register open — mark the first player present to start attendance\."/,
+    "The Take Attendance status must distinguish an open empty register from one with attendance recorded.");
+
+assert.doesNotMatch(styles, /\.session-history-attendance-line > strong \{ color: #171717; \}/,
+    "Do not force light-theme attendance-count colours over the existing dark-theme styling.");
+assert.doesNotMatch(styles, /\.session-history-session\.is-not-started/,
+    "Do not retain the unwanted not-started history-card styling.");
 assert.doesNotMatch(styles, /club-communication-section>summary::after/,
     "Club Comms should not render a chevron.");
 assert.doesNotMatch(styles, /club-communication-section\[open\]>summary::after/,
     "Club Comms should not rotate a chevron when expanded.");
-console.log("Attendance progress and Club Comms presentation checks passed.");
+console.log("Attendance status placement and Club Comms presentation checks passed.");

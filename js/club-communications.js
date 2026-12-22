@@ -78,7 +78,7 @@ function clubCommunicationShareUrl(id) {
 }
 
 async function shareClubCommunication(id, title = "Club update") {
-    clubCommunicationDiagnostic("info", "Button/action: Share Parent Portal link", { communicationId: id });
+    clubCommunicationDiagnostic("info", "Button/action: Share Club Portal link", { communicationId: id });
     const url = clubCommunicationShareUrl(id);
     try {
         if (navigator.share) {
@@ -87,14 +87,14 @@ async function shareClubCommunication(id, title = "Club update") {
         }
         if (navigator.clipboard?.writeText) {
             await navigator.clipboard.writeText(url);
-            await appAlert("The Parent Portal link has been copied. You can now share it with parents.", "Link copied", "success");
+            await appAlert("The Club Portal link has been copied. You can now share it with families.", "Link copied", "success");
             return;
         }
-        window.prompt("Copy this Parent Portal link:", url);
+        window.prompt("Copy this Club Portal link:", url);
     } catch (error) {
         if (error?.name !== "AbortError") {
             console.warn("Communication link could not be shared:", error);
-            window.prompt("Copy this Parent Portal link:", url);
+            window.prompt("Copy this Club Portal link:", url);
         }
     }
 }
@@ -113,7 +113,7 @@ async function showClubCommunications() {
             <header class="club-communications-hero">
                 <span class="club-communications-kicker">RUSHDEN &amp; HIGHAM RUFC · CLUB UPDATES</span>
                 <h2>Club Communications</h2>
-                <p>${role === "admin" ? "Create and manage announcements for the whole club." : "Read club announcements and share the Parent Portal link with parents."}</p>
+                <p>${role === "admin" ? "Create and manage announcements for the whole club." : "Read club announcements and share the Club Portal link with families."}</p>
             </header>
             <div id="clubCommunicationsContent" class="club-communications-content">
                 <div class="empty-state">Loading club communications…</div>
@@ -138,55 +138,146 @@ async function loadClubCommunications() {
     }
 }
 
+function clubCommunicationBuckets(items) {
+    const now = Date.now();
+    const published = items.filter(item => item.status === "published" &&
+        (!item.published_at || new Date(item.published_at).getTime() <= now));
+    const current = published
+        .filter(item => !item.expires_at || new Date(item.expires_at).getTime() > now)
+        .sort((a, b) => new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0))
+        .slice(0, 2);
+    const currentIds = new Set(current.map(item => String(item.id)));
+    const previous = published.filter(item => !currentIds.has(String(item.id)));
+    const archived = items.filter(item => item.status === "archived");
+    const drafts = items.filter(item => item.status === "draft");
+    const scheduled = items.filter(item => item.status === "published" && item.published_at &&
+        new Date(item.published_at).getTime() > now);
+    return { current, previous, archived, drafts, scheduled };
+}
+
 function renderClubCommunications() {
     const host = document.getElementById("clubCommunicationsContent");
     if (!host) return;
     const admin = !clubCommunicationReadOnly;
     const items = clubCommunications;
+    const buckets = clubCommunicationBuckets(items);
+    const sorted = list => [...list].sort((a, b) =>
+        new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0));
+    const card = item => {
+        const scheduled = item.published_at && new Date(item.published_at).getTime() > Date.now();
+        const expired = item.status === "published" && item.expires_at && new Date(item.expires_at).getTime() <= Date.now();
+        const statusLabel = item.status === "draft" ? "Draft" : item.status === "archived" ? "Archived" : scheduled ? "Scheduled" : expired ? "Expired" : "Published";
+        return `
+            <article id="club-communication-${clubCommunicationEscape(item.id)}" class="club-communication-card ${item.priority === "important" ? "is-important" : ""} ${item.pinned ? "is-pinned" : ""}">
+                <div class="club-communication-card-top">
+                    <span class="club-communication-status">${statusLabel}</span>
+                    <span class="club-communication-date">${clubCommunicationEscape(clubCommunicationDate(item.published_at || item.created_at))}</span>
+                </div>
+                <div class="club-communication-title-row">
+                    <h3>${clubCommunicationEscape(item.title)}</h3>
+                    <div class="club-communication-flags">${item.priority === "important" ? '<span>IMPORTANT</span>' : ""}${item.pinned ? '<span>PINNED</span>' : ""}</div>
+                </div>
+                ${item.attachments?.length ? `
+                    <div class="club-communication-attachments">
+                        ${item.attachments.map(file => file.content_type?.startsWith("image/")
+                            ? `<a href="${clubCommunicationEscape(file.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open announcement image"><img src="${clubCommunicationEscape(file.url)}" alt="Announcement attachment"></a>`
+                            : `<a class="club-communication-file" href="${clubCommunicationEscape(file.url)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">PDF</span><strong>Open PDF attachment</strong></a>`
+                        ).join("")}
+                    </div>
+                ` : ""}
+                ${item.body?.trim() ? `<p class="club-communication-preview">${clubCommunicationEscape(item.body)}</p>` : ""}
+                <div class="club-communication-card-actions">
+                    ${item.status !== "draft" && item.status !== "archived" ? `<button type="button" class="secondary-button" onclick='shareClubCommunication(${JSON.stringify(item.id)}, ${JSON.stringify(item.title)})'>Share Club Portal link ↗</button>` : ""}
+                    ${admin && item.status !== "archived" ? `
+                        <button type="button" class="secondary-button" onclick='showClubCommunicationEditor(${JSON.stringify(item.id)})'>Edit</button>
+                        ${item.status !== "published" ? `<button type="button" class="primary-button" onclick='publishClubCommunication(${JSON.stringify(item.id)})'>Publish</button>` : ""}
+                        <button type="button" class="secondary-button" onclick='archiveClubCommunication(${JSON.stringify(item.id)})'>Archive</button>
+                    ` : ""}
+                    ${admin ? `<button type="button" class="secondary-button" onclick='showClubCommunicationHistory(${JSON.stringify(item.id)})'>History</button>` : ""}
+                </div>
+            </article>
+        `;
+    };
+    const section = (name, list, open = false, extraClass = "") => {
+        const rows = sorted(list);
+        return `
+            <details class="club-communication-section ${extraClass}" ${open ? "open" : ""}>
+                <summary><strong>${name}</strong><span>${rows.length}</span></summary>
+                <div class="club-communication-section-list">
+                    ${rows.length ? rows.map(card).join("") : '<div class="empty-state">Nothing in this section.</div>'}
+                </div>
+            </details>
+        `;
+    };
+
     host.innerHTML = `
         ${admin ? `
             <div class="club-communications-toolbar">
-                <div><strong>${items.filter(x => x.status === "draft").length}</strong><span>Drafts</span><strong>${items.filter(x => x.status === "published").length}</strong><span>Published</span></div>
+                <div><strong>${buckets.drafts.length}</strong><span>Drafts</span><strong>${buckets.current.length}</strong><span>Current</span><strong>${buckets.archived.length}</strong><span>Archived</span></div>
                 <button class="primary-button" type="button" onclick="showClubCommunicationEditor()">＋ New announcement</button>
             </div>
+            <div class="club-communications-filters">
+                <input id="clubCommsSearch" type="search" placeholder="Search title or message" aria-label="Search communications">
+                <select id="clubCommsImportance" aria-label="Filter by importance"><option value="all">All importance</option><option value="important">Important</option><option value="normal">Normal</option></select>
+                <select id="clubCommsStatus" aria-label="Filter by status"><option value="all">All statuses</option><option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="published">Published</option><option value="expired">Expired</option><option value="archived">Archived</option></select>
+                <label>From <input id="clubCommsFrom" type="date" aria-label="Publication date from"></label>
+                <label>To <input id="clubCommsTo" type="date" aria-label="Publication date to"></label>
+                <button type="button" class="secondary-button" onclick="clearClubCommunicationFilters()">Clear filters</button>
+            </div>
         ` : `
-            <div class="club-communications-share-note">Need to bring something to parents' attention? Share the Parent Portal link for the relevant announcement.</div>
+            <div class="club-communications-share-note">Need to bring something to families' attention? Share the Club Portal link for the relevant announcement.</div>
         `}
-        ${items.length ? items.map(item => {
-            const scheduled = item.published_at && new Date(item.published_at).getTime() > Date.now();
-            const statusLabel = item.status === "draft" ? "Draft" : item.status === "archived" ? "Archived" : scheduled ? "Scheduled" : "Published";
-            return `
-                <article id="club-communication-${clubCommunicationEscape(item.id)}" class="club-communication-card ${item.priority === "important" ? "is-important" : ""} ${item.pinned ? "is-pinned" : ""}">
-                    <div class="club-communication-card-top">
-                        <span class="club-communication-status">${statusLabel}</span>
-                        <span class="club-communication-date">${clubCommunicationEscape(clubCommunicationDate(item.published_at || item.created_at))}</span>
-                    </div>
-                    <div class="club-communication-title-row">
-                        <h3>${clubCommunicationEscape(item.title)}</h3>
-                        <div class="club-communication-flags">${item.priority === "important" ? '<span>IMPORTANT</span>' : ""}${item.pinned ? '<span>PINNED</span>' : ""}</div>
-                    </div>
-                    ${item.attachments?.length ? `
-                        <div class="club-communication-attachments">
-                            ${item.attachments.map(file => file.content_type?.startsWith("image/")
-                                ? `<a href="${clubCommunicationEscape(file.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open announcement image"><img src="${clubCommunicationEscape(file.url)}" alt="Announcement attachment"></a>`
-                                : `<a class="club-communication-file" href="${clubCommunicationEscape(file.url)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">PDF</span><strong>Open PDF attachment</strong></a>`
-                            ).join("")}
-                        </div>
-                    ` : ""}
-                    ${item.body?.trim() ? `<p class="club-communication-preview">${clubCommunicationEscape(item.body)}</p>` : ""}
-                    <div class="club-communication-card-actions">
-                        ${item.status !== "draft" ? `<button type="button" class="secondary-button" onclick='shareClubCommunication(${JSON.stringify(item.id)}, ${JSON.stringify(item.title)})'>Share Parent Portal link ↗</button>` : ""}
-                        ${admin ? `
-                            <button type="button" class="secondary-button" onclick='showClubCommunicationEditor(${JSON.stringify(item.id)})'>Edit</button>
-                            ${item.status !== "published" && item.status !== "archived" ? `<button type="button" class="primary-button" onclick='publishClubCommunication(${JSON.stringify(item.id)})'>Publish</button>` : ""}
-                            ${item.status !== "archived" ? `<button type="button" class="secondary-button" onclick='archiveClubCommunication(${JSON.stringify(item.id)})'>Archive</button>` : ""}
-                            <button type="button" class="secondary-button" onclick='showClubCommunicationHistory(${JSON.stringify(item.id)})'>History</button>
-                        ` : ""}
-                    </div>
-                </article>
-            `;
-        }).join("") : '<div class="empty-state">No club communications have been published yet.</div>'}
+        <div id="clubCommunicationsSections">
+            ${section("Current announcements", buckets.current, true, "is-current")}
+            ${section("Previous announcements", buckets.previous, false, "is-previous")}
+            ${admin ? section("Archive", buckets.archived, false, "is-archive") : ""}
+            ${admin ? section("Drafts and scheduled", [...buckets.drafts, ...buckets.scheduled], false, "is-pending") : ""}
+        </div>
     `;
+
+    if (admin) {
+        const applyFilters = () => {
+            const search = document.getElementById("clubCommsSearch")?.value.trim().toLowerCase() || "";
+            const importance = document.getElementById("clubCommsImportance")?.value || "all";
+            const status = document.getElementById("clubCommsStatus")?.value || "all";
+            const from = document.getElementById("clubCommsFrom")?.value || "";
+            const to = document.getElementById("clubCommsTo")?.value || "";
+            const now = Date.now();
+            const filtered = items.filter(item => {
+                const scheduled = item.status === "published" && item.published_at && new Date(item.published_at).getTime() > now;
+                const expired = item.status === "published" && item.expires_at && new Date(item.expires_at).getTime() <= now;
+                const actualStatus = item.status === "archived" ? "archived" : item.status === "draft" ? "draft" : scheduled ? "scheduled" : expired ? "expired" : "published";
+                const dateValue = String(item.published_at || item.created_at || "").slice(0, 10);
+                return (!search || (String(item.title || "") + " " + String(item.body || "")).toLowerCase().includes(search)) &&
+                    (importance === "all" || item.priority === importance) &&
+                    (status === "all" || actualStatus === status) &&
+                    (!from || dateValue >= from) && (!to || dateValue <= to);
+            });
+            const filteredBuckets = clubCommunicationBuckets(filtered);
+            const sectionHost = document.getElementById("clubCommunicationsSections");
+            if (!sectionHost) return;
+            const wasOpen = Array.from(sectionHost.querySelectorAll("details")).map(node => node.open);
+            const replacementSections = [
+                section("Current announcements", filteredBuckets.current, wasOpen[0] ?? true, "is-current"),
+                section("Previous announcements", filteredBuckets.previous, wasOpen[1] ?? false, "is-previous"),
+                section("Archive", filteredBuckets.archived, wasOpen[2] ?? false, "is-archive"),
+                section("Drafts and scheduled", [...filteredBuckets.drafts, ...filteredBuckets.scheduled], wasOpen[3] ?? false, "is-pending")
+            ].join("");
+            sectionHost.innerHTML = replacementSections;
+        };
+        ["clubCommsSearch", "clubCommsImportance", "clubCommsStatus", "clubCommsFrom", "clubCommsTo"].forEach(id => {
+            const control = document.getElementById(id);
+            control?.addEventListener(control.tagName === "INPUT" && control.type === "search" ? "input" : "change", applyFilters);
+        });
+    }
+}
+
+function clearClubCommunicationFilters() {
+    ["clubCommsSearch", "clubCommsImportance", "clubCommsStatus", "clubCommsFrom", "clubCommsTo"].forEach(id => {
+        const control = document.getElementById(id);
+        if (control) control.value = id === "clubCommsImportance" || id === "clubCommsStatus" ? "all" : "";
+    });
+    renderClubCommunications();
 }
 
 function showClubCommunicationEditor(id = null) {
@@ -202,7 +293,7 @@ function showClubCommunicationEditor(id = null) {
             <div class="club-communication-editor-head">
                 <button class="back-button" type="button" onclick="renderClubCommunications()">← Back to communications</button>
                 <h3>${item ? "Edit announcement" : "New announcement"}</h3>
-                <p>Published communications are visible to parents through the Parent Portal.</p>
+                <p>Published communications are visible to families through the Club Portal.</p>
             </div>
             <label for="clubCommunicationTitle">Title</label>
             <input id="clubCommunicationTitle" maxlength="180" value="${clubCommunicationEscape(item?.title || "")}" placeholder="Announcement title">
@@ -363,7 +454,7 @@ async function publishClubCommunication(id) {
 
 async function archiveClubCommunication(id) {
     clubCommunicationDiagnostic("info", "Button/action: Archive announcement", { communicationId: id });
-    const confirmed = await appConfirm("Archive this communication? It will move out of the active announcements but remain available in the Parent Portal history.", "Archive communication", "Archive");
+    const confirmed = await appConfirm("Archive this communication? It will move out of the active announcements but remain available in the Club Portal history.", "Archive communication", "Archive");
     if (!confirmed) return;
     try {
         await clubCommunicationCall("archive", { announcement_id: id });

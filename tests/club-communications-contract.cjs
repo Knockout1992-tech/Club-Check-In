@@ -9,6 +9,7 @@ const migration = read("supabase/migrations/20261221160000_club_communication_bo
 const endpoint = read("supabase/functions/manage_club_communications/index.ts");
 const adminUi = read("js/club-communications.js");
 const html = read("index.html");
+const styles = read("css/styles.css");
 
 for (const table of [
   "club_announcements",
@@ -41,7 +42,7 @@ for (const action of ["archive", "save", "add_attachment", "remove_attachment"])
 assert.ok(adminUi.includes("currentAuthSessionToken"));
 assert.ok(adminUi.includes("getInstallationID()"));
 assert.ok(adminUi.includes('currentRole === "coach"'));
-assert.ok(adminUi.includes("Share Parent Portal link"));
+assert.ok(adminUi.includes("Share Club Portal link"));
 assert.ok(adminUi.includes("https://rhrufc-mini.pages.dev/?communication="));
 assert.ok(adminUi.includes("uploadToSignedUrl"));
 assert.ok(html.includes("js/club-communications.js"));
@@ -52,4 +53,20 @@ assert.ok(adminUi.includes('item.body?.trim()'));
 assert.ok(adminUi.includes('aria-label="Open announcement image"'));
 assert.ok(read("css/styles.css").includes(".club-communication-attachments img{display:block;width:100%;height:auto;max-height:none;object-fit:contain"));
 
-console.log("Club Communications contract checks passed: Admin-only publishing, Coach read-only sharing, private attachments and existing session enforcement.");
+assert.ok(adminUi.includes("clubCommunicationBuckets"));
+assert.ok(adminUi.includes("Current announcements"));
+assert.ok(adminUi.includes("Previous announcements"));
+assert.ok(adminUi.includes('section("Archive"'));
+assert.ok(adminUi.includes("clubCommsImportance"));
+assert.ok(adminUi.includes("clubCommsStatus"));
+assert.ok(adminUi.includes("clubCommsFrom"));
+assert.ok(adminUi.includes("clubCommsTo"));
+assert.ok(adminUi.includes("clearClubCommunicationFilters"));
+assert.ok(styles.includes(".coach-app-dashboard .coach-app-actions{"));
+assert.ok(styles.includes("position:sticky;"));
+assert.ok(styles.includes("bottom:0;"));
+assert.ok(styles.includes("env(safe-area-inset-bottom, 0px)"));
+
+assert.ok(adminUi.includes('item.status !== "archived"'));
+
+console.log("Club Communications contract checks passed: Admin-only publishing, Coach read-only sharing, private attachments, section grouping, archive separation and filters.");

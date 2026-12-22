@@ -108,7 +108,6 @@ assert.match(insightsRender, /attendanceInsightsRows\.some\(row =>/ ,
     "Period availability must be based on saved attendance history.");
 assert.match(insightsRender, /\.filter\(\(\[key\]\) => periodHasHistory\(key\)\)/,
     "Every standard period must be filtered by its saved-history availability.");
-    "Every standard period filter must be hidden when no saved attendance history falls within its date range.");
 assert.match(insightsRender, /const filtersOpen = attendanceInsightsFiltersOpen \\|\\| attendanceInsightsPeriod === "custom";[\\s\\S]*?\\$\\{filtersOpen \\? "open" : ""\\}/,
     "The filter disclosure must preserve its open state while rendering custom date selections.");
 assert.match(insightsRender, /<strong>\$\{pct\}<small>%<\/small><\/strong>/,

@@ -56,3 +56,16 @@ assert.doesNotMatch(communications, /Back to Admin dashboard/,
     "Admin Club Comms should use persistent navigation instead of a back button.");
 assert.match(styles, /\.page > \.club-communications-admin-nav/,
     "Admin Club Comms navigation should use the shared persistent bottom navigation layout.");
+
+
+assert.match(html, /function showPINManagement\(\)/, "Admin PIN management should have a dedicated page.");
+assert.match(html, /class="card admin-dashboard fa-admin pin-management-page"/, "PIN management should use the current Club Management dashboard styling.");
+assert.match(html, /showSeniorDashboard\(\); showAdminDashboardSection\('people'\)/, "PIN management should return to People & access.");
+assert.match(html, /function showChangePIN\(type\)[\s\S]*?openClubFormModal\(\{/, "Changing either PIN should use the shared modular popup form.");
+assert.match(html, /id: "changePINModal"/, "The PIN form should use a stable modal identity.");
+assert.match(html, /autocomplete="current-password"/, "The current Admin PIN should use password-manager semantics.");
+assert.match(html, /autocomplete="new-password"/, "New PIN fields should use password-manager semantics.");
+assert.match(html, /newPIN\.length < 4 \|\| newPIN\.length > 8/, "New PINs must remain between 4 and 8 digits.");
+assert.match(html, /current_senior_code: currentSeniorPIN,[\s\S]*?code_type: type,[\s\S]*?new_code: newPIN/, "PIN changes must continue through the existing access-code RPC.");
+assert.match(html, /if \(type !== "coach" && type !== "senior"\) return;/, "Only Coach and Admin PIN types may be changed.");
+console.log("Admin PIN management contract checks passed.");

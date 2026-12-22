@@ -3436,294 +3436,178 @@ async function confirmNewSeason() {
    ========================================================= */
 
 function showPINManagement() {
-
     renderShell(`
-
-        <div class="card">
-
-            <button
-                class="back-button"
-                onclick="showSeniorDashboard()">
-
-                ← Back to Dashboard
-
+        <div class="card admin-dashboard fa-admin pin-management-page">
+            <button type="button" class="coach-app-text-link pin-management-back"
+                onclick="showSeniorDashboard(); showAdminDashboardSection('people')">
+                ← Back to People &amp; access
             </button>
 
-            <h2>
-                Manage PINs
-            </h2>
+            <header class="fa-hero admin-panel-hero">
+                <div>
+                    <span class="fa-hero-kicker">CLUB MANAGEMENT · ACCESS CONTROL</span>
+                    <h2>Manage PINs</h2>
+                    <p>Keep shared club access secure by updating the Coach and Admin PINs.</p>
+                </div>
+            </header>
 
-            <div class="subtitle">
-
-                Admins can change both access PINs.
-
-            </div>
-
-            <div class="list-row">
-
-                <div class="list-title">
-                    Coach PIN
+            <section class="admin-dashboard-section admin-panel-section">
+                <div class="admin-dashboard-section-topline">
+                    <div>
+                        <h3>Access PINs</h3>
+                        <p>Choose which access PIN you want to change. Your current Admin PIN is required to confirm either change.</p>
+                    </div>
+                    <span class="admin-dashboard-section-kicker">SECURITY</span>
                 </div>
 
-                <div class="list-sub">
-                    Used by coaches to access registers.
+                <div class="admin-dashboard-list">
+                    <button type="button" class="admin-dashboard-row" onclick="showChangePIN('coach')">
+                        <span class="admin-dashboard-row-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20v-1.2a6.5 6.5 0 0 1 13 0V20M16 5.5a3 3 0 0 1 0 5.8M17 16l2 2 3.5-4"/></svg>
+                        </span>
+                        <span class="admin-dashboard-row-copy">
+                            <strong>Coach PIN</strong>
+                            <small>Used by coaches to access attendance registers.</small>
+                        </span>
+                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
+                    </button>
+
+                    <button type="button" class="admin-dashboard-row" onclick="showChangePIN('senior')">
+                        <span class="admin-dashboard-row-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+                        </span>
+                        <span class="admin-dashboard-row-copy">
+                            <strong>Admin PIN</strong>
+                            <small>Used by Admins for full club management access.</small>
+                        </span>
+                        <span class="admin-dashboard-row-arrow" aria-hidden="true">›</span>
+                    </button>
                 </div>
-
-                <br>
-
-                <button
-                    class="secondary-button"
-                    onclick="showChangePIN('coach')">
-
-                    Change Coach PIN
-
-                </button>
-
-            </div>
-
-            <div class="list-row">
-
-                <div class="list-title">
-                    Admin PIN
-                </div>
-
-                <div class="list-sub">
-                    Used for full club access.
-                </div>
-
-                <br>
-
-                <button
-                    class="secondary-button"
-                    onclick="showChangePIN('senior')">
-
-                    Change Admin PIN
-
-                </button>
-
-            </div>
-
+            </section>
         </div>
-
     `);
-
 }
 
-function showChangePIN(
-    type
-) {
+function showChangePIN(type) {
+    if (type !== "coach" && type !== "senior") return;
 
-    const title =
-        type === "coach"
-        ? "Change Coach PIN"
-        : "Change Admin PIN";
+    const title = type === "coach" ? "Change Coach PIN" : "Change Admin PIN";
 
-    renderShell(`
-
-        <div class="card">
-
-            <button
-                class="back-button"
-                onclick="showPINManagement()">
-
-                ← Back to Manage PINs
-
-            </button>
-
-            <h2>
-                ${title}
-            </h2>
-
-            <div class="form-group">
-
-                <label class="title">
-                    Current Admin PIN
-                </label>
-
-                <input
-                    id="currentSeniorPIN"
-                    class="pin-input"
-                    type="password"
-                    inputmode="numeric"
-                    maxlength="8">
-
+    openClubFormModal({
+        id: "changePINModal",
+        kicker: "CLUB MANAGEMENT · ACCESS CONTROL",
+        title,
+        description: "Enter your current Admin PIN, then choose and confirm the new 4–8 digit PIN.",
+        focusId: "currentSeniorPIN",
+        submitLabel: "Save new PIN",
+        submitOnEnter: true,
+        onEnter: () => changePIN(type),
+        onSubmit: () => changePIN(type),
+        body: `
+            <div class="um-create-field">
+                <label class="um-create-field-label" for="currentSeniorPIN">Current Admin PIN</label>
+                <input class="um-create-input" id="currentSeniorPIN" type="password"
+                    inputmode="numeric" pattern="[0-9]*" maxlength="8"
+                    autocomplete="current-password" aria-describedby="changePINHint">
             </div>
-
-            <div class="form-group">
-
-                <label class="title">
-                    New PIN
-                </label>
-
-                <input
-                    id="newPIN"
-                    class="pin-input"
-                    type="password"
-                    inputmode="numeric"
-                    maxlength="8">
-
+            <div class="um-create-field">
+                <label class="um-create-field-label" for="newPIN">New PIN</label>
+                <input class="um-create-input" id="newPIN" type="password"
+                    inputmode="numeric" pattern="[0-9]*" maxlength="8"
+                    autocomplete="new-password">
             </div>
-
-            <div class="form-group">
-
-                <label class="title">
-                    Confirm New PIN
-                </label>
-
-                <input
-                    id="confirmPIN"
-                    class="pin-input"
-                    type="password"
-                    inputmode="numeric"
-                    maxlength="8">
-
+            <div class="um-create-field">
+                <label class="um-create-field-label" for="confirmPIN">Confirm new PIN</label>
+                <input class="um-create-input" id="confirmPIN" type="password"
+                    inputmode="numeric" pattern="[0-9]*" maxlength="8"
+                    autocomplete="new-password">
+                <p class="um-create-hint" id="changePINHint">Use 4–8 numbers. Your PIN is not displayed on screen.</p>
             </div>
-
-            <div id="changePINError" class="error"></div>
-
-            <button
-                class="green-button"
-                onclick="changePIN('${type}')">
-
-                Save New PIN
-
-            </button>
-
-        </div>
-
-    `);
-
+            <div id="changePINError" class="um-create-message" role="alert" aria-live="polite"></div>
+        `
+    });
 }
 
-async function changePIN(
-    type
-) {
+async function changePIN(type) {
+    if (type !== "coach" && type !== "senior") return;
 
-    const currentSeniorPIN =
-        document.getElementById(
-            "currentSeniorPIN"
-        ).value;
+    const modal = document.getElementById("changePINModal");
+    if (!modal) return;
 
-    const newPIN =
-        document.getElementById(
-            "newPIN"
-        ).value;
+    const currentSeniorPIN = modal.querySelector("#currentSeniorPIN")?.value || "";
+    const newPIN = modal.querySelector("#newPIN")?.value || "";
+    const confirmPIN = modal.querySelector("#confirmPIN")?.value || "";
+    const error = modal.querySelector("#changePINError");
+    const submit = modal.querySelector("#changePINModalSubmit");
 
-    const confirmPIN =
-        document.getElementById(
-            "confirmPIN"
-        ).value;
-
-    const error =
-        document.getElementById(
-            "changePINError"
-        );
-
-    error.textContent = "";
-
-    if (
-        !currentSeniorPIN ||
-        !newPIN ||
-        !confirmPIN
-    ) {
-
-        error.textContent =
-            "Please complete all PIN fields.";
-
-        return;
-
+    const showError = message => {
+        if (!error) return;
+        error.textContent = message;
+        error.classList.add("error");
+    };
+    if (error) {
+        error.textContent = "";
+        error.classList.remove("error");
     }
 
-    if (
-        newPIN !== confirmPIN
-    ) {
-
-        error.textContent =
-            "The PINs do not match.";
-
+    if (!currentSeniorPIN || !newPIN || !confirmPIN) {
+        showError("Please complete all PIN fields.");
         return;
-
+    }
+    if (newPIN !== confirmPIN) {
+        showError("The new PINs do not match.");
+        return;
+    }
+    if (!/^\d+$/.test(currentSeniorPIN) || !/^\d+$/.test(newPIN)) {
+        showError("PINs must contain numbers only.");
+        return;
+    }
+    if (newPIN.length < 4 || newPIN.length > 8) {
+        showError("PIN must be between 4 and 8 digits.");
+        return;
     }
 
-    if (
-        !/^\d+$/.test(currentSeniorPIN) ||
-        !/^\d+$/.test(newPIN)
-    ) {
-
-        error.textContent =
-            "PINs must contain numbers only.";
-
-        return;
-
+    if (submit) {
+        submit.disabled = true;
+        submit.textContent = "Saving…";
     }
 
-    if (
-        newPIN.length < 4 ||
-        newPIN.length > 8
-    ) {
-
-        error.textContent =
-            "PIN must be between 4 and 8 digits.";
-
-        return;
-
-    }
-
-    const {
-        data,
-        error: supabaseError
-    } =
-        await supabaseClient.rpc(
+    try {
+        const { data, error: supabaseError } = await supabaseClient.rpc(
             "change_access_code",
             {
-                current_senior_code:
-                    currentSeniorPIN,
-
-                code_type:
-                    type,
-
-                new_code:
-                    newPIN
+                current_senior_code: currentSeniorPIN,
+                code_type: type,
+                new_code: newPIN
             }
         );
 
-    if (
-        supabaseError
-    ) {
+        if (supabaseError) {
+            console.error("PIN change error:", supabaseError);
+            showError("Unable to change the PIN. Please try again.");
+            return;
+        }
+        if (data !== true) {
+            showError("The current Admin PIN is incorrect.");
+            return;
+        }
 
-        console.error(
-            "PIN change error:",
-            supabaseError
+        closeClubFormModal("changePINModal");
+        await appAlert(
+            type === "coach" ? "Coach PIN changed successfully." : "Admin PIN changed successfully.",
+            "PIN changed",
+            "success"
         );
-
-        error.textContent =
-            "Unable to change the PIN.";
-
-        return;
-
+        showPINManagement();
+    } catch (error) {
+        console.error("PIN change error:", error);
+        showError("Unable to change the PIN. Please try again.");
+    } finally {
+        if (submit && submit.isConnected) {
+            submit.disabled = false;
+            submit.textContent = "Save new PIN";
+        }
     }
-
-    if (
-        data !== true
-    ) {
-
-        error.textContent =
-            "The current Admin PIN is incorrect.";
-
-        return;
-
-    }
-
-    await appAlert(
-        type === "coach"
-            ? "Coach PIN changed successfully."
-            : "Admin PIN changed successfully.",
-        "PIN changed",
-        "success"
-    );
-
-    showPINManagement();
-
 }
 
 /* =========================================================

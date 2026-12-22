@@ -7092,3 +7092,7 @@ body:has(.welcome),
         font-size: 9px;
     }
 }
+
+
+/* Admin PIN management uses the Club Management page hierarchy. */
+.pin-management-page .pin-management-back { margin: 0 0 12px; }

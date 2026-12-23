@@ -297,3 +297,15 @@ The current public-schema SECURITY DEFINER catalogue shows:
 - No bulk grant changes were made. Before revoking PUBLIC, preserve the currently required `anon`, `authenticated`, and any `service_role` execution paths explicitly, then run RPC regression tests. This can be a separate least-privilege hardening migration after caller tracing.
 
 The Supabase advisor's 114-function warning is therefore a catalogue of callable SECURITY DEFINER endpoints, not a count of 114 confirmed vulnerabilities. The current confirmed actionable issue remains first-time PIN account ownership; PUBLIC grants are a secondary hardening task.
+
+
+## Duplicate migration live-effect checks (23 December 2026)
+
+The duplicate migration ledger entries were not deleted or rewritten. The current live objects were checked to establish their present effects:
+
+- **`grant_coach_push_dispatch_outbox_access`**: `coach_notification_outbox` currently has service-role SELECT and UPDATE access, with no anon or authenticated SELECT/INSERT access. The outbox is written by a database trigger. The dispatcher trigger remains attached to the outbox table. Its trigger function `dispatch_coach_notification_outbox()` is SECURITY DEFINER with an empty search path and cannot be executed directly by anon, authenticated or service_role.
+- **`fix_club_communication_outbox_conflict`**: the current outbox has a unique constraint on `dedupe_key`; the `queue_club_communication_coach_push()` trigger inserts with `ON CONFLICT (dedupe_key) DO NOTHING`. The trigger is attached to `club_announcements` and only queues on publication. This confirms the live deduplication guard is present; it does not establish whether the two historical migration SQL bodies were byte-identical.
+- **`require_personal_session_for_attendance_auto_close`**: exactly one secured three-argument RPC remains, with the live definition and recovery copy recorded above.
+- **`add_shared_coach_pin_personal_setup`**: the live personal setup functions and current browser caller were inspected; the account-ownership gap is recorded above.
+
+The repository's existing migration reconciliation record notes that most live migration history has no matching executable SQL file in canonical `main`. Therefore exact historical SQL comparison cannot be completed from the currently available canonical migration files alone. The live effects have been checked where possible; the missing source SQL must be recovered from deployment records, PRs or developer backups before any history reconciliation is attempted.

@@ -173,12 +173,12 @@ const fs = require("node:fs");
   const expectedAssuranceCalls = ["get_system_admin_assurance", "list_privacy_security_alerts", "get_system_admin_notification_health"];
   assert.ok(assuranceCalls.length >= expectedAssuranceCalls.length,
     "The dashboard must request all three protected assurance feeds.");
-  assert.deepEqual(assuranceCalls.slice(0, expectedAssuranceCalls.length).map(call => call.name), expectedAssuranceCalls,
-    "The first dashboard refresh must request all three protected assurance feeds exactly once.");
-  assert.equal(assuranceCalls.length % expectedAssuranceCalls.length, 0,
+  const assuranceCallNames = assuranceCalls.map(call => call.name);
+  assert.equal(assuranceCallNames.length % expectedAssuranceCalls.length, 0,
     "Each dashboard refresh must request one complete assurance-feed group.");
-  for (let i = 0; i < assuranceCalls.length; i += expectedAssuranceCalls.length) {
-    assert.deepEqual(assuranceCalls.slice(i, i + expectedAssuranceCalls.length).map(call => call.name), expectedAssuranceCalls);
+  for (let i = 0; i < assuranceCallNames.length; i++) {
+    assert.equal(assuranceCallNames[i], expectedAssuranceCalls[i % expectedAssuranceCalls.length],
+      "Dashboard refresh calls must remain in complete assurance-feed groups.");
   }
   assert.equal(assuranceCalls.every(call => call.args.p_system_admin_pin === "TEST-PIN"), true,
     "Every monitoring RPC call must use the existing System Admin PIN boundary.");

@@ -48,7 +48,7 @@ BEGIN
 END
 $$;
 
-REVOKE ALL PRIVILEGES
+REVOKE SELECT, INSERT, UPDATE, DELETE
   ON TABLE
     public.attendance_records,
     public.attendance_registers,

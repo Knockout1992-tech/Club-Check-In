@@ -62,6 +62,26 @@ This restores the prior direct grants; it does not change RLS or create policies
 
 The live review also identified 22 SECURITY DEFINER functions currently executable through PUBLIC. Their function bodies and credential/session gates have been reviewed, but no grant change is included here. Removing PUBLIC EXECUTE requires an explicit per-signature grant matrix and regression tests preserving the app's custom anon-key/PIN-session architecture. No bulk function-grant change is proposed in this branch.
 
+
+## Refreshed live preflight — 23 December 2026, 12:32 UTC
+
+A second read-only production query was run after the candidate SQL checks were corrected. It confirmed:
+
+- All three target tables still exist, have RLS enabled, and have zero policies.
+- The exact authenticated ACL entries are:
+  - `attendance_records`: SELECT, INSERT, UPDATE, DELETE.
+  - `attendance_registers`: SELECT, INSERT, UPDATE, DELETE.
+  - `players`: SELECT, UPDATE, DELETE.
+- `service_role` retains SELECT, INSERT, UPDATE, DELETE on all three.
+- The reference-data SELECT grants remain present for anon on `age_groups`, `seasons`, and `season_planner_periods`, and for authenticated on `season_planner_periods`.
+- The separate 22-function candidate's exact preconditions still match: all 22 overloads exist, are SECURITY DEFINER, have PUBLIC EXECUTE, retain effective EXECUTE for anon/authenticated/service_role, and have the empty search_path setting.
+
+This confirms the candidate preconditions against the live database at that time. It does **not** test either migration's execution or application regression behaviour.
+
+## Separate function-grant candidate
+
+The companion candidate is documented in [security-definer-execute-hardening-candidate-2026-12-23.md](security-definer-execute-hardening-candidate-2026-12-23.md) and implemented in `supabase/migrations/20261223130500_replace_public_execute_with_explicit_api_role_grants.sql`. Both candidates must be rehearsed together on the isolated restore before either is considered for production.
+
 ## Production safety
 
 No live grants, policies, schema, data, users, sessions, Edge Functions or application deployments were changed during this work.

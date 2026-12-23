@@ -27,10 +27,11 @@ async function loadSystemAdminAssurance() {
  if(host) host.textContent="Checking database, security alerts and scheduled operations…";
  systemAdminSecurityAlerts = null;
  systemAdminSecurityAlertsError = null;
- const [assuranceResult, alertResult, notificationResult] = await Promise.all([
+ const [assuranceResult, alertResult, notificationResult, retentionResult] = await Promise.all([
   supabaseClient.rpc("get_system_admin_assurance",{p_system_admin_pin:currentSystemAdminPIN}),
   supabaseClient.rpc("list_privacy_security_alerts",{p_system_admin_pin:currentSystemAdminPIN}),
-  supabaseClient.rpc("get_system_admin_notification_health",{p_system_admin_pin:currentSystemAdminPIN})
+  supabaseClient.rpc("get_system_admin_notification_health",{p_system_admin_pin:currentSystemAdminPIN}),
+  supabaseClient.rpc("get_retention_admin_data",{system_admin_pin:currentSystemAdminPIN})
  ]);
  if(assuranceResult.error||!assuranceResult.data){
   if(host)host.textContent="System assurance could not be confirmed. Check your System Admin session and retry.";
@@ -38,6 +39,7 @@ async function loadSystemAdminAssurance() {
   return;
  }
  systemAdminAssuranceData=assuranceResult.data;
+ retentionAdminData=retentionResult.error||!retentionResult.data?null:retentionResult.data;
  if(alertResult.error||!alertResult.data||!Array.isArray(alertResult.data.alerts)){
   systemAdminSecurityAlertsError=alertResult.error||new Error("Security alert data was incomplete.");
  } else systemAdminSecurityAlerts=alertResult.data.alerts;

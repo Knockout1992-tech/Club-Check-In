@@ -223,3 +223,30 @@ This needs a coordinated database + Edge Function + browser login change and reg
 - `setup_user_personal_pin(text,text,text,text)` is also executable by `anon` and `authenticated`, but it is not the current browser caller identified in `js/auth.js`.
 - No account credentials or personal PIN values were read; only aggregate role counts were queried.
 - No production data, users, credentials, or grants were changed by this finding.
+
+
+## Follow-up review — elevated-role and Coach RPC gates (23 December 2026)
+
+### System Admin / First Aider RPCs
+
+The live catalogue contains 58 anonymous-executable SECURITY DEFINER functions whose definitions call the shared elevated-role verifier:
+
+- **48** require the System Admin PIN.
+- **10** accept either the System Admin PIN or a valid First Aider personal session token.
+
+The helper `_verify_system_admin_pin(text)` uses the stored System Admin PIN hash, row-locks the credential record, enforces a five-failure / 15-minute lockout, audits outcomes, and explicitly refuses to treat a First Aider session token as a failed Admin PIN attempt. The separate `_verify_first_aider_session(text)` hashes the supplied token and requires an unexpired, unrevoked session, active user, active installation and active installation-user access, plus the `first_aider` role.
+
+The 10 dual-role functions are the first-aid equipment / First Aider management operations. The other 48 inspected at the entry-gate level require the System Admin verifier. This is a gate-level review; the full row-scope and business-rule review of every Admin function remains a separate step.
+
+### Coach and Senior RPCs
+
+- Coach data functions identified in the catalogue use personal-session credentials and Coach-specific age-group/register assignment checks. Those checks require a 64-character session token, resolve it through `get_authenticated_person_id(...,'coach', installation)`, and compare requested age groups against the person's active assignments.
+- Senior operations use the Senior access verifier. The shared Coach PIN is not accepted as a Senior credential.
+- The two personal-PIN setup functions are the intentional exceptions that accept the shared Coach PIN. The current app calls `complete_personal_pin_setup`; the ownership gap in that function is recorded in the preceding section.
+- `load_players` explicitly rejects non-token Coach credentials, resolves the personal Coach identity, and filters returned players to the Coach's assigned active age groups. Senior access returns the full active player list.
+
+### Current database review position
+
+The helper review provides evidence that the large anonymous-executable function count is not equivalent to anonymous data access: each reviewed class has an explicit Admin, First Aider, Senior, personal Coach, or installation/session gate, with a narrow public policy-read exception. However, the first-time PIN ownership gap is a genuine unresolved finding and keeps Database & Access at **Attention required** until the onboarding flow is redesigned and tested.
+
+No production grants, function bodies, credentials, user records or attendance records were changed during this follow-up review.

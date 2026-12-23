@@ -6,6 +6,8 @@ on:
       - "tests/synthetic-access-boundary-db-integration.cjs"
       - "supabase/migrations/**"
       - ".github/workflows/parent-access-boundary-checks.yml"
+      - "js/security-overview-admin.js"
+      - "js/retention-admin.js"
   pull_request:
     branches: [main]
     paths:

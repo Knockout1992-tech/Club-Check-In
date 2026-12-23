@@ -139,6 +139,8 @@ const fs = require("node:fs");
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /Synthetic parent, child and role database checks passed/);
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /run #151/);
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /real RLS end-to-end tests remain not verified/);
+  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /Manual app check: the app owner confirms parents cannot see other children's names/);
+  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /does not prove access to other records, authenticated API isolation or production RLS/);
   await page.evaluate(() => { window.__boundaryConclusion = "failure"; return loadSystemAdminAssurance(); });
   await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
   assert.equal(await page.locator('[data-assurance-key="boundaries"].sa-check-detail .sa-check-status').innerText(), "Attention required",

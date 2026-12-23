@@ -250,3 +250,17 @@ The 10 dual-role functions are the first-aid equipment / First Aider management 
 The helper review provides evidence that the large anonymous-executable function count is not equivalent to anonymous data access: each reviewed class has an explicit Admin, First Aider, Senior, personal Coach, or installation/session gate, with a narrow public policy-read exception. However, the first-time PIN ownership gap is a genuine unresolved finding and keeps Database & Access at **Attention required** until the onboarding flow is redesigned and tested.
 
 No production grants, function bodies, credentials, user records or attendance records were changed during this follow-up review.
+
+
+## Follow-up review — table grants, RLS and function hardening (23 December 2026)
+
+Live catalogue snapshot:
+
+- **77/77** public tables have RLS enabled.
+- **0** public tables lack RLS.
+- **3** tables grant `anon` SELECT only: `age_groups`, `season_planner_periods`, and `seasons`. Each has a matching SELECT-only public-read policy. No anonymous INSERT, UPDATE or DELETE grant was found.
+- **5** tables have effective direct privileges for `authenticated`: the three reference tables above plus `attendance_records`, `attendance_registers`, and `players`. The latter three have RLS enabled but **no policies**, so those direct grants do not create row access under RLS (default deny). They are an unnecessary privilege surface and should be considered for revocation after confirming no app path relies on direct table access; the current app is expected to use guarded RPCs.
+- The Supabase security advisor reports 74 RLS-enabled tables with no policies. This is consistent with the catalogue: most data tables intentionally use RPC/service-role access rather than direct PostgREST table policies. The advisor finding is informational in this architecture, but the direct `authenticated` grants on the three data tables deserve cleanup consideration.
+- All 114 anonymous-executable public SECURITY DEFINER functions inspected in the catalogue have `search_path=""`. No function in this set was missing a configured search path.
+
+No table grants or RLS policies were changed during this review.

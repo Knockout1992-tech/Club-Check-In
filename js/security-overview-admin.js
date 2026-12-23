@@ -95,7 +95,7 @@ function renderSystemAdminBackupEvidence() {
  const integrity=b.integrity_verified?"PASS":"NOT VERIFIED";
  const restoreStatus=r.verified?"PASS":r.conclusion==="failure"?"FAILED":"NOT VERIFIED";
  const limitations=Array.isArray(e.limitations)?e.limitations:[];
- host.innerHTML='<div class="system-admin-recovery-card system-admin-recovery-compact"><div class="system-admin-recovery-top"><strong>Backup &amp; recovery</strong><span class="system-admin-evidence-status">'+label+'</span></div><p>'+escapeHTML(b.summary||"Backup status could not be confirmed.")+'</p><div class="system-admin-recovery-snapshot"><span><b>'+escapeHTML(retention)+'</b> configured retention</span><span><b>'+integrity+'</b> integrity</span><span><b>'+restoreStatus+'</b> isolated restore</span></div><details><summary>View backup evidence</summary><p><b>Latest backup:</b> '+backupLink+'<br><b>Artifact expiry:</b> '+escapeHTML(expiry)+'<br><b>Integrity:</b> '+(b.integrity_verified?"Encryption and decryption verification steps succeeded.":"Archive integrity steps have not been confirmed.")+'<br><b>Isolated restore:</b> '+(r.verified?"Restore rehearsal completed successfully.":r.conclusion==="failure"?"The latest isolated restore rehearsal did not pass.":"A successful isolated restore rehearsal is not available.")+'<br>'+restoreLink+'<br><b>Evidence checked:</b> '+escapeHTML(e.checked_at?new Date(e.checked_at).toLocaleString("en-GB"):"Not recorded")+'</p><p><b>Scope limitation:</b> '+escapeHTML(limitations.join(" "))+'</p></details></div>';
+ host.innerHTML='<div class="system-admin-recovery-card system-admin-recovery-compact"><div class="system-admin-recovery-top"><strong>Backup &amp; recovery</strong><span class="system-admin-evidence-status">'+label+'</span></div><p>'+escapeHTML(b.summary||"Backup status could not be confirmed.")+'</p><div class="system-admin-recovery-snapshot"><span><b>'+escapeHTML(retention)+'</b> configured retention</span><span><b>'+integrity+'</b> integrity</span><span><b>'+restoreStatus+'</b> isolated restore</span></div><details><summary>View backup evidence</summary><p><b>Latest backup:</b> '+backupLink+'<br><b>Artifact expiry:</b> '+escapeHTML(expiry)+'<br><b>Integrity:</b> '+(b.integrity_verified?"Encryption and decryption verification steps succeeded.":"Archive integrity steps have not been confirmed.")+'<br><b>Isolated restore:</b> '+(r.verified?"Isolated RHRUFC Recovery database verification completed successfully.":r.conclusion==="failure"?"The latest isolated RHRUFC Recovery database verification did not pass.":"A successful isolated RHRUFC Recovery database verification is not available.")+'<br>'+restoreLink+'<br><b>Evidence checked:</b> '+escapeHTML(e.checked_at?new Date(e.checked_at).toLocaleString("en-GB"):"Not recorded")+'</p><p><b>Scope limitation:</b> '+escapeHTML(limitations.join(" "))+'</p></details></div>';
 }
 function systemAdminBackupEvidenceDetail(evidence) {
  const backup=evidence.backup||{}, restore=evidence.restore||{};
@@ -106,7 +106,7 @@ function systemAdminBackupEvidenceDetail(evidence) {
  parts.push("Archive encryption/decryption verification: "+(backup.integrity_verified?"passed":"not verified")+".");
  parts.push("Current backup workflow version: "+(backup.workflow_current?"confirmed":"not yet exercised by a successful run")+".");
  if(restore.run_url) parts.push("Latest isolated restore: run #"+restore.run_number+" ("+restore.conclusion+") — "+restore.run_url+".");
- parts.push("Restore scope: disposable PostgreSQL "+(restore.postgres_version||"environment")+"; roles, schema and data restored and reviewed migration checks exercised.");
+ parts.push("Restore scope: isolated RHRUFC Recovery PostgreSQL "+(restore.postgres_version||"environment")+"; existing database verified for RLS coverage and matching backup-time structural fingerprint. This check did not re-import data.");
  parts.push("Full clean-room Supabase rebuild, Auth/Storage recovery, Edge Function deployment/cutover and measured recovery time remain outstanding.");
  return parts.join(" ");
 }
@@ -257,7 +257,16 @@ function buildSystemAssuranceOverview() {
   (notificationFailed+" failed · "+notificationOverdue+" overdue deliveries · "+notificationEventOverdue+" overdue events"):
   notificationQueued+" queued · no failed or overdue work reported.";
  const runs=typeof retentionAdminData!=="undefined"&&Array.isArray(retentionAdminData?.runs)?retentionAdminData.runs:[];
- const latest=runs.filter(r=>String(r.run_mode||"").toLowerCase()==="scheduled").sort((a,b)=>new Date(b.started_at||0)-new Date(a.started_at||0))[0]||null;
+ const latest=runs.filter(r=>{
+  const mode=String(r.run_mode||"").toLowerCase();
+  if(mode==="scheduled")return true;
+  // The current database function records scheduled cron executions as
+  // "enforcement". Accept that legacy label only at the configured 03:15 UTC
+  // daily schedule, with a successful completion.
+  if(mode!=="enforcement"||!/success|succeed|complete/i.test(String(r.status||""))||!r.completed_at)return false;
+  const started=new Date(r.started_at||r.completed_at);
+  return started.getUTCHours()===3&&started.getUTCMinutes()===15&&Math.abs(started.getTime()-new Date(r.completed_at).getTime())<5*60*1000;
+ }).sort((a,b)=>new Date(b.started_at||0)-new Date(a.started_at||0))[0]||null;
  let retentionStatus="not-verified",retentionSummary="No completed retention run is available.",retentionDetail="A configured schedule is not proof that a run completed.";
  if(latest){
   const state=String(latest.status||"").toLowerCase(),completed=latest.completed_at?new Date(latest.completed_at):null;

@@ -104,7 +104,7 @@ async function getParentsForCoach(db: any, ageGroupIds: number[]) {
   if (!parentIds.size) return [];
   const { data: parents, error } = await db.from("match_parent_access")
     .select("id,parent_name,verification_status,verified_at,verification_note,rejected_at,rejection_reason,review_blocked_at,review_block_reason,created_at,last_activity_at,family_id,disabled_at,is_test_account")
-    .in("id", [...parentIds]).is("disabled_at", null)
+    .in("id", [...parentIds]).is("disabled_at", null).eq("is_test_account", false)
     .order("created_at", { ascending: false });
   if (error) throw new Error("Unable to load parent accounts");
   return parents ?? [];
@@ -165,7 +165,7 @@ Deno.serve(async (req) => {
       if (!adminId) return response({ error: "Only an Admin can view club-wide parent access counts." }, 403);
       const [reviewResult, parentResult] = await Promise.all([
         db.from("match_parent_registration_reviews").select("id", { count: "exact", head: true }).eq("status", "pending"),
-        db.from("match_parent_access").select("id,verification_status,review_blocked_at").is("disabled_at", null),
+        db.from("match_parent_access").select("id,verification_status,review_blocked_at").is("disabled_at", null).eq("is_test_account", false),
       ]);
       if (reviewResult.error || parentResult.error) throw new Error("Unable to load parent access counts");
       const parentIds = (parentResult.data ?? []).map((p: any) => Number(p.id));

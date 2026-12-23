@@ -252,7 +252,7 @@ function buildSystemAssuranceOverview() {
   (notificationFailed+" failed · "+notificationOverdue+" overdue deliveries · "+notificationEventOverdue+" overdue events"):
   notificationQueued+" queued · no failed or overdue work reported.";
  const runs=typeof retentionAdminData!=="undefined"&&Array.isArray(retentionAdminData?.runs)?retentionAdminData.runs:[];
- const latest=runs.filter(r=>String(r.run_mode||"").toLowerCase()!=="dry_run").sort((a,b)=>new Date(b.started_at||0)-new Date(a.started_at||0))[0]||null;
+ const latest=runs.filter(r=>String(r.run_mode||"").toLowerCase()==="scheduled").sort((a,b)=>new Date(b.started_at||0)-new Date(a.started_at||0))[0]||null;
  let retentionStatus="not-verified",retentionSummary="No completed retention run is available.",retentionDetail="A configured schedule is not proof that a run completed.";
  if(latest){
   const state=String(latest.status||"").toLowerCase(),completed=latest.completed_at?new Date(latest.completed_at):null;
@@ -261,7 +261,7 @@ function buildSystemAssuranceOverview() {
   else if(!completed||!Number.isFinite(age)){retentionSummary="The latest run has no verified completion time.";}
   else if(age>30){retentionStatus="attention";retentionSummary="The latest retention run is older than the expected daily window.";}
   else if(/complete|success|succeed/.test(state)){retentionStatus="pass";retentionSummary="The latest recorded retention run completed successfully.";}
-  retentionDetail="Last recorded run: "+completed.toLocaleString("en-GB")+". Scheduler-trigger verification is separate.";
+  retentionDetail="Latest scheduled retention run: "+completed.toLocaleString("en-GB")+". The dashboard verifies scheduled execution freshness; it does not directly inspect the cron job active flag."
  }
  const backupStatus=systemAdminBackupEvidence?.backup?.status||"not-verified";
  const backupSummary=systemAdminBackupEvidence?.backup?.summary||"Live backup evidence is unavailable; recovery cannot be verified.";

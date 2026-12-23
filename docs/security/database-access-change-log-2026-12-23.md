@@ -183,3 +183,43 @@ Distinct version IDs are what the ledger uses to identify applied migrations; du
 - The remaining 100 are screened for recognisable gates, not yet individually certified.
 - Duplicate migration names are documented; no production migration history was changed.
 - This review made **no production data changes**.
+
+
+## Follow-up finding — first-time personal PIN ownership (23 December 2026)
+
+**Status: attention required; no production change made.**
+
+The live app's current `js/auth.js` calls `public.complete_personal_pin_setup` for first-time personal PIN creation. The live function is `SECURITY DEFINER`, executable by `anon`, and:
+
+- verifies the shared Coach PIN for the installation;
+- selects an active, non-protected approved account by display name;
+- requires that the account does not already have a personal PIN;
+- creates the personal PIN credential and links that account to the installation.
+
+However, this function does **not** prove that the person entering the shared Coach PIN is the owner of the named account, and it does not require a role assignment before creating the credential. The newer `setup_user_personal_pin` function does check for a Coach/Admin role, but the current browser login source calls `complete_personal_pin_setup`, not that newer function.
+
+The shared Coach PIN is deliberately distributed for first-time setup. Therefore, anyone who knows it and can identify an active non-protected account that has not yet set a personal PIN could potentially claim that account first. This is an account-ownership gap in the onboarding flow, not a failure of the already-tested parent/child isolation.
+
+A read-only count of live active non-protected accounts without a personal PIN returned:
+
+| Role | Active accounts | Without personal PIN |
+|---|---:|---:|
+| Admin | 4 | 2 |
+| Coach | 8 | 5 |
+| First Aider | 3 | 1 |
+
+Counts are by role assignment; dual-role accounts can appear in more than one row.
+
+### Recommended remediation direction
+
+Replace shared-PIN-only first-time setup with a per-account one-time setup credential issued/approved by an Admin (or an equivalent proof tied to the intended account). Validate and consume that credential atomically, bind it to one person and one installation, expire it, and audit success/failure. Keep the shared Coach PIN only if needed for a separate club-level purpose; it must not by itself establish ownership of another person's account.
+
+This needs a coordinated database + Edge Function + browser login change and regression tests. It was **not** changed during this read-only review, to avoid locking out current users or breaking live sign-in without a tested replacement.
+
+### Supporting checks
+
+- `get_personal_pin_login_status(text)` is not executable by `anon` or `authenticated`; only `service_role` can call it. The name lookup in the current flow goes through the passkey Edge Function.
+- `complete_personal_pin_setup(text,text,text,text)` is executable by `anon` and `authenticated`, and is the function called by the current browser setup flow.
+- `setup_user_personal_pin(text,text,text,text)` is also executable by `anon` and `authenticated`, but it is not the current browser caller identified in `js/auth.js`.
+- No account credentials or personal PIN values were read; only aggregate role counts were queried.
+- No production data, users, credentials, or grants were changed by this finding.

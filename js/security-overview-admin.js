@@ -129,7 +129,7 @@ async function loadSystemAdminLiveParentEvidence() {
 async function loadSystemAdminBoundaryEvidence() {
  systemAdminBoundaryEvidence=null; systemAdminBoundaryEvidenceError=null;
  try {
-  const url="https://raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/main-source.json?check="+Date.now();
+  const url="https://raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/parent-access-boundary.json?check="+Date.now();
   const response=await fetch(url,{cache:"no-store"});
   if(!response.ok)throw new Error("Synthetic boundary evidence unavailable ("+response.status+").");
   const evidence=await response.json();

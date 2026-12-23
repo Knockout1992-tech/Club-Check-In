@@ -210,7 +210,7 @@ async function loadSystemAdminReleaseEvidence() {
  try {
   const cacheBuster=Date.now();
   const [manifestResponse,sourceResponse]=await Promise.all([
-   fetch("https://rhrufc-mini.pages.dev/release-manifest.json?check="+cacheBuster,{cache:"no-store"}),
+   fetch("https://rhrufc-mini.pages.dev/club-check-in/release-manifest.json?check="+cacheBuster,{cache:"no-store"}),
    fetch("https://api.github.com/repos/Knockout1992-tech/Club-Check-In/commits/main",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"})
   ]);
   if(!manifestResponse.ok)throw new Error("The live production release manifest is unavailable ("+manifestResponse.status+").");

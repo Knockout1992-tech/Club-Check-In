@@ -91,8 +91,8 @@ async function getParentsForCoach(db: any, ageGroupIds: number[]) {
   let parentsByName: any[] = [];
   if (submittedNames.size) {
     const { data, error } = await db.from("match_parent_access")
-      .select("id,parent_name,verification_status,verified_at,verification_note,rejected_at,rejection_reason,review_blocked_at,review_block_reason,created_at,last_activity_at,family_id,disabled_at")
-      .is("disabled_at", null);
+      .select("id,parent_name,verification_status,verified_at,verification_note,rejected_at,rejection_reason,review_blocked_at,review_block_reason,created_at,last_activity_at,family_id,disabled_at,is_test_account")
+      .is("disabled_at", null).eq("is_test_account", false);
     if (error) throw new Error("Unable to resolve older Parent Portal submissions");
     parentsByName = (data ?? []).filter((parent: any) => submittedNames.has(normaliseName(parent.parent_name)));
     for (const parent of parentsByName) {
@@ -103,7 +103,7 @@ async function getParentsForCoach(db: any, ageGroupIds: number[]) {
 
   if (!parentIds.size) return [];
   const { data: parents, error } = await db.from("match_parent_access")
-    .select("id,parent_name,verification_status,verified_at,verification_note,rejected_at,rejection_reason,review_blocked_at,review_block_reason,created_at,last_activity_at,family_id,disabled_at")
+    .select("id,parent_name,verification_status,verified_at,verification_note,rejected_at,rejection_reason,review_blocked_at,review_block_reason,created_at,last_activity_at,family_id,disabled_at,is_test_account")
     .in("id", [...parentIds]).is("disabled_at", null)
     .order("created_at", { ascending: false });
   if (error) throw new Error("Unable to load parent accounts");
@@ -202,8 +202,8 @@ Deno.serve(async (req) => {
     if (action === "list") {
       const parentRows = adminId
         ? (await db.from("match_parent_access")
-            .select("id,parent_name,verification_status,verified_at,verification_note,rejected_at,rejection_reason,review_blocked_at,review_block_reason,created_at,last_activity_at,family_id,disabled_at")
-            .is("disabled_at", null)
+            .select("id,parent_name,verification_status,verified_at,verification_note,rejected_at,rejection_reason,review_blocked_at,review_block_reason,created_at,last_activity_at,family_id,disabled_at,is_test_account")
+            .is("disabled_at", null).eq("is_test_account", false)
             .order("created_at", { ascending: false })).data
         : await getParentsForCoach(db, coachAgeGroupIds);
       if (!parentRows) throw new Error("Unable to load parent accounts");
@@ -235,7 +235,7 @@ Deno.serve(async (req) => {
       );
       const accountIds = [...new Set((reviewsResult.data ?? []).flatMap((r: any) => [r.original_parent_access_id, r.later_parent_access_id]).filter((id: any) => Number.isInteger(Number(id))).map(Number))];
       const accountResult = accountIds.length
-        ? await db.from("match_parent_access").select("id,parent_name,created_at,verification_status").in("id", accountIds)
+        ? await db.from("match_parent_access").select("id,parent_name,created_at,verification_status").in("id", accountIds).eq("is_test_account", false)
         : { data: [], error: null };
       if (accountResult.error) throw new Error("Unable to load accounts for identity reviews");
       const accountsById = new Map((accountResult.data ?? []).map((p: any) => [Number(p.id), p]));

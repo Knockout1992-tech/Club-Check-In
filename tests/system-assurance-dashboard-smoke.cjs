@@ -147,11 +147,11 @@ const fs = require("node:fs");
     "The synthetic parent, child and role checks should run automatically every day.");
   assert.ok(adminSource.indexOf("id:'overview'") < adminSource.indexOf("id:'security-data'"),
     "System Admin should place Overview before Security & Data Protection in its top-to-bottom layout.");
-  assert.match(adminSource, /id:'overview',[\s\S]*?panels:\['assurance'\]/,
+  assert.match(adminSource, /id:'overview',[\s\S]*?panels:\['assurance','recovery'\]/,
     "Overview should contain the assurance snapshot and recovery summary.");
   assert.match(adminSource, /id:'misc',[\s\S]*?panels:\['ideas'\]/,
     "The improvement register should have its own Improvements destination.");
-  assert.match(adminSource, /panels:\['security','data','recovery','assurance-details'\]/,
+  assert.match(adminSource, /id:'security-data',[\s\S]*?panels:\['security','assurance-details'\]/,
     "Security should contain live alerts and expandable technical assurance details.");
   assert.match(adminSource, /data-system-admin-nav="misc"/,
     "Misc should be available in the bottom navigation.");

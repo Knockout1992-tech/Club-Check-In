@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const BACKUP_REPOSITORY = "Knockout1992-tech/Club-Check-In-Backups";
 const BACKUP_WORKFLOW = ".github/workflows/supabase-backup.yml";
-const RESTORE_WORKFLOW = ".github/workflows/notification-migration-rehearsal.yml";
+const RESTORE_WORKFLOW = ".github/workflows/restore-to-isolated-recovery.yml";
 const GITHUB_API = "https://api.github.com";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -111,10 +111,9 @@ Deno.serve(async (req: Request) => {
     const backupFresh = !!backupRun && Number.isFinite(ageHours(backupRun.created_at)) && ageHours(backupRun.created_at) <= 36;
 
     const restoreStepsVerified = !!restoreRun && restoreRun.conclusion === "success" &&
-      hasSuccessfulStep(restoreJobs, "Decrypt backup inside the isolated runner") &&
-      hasSuccessfulStep(restoreJobs, "Restore database roles, schema and data into disposable PostgreSQL") &&
-      hasSuccessfulStep(restoreJobs, "Verify migration objects and security posture") &&
-      hasSuccessfulStep(restoreJobs, "Remove decrypted database material");
+      hasSuccessfulStep(restoreJobs, "Decrypt and validate archive") &&
+      hasSuccessfulStep(restoreJobs, "Verify restored public schema and RLS") &&
+      hasSuccessfulStep(restoreJobs, "Remove decrypted backup material");
     const restoreFresh = !!restoreRun && Number.isFinite(ageHours(restoreRun.created_at)) && ageHours(restoreRun.created_at) <= 8 * 24;
     const restoreVerified = restoreStepsVerified && restoreFresh;
 
@@ -131,21 +130,21 @@ Deno.serve(async (req: Request) => {
       summary = "The latest backup run did not confirm archive encryption and decryption verification.";
     } else if (restoreRun && ["failure", "cancelled", "timed_out", "action_required"].includes(restoreRun.conclusion)) {
       status = "attention";
-      summary = "The latest isolated restore rehearsal did not complete successfully.";
+      summary = "The latest isolated recovery database verification did not complete successfully.";
     } else if (backupRun?.conclusion === "success" && integrityVerified && artifactValid && backupFresh && workflowCurrent && restoreVerified) {
       status = "pass";
-      summary = "The current encrypted backup workflow passed integrity checks and its artifact is retained for 30 days; the latest isolated restore rehearsal also passed.";
+      summary = "The current encrypted backup workflow passed integrity checks and its artifact is retained for 30 days; the latest isolated RHRUFC Recovery database verification also passed.";
     } else if (backupRun?.conclusion === "success" && !workflowCurrent) {
       summary = "The last backup passed, but the latest backup workflow revision has not yet been exercised successfully.";
     } else if (backupRun?.conclusion === "success" && !restoreVerified) {
-      summary = "The encrypted backup is recorded, but a recent successful isolated restore is not yet confirmed.";
+      summary = "The encrypted backup is recorded, but a recent successful isolated RHRUFC Recovery database verification is not yet confirmed.";
     } else if (backupRun && !backupFresh) {
       status = "attention";
       summary = "The latest successful encrypted backup is older than the 36-hour monitoring window.";
     }
 
     const limitations = [
-      "The restore rehearsal proves the tested database restore into disposable PostgreSQL 17 and the reviewed migration checks only.",
+      "The latest recovery check verifies the already-restored RHRUFC Recovery PostgreSQL 17 database: all public tables have RLS enabled and its structural fingerprint matches the backup-time fingerprint. It does not repeat the data import.",
       "A complete replacement Supabase project rebuild, Auth and Storage recovery, Edge Function deployment, production cutover and measured recovery time have not been demonstrated.",
     ];
 

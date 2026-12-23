@@ -89,6 +89,14 @@ jobs:
           if [ -f canonical/RHRFC.jpg ]; then
             cp -a canonical/RHRFC.jpg staging/
           fi
+          CANONICAL_SHA="$(git -C canonical rev-parse HEAD)"
+          APP_VERSION="$(sed -nE 's/^const APP_VERSION = "([^"]+)";/\1/p' canonical/js/config.js | head -n1)"
+          if [ -z "$APP_VERSION" ]; then
+            echo "::error::Canonical APP_VERSION could not be read; refusing to publish release evidence."
+            exit 1
+          fi
+          GENERATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          printf '{"schema_version":1,"canonical_commit":"%s","app_version":"%s","generated_at":"%s"}\n' "$CANONICAL_SHA" "$APP_VERSION" "$GENERATED_AT" > staging/release-manifest.json
 
           mkdir -p production/club-check-in
           rsync -a --delete --checksum staging/ production/club-check-in/

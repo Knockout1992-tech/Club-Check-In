@@ -173,7 +173,8 @@ const fs = require("node:fs");
   const expectedAssuranceCalls = ["get_system_admin_assurance", "list_privacy_security_alerts", "get_system_admin_notification_health"];
   assert.ok(assuranceCalls.length >= expectedAssuranceCalls.length,
     "The dashboard must request all three protected assurance feeds.");
-  assert.deepEqual(assuranceCalls.slice(0, expectedAssuranceCalls.length).map(call => call.name), expectedAssuranceCalls);
+  assert.deepEqual(assuranceCalls.slice(0, expectedAssuranceCalls.length).map(call => call.name), expectedAssuranceCalls,
+    "The first dashboard refresh must request all three protected assurance feeds exactly once.");
   assert.equal(assuranceCalls.length % expectedAssuranceCalls.length, 0,
     "Each dashboard refresh must request one complete assurance-feed group.");
   for (let i = 0; i < assuranceCalls.length; i += expectedAssuranceCalls.length) {

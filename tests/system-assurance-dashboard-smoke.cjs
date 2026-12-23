@@ -18,6 +18,26 @@ const fs = require("node:fs");
     window.__backupMode = "not-verified";
     window.__backupStatus = "not-verified";
     window.__calls = [];
+    window.__boundaryConclusion = "success";
+    window.fetch = async url => {
+      if (String(url).includes("/actions/workflows/pdm-browser-tests.yml/runs?")) {
+        return { ok: true, json: async () => ({ workflow_runs: [{
+          status: "completed", conclusion: "success", run_number: 151,
+          html_url: "https://github.com/Knockout1992-tech/Club-Check-In/actions/runs/51283022051",
+          head_branch: "test/synthetic-access-boundaries", created_at: new Date().toISOString(),
+          jobs_url: "https://api.github.com/repos/Knockout1992-tech/Club-Check-In/actions/runs/51283022051/jobs"
+        }] }) };
+      }
+      if (String(url).includes("/actions/runs/51283022051/jobs")) {
+        return { ok: true, json: async () => ({ jobs: [{
+          name: "pdm-browser-tests", steps: [{
+            name: "Run synthetic parent, child and role access boundary tests",
+            status: "completed", conclusion: window.__boundaryConclusion
+          }]
+        }] }) };
+      }
+      throw new Error("Unexpected synthetic fetch: " + url);
+    };
     window.supabaseClient = { rpc: async (name, args) => {
       window.__calls.push({ name, args });
       if (name === "get_system_admin_assurance") {
@@ -112,6 +132,15 @@ const fs = require("node:fs");
     assert.equal(await page.locator('[data-assurance-key="' + key + '"].sa-check-detail .sa-check-status').innerText(), "Not verified",
       key + " must not be reported as healthy without an evidence source.");
   }
+  await page.locator('[data-assurance-key="boundaries"].sa-check-detail').evaluate(element => { element.open = true; });
+  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /Synthetic parent, child and role database checks passed/);
+  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /run #151/);
+  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /real RLS end-to-end tests remain not verified/);
+  await page.evaluate(() => { window.__boundaryConclusion = "failure"; return loadSystemAdminAssurance(); });
+  await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
+  assert.equal(await page.locator('[data-assurance-key="boundaries"].sa-check-detail .sa-check-status').innerText(), "Attention required",
+    "A failing live synthetic access-test step must raise attention without claiming real end-to-end verification.");
+  await page.evaluate(() => { window.__boundaryConclusion = "success"; return loadSystemAdminAssurance(); });
   assert.match(await page.locator(".sa-overview-clean").innerText(), /Attention required/);
   assert.match(await page.locator(".sa-overview-clean").innerText(), /App version V1\.5\.4/);
   assert.equal(await page.locator('[data-assurance-key="notifications"].sa-overview-row .sa-check-status').innerText(), "Pass");

@@ -154,15 +154,17 @@ async function loadSystemAdminReleaseEvidence() {
  systemAdminReleaseEvidence=null; systemAdminReleaseEvidenceError=null;
  try {
   const cacheBuster=Date.now();
-  const manifestResponse=await fetch("https://rhrufc-mini.pages.dev/club-check-in/release-manifest.json?check="+cacheBuster,{cache:"no-store"});
+  const [manifestResponse,sourceResponse]=await Promise.all([
+   fetch("https://rhrufc-mini.pages.dev/club-check-in/release-manifest.json?check="+cacheBuster,{cache:"no-store"}),
+   fetch("https://raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/parent-access-boundary.json?check="+cacheBuster,{cache:"no-store"})
+  ]);
   if(!manifestResponse.ok)throw new Error("The live production release manifest is unavailable ("+manifestResponse.status+").");
-  const manifest=await manifestResponse.json();
-  const feedResponse=await fetch("https://github.com/Knockout1992-tech/Club-Check-In/commits/main.atom?check="+cacheBuster,{cache:"no-store"});
-  if(!feedResponse.ok)throw new Error("The canonical source revision feed is unavailable ("+feedResponse.status+").");
-  const feed=await feedResponse.text();
-  const match=feed.match(/Commit\/([0-9a-f]{40})<\/id>/i);
+  if(!sourceResponse.ok)throw new Error("The canonical main revision evidence is unavailable ("+sourceResponse.status+").");
+  const [manifest,source]=await Promise.all([manifestResponse.json(),sourceResponse.json()]);
   const deployedSha=String(manifest.canonical_commit||"").toLowerCase();
-  const currentSha=String(match?.[1]||"").toLowerCase();
+  const currentSha=String(source.head_sha||"").toLowerCase();
+  const sourceAgeHours=source.updated_at?(Date.now()-new Date(source.updated_at).getTime())/3600000:Infinity;
+  if(source.branch!=="main"||!Number.isFinite(sourceAgeHours)||sourceAgeHours>36)throw new Error("The canonical main revision evidence is older than 36 hours or is not from main.");
   if(!/^[0-9a-f]{40}$/.test(deployedSha)||!/^[0-9a-f]{40}$/.test(currentSha)||!manifest.app_version)throw new Error("The production release evidence is incomplete or malformed.");
   const matches=deployedSha===currentSha;
   systemAdminReleaseEvidence={state:matches?"match":"mismatch",deployed_sha:deployedSha,current_sha:currentSha,app_version:String(manifest.app_version),generated_at:manifest.generated_at||null,source_url:"https://github.com/Knockout1992-tech/Club-Check-In/commit/"+currentSha,summary:matches?"The live Cloudflare Pages site is serving the current canonical source revision ("+manifest.app_version+").":"The live Cloudflare Pages site is not serving the current canonical source revision."};

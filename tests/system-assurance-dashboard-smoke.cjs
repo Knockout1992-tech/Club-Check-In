@@ -21,7 +21,21 @@ const fs = require("node:fs");
     window.__boundaryConclusion = "success";
     window.__workflowConclusion = "success";
     window.__liveWorkflowConclusion = "success";
+    window.__releaseMode = "match";
+    window.__canonicalSha = "89dec631757d8b72dfcbd41b5eced46bb20d45b8";
     window.fetch = async url => {
+      if (String(url).includes("rhrufc-mini.pages.dev/release-manifest.json")) {
+        if (window.__releaseMode === "missing") return { ok: false, status: 404 };
+        return { ok: true, json: async () => ({
+          schema_version: 1,
+          canonical_commit: window.__releaseMode === "mismatch" ? "0000000000000000000000000000000000000000" : window.__canonicalSha,
+          app_version: "V2.4.6",
+          generated_at: new Date().toISOString()
+        }) };
+      }
+      if (String(url).includes("api.github.com/repos/Knockout1992-tech/Club-Check-In/commits/main")) {
+        return { ok: true, json: async () => ({ sha: window.__canonicalSha }) };
+      }
       if (String(url).includes("Club-Match-Availability/actions/workflows/live-parent-api-isolation.yml/runs?")) {
         return { ok: true, json: async () => ({ workflow_runs: [{
           status: "completed", conclusion: window.__liveWorkflowConclusion, run_number: 19,
@@ -151,10 +165,20 @@ const fs = require("node:fs");
   assert.equal(await page.locator('[data-assurance-key="retention"].sa-check-detail .sa-check-status').innerText(), "Pass");
   await page.locator('[data-assurance-key="retention"].sa-check-detail').evaluate(element => { element.open = true; });
   assert.match(await page.locator("[data-assurance-key=retention]").innerText(), /Scheduler-trigger verification is separate/);
-  for (const key of ["backup", "release"]) {
-    assert.equal(await page.locator('[data-assurance-key="' + key + '"].sa-check-detail .sa-check-status').innerText(), "Not verified",
-      key + " must not be reported as healthy without an evidence source.");
-  }
+  assert.equal(await page.locator('[data-assurance-key="backup"].sa-check-detail .sa-check-status').innerText(), "Not verified",
+    "Backup must not be reported as healthy without a verified evidence feed.");
+  assert.equal(await page.locator('[data-assurance-key="release"].sa-check-detail .sa-check-status').innerText(), "Pass",
+    "The live release must pass when its deployed manifest matches canonical main.");
+  assert.match(await page.locator('[data-assurance-key="release"].sa-check-detail').innerText(), /V2\.4\.6/);
+  await page.evaluate(() => { window.__releaseMode = "mismatch"; return loadSystemAdminAssurance(); });
+  await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
+  assert.equal(await page.locator('[data-assurance-key="release"].sa-check-detail .sa-check-status').innerText(), "Attention required",
+    "A production manifest that does not match canonical main must raise attention.");
+  await page.evaluate(() => { window.__releaseMode = "missing"; return loadSystemAdminAssurance(); });
+  await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
+  assert.equal(await page.locator('[data-assurance-key="release"].sa-check-detail .sa-check-status').innerText(), "Not verified",
+    "A missing production manifest must fail closed.");
+  await page.evaluate(() => { window.__releaseMode = "match"; return loadSystemAdminAssurance(); });
   assert.equal(await page.locator('[data-assurance-key="boundaries"].sa-check-detail .sa-check-status').innerText(), "Pass",
     "The parent access card should pass only when synthetic and fresh live API checks both pass.");
   await page.locator('[data-assurance-key="boundaries"].sa-check-detail').evaluate(element => { element.open = true; });
@@ -162,9 +186,7 @@ const fs = require("node:fs");
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /Live Parent Home API isolation passed for both test accounts/);
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /51321208997/);
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /run #151/);
-  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /real RLS end-to-end tests remain not verified/);
-  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /Manual app check: the app owner confirms parents cannot see other children's names/);
-  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /does not prove access to other records, authenticated API isolation or production RLS/);
+  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /does not prove every other endpoint or production RLS/);
   await page.evaluate(() => { window.__boundaryConclusion = "failure"; return loadSystemAdminAssurance(); });
   await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
   assert.equal(await page.locator('[data-assurance-key="boundaries"].sa-check-detail .sa-check-status').innerText(), "Attention required",

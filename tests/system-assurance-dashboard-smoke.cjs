@@ -19,6 +19,7 @@ const fs = require("node:fs");
     window.__backupStatus = "not-verified";
     window.__calls = [];
     window.__boundaryConclusion = "success";
+    window.__boundaryStale = false;
     window.__workflowConclusion = "success";
     window.__liveWorkflowConclusion = "success";
     window.__releaseMode = "match";
@@ -54,7 +55,7 @@ const fs = require("node:fs");
         return { ok: true, json: async () => ({ workflow_runs: [{
           status: "completed", conclusion: window.__workflowConclusion, run_number: 151,
           html_url: "https://github.com/Knockout1992-tech/Club-Check-In/actions/runs/51283022051",
-          head_branch: "test/synthetic-access-boundaries", created_at: new Date().toISOString(),
+          head_branch: "test/synthetic-access-boundaries", created_at: window.__boundaryStale ? new Date(Date.now() - 48 * 3600000).toISOString() : new Date().toISOString(),
           jobs_url: "https://api.github.com/repos/Knockout1992-tech/Club-Check-In/actions/runs/51283022051/jobs"
         }] }) };
       }
@@ -201,6 +202,11 @@ const fs = require("node:fs");
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /Live Parent Home API isolation passed for both test accounts/);
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /51321208997/);
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /run #151/);
+  await page.evaluate(() => { window.__boundaryStale = true; return loadSystemAdminAssurance(); });
+  await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
+  assert.equal(await page.locator('[data-assurance-key="boundaries"].sa-check-detail .sa-check-status').innerText(), "Not verified",
+    "A stale synthetic access run must not retain Pass.");
+  await page.evaluate(() => { window.__boundaryStale = false; return loadSystemAdminAssurance(); });
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /does not prove every other endpoint or production RLS/);
   await page.evaluate(() => { window.__boundaryConclusion = "failure"; return loadSystemAdminAssurance(); });
   await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });

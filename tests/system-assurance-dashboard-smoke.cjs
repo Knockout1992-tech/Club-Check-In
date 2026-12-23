@@ -20,7 +20,21 @@ const fs = require("node:fs");
     window.__calls = [];
     window.__boundaryConclusion = "success";
     window.__workflowConclusion = "success";
+    window.__liveWorkflowConclusion = "success";
     window.fetch = async url => {
+      if (String(url).includes("Club-Match-Availability/actions/workflows/live-parent-api-isolation.yml/runs?")) {
+        return { ok: true, json: async () => ({ workflow_runs: [{
+          status: "completed", conclusion: window.__liveWorkflowConclusion, run_number: 19,
+          html_url: "https://github.com/Knockout1992-tech/Club-Match-Availability/actions/runs/51321208997",
+          head_branch: "main", created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+          jobs_url: "https://api.github.com/repos/Knockout1992-tech/Club-Match-Availability/actions/runs/51321208997/jobs"
+        }] }) };
+      }
+      if (String(url).includes("Club-Match-Availability/actions/runs/51321208997/jobs")) {
+        return { ok: true, json: async () => ({ jobs: [{
+          name: "live-parent-api-isolation", conclusion: window.__liveWorkflowConclusion, steps: []
+        }] }) };
+      }
       if (String(url).includes("/actions/workflows/parent-access-boundary-checks.yml/runs?")) {
         return { ok: true, json: async () => ({ workflow_runs: [{
           status: "completed", conclusion: window.__workflowConclusion, run_number: 151,
@@ -132,12 +146,16 @@ const fs = require("node:fs");
   assert.equal(await page.locator('[data-assurance-key="retention"].sa-check-detail .sa-check-status').innerText(), "Pass");
   await page.locator('[data-assurance-key="retention"].sa-check-detail').evaluate(element => { element.open = true; });
   assert.match(await page.locator("[data-assurance-key=retention]").innerText(), /Scheduler-trigger verification is separate/);
-  for (const key of ["backup", "release", "boundaries"]) {
+  for (const key of ["backup", "release"]) {
     assert.equal(await page.locator('[data-assurance-key="' + key + '"].sa-check-detail .sa-check-status').innerText(), "Not verified",
       key + " must not be reported as healthy without an evidence source.");
   }
+  assert.equal(await page.locator('[data-assurance-key="boundaries"].sa-check-detail .sa-check-status').innerText(), "Pass",
+    "The parent access card should pass only when synthetic and fresh live API checks both pass.");
   await page.locator('[data-assurance-key="boundaries"].sa-check-detail').evaluate(element => { element.open = true; });
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /Synthetic parent, child and role database checks passed/);
+  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /Live Parent Home API isolation passed for both test accounts/);
+  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /51321208997/);
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /run #151/);
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /real RLS end-to-end tests remain not verified/);
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /Manual app check: the app owner confirms parents cannot see other children's names/);

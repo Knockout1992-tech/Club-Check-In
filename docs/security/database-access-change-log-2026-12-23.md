@@ -65,3 +65,74 @@ The prior function body was not preserved in this change record before replaceme
 
 **Database guard applied; targeted catalogue and invalid-credential checks passed.**  
 **Not yet a full release sign-off:** verify a genuine personal Coach login and Senior/Admin login in production, confirm prior-day attendance close behaviour and history snapshots, and confirm the legacy Coach PIN route is not used. No production app deployment was performed by this change.
+
+
+### Exact current function definition (recovery copy)
+
+This is the exact definition read back from the live database after the migration. Keep it with the migration record so the secured version can be restored if a later change damages it.
+
+```sql
+CREATE OR REPLACE FUNCTION public.auto_close_previous_attendance_registers(
+    supplied_code text,
+    supplied_role text,
+    supplied_installation_id text
+)
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+    v_register_id bigint;
+    v_closed_count integer := 0;
+BEGIN
+    IF supplied_role IS NULL
+       OR supplied_role NOT IN ('coach', 'senior')
+       OR supplied_installation_id IS NULL
+       OR btrim(supplied_installation_id) = ''
+       OR public.verify_installation_access(supplied_installation_id) IS NULL
+       OR public.get_authenticated_person_id(
+            supplied_code,
+            supplied_role,
+            supplied_installation_id
+       ) IS NULL THEN
+        RAISE EXCEPTION 'Not authorised to close attendance registers';
+    END IF;
+
+    FOR v_register_id IN
+        SELECT id
+        FROM public.attendance_registers
+        WHERE register_date < CURRENT_DATE
+          AND submitted = false
+          AND closed_automatically = false
+        FOR UPDATE
+    LOOP
+        IF NOT public.create_attendance_history_snapshot(v_register_id) THEN
+            RAISE EXCEPTION
+                'Unable to create history for register %',
+                v_register_id;
+        END IF;
+
+        UPDATE public.attendance_registers
+        SET closed_automatically = true,
+            updated_at = now()
+        WHERE id = v_register_id
+          AND submitted = false
+          AND closed_automatically = false;
+
+        IF FOUND THEN
+            v_closed_count := v_closed_count + 1;
+        END IF;
+    END LOOP;
+
+    RETURN v_closed_count;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.auto_close_previous_attendance_registers(text, text, text)
+    FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.auto_close_previous_attendance_registers(text, text, text)
+    TO anon, authenticated;
+```
+
+To recover the secured state, execute the above definition and grants as a **new, uniquely named migration** after checking the live function signature and migration ledger. Do not use it as a reason to restore the former shared-Coach-PIN behaviour.

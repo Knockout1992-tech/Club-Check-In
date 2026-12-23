@@ -285,3 +285,15 @@ A fresh catalogue-wide screen across all 114 anonymous-executable SECURITY DEFIN
 - 0 functions in this set are missing the configured search path.
 
 This is a static definition review, not a live penetration test. The personal PIN ownership gap remains the principal unresolved database/access finding.
+
+
+## Follow-up review — authenticated-only and PUBLIC EXECUTE grants (23 December 2026)
+
+The current public-schema SECURITY DEFINER catalogue shows:
+
+- **0** functions executable by `authenticated` but not by `anon`. The custom PIN/session architecture uses the same exposed RPC surface for these roles; the distinction is enforced inside each function's credential/session checks.
+- Of the 114 anon-executable functions, **22** also have an explicit/default `PUBLIC EXECUTE` ACL entry. The other functions have narrower ACL entries.
+- Those 22 functions still contain the reviewed credential/session checks; the PUBLIC grant is an unnecessary privilege-wide grant rather than proof that their protected work is unauthorised.
+- No bulk grant changes were made. Before revoking PUBLIC, preserve the currently required `anon`, `authenticated`, and any `service_role` execution paths explicitly, then run RPC regression tests. This can be a separate least-privilege hardening migration after caller tracing.
+
+The Supabase advisor's 114-function warning is therefore a catalogue of callable SECURITY DEFINER endpoints, not a count of 114 confirmed vulnerabilities. The current confirmed actionable issue remains first-time PIN account ownership; PUBLIC grants are a secondary hardening task.

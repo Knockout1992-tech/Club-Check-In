@@ -160,7 +160,7 @@ async function loadSystemAdminReleaseEvidence() {
   const feedResponse=await fetch("https://github.com/Knockout1992-tech/Club-Check-In/commits/main.atom?check="+cacheBuster,{cache:"no-store"});
   if(!feedResponse.ok)throw new Error("The canonical source revision feed is unavailable ("+feedResponse.status+").");
   const feed=await feedResponse.text();
-  const match=feed.match(/<id>tag:github\\.com,2008:Grit::Commit\\/([0-9a-f]{40})<\\/id>/i)||feed.match(/<id>https:\\/\\/github\\.com\\/[^<]*\\/commit\\/([0-9a-f]{40})<\\/id>/i);
+  const match=feed.match(/Commit\/([0-9a-f]{40})<\/id>/i);
   const deployedSha=String(manifest.canonical_commit||"").toLowerCase();
   const currentSha=String(match?.[1]||"").toLowerCase();
   if(!/^[0-9a-f]{40}$/.test(deployedSha)||!/^[0-9a-f]{40}$/.test(currentSha)||!manifest.app_version)throw new Error("The production release evidence is incomplete or malformed.");

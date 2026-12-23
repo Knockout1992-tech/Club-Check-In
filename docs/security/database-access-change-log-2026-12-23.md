@@ -41,7 +41,7 @@ The obsolete zero-argument overload was revoked and dropped. A live catalogue ch
 
 The existing personal-login flow in `js/auth.js` sets `currentAccessPIN = data.session_token` after successful personal PIN/passkey authentication, then calls `autoClosePreviousAttendanceRegisters()`. The attendance client passes that value as `supplied_code`, so the personal Coach session token is accepted by `get_authenticated_person_id`.
 
-The legacy PIN screen in `js/pin.js` still holds the shared PIN in `currentAccessPIN`. If that legacy screen is used for Coach login, its auto-close housekeeping request will now be rejected. The client catches the RPC error and returns `false`; it does not abort login. Do not restore shared-PIN access to this RPC to hide that compatibility signal. Confirm whether the legacy Coach PIN route remains reachable and retire/redirect it through a reviewed application change if so.
+The legacy PIN screen in `js/pin.js` still holds the shared PIN in `currentAccessPIN`. The current `js/auth.js` flow calls `showPIN("senior")` only for the protected System Admin account; no `showPIN("coach")` call site was found in the current main-branch search. If the legacy screen is nevertheless invoked for Coach login, its auto-close housekeeping request will be rejected; the client catches the RPC error and does not abort login. Do not restore shared-PIN access to this RPC.
 
 ### Verification performed
 

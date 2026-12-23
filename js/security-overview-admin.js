@@ -234,9 +234,12 @@ function renderSystemAdminAssurance() {
 function renderSystemAdminAssuranceDetails() {
  const host=document.getElementById("system-admin-assurance-details-content");
  if(!host)return;
+ const wasOpen=host.querySelector(".sa-detail-register")?.open===true;
  const state=systemAdminTechnicalChecksStatus||"Not fully verified";
-  const stateClass=state==="All OK"?"sa-check-status-pass":state==="Attention required"?"sa-check-status-attention":"sa-check-status-not-verified";
-  host.innerHTML='<details class="sa-detail-register"><summary class="sa-detail-register-heading"><strong>Technical checks</strong><span class="sa-check-status '+stateClass+'">'+escapeHTML(state)+'</span></summary><div class="sa-detail-register-body">'+(systemAdminAssuranceDetailMarkup||'<p class="subtitle">Run system checks to load the assurance detail.</p>')+'</div></details>';
+ const stateClass=state==="All OK"?"sa-check-status-pass":state==="Attention required"?"sa-check-status-attention":"sa-check-status-not-verified";
+ host.innerHTML='<details class="sa-detail-register"><summary class="sa-detail-register-heading"><strong>Technical checks</strong><span class="sa-check-status '+stateClass+'">'+escapeHTML(state)+'</span></summary><div class="sa-detail-register-body">'+(systemAdminAssuranceDetailMarkup||'<p class="subtitle">Run system checks to load the assurance detail.</p>')+'</div></details>';
+ const register=host.querySelector(".sa-detail-register");
+ if(register)register.open=wasOpen;
 }
 function renderSystemAdminIdeasPanel() {
  const host=document.getElementById("system-admin-ideas-content");

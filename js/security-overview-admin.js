@@ -112,95 +112,34 @@ function systemAdminBackupEvidenceDetail(evidence) {
 }
 
 async function loadSystemAdminLiveParentEvidence() {
- systemAdminLiveParentEvidence=null;
- systemAdminLiveParentEvidenceError=null;
+ systemAdminLiveParentEvidence=null; systemAdminLiveParentEvidenceError=null;
  try {
-  const url="https://api.github.com/repos/Knockout1992-tech/Club-Match-Availability/actions/workflows/live-parent-api-isolation.yml/runs?branch=main&per_page=1";
-  const response=await fetch(url,{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
-  if(!response.ok)throw new Error("Live API isolation status unavailable ("+response.status+").");
-  const payload=await response.json();
-  const run=Array.isArray(payload.workflow_runs)?payload.workflow_runs[0]:null;
-  if(!run){systemAdminLiveParentEvidence={state:"not-found",summary:"No live API isolation run is available yet."};return;}
-  const jobsResponse=await fetch(run.jobs_url+"?per_page=100",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
-  if(!jobsResponse.ok)throw new Error("Live API isolation job details unavailable ("+jobsResponse.status+").");
-  const jobsPayload=await jobsResponse.json();
-  const jobs=Array.isArray(jobsPayload.jobs)?jobsPayload.jobs:[];
-  const job=jobs.find(item=>item.name==="live-parent-api-isolation")||jobs[0]||null;
-  const completedAt=run.updated_at||run.run_started_at||run.created_at;
+  const url="https://raw.githubusercontent.com/Knockout1992-tech/Club-Match-Availability/system-admin-evidence/live-parent-api-isolation.json?check="+Date.now();
+  const response=await fetch(url,{cache:"no-store"});
+  if(!response.ok)throw new Error("Live API isolation evidence unavailable ("+response.status+").");
+  const evidence=await response.json();
+  const completedAt=evidence.updated_at||null;
   const ageHours=completedAt?(Date.now()-new Date(completedAt).getTime())/3600000:Infinity;
   const fresh=Number.isFinite(ageHours)&&ageHours<=36;
-  const passed=run.status==="completed"&&run.conclusion==="success"&&job?.conclusion==="success"&&fresh;
-  const failed=run.status==="completed"&&(run.conclusion!=="success"||job?.conclusion==="failure");
-  systemAdminLiveParentEvidence={
-   state:passed?"success":failed?"failure":run.status==="completed"&&!fresh?"stale":run.status,
-   run_number:run.run_number,run_url:run.html_url,completed_at:completedAt,
-   summary:passed?"Live Parent Home API isolation passed for both test accounts. Each parent received its own child and neither received the other parent's child.":
-    failed?"The latest live Parent Home API isolation check failed; investigation is required.":
-    !fresh?"The last live API isolation result is older than 36 hours; a fresh scheduled check is required.":
-    "The live Parent Home API isolation check is "+(run.status||"not available")+"."
-  };
- } catch(error) {
-  systemAdminLiveParentEvidenceError=error||new Error("Live API isolation evidence unavailable.");
-  console.error("Live Parent Home API isolation evidence check failed",error);
- }
+  const passed=evidence.conclusion==="success"&&evidence.step_conclusion==="success"&&fresh;
+  const failed=evidence.conclusion==="failure"||evidence.step_conclusion==="failure";
+  systemAdminLiveParentEvidence={state:passed?"success":failed?"failure":!fresh?"stale":"unknown",run_number:evidence.run_number,run_url:evidence.run_url,completed_at:completedAt,summary:passed?"Live Parent Home API isolation passed for both test accounts. Each parent received its own child and neither received the other parent's child.":failed?"The latest live Parent Home API isolation check failed; investigation is required.":!fresh?"The last live API isolation result is older than 36 hours; a fresh scheduled check is required.":"The live Parent Home API isolation result is not conclusive."};
+ } catch(error) { systemAdminLiveParentEvidenceError=error||new Error("Live API isolation evidence unavailable."); console.error("Live Parent Home API isolation evidence check failed",error); }
 }
-
 async function loadSystemAdminBoundaryEvidence() {
- systemAdminBoundaryEvidence=null;
- systemAdminBoundaryEvidenceError=null;
- const branches=["main","test/synthetic-access-boundaries"];
+ systemAdminBoundaryEvidence=null; systemAdminBoundaryEvidenceError=null;
  try {
-  let fallbackRun=null,fallbackJobs=[];
-  let run=null,jobs=[];
-  for(const branch of branches){
-   const url="https://api.github.com/repos/Knockout1992-tech/Club-Check-In/actions/workflows/parent-access-boundary-checks.yml/runs?branch="+encodeURIComponent(branch)+"&per_page=1";
-   const response=await fetch(url,{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
-   if(!response.ok)throw new Error("GitHub Actions status unavailable ("+response.status+").");
-   const payload=await response.json();
-   const candidate=Array.isArray(payload.workflow_runs)?payload.workflow_runs[0]:null;
-   if(!candidate)continue;
-   const jobsResponse=await fetch(candidate.jobs_url+"?per_page=100",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
-   if(!jobsResponse.ok)throw new Error("GitHub Actions job details unavailable ("+jobsResponse.status+").");
-   const jobsPayload=await jobsResponse.json();
-   const candidateJobs=Array.isArray(jobsPayload.jobs)?jobsPayload.jobs:[];
-   const hasStep=candidateJobs.some(job=>(job.steps||[]).some(item=>item.name==="Run synthetic parent, child and role access boundary tests"));
-   if(!fallbackRun){fallbackRun=candidate;fallbackJobs=candidateJobs;}
-   if(hasStep){run=candidate;jobs=candidateJobs;break;}
-  }
-  if(!run){run=fallbackRun;jobs=fallbackJobs;}
-  if(!run){
-   systemAdminBoundaryEvidence={state:"not-found",summary:"No matching automated test run is available yet."};
-   return;
-  }
-  const step=jobs.flatMap(job=>(job.steps||[]).map(item=>({job,step:item})))
-   .find(item=>item.step.name==="Run synthetic parent, child and role access boundary tests");
-  const completedAt=run.updated_at||run.run_started_at||run.created_at;
+  const url="https://raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/parent-access-boundary.json?check="+Date.now();
+  const response=await fetch(url,{cache:"no-store"});
+  if(!response.ok)throw new Error("Synthetic boundary evidence unavailable ("+response.status+").");
+  const evidence=await response.json();
+  const completedAt=evidence.updated_at||null;
   const ageHours=completedAt?(Date.now()-new Date(completedAt).getTime())/3600000:Infinity;
-  const fresh=run.status==="completed"&&Number.isFinite(ageHours)&&ageHours<=36;
-  systemAdminBoundaryEvidence={
-   state:run.status==="completed"?(run.conclusion||"unknown"):run.status,
-   workflow_attention:run.status==="completed" && (run.conclusion!=="success" || jobs.some(job=>["failure","cancelled","timed_out","action_required"].includes(String(job.conclusion||"").toLowerCase()))),
-   fresh,
-   run_number:run.run_number,
-   run_url:run.html_url,
-   branch:run.head_branch,
-   started_at:run.run_started_at||run.created_at,
-   updated_at:run.updated_at,
-   step_conclusion:step?.step?.conclusion||null,
-   step_status:step?.step?.status||null,
-   step_found:!!step,
-   job_name:step?.job?.name||null,
-   summary:!step?"The latest available workflow does not yet contain the synthetic boundary-test step.":
-    run.status==="completed"&&!fresh?"The latest synthetic parent, child and role database check is older than 36 hours; a fresh scheduled check is required.":
-    step.step.conclusion==="success"?"Synthetic parent, child and role database checks passed.":
-    step.step.conclusion==="failure"?"Synthetic parent, child and role database checks failed.":
-    "Synthetic parent, child and role database checks are "+(step.step.status||run.status)+"."
-  };
- } catch(error) {
-  systemAdminBoundaryEvidence=null;
-  systemAdminBoundaryEvidenceError=error||new Error("Boundary test evidence unavailable.");
-  console.error("Parent access test evidence check failed",error);
- }
+  const fresh=Number.isFinite(ageHours)&&ageHours<=36;
+  const stepConclusion=evidence.step_conclusion||"unknown";
+  const failed=evidence.conclusion==="failure"||stepConclusion==="failure";
+  systemAdminBoundaryEvidence={state:evidence.conclusion||"unknown",workflow_attention:failed,fresh,run_number:evidence.run_number,run_url:evidence.run_url,branch:evidence.branch,updated_at:completedAt,step_conclusion:stepConclusion,step_status:stepConclusion,step_found:true,summary:failed?"Synthetic parent, child and role database checks failed.":stepConclusion==="success"&&fresh?"Synthetic parent, child and role database checks passed.":!fresh?"The latest synthetic parent, child and role database check is older than 36 hours; a fresh scheduled check is required.":"Synthetic parent, child and role database checks are not conclusive."};
+ } catch(error) { systemAdminBoundaryEvidence=null; systemAdminBoundaryEvidenceError=error||new Error("Boundary test evidence unavailable."); console.error("Parent access test evidence check failed",error); }
 }
 function systemAssuranceStatusLabel(status) {
  return status==="pass"?"Pass":status==="attention"?"Attention required":"Not verified";
@@ -212,29 +151,23 @@ function systemAssuranceCheckCard(key,title,status,summary,detail) {
 }
 
 async function loadSystemAdminReleaseEvidence() {
- systemAdminReleaseEvidence=null;
- systemAdminReleaseEvidenceError=null;
+ systemAdminReleaseEvidence=null; systemAdminReleaseEvidenceError=null;
  try {
   const cacheBuster=Date.now();
-  const [manifestResponse,sourceResponse]=await Promise.all([
-   fetch("https://rhrufc-mini.pages.dev/club-check-in/release-manifest.json?check="+cacheBuster,{cache:"no-store"}),
-   fetch("https://api.github.com/repos/Knockout1992-tech/Club-Check-In/commits/main",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"})
-  ]);
+  const manifestResponse=await fetch("https://rhrufc-mini.pages.dev/club-check-in/release-manifest.json?check="+cacheBuster,{cache:"no-store"});
   if(!manifestResponse.ok)throw new Error("The live production release manifest is unavailable ("+manifestResponse.status+").");
-  if(!sourceResponse.ok)throw new Error("The canonical source revision is unavailable ("+sourceResponse.status+").");
-  const [manifest,source]=await Promise.all([manifestResponse.json(),sourceResponse.json()]);
+  const manifest=await manifestResponse.json();
+  const feedResponse=await fetch("https://github.com/Knockout1992-tech/Club-Check-In/commits/main.atom?check="+cacheBuster,{cache:"no-store"});
+  if(!feedResponse.ok)throw new Error("The canonical source revision feed is unavailable ("+feedResponse.status+").");
+  const feed=await feedResponse.text();
+  const match=feed.match(/<id>tag:github\\.com,2008:Grit::Commit\\/([0-9a-f]{40})<\\/id>/i)||feed.match(/<id>https:\\/\\/github\\.com\\/[^<]*\\/commit\\/([0-9a-f]{40})<\\/id>/i);
   const deployedSha=String(manifest.canonical_commit||"").toLowerCase();
-  const currentSha=String(source.sha||"").toLowerCase();
+  const currentSha=String(match?.[1]||"").toLowerCase();
   if(!/^[0-9a-f]{40}$/.test(deployedSha)||!/^[0-9a-f]{40}$/.test(currentSha)||!manifest.app_version)throw new Error("The production release evidence is incomplete or malformed.");
   const matches=deployedSha===currentSha;
   systemAdminReleaseEvidence={state:matches?"match":"mismatch",deployed_sha:deployedSha,current_sha:currentSha,app_version:String(manifest.app_version),generated_at:manifest.generated_at||null,source_url:"https://github.com/Knockout1992-tech/Club-Check-In/commit/"+currentSha,summary:matches?"The live Cloudflare Pages site is serving the current canonical source revision ("+manifest.app_version+").":"The live Cloudflare Pages site is not serving the current canonical source revision."};
- } catch(error) {
-  systemAdminReleaseEvidence=null;
-  systemAdminReleaseEvidenceError=error||new Error("Production release evidence unavailable.");
-  console.error("Production release evidence check failed",error);
- }
+ } catch(error) { systemAdminReleaseEvidence=null; systemAdminReleaseEvidenceError=error||new Error("Production release evidence unavailable."); console.error("Production release evidence check failed",error); }
 }
-
 function buildSystemAssuranceOverview() {
  const d=systemAdminAssuranceData?.database||{};
  const required=["public_tables","tables_without_rls","anon_table_grants","definer_without_explicit_search_path","anon_executable_definer_functions"];

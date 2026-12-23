@@ -19,10 +19,11 @@ const fs = require("node:fs");
     window.__backupStatus = "not-verified";
     window.__calls = [];
     window.__boundaryConclusion = "success";
+    window.__workflowConclusion = "success";
     window.fetch = async url => {
       if (String(url).includes("/actions/workflows/parent-access-boundary-checks.yml/runs?")) {
         return { ok: true, json: async () => ({ workflow_runs: [{
-          status: "completed", conclusion: "success", run_number: 151,
+          status: "completed", conclusion: window.__workflowConclusion, run_number: 151,
           html_url: "https://github.com/Knockout1992-tech/Club-Check-In/actions/runs/51283022051",
           head_branch: "test/synthetic-access-boundaries", created_at: new Date().toISOString(),
           jobs_url: "https://api.github.com/repos/Knockout1992-tech/Club-Check-In/actions/runs/51283022051/jobs"
@@ -30,7 +31,7 @@ const fs = require("node:fs");
       }
       if (String(url).includes("/actions/runs/51283022051/jobs")) {
         return { ok: true, json: async () => ({ jobs: [{
-          name: "pdm-browser-tests", steps: [{
+          name: "pdm-browser-tests", conclusion: window.__workflowConclusion, steps: [{
             name: "Run synthetic parent, child and role access boundary tests",
             status: "completed", conclusion: window.__boundaryConclusion
           }]
@@ -145,7 +146,11 @@ const fs = require("node:fs");
   await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
   assert.equal(await page.locator('[data-assurance-key="boundaries"].sa-check-detail .sa-check-status').innerText(), "Attention required",
     "A failing live synthetic access-test step must raise attention without claiming real end-to-end verification.");
-  await page.evaluate(() => { window.__boundaryConclusion = "success"; return loadSystemAdminAssurance(); });
+  await page.evaluate(() => { window.__boundaryConclusion = "success"; window.__workflowConclusion = "failure"; return loadSystemAdminAssurance(); });
+  await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
+  assert.equal(await page.locator('[data-assurance-key="boundaries"].sa-check-detail .sa-check-status').innerText(), "Attention required",
+    "A failed workflow/job after a passing boundary test must still raise attention.");
+  await page.evaluate(() => { window.__workflowConclusion = "success"; return loadSystemAdminAssurance(); });
   assert.match(await page.locator(".sa-overview-clean").innerText(), /Attention required/);
   assert.match(await page.locator(".sa-overview-clean").innerText(), /App version V1\.5\.4/);
   assert.equal(await page.locator('[data-assurance-key="notifications"].sa-overview-row .sa-check-status').innerText(), "Pass");

@@ -59,12 +59,17 @@ const fs = require("node:fs");
         if (window.__mode === "database-error") return { data: null, error: { message: "synthetic failure" } };
         if (window.__mode === "database-incomplete") return { data: {
           checked_at: new Date().toISOString(),
-          database: { public_tables: 40, tables_without_rls: 0 },
+          database: { public_tables: 77, tables_without_rls: 0 },
+          ideas: []
+        }, error: null };
+        if (window.__mode === "database-unexpected") return { data: {
+          checked_at: new Date().toISOString(),
+          database: { public_tables: 77, tables_without_rls: 0, anon_table_grants: 4, definer_without_explicit_search_path: 0, anon_executable_definer_functions: 114, tables: [] },
           ideas: []
         }, error: null };
         return { data: {
           checked_at: new Date().toISOString(),
-          database: { public_tables: 40, tables_without_rls: 0, anon_table_grants: 1, definer_without_explicit_search_path: 0, anon_executable_definer_functions: 2, tables: [] },
+          database: { public_tables: 77, tables_without_rls: 0, anon_table_grants: 3, definer_without_explicit_search_path: 0, anon_executable_definer_functions: 114, tables: [] },
           ideas: [],
           last_audit_event_at: new Date().toISOString(),
           known_gaps: []
@@ -140,8 +145,8 @@ const fs = require("node:fs");
 
   await page.evaluate(() => loadSystemAdminAssurance());
   await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
-  assert.equal(await page.locator('[data-assurance-key="database"].sa-overview-row .sa-check-status').innerText(), "Attention required",
-    "Database grants and callable definer functions must remain review items, not be silently marked Pass.");
+  assert.equal(await page.locator('[data-assurance-key="database"].sa-overview-row .sa-check-status').innerText(), "Pass",
+    "The reviewed baseline must pass even though intentional public-read grants and guarded callable functions exist.");
   assert.equal(await page.locator('[data-assurance-key="alerts"].sa-overview-row .sa-check-status').innerText(), "Attention required");
   assert.equal(await page.locator('[data-assurance-key="retention"].sa-check-detail .sa-check-status').innerText(), "Pass");
   await page.locator('[data-assurance-key="retention"].sa-check-detail').evaluate(element => { element.open = true; });
@@ -228,6 +233,10 @@ const fs = require("node:fs");
   await page.evaluate(() => { window.__mode = "database-incomplete"; return loadSystemAdminAssurance(); });
   assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="database"] .sa-check-status').innerText(), "Not verified",
     "Missing database metrics must not be treated as zero or Pass.");
+
+  await page.evaluate(() => { window.__mode = "database-unexpected"; return loadSystemAdminAssurance(); });
+  assert.equal(await page.locator(' .sa-overview-row[data-assurance-key="database"] .sa-check-status').innerText(), "Attention required",
+    "A new anonymous grant or changed catalogue count must trigger review rather than being silently accepted.");
 
   await page.evaluate(() => { window.__mode = "database-error"; return loadSystemAdminAssurance(); });
   assert.match(await page.locator("#system-admin-assurance-content").innerText(), /could not be confirmed/,

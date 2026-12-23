@@ -321,3 +321,16 @@ The database also contains `user_pin_migration_tokens` and two related routines:
 These routines are **not currently executable by anon, authenticated or service_role**, so the existing app cannot simply switch to them without a coordinated grant and client/admin workflow change. They provide a useful existing pattern for the recommended ownership-safe onboarding flow, but were not enabled or changed.
 
 A live aggregate check found three active non-protected accounts already holding personal PIN credentials and no active PIN-bearing accounts without a role assignment. This does not remove the setup ownership gap for the eight active accounts currently without a personal PIN.
+
+
+## Follow-up review — personal identity helper call sites (23 December 2026)
+
+All nine anon-executable SECURITY DEFINER routines containing `get_authenticated_person_id` were checked at their entry/role boundary:
+
+- Attendance auto-close requires a Coach personal session or Senior identity and an active installation.
+- One-off season event creation resolves Senior first, otherwise requires a personal Coach session and checks every requested age group against the Coach's assignments.
+- Season rollover preview and rollover execution require an active Admin role after resolving the Senior identity.
+- User access management, assignment saving, activation/deactivation and installation reset all resolve the Senior identity and independently require an active user with the Admin role before changing user/access records.
+- Player loading rejects a non-session Coach credential and restricts Coach results to assigned active age groups; Senior access is separate.
+
+No bypass was identified in these nine call sites. This review supports the helper-gate classification; it does not replace synthetic negative tests for expired/revoked/wrong-installation tokens.

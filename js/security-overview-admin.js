@@ -100,23 +100,28 @@ async function loadSystemAdminBoundaryEvidence() {
  systemAdminBoundaryEvidenceError=null;
  const branches=["main","test/synthetic-access-boundaries"];
  try {
-  let run=null;
+  let fallbackRun=null,fallbackJobs=[];
+  let run=null,jobs=[];
   for(const branch of branches){
    const url="https://api.github.com/repos/Knockout1992-tech/Club-Check-In/actions/workflows/pdm-browser-tests.yml/runs?branch="+encodeURIComponent(branch)+"&per_page=1";
    const response=await fetch(url,{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
    if(!response.ok)throw new Error("GitHub Actions status unavailable ("+response.status+").");
    const payload=await response.json();
    const candidate=Array.isArray(payload.workflow_runs)?payload.workflow_runs[0]:null;
-   if(candidate){run=candidate;break;}
+   if(!candidate)continue;
+   const jobsResponse=await fetch(candidate.jobs_url+"?per_page=100",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
+   if(!jobsResponse.ok)throw new Error("GitHub Actions job details unavailable ("+jobsResponse.status+").");
+   const jobsPayload=await jobsResponse.json();
+   const candidateJobs=Array.isArray(jobsPayload.jobs)?jobsPayload.jobs:[];
+   const hasStep=candidateJobs.some(job=>(job.steps||[]).some(item=>item.name==="Run synthetic parent, child and role access boundary tests"));
+   if(!fallbackRun){fallbackRun=candidate;fallbackJobs=candidateJobs;}
+   if(hasStep){run=candidate;jobs=candidateJobs;break;}
   }
+  if(!run){run=fallbackRun;jobs=fallbackJobs;}
   if(!run){
    systemAdminBoundaryEvidence={state:"not-found",summary:"No matching automated test run is available yet."};
    return;
   }
-  const jobsResponse=await fetch(run.jobs_url+"?per_page=100",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
-  if(!jobsResponse.ok)throw new Error("GitHub Actions job details unavailable ("+jobsResponse.status+").");
-  const jobsPayload=await jobsResponse.json();
-  const jobs=Array.isArray(jobsPayload.jobs)?jobsPayload.jobs:[];
   const step=jobs.flatMap(job=>(job.steps||[]).map(item=>({job,step:item})))
    .find(item=>item.step.name==="Run synthetic parent, child and role access boundary tests");
   systemAdminBoundaryEvidence={
@@ -130,7 +135,7 @@ async function loadSystemAdminBoundaryEvidence() {
    step_status:step?.step?.status||null,
    step_found:!!step,
    job_name:step?.job?.name||null,
-   summary:!step?"The latest workflow does not yet contain the synthetic boundary-test step.":
+   summary:!step?"The latest available workflow does not yet contain the synthetic boundary-test step.":
     step.step.conclusion==="success"?"Synthetic parent, child and role database checks passed.":
     step.step.conclusion==="failure"?"Synthetic parent, child and role database checks failed.":
     "Synthetic parent, child and role database checks are "+(step.step.status||run.status)+"."

@@ -163,7 +163,7 @@ const fs = require("node:fs");
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /51321208997/);
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /run #151/);
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /real RLS end-to-end tests remain not verified/);
-  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /Manual app check: the app owner confirms parents cannot see other children's names/);
+  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /completed tests cover the synthetic database boundary suite and the live Parent Home API/);
   assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /does not prove access to other records, authenticated API isolation or production RLS/);
   await page.evaluate(() => { window.__boundaryConclusion = "failure"; return loadSystemAdminAssurance(); });
   await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });

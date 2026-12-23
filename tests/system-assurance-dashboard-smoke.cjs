@@ -72,7 +72,7 @@ const fs = require("node:fs");
       window.__calls.push({ name, args });
       if (name === "get_retention_admin_data") {
         if (window.__retentionMode === "error") return { data: null, error: { message: "synthetic retention failure" } };
-        return { data: { runs: [{ run_mode: "scheduled", status: "succeeded", started_at: new Date().toISOString(), completed_at: new Date().toISOString() }], policies: [] }, error: null };
+        return { data: { runs: [{ run_mode: window.__retentionMode === "unscheduled" ? "enforcement" : "scheduled", status: "succeeded", started_at: new Date().toISOString(), completed_at: new Date().toISOString() }], policies: [] }, error: null };
       }
       if (name === "get_system_admin_assurance") {
         if (window.__mode === "database-error") return { data: null, error: { message: "synthetic failure" } };
@@ -168,13 +168,18 @@ const fs = require("node:fs");
     "The reviewed baseline must pass even though intentional public-read grants and guarded callable functions exist.");
   assert.equal(await page.locator('[data-assurance-key="alerts"].sa-overview-row .sa-check-status').innerText(), "Attention required");
   assert.equal(await page.locator('[data-assurance-key="retention"].sa-check-detail .sa-check-status').innerText(), "Pass");
+  await page.evaluate(() => { window.__retentionMode = "unscheduled"; return loadSystemAdminAssurance(); });
+  await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
+  assert.equal(await page.locator('[data-assurance-key="retention"].sa-check-detail .sa-check-status').innerText(), "Not verified",
+    "A recent manual or enforcement run must not substitute for the scheduled retention run.");
+  await page.evaluate(() => { window.__retentionMode = "healthy"; return loadSystemAdminAssurance(); });
   await page.evaluate(() => { window.__retentionMode = "error"; return loadSystemAdminAssurance(); });
   await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
   assert.equal(await page.locator('[data-assurance-key="retention"].sa-check-detail .sa-check-status').innerText(), "Not verified",
     "A failed protected retention refresh must not reuse an earlier successful result.");
   await page.evaluate(() => { window.__retentionMode = "healthy"; return loadSystemAdminAssurance(); });
   await page.locator('[data-assurance-key="retention"].sa-check-detail').evaluate(element => { element.open = true; });
-  assert.match(await page.locator("[data-assurance-key=retention]").innerText(), /Scheduler-trigger verification is separate/);
+  assert.match(await page.locator("[data-assurance-key=retention]").innerText(), /Latest scheduled retention run/);
   assert.equal(await page.locator('[data-assurance-key="backup"].sa-check-detail .sa-check-status').innerText(), "Not verified",
     "Backup must not be reported as healthy without a verified evidence feed.");
   assert.equal(await page.locator('[data-assurance-key="release"].sa-check-detail .sa-check-status').innerText(), "Pass",

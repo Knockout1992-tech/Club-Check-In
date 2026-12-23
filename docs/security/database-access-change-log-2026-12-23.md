@@ -334,3 +334,10 @@ All nine anon-executable SECURITY DEFINER routines containing `get_authenticated
 - Player loading rejects a non-session Coach credential and restricts Coach results to assigned active age groups; Senior access is separate.
 
 No bypass was identified in these nine call sites. This review supports the helper-gate classification; it does not replace synthetic negative tests for expired/revoked/wrong-installation tokens.
+
+
+### Current invitation UI confirmed
+
+The current `js/senior.js` invitation screen asks the Admin to enter an initial installation access code and the shared setup PIN, then generates a message containing both values for the named user. It does not issue or include a per-account setup token. The current `js/auth.js` then calls `complete_personal_pin_setup` using the display name and shared Coach PIN.
+
+This confirms the gap is present in the active invitation-to-setup path, not merely an unused legacy RPC. The existing Admin-issued migration-token routines are not called by the current UI and have no execute grants to the app roles. A proper fix therefore needs coordinated changes to the Admin invitation screen, personal login screen, RPC grants/validation and regression tests. No part of that flow was changed during this review.

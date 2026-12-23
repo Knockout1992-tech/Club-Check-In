@@ -113,7 +113,7 @@ async function loadSystemAdminBoundaryEvidence() {
   let fallbackRun=null,fallbackJobs=[];
   let run=null,jobs=[];
   for(const branch of branches){
-   const url="https://api.github.com/repos/Knockout1992-tech/Club-Check-In/actions/workflows/pdm-browser-tests.yml/runs?branch="+encodeURIComponent(branch)+"&per_page=1";
+   const url="https://api.github.com/repos/Knockout1992-tech/Club-Check-In/actions/workflows/parent-access-boundary-checks.yml/runs?branch="+encodeURIComponent(branch)+"&per_page=1";
    const response=await fetch(url,{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
    if(!response.ok)throw new Error("GitHub Actions status unavailable ("+response.status+").");
    const payload=await response.json();

@@ -148,17 +148,17 @@ const fs = require("node:fs");
   assert.ok(adminSource.indexOf("id:'overview'") < adminSource.indexOf("id:'security-data'"),
     "System Admin should place Overview before Security & Data Protection in its top-to-bottom layout.");
   assert.match(adminSource, /id:'overview',[\s\S]*?panels:\['assurance'\]/,
-    "Overview should contain only the assurance snapshot.");
+    "Overview should contain the assurance snapshot and recovery summary.");
   assert.match(adminSource, /id:'misc',[\s\S]*?panels:\['ideas'\]/,
     "The improvement register should have its own Improvements destination.");
   assert.match(adminSource, /panels:\['security','data','recovery','assurance-details'\]/,
-    "Backup, data and detailed assurance evidence should live in Security.");
+    "Security should contain live alerts and expandable technical assurance details.");
   assert.match(adminSource, /data-system-admin-nav="misc"/,
     "Misc should be available in the bottom navigation.");
   assert.match(adminSource, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/,
     "The existing bottom navigation should accommodate all five destinations.");
-  assert.match(adminSource, /recovery:'security-data'/,
-    "Backup links must open Security, not Overview.");
+  assert.match(adminSource, /recovery:'overview'/,
+    "Backup links must open the Overview recovery summary.");
   assert.match(adminSource, /setSystemAdminTab\('overview'\);/,
     "System Admin should open on the live assurance overview.");
   await page.addScriptTag({ path: path.resolve(__dirname, "../js/security-overview-admin.js") });

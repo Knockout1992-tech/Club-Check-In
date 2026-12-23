@@ -264,3 +264,24 @@ Live catalogue snapshot:
 - All 114 anonymous-executable public SECURITY DEFINER functions inspected in the catalogue have `search_path=""`. No function in this set was missing a configured search path.
 
 No table grants or RLS policies were changed during this review.
+
+
+## Follow-up review — First Aider function scope and dynamic SQL screen (23 December 2026)
+
+All 10 functions accepting either System Admin PIN or First Aider session were inspected as a class. The First Aider branch is limited to the First Aid module: volunteer records and age-group assignments, equipment bags, bag contents, equipment check dates, and the data required to administer that module. The First Aider session helper requires a valid personal session for an active First Aider account on an active installation with active installation access. These functions do not grant the First Aider role access to parent/child records or the wider System Admin controls.
+
+The following nine anonymous-executable SECURITY DEFINER functions without one of the main role-helper markers were also reviewed:
+- `authenticate_user_pin`: validates personal PIN against the selected active account, applies installation lockout, issues a random 2-hour session token stored as a hash, and returns only that account's assigned roles and age-group IDs.
+- `create_season_planner_schedule`: compatibility wrapper delegating to the Senior-verified v2 function.
+- `get_personal_notification_inbox` and `mark_personal_notification_read`: require a valid unexpired session and restrict notification rows to that person's recipient ID and assigned role.
+- `get_public_retention_policy`: intentional public read-only policy endpoint.
+- `initialise_installation`: requires the configured initial download code, applies a five-failure lockout, and only links an approved active account that does not already have an active installation.
+- `revoke_personal_user_session` and `revoke_user_auth_session`: only revoke a session matching the supplied token hash and installation ID.
+- `update_season_planner_event_group_shared`: compatibility wrapper delegating to the Senior-verified implementation.
+
+A fresh catalogue-wide screen across all 114 anonymous-executable SECURITY DEFINER functions found:
+- 114/114 have `search_path=""`.
+- 0 definitions contain a dynamic SQL `EXECUTE` statement.
+- 0 functions in this set are missing the configured search path.
+
+This is a static definition review, not a live penetration test. The personal PIN ownership gap remains the principal unresolved database/access finding.

@@ -10,6 +10,7 @@ let systemAdminBackupEvidence = null;
 let systemAdminBackupEvidenceError = null;
 let systemAdminBoundaryEvidence = null;
 let systemAdminBoundaryEvidenceError = null;
+let systemAdminBoundaryEvidenceTimer = null;
 let systemAdminAssuranceClientCheckedAt = null;
 let systemAdminTechnicalChecksStatus = "Not fully verified";
 const SYSTEM_ADMIN_FEATURE_CONTEXT = "Club Check-In PWA for Rushden & Higham RUFC. Static JavaScript PWA hosted on GitHub/Cloudflare Pages with Supabase project muxxlewtqhpckhoqeinn. Source repository Knockout1992-tech/Club-Check-In; production mirror Club-Match-Availability/club-check-in. Reuse existing System Admin session, currentSystemAdminPIN, requireSystemAdminSession(), supabaseClient, escapeHTML(), appAlert() and appConfirm(). Never invent parallel authentication. Never expose service-role keys, PINs, hashes, tokens or secrets. Use feature branches and PRs, migrations, tests and deployment verification. Preserve working functionality; do not alter auth, RLS, JWT, retention or production data without justified review. Parent self-registration is intentional. Record follow-up work and accepted gaps in the central ideas register.";
@@ -48,6 +49,13 @@ async function loadSystemAdminAssurance() {
  await loadSystemAdminBackupEvidence(false);
  systemAdminAssuranceClientCheckedAt=new Date().toISOString();
  renderSystemAdminAssurance();
+ if(systemAdminBoundaryEvidenceTimer===null && typeof document!=="undefined"){
+  systemAdminBoundaryEvidenceTimer=setInterval(async()=>{
+   if(document.visibilityState!=="visible"||!requireSystemAdminSession())return;
+   await loadSystemAdminBoundaryEvidence();
+   if(systemAdminAssuranceData)renderSystemAdminAssurance();
+  },600000);
+ }
 }
 async function loadSystemAdminBackupEvidence(refreshOverview = true) {
  if (!requireSystemAdminSession()) return;

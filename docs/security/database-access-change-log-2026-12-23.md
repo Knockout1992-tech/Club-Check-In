@@ -309,3 +309,15 @@ The duplicate migration ledger entries were not deleted or rewritten. The curren
 - **`add_shared_coach_pin_personal_setup`**: the live personal setup functions and current browser caller were inspected; the account-ownership gap is recorded above.
 
 The repository's existing migration reconciliation record notes that most live migration history has no matching executable SQL file in canonical `main`. Therefore exact historical SQL comparison cannot be completed from the currently available canonical migration files alone. The live effects have been checked where possible; the missing source SQL must be recovered from deployment records, PRs or developer backups before any history reconciliation is attempted.
+
+
+### Existing admin-issued migration-token mechanism checked
+
+The database also contains `user_pin_migration_tokens` and two related routines:
+
+- `issue_user_pin_migration_token` requires a Senior personal identity, confirms the actor has the Admin role, targets an active non-protected user without a PIN, and creates a hashed one-time token expiring after 24 hours.
+- `complete_user_pin_migration` locks and validates that token, confirms the target account is active and linked to the supplied active installation, creates the personal PIN, and marks the token consumed.
+
+These routines are **not currently executable by anon, authenticated or service_role**, so the existing app cannot simply switch to them without a coordinated grant and client/admin workflow change. They provide a useful existing pattern for the recommended ownership-safe onboarding flow, but were not enabled or changed.
+
+A live aggregate check found three active non-protected accounts already holding personal PIN credentials and no active PIN-bearing accounts without a role assignment. This does not remove the setup ownership gap for the eight active accounts currently without a personal PIN.

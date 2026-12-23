@@ -8,6 +8,8 @@ let systemAdminNotificationHealth = null;
 let systemAdminNotificationHealthError = null;
 let systemAdminBackupEvidence = null;
 let systemAdminBackupEvidenceError = null;
+let systemAdminReleaseEvidence = null;
+let systemAdminReleaseEvidenceError = null;
 let systemAdminBoundaryEvidence = null;
 let systemAdminLiveParentEvidence = null;
 let systemAdminLiveParentEvidenceError = null;
@@ -47,15 +49,14 @@ async function loadSystemAdminAssurance() {
   systemAdminNotificationHealth=notificationResult.data;
   systemAdminNotificationHealthError=null;
  }
- await Promise.all([loadSystemAdminBoundaryEvidence(),loadSystemAdminLiveParentEvidence()]);
+ await Promise.all([loadSystemAdminBoundaryEvidence(),loadSystemAdminLiveParentEvidence(),loadSystemAdminReleaseEvidence()]);
  await loadSystemAdminBackupEvidence(false);
  systemAdminAssuranceClientCheckedAt=new Date().toISOString();
  renderSystemAdminAssurance();
  if(systemAdminBoundaryEvidenceTimer===null && typeof document!=="undefined"){
   systemAdminBoundaryEvidenceTimer=setInterval(async()=>{
    if(document.visibilityState!=="visible"||!requireSystemAdminSession())return;
-   await loadSystemAdminBoundaryEvidence();
-   if(systemAdminAssuranceData)renderSystemAdminAssurance();
+   await loadSystemAdminAssurance();
   },600000);
  }
 }
@@ -202,6 +203,31 @@ function systemAssuranceCheckCard(key,title,status,summary,detail) {
   '<div class="sa-check-top"><strong>'+escapeHTML(title)+'</strong><span class="sa-check-status">'+systemAssuranceStatusLabel(status)+'</span></div>'+
   '<p>'+escapeHTML(summary)+'</p><small>'+escapeHTML(detail)+'</small></article>';
 }
+
+async function loadSystemAdminReleaseEvidence() {
+ systemAdminReleaseEvidence=null;
+ systemAdminReleaseEvidenceError=null;
+ try {
+  const cacheBuster=Date.now();
+  const [manifestResponse,sourceResponse]=await Promise.all([
+   fetch("https://rhrufc-mini.pages.dev/release-manifest.json?check="+cacheBuster,{cache:"no-store"}),
+   fetch("https://api.github.com/repos/Knockout1992-tech/Club-Check-In/commits/main",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"})
+  ]);
+  if(!manifestResponse.ok)throw new Error("The live production release manifest is unavailable ("+manifestResponse.status+").");
+  if(!sourceResponse.ok)throw new Error("The canonical source revision is unavailable ("+sourceResponse.status+").");
+  const [manifest,source]=await Promise.all([manifestResponse.json(),sourceResponse.json()]);
+  const deployedSha=String(manifest.canonical_commit||"").toLowerCase();
+  const currentSha=String(source.sha||"").toLowerCase();
+  if(!/^[0-9a-f]{40}$/.test(deployedSha)||!/^[0-9a-f]{40}$/.test(currentSha)||!manifest.app_version)throw new Error("The production release evidence is incomplete or malformed.");
+  const matches=deployedSha===currentSha;
+  systemAdminReleaseEvidence={state:matches?"match":"mismatch",deployed_sha:deployedSha,current_sha:currentSha,app_version:String(manifest.app_version),generated_at:manifest.generated_at||null,source_url:"https://github.com/Knockout1992-tech/Club-Check-In/commit/"+currentSha,summary:matches?"The live Cloudflare Pages site is serving the current canonical source revision ("+manifest.app_version+").":"The live Cloudflare Pages site is not serving the current canonical source revision."};
+ } catch(error) {
+  systemAdminReleaseEvidence=null;
+  systemAdminReleaseEvidenceError=error||new Error("Production release evidence unavailable.");
+  console.error("Production release evidence check failed",error);
+ }
+}
+
 function buildSystemAssuranceOverview() {
  const d=systemAdminAssuranceData?.database||{};
  const required=["public_tables","tables_without_rls","anon_table_grants","definer_without_explicit_search_path","anon_executable_definer_functions"];
@@ -243,8 +269,8 @@ function buildSystemAssuranceOverview() {
   {key:"retention",title:"Data retention",status:retentionStatus,summary:retentionSummary,detail:retentionDetail},
   {key:"notifications",title:"Notifications",status:notificationStatus,summary:notificationSummary,detail:!notificationKnown?"The read-only notification health check is unavailable.":notificationQueued+" queued · "+notificationFailed+" failed · "+notificationOverdue+" overdue deliveries · "+notificationEventOverdue+" overdue events. Last check: "+(notificationHealth.checked_at?new Date(notificationHealth.checked_at).toLocaleString("en-GB"):"not recorded")+". Open Notifications for recipient-level investigation."},
   {key:"backup",title:"Backups & recovery",status:backupStatus,summary:backupSummary,detail:systemAdminBackupEvidence?systemAdminBackupEvidenceDetail(systemAdminBackupEvidence):"The protected backup evidence feed is unavailable. The 30-day retention policy alone does not prove recoverability."},
-  {key:"release",title:"Production release",status:"not-verified",summary:"The live release is not checked automatically here.",detail:"Source sync and Cloudflare deployment need a joined, verifiable release signal."},
-  {key:"boundaries",title:"Parent, child & role access",status:(systemAdminBoundaryEvidence?.workflow_attention||systemAdminBoundaryEvidence?.step_conclusion==="failure"||systemAdminLiveParentEvidence?.state==="failure")?"attention":(systemAdminBoundaryEvidence?.step_conclusion==="success"&&systemAdminLiveParentEvidence?.state==="success")?"pass":"not-verified",summary:systemAdminLiveParentEvidence?.summary||systemAdminBoundaryEvidence?.summary||"Parent access evidence is not available.",detail:"Synthetic database checks and live Parent Home API isolation are reported separately. The live check authenticates two verified test accounts and confirms each receives its own saved child while the other parent's child is absent. This does not prove every other endpoint or production RLS. "+(systemAdminLiveParentEvidence?.run_url?"Latest live API check #"+systemAdminLiveParentEvidence.run_number+" ("+systemAdminLiveParentEvidence.state+"): "+systemAdminLiveParentEvidence.summary+" "+systemAdminLiveParentEvidence.run_url+". ":"")+(systemAdminBoundaryEvidence?.run_url?"Latest synthetic database run #"+systemAdminBoundaryEvidence.run_number+": "+systemAdminBoundaryEvidence.summary+" "+systemAdminBoundaryEvidence.run_url+". ":"")+(systemAdminBoundaryEvidenceError||systemAdminLiveParentEvidenceError?"One or more GitHub Actions evidence feeds could not be read. ":"")+"Manual app check: the app owner confirms parents cannot see other children's names. This confirms visible name privacy only; it does not prove access to other records, authenticated API isolation or production RLS. real RLS end-to-end tests remain not verified. A Pass requires both the synthetic boundary suite and a fresh live API isolation run to pass."}
+  {key:"release",title:"Production release",status:!systemAdminReleaseEvidence?"not-verified":systemAdminReleaseEvidence.state==="match"?"pass":"attention",summary:systemAdminReleaseEvidence?.summary||"The live production release could not be verified.",detail:systemAdminReleaseEvidence?"Deployed app version: "+systemAdminReleaseEvidence.app_version+". Deployed canonical commit: "+systemAdminReleaseEvidence.deployed_sha+". Current canonical main commit: "+systemAdminReleaseEvidence.current_sha+". Release manifest generated: "+(systemAdminReleaseEvidence.generated_at||"not recorded")+". "+systemAdminReleaseEvidence.source_url:"The dashboard reads the release manifest from the live Cloudflare Pages site and compares its canonical source commit with GitHub main. "+(systemAdminReleaseEvidenceError?.message||"Refresh to retry.")},
+  {key:"boundaries",title:"Parent, child & role access",status:(systemAdminBoundaryEvidence?.workflow_attention||systemAdminBoundaryEvidence?.step_conclusion==="failure"||systemAdminLiveParentEvidence?.state==="failure")?"attention":(systemAdminBoundaryEvidence?.step_conclusion==="success"&&systemAdminLiveParentEvidence?.state==="success")?"pass":"not-verified",summary:systemAdminLiveParentEvidence?.summary||systemAdminBoundaryEvidence?.summary||"Parent access evidence is not available.",detail:"Synthetic database checks and live Parent Home API isolation are reported separately. The live check authenticates two verified test accounts and confirms each receives its own saved child while the other parent's child is absent. This does not prove every other endpoint or production RLS. "+(systemAdminLiveParentEvidence?.run_url?"Latest live API check #"+systemAdminLiveParentEvidence.run_number+" ("+systemAdminLiveParentEvidence.state+"): "+systemAdminLiveParentEvidence.summary+" "+systemAdminLiveParentEvidence.run_url+". ":"")+(systemAdminBoundaryEvidence?.run_url?"Latest synthetic database run #"+systemAdminBoundaryEvidence.run_number+": "+systemAdminBoundaryEvidence.summary+" "+systemAdminBoundaryEvidence.run_url+". ":"")+(systemAdminBoundaryEvidenceError||systemAdminLiveParentEvidenceError?"One or more GitHub Actions evidence feeds could not be read. ":"")+"The completed evidence covers the synthetic database boundary suite and live Parent Home API isolation for the two test accounts. It does not prove every other endpoint or production RLS. A Pass requires both the synthetic boundary suite and a fresh live API isolation run to pass."}
  ];
  const totals=checks.reduce((o,x)=>(o[x.status]++,o),{pass:0,attention:0,"not-verified":0});
  const overall=totals.attention?"Attention required":totals["not-verified"]?"Partially verified":"Checks passed";

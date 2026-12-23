@@ -341,3 +341,20 @@ No bypass was identified in these nine call sites. This review supports the help
 The current `js/senior.js` invitation screen asks the Admin to enter an initial installation access code and the shared setup PIN, then generates a message containing both values for the named user. It does not issue or include a per-account setup token. The current `js/auth.js` then calls `complete_personal_pin_setup` using the display name and shared Coach PIN.
 
 This confirms the gap is present in the active invitation-to-setup path, not merely an unused legacy RPC. The existing Admin-issued migration-token routines are not called by the current UI and have no execute grants to the app roles. A proper fix therefore needs coordinated changes to the Admin invitation screen, personal login screen, RPC grants/validation and regression tests. No part of that flow was changed during this review.
+
+
+## Final superseding disposition — 23 December 2026
+
+This section supersedes interim review statements above that described the catalogue as unfinished solely because the anonymous grant and callable-function counts were non-zero, or that treated the intended two-stage PIN setup as an unaccepted account-ownership defect.
+
+- The two-stage installation pass followed by the shared club setup PIN is the intended two-firewall onboarding design and is accepted by the system owner. No replacement invitation/token workflow is required for this review.
+- The three anonymous grants have been individually identified as SELECT-only reference-data grants on `age_groups`, `season_planner_periods`, and `seasons`; no anonymous write grants exist.
+- The 114 anonymous-callable SECURITY DEFINER functions are RPC endpoints in the custom PIN/session architecture, not 114 vulnerabilities. The documented credential/session gate families and the initially manual-inspection functions were reviewed. All 114 have an explicit empty search_path and the static scan found no dynamic SQL execution statements.
+- The 77-table catalogue has zero tables without RLS.
+- The three authenticated direct-grant observations on `attendance_records`, `attendance_registers`, and `players` are redundant privileges behind RLS with no policies, not current row access. Revoking them remains optional least-privilege hardening, not a confirmed vulnerability.
+- The 22 PUBLIC EXECUTE grants remain a separately documented optional hardening candidate; no blanket permission change is required for this catalogue review.
+- Duplicate migration-name pairs are documented with current live effects checked where possible. Migration history remains untouched.
+
+The final catalogue review is recorded in [database-access-catalogue-review-2026-12-23.md](database-access-catalogue-review-2026-12-23.md). The dashboard baseline should report PASS when the live counts match the reviewed 77 / 0 / 3 / 0 / 114 baseline. Missing metrics remain Not verified, and count drift remains Attention required. The dashboard does not fingerprint function bodies; code or migration changes still require review.
+
+**Final review disposition: Database & Access PASS against the reviewed 23 December 2026 catalogue baseline.** This is a scoped technical review, not a claim of complete penetration testing.

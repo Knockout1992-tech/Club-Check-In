@@ -1,4 +1,5 @@
 name: PDM Browser Tests
+# Includes the System Admin assurance dashboard live-refresh regression smoke test.
 on:
   push:
     branches: [main]

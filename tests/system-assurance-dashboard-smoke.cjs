@@ -18,6 +18,26 @@ const fs = require("node:fs");
     window.__backupMode = "not-verified";
     window.__backupStatus = "not-verified";
     window.__calls = [];
+    window.__boundaryConclusion = "success";
+    window.fetch = async url => {
+      if (String(url).includes("/actions/workflows/parent-access-boundary-checks.yml/runs?")) {
+        return { ok: true, json: async () => ({ workflow_runs: [{
+          status: "completed", conclusion: "success", run_number: 151,
+          html_url: "https://github.com/Knockout1992-tech/Club-Check-In/actions/runs/51283022051",
+          head_branch: "test/synthetic-access-boundaries", created_at: new Date().toISOString(),
+          jobs_url: "https://api.github.com/repos/Knockout1992-tech/Club-Check-In/actions/runs/51283022051/jobs"
+        }] }) };
+      }
+      if (String(url).includes("/actions/runs/51283022051/jobs")) {
+        return { ok: true, json: async () => ({ jobs: [{
+          name: "pdm-browser-tests", steps: [{
+            name: "Run synthetic parent, child and role access boundary tests",
+            status: "completed", conclusion: window.__boundaryConclusion
+          }]
+        }] }) };
+      }
+      throw new Error("Unexpected synthetic fetch: " + url);
+    };
     window.supabaseClient = { rpc: async (name, args) => {
       window.__calls.push({ name, args });
       if (name === "get_system_admin_assurance") {
@@ -82,6 +102,9 @@ const fs = require("node:fs");
     } } };
   </script></body></html>`);
   const adminSource = fs.readFileSync(path.resolve(__dirname, "../js/retention-admin.js"), "utf8");
+  const assuranceWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/parent-access-boundary-checks.yml"), "utf8");
+  assert.ok(assuranceWorkflow.includes("cron: '17 5 * * *'"),
+    "The synthetic parent, child and role checks should run automatically every day.");
   assert.ok(adminSource.indexOf("id:'overview'") < adminSource.indexOf("id:'security-data'"),
     "System Admin should place Overview before Security & Data Protection in its top-to-bottom layout.");
   assert.match(adminSource, /id:'overview',[\s\S]*?panels:\['assurance'\]/,
@@ -112,6 +135,17 @@ const fs = require("node:fs");
     assert.equal(await page.locator('[data-assurance-key="' + key + '"].sa-check-detail .sa-check-status').innerText(), "Not verified",
       key + " must not be reported as healthy without an evidence source.");
   }
+  await page.locator('[data-assurance-key="boundaries"].sa-check-detail').evaluate(element => { element.open = true; });
+  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /Synthetic parent, child and role database checks passed/);
+  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /run #151/);
+  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /real RLS end-to-end tests remain not verified/);
+  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /Manual app check: the app owner confirms parents cannot see other children's names/);
+  assert.match(await page.locator('[data-assurance-key="boundaries"].sa-check-detail').innerText(), /does not prove access to other records, authenticated API isolation or production RLS/);
+  await page.evaluate(() => { window.__boundaryConclusion = "failure"; return loadSystemAdminAssurance(); });
+  await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
+  assert.equal(await page.locator('[data-assurance-key="boundaries"].sa-check-detail .sa-check-status').innerText(), "Attention required",
+    "A failing live synthetic access-test step must raise attention without claiming real end-to-end verification.");
+  await page.evaluate(() => { window.__boundaryConclusion = "success"; return loadSystemAdminAssurance(); });
   assert.match(await page.locator(".sa-overview-clean").innerText(), /Attention required/);
   assert.match(await page.locator(".sa-overview-clean").innerText(), /App version V1\.5\.4/);
   assert.equal(await page.locator('[data-assurance-key="notifications"].sa-overview-row .sa-check-status').innerText(), "Pass");
@@ -137,10 +171,19 @@ const fs = require("node:fs");
   assert.equal(await page.locator('#system-admin-recovery-evidence .system-admin-evidence-status').innerText(), "NOT VERIFIED",
     "An unavailable backup feed must fail closed rather than show Pass.");
   assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /backup evidence is unavailable/);
-  assert.deepEqual(await page.evaluate(() => window.__calls.map(call => call.name)),
-    ["get_system_admin_assurance", "list_privacy_security_alerts", "get_system_admin_notification_health"]);
-  assert.equal(await page.evaluate(() => window.__calls.every(call => call.args.p_system_admin_pin === "TEST-PIN")), true,
-    "Both monitoring RPCs must use the existing System Admin PIN boundary.");
+  const assuranceCalls = await page.evaluate(() => window.__calls);
+  const expectedAssuranceCalls = ["get_system_admin_assurance", "list_privacy_security_alerts", "get_system_admin_notification_health"];
+  assert.ok(assuranceCalls.length >= expectedAssuranceCalls.length,
+    "The dashboard must request all three protected assurance feeds.");
+  const assuranceCallNames = assuranceCalls.map(call => call.name);
+  assert.equal(assuranceCallNames.length % expectedAssuranceCalls.length, 0,
+    "Each dashboard refresh must request one complete assurance-feed group.");
+  for (let i = 0; i < assuranceCallNames.length; i++) {
+    assert.equal(assuranceCallNames[i], expectedAssuranceCalls[i % expectedAssuranceCalls.length],
+      "Dashboard refresh calls must remain in complete assurance-feed groups.");
+  }
+  assert.equal(assuranceCalls.every(call => call.args.p_system_admin_pin === "TEST-PIN"), true,
+    "Every monitoring RPC call must use the existing System Admin PIN boundary.");
   assert.doesNotMatch(await page.locator(".sa-overview-clean").innerText(), /TEST-PIN/,
     "The System Admin PIN must never appear in dashboard output.");
 

@@ -8,6 +8,9 @@ let systemAdminNotificationHealth = null;
 let systemAdminNotificationHealthError = null;
 let systemAdminBackupEvidence = null;
 let systemAdminBackupEvidenceError = null;
+let systemAdminBoundaryEvidence = null;
+let systemAdminBoundaryEvidenceError = null;
+let systemAdminBoundaryEvidenceTimer = null;
 let systemAdminAssuranceClientCheckedAt = null;
 let systemAdminTechnicalChecksStatus = "Not fully verified";
 const SYSTEM_ADMIN_FEATURE_CONTEXT = "Club Check-In PWA for Rushden & Higham RUFC. Static JavaScript PWA hosted on GitHub/Cloudflare Pages with Supabase project muxxlewtqhpckhoqeinn. Source repository Knockout1992-tech/Club-Check-In; production mirror Club-Match-Availability/club-check-in. Reuse existing System Admin session, currentSystemAdminPIN, requireSystemAdminSession(), supabaseClient, escapeHTML(), appAlert() and appConfirm(). Never invent parallel authentication. Never expose service-role keys, PINs, hashes, tokens or secrets. Use feature branches and PRs, migrations, tests and deployment verification. Preserve working functionality; do not alter auth, RLS, JWT, retention or production data without justified review. Parent self-registration is intentional. Record follow-up work and accepted gaps in the central ideas register.";
@@ -42,9 +45,17 @@ async function loadSystemAdminAssurance() {
   systemAdminNotificationHealth=notificationResult.data;
   systemAdminNotificationHealthError=null;
  }
+ await loadSystemAdminBoundaryEvidence();
  await loadSystemAdminBackupEvidence(false);
  systemAdminAssuranceClientCheckedAt=new Date().toISOString();
  renderSystemAdminAssurance();
+ if(systemAdminBoundaryEvidenceTimer===null && typeof document!=="undefined"){
+  systemAdminBoundaryEvidenceTimer=setInterval(async()=>{
+   if(document.visibilityState!=="visible"||!requireSystemAdminSession())return;
+   await loadSystemAdminBoundaryEvidence();
+   if(systemAdminAssuranceData)renderSystemAdminAssurance();
+  },600000);
+ }
 }
 async function loadSystemAdminBackupEvidence(refreshOverview = true) {
  if (!requireSystemAdminSession()) return;
@@ -94,6 +105,57 @@ function systemAdminBackupEvidenceDetail(evidence) {
  parts.push("Full clean-room Supabase rebuild, Auth/Storage recovery, Edge Function deployment/cutover and measured recovery time remain outstanding.");
  return parts.join(" ");
 }
+async function loadSystemAdminBoundaryEvidence() {
+ systemAdminBoundaryEvidence=null;
+ systemAdminBoundaryEvidenceError=null;
+ const branches=["main","test/synthetic-access-boundaries"];
+ try {
+  let fallbackRun=null,fallbackJobs=[];
+  let run=null,jobs=[];
+  for(const branch of branches){
+   const url="https://api.github.com/repos/Knockout1992-tech/Club-Check-In/actions/workflows/parent-access-boundary-checks.yml/runs?branch="+encodeURIComponent(branch)+"&per_page=1";
+   const response=await fetch(url,{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
+   if(!response.ok)throw new Error("GitHub Actions status unavailable ("+response.status+").");
+   const payload=await response.json();
+   const candidate=Array.isArray(payload.workflow_runs)?payload.workflow_runs[0]:null;
+   if(!candidate)continue;
+   const jobsResponse=await fetch(candidate.jobs_url+"?per_page=100",{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});
+   if(!jobsResponse.ok)throw new Error("GitHub Actions job details unavailable ("+jobsResponse.status+").");
+   const jobsPayload=await jobsResponse.json();
+   const candidateJobs=Array.isArray(jobsPayload.jobs)?jobsPayload.jobs:[];
+   const hasStep=candidateJobs.some(job=>(job.steps||[]).some(item=>item.name==="Run synthetic parent, child and role access boundary tests"));
+   if(!fallbackRun){fallbackRun=candidate;fallbackJobs=candidateJobs;}
+   if(hasStep){run=candidate;jobs=candidateJobs;break;}
+  }
+  if(!run){run=fallbackRun;jobs=fallbackJobs;}
+  if(!run){
+   systemAdminBoundaryEvidence={state:"not-found",summary:"No matching automated test run is available yet."};
+   return;
+  }
+  const step=jobs.flatMap(job=>(job.steps||[]).map(item=>({job,step:item})))
+   .find(item=>item.step.name==="Run synthetic parent, child and role access boundary tests");
+  systemAdminBoundaryEvidence={
+   state:run.status==="completed"?(run.conclusion||"unknown"):run.status,
+   run_number:run.run_number,
+   run_url:run.html_url,
+   branch:run.head_branch,
+   started_at:run.run_started_at||run.created_at,
+   updated_at:run.updated_at,
+   step_conclusion:step?.step?.conclusion||null,
+   step_status:step?.step?.status||null,
+   step_found:!!step,
+   job_name:step?.job?.name||null,
+   summary:!step?"The latest available workflow does not yet contain the synthetic boundary-test step.":
+    step.step.conclusion==="success"?"Synthetic parent, child and role database checks passed.":
+    step.step.conclusion==="failure"?"Synthetic parent, child and role database checks failed.":
+    "Synthetic parent, child and role database checks are "+(step.step.status||run.status)+"."
+  };
+ } catch(error) {
+  systemAdminBoundaryEvidence=null;
+  systemAdminBoundaryEvidenceError=error||new Error("Boundary test evidence unavailable.");
+  console.error("Parent access test evidence check failed",error);
+ }
+}
 function systemAssuranceStatusLabel(status) {
  return status==="pass"?"Pass":status==="attention"?"Attention required":"Not verified";
 }
@@ -141,7 +203,7 @@ function buildSystemAssuranceOverview() {
   {key:"notifications",title:"Notifications",status:notificationStatus,summary:notificationSummary,detail:!notificationKnown?"The read-only notification health check is unavailable.":notificationQueued+" queued · "+notificationFailed+" failed · "+notificationOverdue+" overdue deliveries · "+notificationEventOverdue+" overdue events. Last check: "+(notificationHealth.checked_at?new Date(notificationHealth.checked_at).toLocaleString("en-GB"):"not recorded")+". Open Notifications for recipient-level investigation."},
   {key:"backup",title:"Backups & recovery",status:backupStatus,summary:backupSummary,detail:systemAdminBackupEvidence?systemAdminBackupEvidenceDetail(systemAdminBackupEvidence):"The protected backup evidence feed is unavailable. The 30-day retention policy alone does not prove recoverability."},
   {key:"release",title:"Production release",status:"not-verified",summary:"The live release is not checked automatically here.",detail:"Source sync and Cloudflare deployment need a joined, verifiable release signal."},
-  {key:"boundaries",title:"Parent, child & role access",status:"not-verified",summary:"Synthetic boundary tests are not connected.",detail:"Existing safeguards remain in place; repeatable isolated end-to-end tests are still needed."}
+  {key:"boundaries",title:"Parent, child & role access",status:systemAdminBoundaryEvidence?.step_conclusion==="failure"||(!systemAdminBoundaryEvidence?.step_found&&systemAdminBoundaryEvidence?.state==="failure")?"attention":"not-verified",summary:systemAdminBoundaryEvidenceError?"Live test evidence unavailable.":(!systemAdminBoundaryEvidence?.step_found&&systemAdminBoundaryEvidence?.state==="failure"?"The scheduled access workflow failed before the boundary test completed.":systemAdminBoundaryEvidence?.summary)||"No live synthetic boundary-test result is available.",detail:"Manual app check: the app owner confirms parents cannot see other children's names. This confirms visible name privacy only; it does not prove access to other records, authenticated API isolation or production RLS. "+(systemAdminBoundaryEvidence?.run_url?"Latest CI run #"+systemAdminBoundaryEvidence.run_number+" ("+systemAdminBoundaryEvidence.branch+"): "+systemAdminBoundaryEvidence.summary+" "+systemAdminBoundaryEvidence.run_url+". ":"")+(systemAdminBoundaryEvidenceError?"The GitHub Actions evidence feed could not be read. ":"")+"Synthetic database checks only; authenticated parent-to-child application-path isolation and real RLS end-to-end tests remain not verified."}
  ];
  const totals=checks.reduce((o,x)=>(o[x.status]++,o),{pass:0,attention:0,"not-verified":0});
  const overall=totals.attention?"Attention required":totals["not-verified"]?"Partially verified":"Checks passed";
@@ -172,9 +234,12 @@ function renderSystemAdminAssurance() {
 function renderSystemAdminAssuranceDetails() {
  const host=document.getElementById("system-admin-assurance-details-content");
  if(!host)return;
+ const wasOpen=host.querySelector(".sa-detail-register")?.open===true;
  const state=systemAdminTechnicalChecksStatus||"Not fully verified";
-  const stateClass=state==="All OK"?"sa-check-status-pass":state==="Attention required"?"sa-check-status-attention":"sa-check-status-not-verified";
-  host.innerHTML='<details class="sa-detail-register"><summary class="sa-detail-register-heading"><strong>Technical checks</strong><span class="sa-check-status '+stateClass+'">'+escapeHTML(state)+'</span></summary><div class="sa-detail-register-body">'+(systemAdminAssuranceDetailMarkup||'<p class="subtitle">Run system checks to load the assurance detail.</p>')+'</div></details>';
+ const stateClass=state==="All OK"?"sa-check-status-pass":state==="Attention required"?"sa-check-status-attention":"sa-check-status-not-verified";
+ host.innerHTML='<details class="sa-detail-register"><summary class="sa-detail-register-heading"><strong>Technical checks</strong><span class="sa-check-status '+stateClass+'">'+escapeHTML(state)+'</span></summary><div class="sa-detail-register-body">'+(systemAdminAssuranceDetailMarkup||'<p class="subtitle">Run system checks to load the assurance detail.</p>')+'</div></details>';
+ const register=host.querySelector(".sa-detail-register");
+ if(register)register.open=wasOpen;
 }
 function renderSystemAdminIdeasPanel() {
  const host=document.getElementById("system-admin-ideas-content");

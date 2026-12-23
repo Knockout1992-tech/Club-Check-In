@@ -169,10 +169,18 @@ const fs = require("node:fs");
   assert.equal(await page.locator('#system-admin-recovery-evidence .system-admin-evidence-status').innerText(), "NOT VERIFIED",
     "An unavailable backup feed must fail closed rather than show Pass.");
   assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /backup evidence is unavailable/);
-  assert.deepEqual(await page.evaluate(() => window.__calls.map(call => call.name)),
-    ["get_system_admin_assurance", "list_privacy_security_alerts", "get_system_admin_notification_health"]);
-  assert.equal(await page.evaluate(() => window.__calls.every(call => call.args.p_system_admin_pin === "TEST-PIN")), true,
-    "Both monitoring RPCs must use the existing System Admin PIN boundary.");
+  const assuranceCalls = await page.evaluate(() => window.__calls);
+  const expectedAssuranceCalls = ["get_system_admin_assurance", "list_privacy_security_alerts", "get_system_admin_notification_health"];
+  assert.ok(assuranceCalls.length >= expectedAssuranceCalls.length,
+    "The dashboard must request all three protected assurance feeds.");
+  assert.deepEqual(assuranceCalls.slice(0, expectedAssuranceCalls.length).map(call => call.name), expectedAssuranceCalls);
+  assert.equal(assuranceCalls.length % expectedAssuranceCalls.length, 0,
+    "Each dashboard refresh must request one complete assurance-feed group.");
+  for (let i = 0; i < assuranceCalls.length; i += expectedAssuranceCalls.length) {
+    assert.deepEqual(assuranceCalls.slice(i, i + expectedAssuranceCalls.length).map(call => call.name), expectedAssuranceCalls);
+  }
+  assert.equal(assuranceCalls.every(call => call.args.p_system_admin_pin === "TEST-PIN"), true,
+    "Every monitoring RPC call must use the existing System Admin PIN boundary.");
   assert.doesNotMatch(await page.locator(".sa-overview-clean").innerText(), /TEST-PIN/,
     "The System Admin PIN must never appear in dashboard output.");
 

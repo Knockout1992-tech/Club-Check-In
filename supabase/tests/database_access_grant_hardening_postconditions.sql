@@ -38,7 +38,14 @@ BEGIN
     IF v_oid IS NULL THEN
       RAISE EXCEPTION 'Missing reviewed RPC: %', v_signature;
     END IF;
-    IF has_function_privilege('public', v_oid, 'EXECUTE') THEN
+    IF EXISTS (
+      SELECT 1
+      FROM pg_proc AS p,
+           LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) AS acl
+      WHERE p.oid = v_oid
+        AND acl.grantee = 0
+        AND acl.privilege_type = 'EXECUTE'
+    ) THEN
       RAISE EXCEPTION 'PUBLIC still has EXECUTE on %', v_signature;
     END IF;
     IF NOT has_function_privilege('anon', v_oid, 'EXECUTE')

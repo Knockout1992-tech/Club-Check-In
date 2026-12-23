@@ -22,6 +22,7 @@ const fs = require("node:fs");
     window.__workflowConclusion = "success";
     window.__liveWorkflowConclusion = "success";
     window.__releaseMode = "match";
+    window.__retentionMode = "healthy";
     window.__canonicalSha = "89dec631757d8b72dfcbd41b5eced46bb20d45b8";
     window.fetch = async url => {
       if (String(url).includes("rhrufc-mini.pages.dev/club-check-in/release-manifest.json")) {
@@ -69,6 +70,10 @@ const fs = require("node:fs");
     };
     window.supabaseClient = { rpc: async (name, args) => {
       window.__calls.push({ name, args });
+      if (name === "get_retention_admin_data") {
+        if (window.__retentionMode === "error") return { data: null, error: { message: "synthetic retention failure" } };
+        return { data: { runs: [{ run_mode: "scheduled", status: "succeeded", started_at: new Date().toISOString(), completed_at: new Date().toISOString() }], policies: [] }, error: null };
+      }
       if (name === "get_system_admin_assurance") {
         if (window.__mode === "database-error") return { data: null, error: { message: "synthetic failure" } };
         if (window.__mode === "database-incomplete") return { data: {
@@ -163,6 +168,11 @@ const fs = require("node:fs");
     "The reviewed baseline must pass even though intentional public-read grants and guarded callable functions exist.");
   assert.equal(await page.locator('[data-assurance-key="alerts"].sa-overview-row .sa-check-status').innerText(), "Attention required");
   assert.equal(await page.locator('[data-assurance-key="retention"].sa-check-detail .sa-check-status').innerText(), "Pass");
+  await page.evaluate(() => { window.__retentionMode = "error"; return loadSystemAdminAssurance(); });
+  await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
+  assert.equal(await page.locator('[data-assurance-key="retention"].sa-check-detail .sa-check-status').innerText(), "Not verified",
+    "A failed protected retention refresh must not reuse an earlier successful result.");
+  await page.evaluate(() => { window.__retentionMode = "healthy"; return loadSystemAdminAssurance(); });
   await page.locator('[data-assurance-key="retention"].sa-check-detail').evaluate(element => { element.open = true; });
   assert.match(await page.locator("[data-assurance-key=retention]").innerText(), /Scheduler-trigger verification is separate/);
   assert.equal(await page.locator('[data-assurance-key="backup"].sa-check-detail .sa-check-status').innerText(), "Not verified",
@@ -222,7 +232,7 @@ const fs = require("node:fs");
     "An unavailable backup feed must fail closed rather than show Pass.");
   assert.match(await page.locator("#system-admin-recovery-evidence").innerText(), /backup evidence is unavailable/);
   const assuranceCalls = await page.evaluate(() => window.__calls);
-  const expectedAssuranceCalls = ["get_system_admin_assurance", "list_privacy_security_alerts", "get_system_admin_notification_health"];
+  const expectedAssuranceCalls = ["get_system_admin_assurance", "list_privacy_security_alerts", "get_system_admin_notification_health", "get_retention_admin_data"];
   assert.ok(assuranceCalls.length >= expectedAssuranceCalls.length,
     "The dashboard must request all three protected assurance feeds.");
   const assuranceCallNames = assuranceCalls.map(call => call.name);
@@ -232,7 +242,7 @@ const fs = require("node:fs");
     assert.equal(assuranceCallNames[i], expectedAssuranceCalls[i % expectedAssuranceCalls.length],
       "Dashboard refresh calls must remain in complete assurance-feed groups.");
   }
-  assert.equal(assuranceCalls.every(call => call.args.p_system_admin_pin === "TEST-PIN"), true,
+  assert.equal(assuranceCalls.every(call => (call.name === "get_retention_admin_data" ? call.args.system_admin_pin : call.args.p_system_admin_pin) === "TEST-PIN"), true,
     "Every monitoring RPC call must use the existing System Admin PIN boundary.");
   assert.doesNotMatch(await page.locator(".sa-overview-clean").innerText(), /TEST-PIN/,
     "The System Admin PIN must never appear in dashboard output.");

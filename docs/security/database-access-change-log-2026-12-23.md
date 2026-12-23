@@ -136,3 +136,50 @@ GRANT EXECUTE ON FUNCTION public.auto_close_previous_attendance_registers(text, 
 ```
 
 To recover the secured state, execute the above definition and grants as a **new, uniquely named migration** after checking the live function signature and migration ledger. Do not use it as a reason to restore the former shared-Coach-PIN behaviour.
+
+
+## Database & Access review — read-only snapshot (23 December 2026)
+
+### Anonymous-executable SECURITY DEFINER functions
+
+The live catalogue returned **114 public-schema SECURITY DEFINER functions executable by `anon`**. A static first-pass classification found:
+
+- **100** contain a recognisable authorisation helper or check (for example personal identity, System Admin PIN, First Aider session, Coach age-group/register access, or Senior access-code verification).
+- **10** were placed in a manual-inspection bucket because the initial pattern scan did not recognise their access model.
+- **4** were placed in a possible read-endpoint/manual-inspection bucket.
+
+The 14 exceptions were then inspected by reading their live definitions. Their observed access models were:
+
+- Personal PIN login: validates the installation, checks per-installation lockout, verifies the named user's personal PIN, and issues a hashed two-hour session token.
+- Coach season planner, attendance dashboard/history, and register opening: use Coach age-group/register access verification.
+- Personal notification inbox/read: validate a live, unrevoked, unexpired session token against the installation and active user access; constrain records to that person and assigned role.
+- Public retention policy: intentionally public read-only policy content and enabled retention-policy values.
+- Installation initialisation: requires the configured download-code hash, enforces a five-failure lockout, and only initialises for an approved user without an existing active installation.
+- Schedule creation compatibility wrapper: delegates to the secured v2 implementation.
+- Session revocation functions: require possession of a correctly shaped session token and matching installation; they can only revoke the matching token.
+- Legacy shared event-group wrapper: delegates to the overload that checks the Senior access code.
+- Coach event-group update: checks Coach access to the requested age-group IDs before changing matching events.
+
+No obvious unauthorised data-access path was identified in those 14 inspected definitions. This is a static review, not a live adversarial test of every function. The other 100 have passed the recognisable-gate screen but still need their individual helper semantics and data-scope checks sampled/verified before the database catalogue can be described as fully reviewed.
+
+### Migration ledger duplicate names
+
+The live migration ledger contains four migration names recorded twice under distinct versions:
+
+| Migration name | Versions |
+|---|---|
+| `add_shared_coach_pin_personal_setup` | `20261118040354`, `20261118040421` |
+| `grant_coach_push_dispatch_outbox_access` | `20261119142203`, `20261119142207` |
+| `fix_club_communication_outbox_conflict` | `20261222070312`, `20261222070346` |
+| `require_personal_session_for_attendance_auto_close` | `20261223120640`, `20261223120651` |
+
+Distinct version IDs are what the ledger uses to identify applied migrations; duplicate human-readable names alone do not prove that the database is broken. The migration ledger stores version/name metadata, not the original SQL bodies, so this read-only check cannot establish whether each pair contains identical or intentionally successive SQL. **No ledger rows were deleted or edited.** Before further migration deployment, compare each pair with the corresponding repository migration files and reconcile any duplicate source files or tool retries without rewriting production history.
+
+### Current conclusion
+
+- Parent/child/role access remains separately marked complete; it was not reopened by this review.
+- The attendance auto-close guard remains present and its exact live definition and recovery copy are recorded above.
+- The 14 manually inspected functions showed explicit credential/session/access checks or an intentionally public read-only purpose.
+- The remaining 100 are screened for recognisable gates, not yet individually certified.
+- Duplicate migration names are documented; no production migration history was changed.
+- This review made **no production data changes**.

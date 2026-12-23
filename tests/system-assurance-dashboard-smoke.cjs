@@ -103,7 +103,7 @@ const fs = require("node:fs");
   </script></body></html>`);
   const adminSource = fs.readFileSync(path.resolve(__dirname, "../js/retention-admin.js"), "utf8");
   const assuranceWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/pdm-browser-tests.yml"), "utf8");
-  assert.match(assuranceWorkflow, /schedule:[\\s\\S]*?cron: ['"]17 5 \\* \\* \\*['"]/,
+  assert.ok(assuranceWorkflow.includes("cron: '17 5 * * *'"),
     "The synthetic parent, child and role checks should run automatically every day.");
   assert.ok(adminSource.indexOf("id:'overview'") < adminSource.indexOf("id:'security-data'"),
     "System Admin should place Overview before Security & Data Protection in its top-to-bottom layout.");

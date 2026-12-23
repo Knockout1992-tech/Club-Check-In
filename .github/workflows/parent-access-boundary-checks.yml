@@ -1,7 +1,7 @@
 name: Parent Access Boundary Checks
 on:
   push:
-    branches: [main]
+    branches: [main, test/synthetic-access-boundaries]
     paths:
       - "tests/synthetic-access-boundary-db-integration.cjs"
       - "supabase/migrations/**"

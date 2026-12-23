@@ -20,7 +20,7 @@ const fs = require("node:fs");
     window.__calls = [];
     window.__boundaryConclusion = "success";
     window.fetch = async url => {
-      if (String(url).includes("/actions/workflows/pdm-browser-tests.yml/runs?")) {
+      if (String(url).includes("/actions/workflows/parent-access-boundary-checks.yml/runs?")) {
         return { ok: true, json: async () => ({ workflow_runs: [{
           status: "completed", conclusion: "success", run_number: 151,
           html_url: "https://github.com/Knockout1992-tech/Club-Check-In/actions/runs/51283022051",
@@ -102,7 +102,7 @@ const fs = require("node:fs");
     } } };
   </script></body></html>`);
   const adminSource = fs.readFileSync(path.resolve(__dirname, "../js/retention-admin.js"), "utf8");
-  const assuranceWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/pdm-browser-tests.yml"), "utf8");
+  const assuranceWorkflow = fs.readFileSync(path.resolve(__dirname, "../.github/workflows/parent-access-boundary-checks.yml"), "utf8");
   assert.ok(assuranceWorkflow.includes("cron: '17 5 * * *'"),
     "The synthetic parent, child and role checks should run automatically every day.");
   assert.ok(adminSource.indexOf("id:'overview'") < adminSource.indexOf("id:'security-data'"),

@@ -46,7 +46,14 @@ BEGIN
         v_signature;
     END IF;
 
-    IF NOT has_function_privilege('public', v_oid, 'EXECUTE') THEN
+    IF NOT EXISTS (
+      SELECT 1
+      FROM pg_proc AS p,
+           LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) AS acl
+      WHERE p.oid = v_oid
+        AND acl.grantee = 0
+        AND acl.privilege_type = 'EXECUTE'
+    ) THEN
       RAISE EXCEPTION 'Expected PUBLIC EXECUTE on % is absent; review current ACL before proceeding',
         v_signature;
     END IF;
@@ -66,7 +73,14 @@ BEGIN
   LOOP
     v_oid := to_regprocedure(v_signature);
 
-    IF has_function_privilege('public', v_oid, 'EXECUTE') THEN
+    IF EXISTS (
+      SELECT 1
+      FROM pg_proc AS p,
+           LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) AS acl
+      WHERE p.oid = v_oid
+        AND acl.grantee = 0
+        AND acl.privilege_type = 'EXECUTE'
+    ) THEN
       RAISE EXCEPTION 'PUBLIC still has EXECUTE on % after hardening', v_signature;
     END IF;
 

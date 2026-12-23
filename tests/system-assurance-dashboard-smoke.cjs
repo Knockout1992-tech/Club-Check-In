@@ -157,8 +157,8 @@ const fs = require("node:fs");
     "Misc should be available in the bottom navigation.");
   assert.match(adminSource, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/,
     "The existing bottom navigation should accommodate all five destinations.");
-  assert.match(adminSource, /recovery:'overview'/,
-    "Backup links must open the Overview recovery summary.");
+  assert.match(adminSource, /recovery:'security-data'/,
+    "Backup links must open Security.");
   assert.match(adminSource, /setSystemAdminTab\('overview'\);/,
     "System Admin should open on the live assurance overview.");
   await page.addScriptTag({ path: path.resolve(__dirname, "../js/security-overview-admin.js") });

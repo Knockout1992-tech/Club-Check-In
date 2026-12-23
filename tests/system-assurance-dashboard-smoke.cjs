@@ -24,7 +24,7 @@ const fs = require("node:fs");
     window.__releaseMode = "match";
     window.__canonicalSha = "89dec631757d8b72dfcbd41b5eced46bb20d45b8";
     window.fetch = async url => {
-      if (String(url).includes("rhrufc-mini.pages.dev/release-manifest.json")) {
+      if (String(url).includes("rhrufc-mini.pages.dev/club-check-in/release-manifest.json")) {
         if (window.__releaseMode === "missing") return { ok: false, status: 404 };
         return { ok: true, json: async () => ({
           schema_version: 1,

@@ -166,6 +166,6 @@ Use disposable/local test environments for schema integration. Production SQL du
 - **Compatibility:** no database migration, production data changes, authentication changes, coach push changes or dispatch changes.
 - **Verification:** on corrected commit `602a255e`, JavaScript syntax checks, Club Communications contracts, Notification Management/Centre contracts and advisory Edge Function type-check all passed. PDM workflow: attendance/insights contracts, Notification Management/Centre contracts and isolated notification database integration passed; PDM and Privacy & GDPR browser smoke checks passed. The overall PDM workflow remains failed only at the unrelated System Assurance Dashboard smoke assertion: it expected live release status `Pass`, but the current live status is `Not verified`.
 - **Outstanding:** browser-level accessibility review; richer history pagination; preference-aware category/filter labelling. Club/Team categorisation is presentation-only and not an authorization boundary.
-- **Status:** open for review; not merged. No auto-merge or deployment.
-- **Next PR:** #197 (planned; confirm actual number) — Check-In recipient preferences and device management, after #196 is reviewed and merged.
+- **Status:** merged to `main` on 24 December 2026 via squash merge commit `778efcbd68c2fcb4b96db2d680e07eab62565041`. No auto-merge or deployment.
+- **Next PR:** Check-In recipient preferences and device management. Planned next stage; confirm the actual assigned PR number when opened.
 

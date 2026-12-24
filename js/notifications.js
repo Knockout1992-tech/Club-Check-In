@@ -69,13 +69,14 @@ function coachPushBase64UrlToBytes(value) {
     return Uint8Array.from(atob(base64), char => char.charCodeAt(0));
 }
 
-async function coachPushRequest(action, subscription = null) {
+async function coachPushRequest(action, subscription = null, extra = {}) {
     const { data, error } = await supabaseClient.functions.invoke("coach_push_subscriptions", {
         body: {
             action,
             coach_code: currentAuthSessionToken,
             installation_id: getInstallationID(),
-            ...(subscription ? { subscription } : {})
+            ...(subscription ? { subscription } : {}),
+            ...extra
         }
     });
     if (error) {
@@ -109,7 +110,7 @@ async function enableCoachNotifications() {
             });
         }
 
-        await coachPushRequest("subscribe", subscription.toJSON());
+        await coachPushRequest("subscribe", subscription.toJSON(), { device_label: getCoachDeviceLabel() });
         await refreshCoachNotificationButton();
         await appAlert("This device is now set up to receive Coach notifications.", "Notifications enabled", "success");
     } catch (error) {
@@ -233,5 +234,147 @@ async function openPendingCoachNotification() {
     } catch (error) {
         console.error("Could not open notification destination:", error);
         await appAlert("The notification was opened, but its event could not be loaded. Please open the Season Calendar.", "Event unavailable", "warning");
+    }
+}
+
+
+// Coach Notification Preferences & Device Management =========================
+
+function getCoachDeviceLabel() {
+    const ua = navigator.userAgent || "";
+    const platform = /iPhone|iPad|iPod/i.test(ua) ? "iPhone/iPad"
+        : /Android/i.test(ua) ? "Android"
+        : /Windows/i.test(ua) ? "Windows"
+        : /Mac OS/i.test(ua) ? "Mac"
+        : /Linux/i.test(ua) ? "Linux" : "Device";
+    const browser = /Edg\//i.test(ua) ? "Edge"
+        : /Firefox\//i.test(ua) ? "Firefox"
+        : /CriOS|Chrome\//i.test(ua) ? "Chrome"
+        : /Safari\//i.test(ua) ? "Safari" : "Browser";
+    return platform + " · " + browser;
+}
+
+function coachNotificationDate(value) {
+    if (!value) return "Not recorded";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "Not recorded" :
+        date.toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+async function showCoachNotificationPreferences() {
+    if (currentRole !== "coach" || !currentAuthSessionToken || !currentPersonID) {
+        return appAlert("Please sign in to your Coach account first.", "Sign-in required", "warning");
+    }
+    renderShell(`
+        <section class="card coach-notification-settings">
+            <button class="back-button" onclick="showCoachDashboard()">← Back to dashboard</button>
+            <header class="coach-notification-settings-heading">
+                <span class="coach-app-kicker">YOUR ACCOUNT</span>
+                <h2>Notification settings</h2>
+                <p>Choose which updates can send push notifications and manage the devices linked to your Coach account.</p>
+            </header>
+            <div id="coachNotificationSettingsContent" class="coach-notification-settings-content">
+                <div class="coach-notification-settings-loading">Loading your settings…</div>
+            </div>
+        </section>
+    `);
+    try {
+        const data = await coachPushRequest("list");
+        renderCoachNotificationPreferences(data);
+    } catch (error) {
+        const host = document.getElementById("coachNotificationSettingsContent");
+        if (host) host.innerHTML = '<p class="coach-notification-settings-error">Unable to load notification settings. ' + escapeHTML(error.message || "") + '</p>';
+    }
+}
+
+function renderCoachNotificationPreferences(data) {
+    const host = document.getElementById("coachNotificationSettingsContent");
+    if (!host) return;
+    const preferences = data.preferences || {
+        club_communications_enabled: true, fixtures_enabled: true, club_events_enabled: true
+    };
+    const devices = Array.isArray(data.devices) ? data.devices : [];
+    const supported = coachPushIsSupported();
+    const permission = !("Notification" in window) ? "Not supported"
+        : Notification.permission === "granted" ? "Allowed"
+        : Notification.permission === "denied" ? "Blocked in browser settings" : "Not yet allowed";
+    const currentActive = devices.some(device => device.current && device.active);
+    const preferenceRows = [
+        ["club_communications_enabled", "Club communications", "New announcements and messages published by the club."],
+        ["fixtures_enabled", "Fixtures", "New fixtures, fixture changes and cancellations."],
+        ["club_events_enabled", "Club events", "New events and changes to the club calendar."]
+    ];
+    host.innerHTML = `
+        <section class="coach-notification-settings-panel">
+            <div class="coach-notification-panel-heading"><div><h3>Push preferences</h3><p>These choices control browser push only. Your in-app Notification Centre remains available.</p></div><span class="coach-notification-status ${currentActive ? "is-on" : "is-off"}">${currentActive ? "DEVICE ACTIVE" : "NO ACTIVE DEVICE"}</span></div>
+            <div class="coach-notification-permission"><span>Browser permission</span><strong>${escapeHTML(permission)}</strong></div>
+            ${preferenceRows.map(([key,title,description]) => `
+                <label class="coach-notification-preference-row">
+                    <span><strong>${title}</strong><small>${description}</small></span>
+                    <input type="checkbox" data-coach-preference="${key}" ${preferences[key] !== false ? "checked" : ""} aria-label="Push notifications for ${title}">
+                </label>
+            `).join("")}
+            <div class="coach-notification-settings-actions">
+                <button type="button" class="primary-button" onclick="saveCoachNotificationPreferences()">Save preferences</button>
+                ${supported ? (currentActive
+                    ? '<button type="button" class="secondary-button" onclick="disableCoachNotifications();showCoachNotificationPreferences()">Disable this device</button>'
+                    : '<button type="button" class="secondary-button" onclick="enableCoachNotifications()">Enable this device</button>')
+                    : '<p class="coach-notification-settings-note">Push is not supported in this browser. You can still use the in-app Notification Centre.</p>'}
+            </div>
+        </section>
+        <section class="coach-notification-settings-panel">
+            <div class="coach-notification-panel-heading"><div><h3>Your devices</h3><p>Push subscriptions currently linked to your Coach account.</p></div><span class="coach-notification-device-count">${devices.filter(device => device.active).length} active</span></div>
+            ${devices.length ? '<div class="coach-notification-device-list">' + devices.map(device => `
+                <article class="coach-notification-device">
+                    <div class="coach-notification-device-main">
+                        <strong>${escapeHTML(device.label || "Registered device")}${device.current ? ' <span class="coach-notification-current">THIS DEVICE</span>' : ""}</strong>
+                        <small>Last active: ${escapeHTML(coachNotificationDate(device.last_seen_at))}</small>
+                        <small>Added: ${escapeHTML(coachNotificationDate(device.created_at))}</small>
+                    </div>
+                    <div class="coach-notification-device-actions">
+                        <span class="coach-notification-device-state ${device.active ? "is-active" : "is-revoked"}">${device.active ? "Active" : "Removed"}</span>
+                        ${device.active ? '<button type="button" class="coach-notification-remove-device" onclick="revokeCoachNotificationDevice(\'' + encodeURIComponent(device.id) + '\')">Remove</button>' : ""}
+                    </div>
+                </article>`).join("") + '</div>' : '<p class="coach-notification-empty-devices">No devices have been registered yet. Enable push on this device to get started.</p>'}
+            <p class="coach-notification-settings-note">Removing a device stops future push delivery to it. It does not affect your account or in-app notifications.</p>
+        </section>
+    `;
+}
+
+async function saveCoachNotificationPreferences() {
+    const host = document.getElementById("coachNotificationSettingsContent");
+    if (!host) return;
+    const preferences = {};
+    host.querySelectorAll("[data-coach-preference]").forEach(input => {
+        preferences[input.dataset.coachPreference] = input.checked === true;
+    });
+    try {
+        await coachPushRequest("update_preferences", null, { preferences });
+        await appAlert("Your push notification preferences have been saved.", "Preferences saved", "success");
+        await showCoachNotificationPreferences();
+    } catch (error) {
+        await appAlert(error.message || "Unable to save preferences.", "Save failed", "danger");
+    }
+}
+
+async function revokeCoachNotificationDevice(encodedId) {
+    const deviceId = decodeURIComponent(String(encodedId || ""));
+    if (!/^[0-9a-f-]{36}$/i.test(deviceId)) return;
+    const confirmed = await appConfirm("Remove this device from your Coach account? It will stop receiving future push notifications.", "Remove device");
+    if (!confirmed) return;
+    try {
+        await coachPushRequest("revoke_device", null, { device_id: deviceId });
+        const registration = await navigator.serviceWorker.ready;
+        const localSubscription = await registration.pushManager.getSubscription();
+        // Only unsubscribe the browser's local subscription when this is the
+        // current installation. Remote devices are revoked server-side only.
+        if (localSubscription && getInstallationID()) {
+            const current = (await coachPushRequest("list")).devices || [];
+            const device = current.find(item => item.id === deviceId);
+            if (device?.current) await localSubscription.unsubscribe();
+        }
+        await showCoachNotificationPreferences();
+    } catch (error) {
+        await appAlert(error.message || "Unable to remove this device.", "Device removal failed", "danger");
     }
 }

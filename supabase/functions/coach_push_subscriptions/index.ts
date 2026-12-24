@@ -68,21 +68,44 @@ Deno.serve(async (req: Request) => {
       const [{ data: preferences, error: preferenceError }, { data: devices, error: deviceError }] = await Promise.all([
         db.from("coach_notification_preferences").select("club_communications_enabled,fixtures_enabled,club_events_enabled")
           .eq("person_id", personId).maybeSingle(),
-        db.from("coach_push_subscriptions").select("id,installation_id,device_label,created_at,last_seen_at,revoked_at")
+        db.from("coach_push_subscriptions").select("id,endpoint,device_label,created_at,last_seen_at,revoked_at")
           .eq("person_id", personId).order("last_seen_at", { ascending: false }),
       ]);
       if (preferenceError || deviceError) return reply({ error: "Unable to load notification settings" }, 500);
+
+      // Installation IDs identify an app installation, not an individual browser
+      // push subscription. Compare the endpoint supplied by this browser instead.
+      const currentEndpoint = typeof body?.current_endpoint === "string" &&
+        body.current_endpoint.startsWith("https://") ? body.current_endpoint : null;
+      const currentDevice = currentEndpoint
+        ? (devices ?? []).find((device: any) => device.endpoint === currentEndpoint && !device.revoked_at)
+        : null;
+      const currentLabel = typeof body?.current_device_label === "string"
+        ? body.current_device_label.replace(/[<>\\u0000-\\u001f]/g, "").trim().slice(0, 80)
+        : "";
+
+      // Refresh the label only for the subscription belonging to this browser.
+      // Historical subscriptions cannot be reliably labelled from today's user agent.
+      if (currentDevice && currentLabel && currentDevice.device_label !== currentLabel) {
+        const { error: labelError } = await db.from("coach_push_subscriptions")
+          .update({ device_label: currentLabel })
+          .eq("id", currentDevice.id).eq("person_id", personId).is("revoked_at", null);
+        if (labelError) console.warn("Current device label refresh failed:", labelError.message);
+      }
+
       return reply({
         success: true,
         preferences: { ...DEFAULT_PREFERENCES, ...(preferences ?? {}) },
         devices: (devices ?? []).map((device: any) => ({
           id: device.id,
-          label: device.device_label || "Registered device",
+          label: device.id === currentDevice?.id && currentLabel
+            ? currentLabel
+            : device.device_label || "Registered device",
           created_at: device.created_at,
           last_seen_at: device.last_seen_at,
           revoked_at: device.revoked_at,
           active: !device.revoked_at,
-          current: device.installation_id === cleanInstallationId,
+          current: device.id === currentDevice?.id,
         })),
       });
     }

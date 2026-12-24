@@ -33,6 +33,10 @@ assert.match(subscriptions, /installation_user_access/);
 assert.match(subscriptions, /user_role_assignments/);
 assert.match(subscriptions, /role_push_preferences/);
 assert.match(subscriptions, /role_push_subscriptions/);
+assert.match(subscriptions, /\.select\("push_enabled,category_preferences"\)[\s\S]*?\.single\(\)/,
+  "Role preference saves must return the persisted values for the shared save verifier");
+assert.match(subscriptions, /preferences:\s*\{[\s\S]*?categories:\s*\{ \.\.\.DEFAULT_CATEGORIES\[role\]/,
+  "Role preference save response must return the saved categories in the UI's expected shape");
 assert.match(subscriptions, /"first_aider"/);
 assert.match(subscriptions, /"admin"/);
 assert.match(subscriptions, /"revoke_device"/);
@@ -109,6 +113,8 @@ assert.match(html, /onclick="showCoachNotificationSettings\(\)"/, "Coach dashboa
 assert.doesNotMatch(html, /coach-notification-settings-link/, "Coach must not have a second, separate settings link");
 assert.match(sharedPushUi, /config\.verifiedMatches\(values, verified\)/, "The shared save flow must verify persisted settings after reloading them");
 assert.match(coachUi, /coachPreferenceSaveInProgress/, "Settings save must prevent duplicate submissions");
+assert.match(coachUi, /let coachPreferenceSaveInProgress = false;/,
+  "Coach save guard must be declared before the shared handler reads it");
 assert.match(coachSubscriptions, /\.select\("push_enabled,club_communications_enabled,fixtures_enabled,club_events_enabled"\)[\s\S]*?\.single\(\)/, "Coach preference upsert must return the values actually persisted");
 
 assert.doesNotMatch(coachUi, /data\.preferences\?\.push_enabled === true && activeDevice/, "Coach status must reflect the saved master preference, not device-list timing");

@@ -303,6 +303,8 @@ function renderCoachNotificationPreferences(data) {
     });
 }
 
+let coachPreferenceSaveInProgress = false;
+
 async function saveCoachNotificationPreferences() {
     const host = document.getElementById("coachNotificationSettingsContent");
     if (!host) return;

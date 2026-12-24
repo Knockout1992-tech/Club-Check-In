@@ -250,3 +250,24 @@ assert.match(inbox, /function notificationCentreCategory\(item\)/);
 assert.match(styles, /\.notification-centre-modal \.um-create-dialog/);
 assert.match(styles, /\.notification-centre-modal \.notification-centre-list/);
 assert.match(html, /notification-inbox\.js\?v=modular-notification-centre-2/);
+
+
+// Expanded rule delivery controls: Admin and First-Aider rules may use push,
+// while First-Aider push must not be routed to the System Admin inbox identity.
+const ruleManagementUi = fs.readFileSync("js/notification-management.js", "utf8");
+const expandedRuleMigration = fs.readFileSync("supabase/migrations/20261224233000_expand_notification_rule_push_channels.sql", "utf8");
+assert.match(ruleManagementUi, /\["admin", "first_aid"\]\.includes\(rule\.category\) \? \["dashboard", "push"\]/,
+  "Admin and First-Aider rules must offer dashboard and push delivery");
+assert.match(ruleManagementUi, /channel === "push" && rule\.category === "first_aid" && roles\.includes\("system_admin"\)/,
+  "The UI must prevent First-Aider push from being assigned to System Admin recipients");
+assert.match(expandedRuleMigration, /p_channel='push' and v_old\.category not in \('coach','admin','first_aid'\)/,
+  "The rule-save RPC must allow push only for supported Coach, Admin and First-Aider categories");
+assert.match(expandedRuleMigration, /p_channel='push' and v_old\.category='first_aid'[\s\S]*?'system_admin'=any\(p_recipient_roles\)/,
+  "The database must prevent First-Aider push deliveries from targeting System Admin");
+assert.match(expandedRuleMigration, /v_old\.protected[\s\S]*?p_channel<>'dashboard'/,
+  "Protected critical System Admin security alerts must remain dashboard-only");
+assert.match(expandedRuleMigration, /security' then array\['system_admin'\]/,
+  "Security alert recipients must remain restricted to System Admin");
+assert.match(expandedRuleMigration, /privacy' then array\['system_admin'\]/,
+  "Privacy alert recipients must remain restricted to System Admin");
+console.log("Expanded notification rule delivery contract passed.");

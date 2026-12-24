@@ -165,14 +165,14 @@ function renderRolePushNotificationPreferences(data) {
             ${!supported ? '<p class="coach-notification-settings-note">Push is not supported in this browser or installation. Dashboard notifications remain available.</p>' : ""}
         </section>
         <section class="coach-notification-settings-panel">
-            <div class="coach-notification-panel-heading"><div><h3>Your devices</h3><p>Push subscriptions linked to this role on your account.</p></div><span class="coach-notification-device-count">${devices.filter(device => device.active).length} active</span></div>
+            <div class="coach-notification-panel-heading"><div><h3>Your devices</h3><p>Push subscriptions linked to this role on your account.</p></div><span class="coach-notification-device-count">${devices.filter(device => device.active).length} registered</span></div>
             ${devices.some(device => device.active) ? '<div class="coach-notification-device-list">' + devices.filter(device => device.active).map(device => `
                 <article class="coach-notification-device"><div class="coach-notification-device-main">
-                    <strong>${escapeHTML(device.label || "Registered device")}${device.current ? '<span class="coach-notification-current">THIS DEVICE</span>' : ""}</strong>
+                    <strong>${escapeHTML(device.current ? rolePushDeviceLabel() : (device.label || "Registered device"))}${device.current ? ' <span class="coach-notification-current">THIS DEVICE</span>' : ""}</strong>
                     <small>Last active: ${escapeHTML(rolePushDate(device.last_seen_at))}</small>
                     <small>Added: ${escapeHTML(rolePushDate(device.created_at))}</small>
                 </div><div class="coach-notification-device-actions">
-                    <span class="coach-notification-device-state is-active">Active</span>
+                    <span class="coach-notification-device-state ${preferences.push_enabled === true ? "is-active" : "is-revoked"}">${preferences.push_enabled === true ? "Push enabled" : "Push paused"}</span>
                     <button type="button" class="coach-notification-remove-device" onclick="revokeRolePushNotificationDevice(\'${encodeURIComponent(device.id)}\')">Remove</button>
                 </div></article>`).join("") + '</div>' : '<p class="coach-notification-empty-devices">No devices have been registered yet. Enable push on this device to get started.</p>'}
             <p class="coach-notification-settings-note">Removing a device stops future push delivery to it. It does not affect dashboard notifications.</p>

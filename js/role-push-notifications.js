@@ -241,7 +241,14 @@ async function revokeRolePushNotificationDevice(encodedId) {
     if (!/^[0-9a-f-]{36}$/i.test(deviceId)) return;
     if (!await appConfirm("Remove this device from this role? It will stop receiving future push notifications.", "Remove device")) return;
     try {
+        const before = await rolePushRequest("list");
+        const device = (before.devices || []).find(item => item.id === deviceId);
         await rolePushRequest("revoke_device", { device_id: deviceId });
+        if (device?.current && rolePushIsSupported()) {
+            const registration = await navigator.serviceWorker.ready;
+            const localSubscription = await registration.pushManager.getSubscription();
+            if (localSubscription) await localSubscription.unsubscribe();
+        }
         await reloadRolePushNotificationPreferences();
     } catch (error) {
         await appAlert(error.message || "Unable to remove this device.", "Device removal failed", "danger");

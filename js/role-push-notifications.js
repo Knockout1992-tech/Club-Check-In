@@ -144,7 +144,7 @@ function renderRolePushNotificationPreferences(data) {
     const host = document.getElementById("rolePushNotificationSettingsContent");
     const role = activeRolePushKey();
     if (!host || !role) return;
-    const preferences = data.preferences || { push_enabled: false, categories: {} };
+    const preferences = data.preferences || { push_enabled: true, categories: {} };
     const devices = Array.isArray(data.devices) ? data.devices : [];
     const supported = rolePushIsSupported();
     const permission = !("Notification" in window) ? "Not supported" :

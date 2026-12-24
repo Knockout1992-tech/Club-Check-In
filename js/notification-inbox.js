@@ -183,66 +183,60 @@ function renderNotificationCentre() {
     if (markAll) markAll.disabled = unread === 0;
 }
 
-function notificationCentreKeydown(event) {
-    if (!notificationCentreOpen) return;
-    if (event.key === "Escape") {
-        event.preventDefault();
-        closeNotificationCentre();
-        return;
-    }
-    if (event.key !== "Tab") return;
-    const overlay = document.getElementById("notification-centre-overlay");
-    const focusable = overlay ? [...overlay.querySelectorAll('button:not(:disabled), [tabindex="0"]')] : [];
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-}
-
 function openNotificationCentre() {
     const panel = document.getElementById("header-notification-panel");
     if (panel) panel.hidden = true;
     headerNotificationOpen = false;
     const button = document.getElementById("header-notification-button");
     if (button) button.setAttribute("aria-expanded", "false");
-    let overlay = document.getElementById("notification-centre-overlay");
-    if (!overlay) {
-        overlay = document.createElement("section");
-        overlay.id = "notification-centre-overlay";
-        overlay.className = "notification-centre-overlay";
-        overlay.setAttribute("role", "dialog");
-        overlay.setAttribute("aria-modal", "true");
-        overlay.setAttribute("aria-labelledby", "notification-centre-title");
-        overlay.innerHTML =
-            '<div class="notification-centre-shell">' +
-                '<header class="notification-centre-header"><div><p class="notification-centre-eyebrow">YOUR UPDATES</p><h1 id="notification-centre-title">Notification Centre</h1><p id="notification-centre-summary">Loading notifications…</p></div>' +
-                '<button type="button" class="notification-centre-close" onclick="closeNotificationCentre()" aria-label="Close notification centre">×</button></header>' +
-                '<nav class="notification-centre-filters" aria-label="Filter notifications">' +
-                    '<button type="button" data-notification-centre-filter="all" onclick="setNotificationCentreFilter(\'all\')" aria-pressed="true">All</button>' +
-                    '<button type="button" data-notification-centre-filter="unread" onclick="setNotificationCentreFilter(\'unread\')" aria-pressed="false">Unread</button>' +
-                    '<button type="button" data-notification-centre-filter="club" onclick="setNotificationCentreFilter(\'club\')" aria-pressed="false">Club</button>' +
-                    '<button type="button" data-notification-centre-filter="team" onclick="setNotificationCentreFilter(\'team\')" aria-pressed="false">Team</button>' +
-                '</nav>' +
-                '<div class="notification-centre-toolbar"><span>Recent notifications</span><button type="button" id="notification-centre-mark-all" onclick="markAllHeaderNotificationsRead()">Mark all as read</button></div>' +
-                '<div class="notification-centre-list" id="notification-centre-list" tabindex="0"><p class="notification-centre-empty">Loading notifications…</p></div>' +
-            '</div>';
-        document.body.appendChild(overlay);
+
+    if (typeof openClubFormModal !== "function") {
+        console.error("The shared club modal helper is unavailable.");
+        return;
     }
+
     notificationCentreOpen = true;
-    document.addEventListener("keydown", notificationCentreKeydown);
-    renderNotificationCentre();
-    const close = overlay.querySelector(".notification-centre-close");
-    if (close) close.focus();
+    notificationCentreFilter = "all";
+    openClubFormModal({
+        id: "notification-centre-overlay",
+        kicker: "YOUR UPDATES",
+        title: "Notification Centre",
+        description: "Review your recent club and team notifications.",
+        body:
+            '<nav class="notification-centre-filters" aria-label="Filter notifications">' +
+                '<button type="button" data-notification-centre-filter="all" onclick="setNotificationCentreFilter(\'all\')" aria-pressed="true">All</button>' +
+                '<button type="button" data-notification-centre-filter="unread" onclick="setNotificationCentreFilter(\'unread\')" aria-pressed="false">Unread</button>' +
+                '<button type="button" data-notification-centre-filter="club" onclick="setNotificationCentreFilter(\'club\')" aria-pressed="false">Club</button>' +
+                '<button type="button" data-notification-centre-filter="team" onclick="setNotificationCentreFilter(\'team\')" aria-pressed="false">Team</button>' +
+            '</nav>' +
+            '<div class="notification-centre-toolbar"><span id="notification-centre-summary">Loading notifications…</span><button type="button" id="notification-centre-mark-all" onclick="markAllHeaderNotificationsRead()">Mark all as read</button></div>' +
+            '<div class="notification-centre-list" id="notification-centre-list" tabindex="0"><p class="notification-centre-empty">Loading notifications…</p></div>',
+        onClose: () => {
+            notificationCentreOpen = false;
+            const bell = document.getElementById("header-notification-button");
+            if (bell) bell.focus();
+        }
+    });
+
+    const overlay = document.getElementById("notification-centre-overlay");
+    if (overlay) {
+        overlay.classList.add("notification-centre-modal");
+        const dialog = overlay.querySelector(".um-create-dialog");
+        if (dialog) dialog.setAttribute("aria-label", "Notification Centre");
+        renderNotificationCentre();
+    } else {
+        notificationCentreOpen = false;
+    }
 }
 
 function closeNotificationCentre() {
+    if (typeof closeClubFormModal === "function") {
+        closeClubFormModal("notification-centre-overlay");
+        return;
+    }
     const overlay = document.getElementById("notification-centre-overlay");
     if (overlay) overlay.remove();
     notificationCentreOpen = false;
-    document.removeEventListener("keydown", notificationCentreKeydown);
-    const button = document.getElementById("header-notification-button");
-    if (button) button.focus();
 }
 
 async function toggleNotificationBell(forceOpen) {

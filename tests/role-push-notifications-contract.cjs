@@ -47,7 +47,15 @@ assert.match(roleUi, /showRolePushNotificationPreferences/);
 assert.match(roleUi, /push_enabled/);
 assert.match(roleUi, /Browser permission/);
 assert.match(roleUi, /revokeRolePushNotificationDevice/);
+assert.match(roleUi, /role-push-notification-control/);
 assert.match(shell, /rolePushNotificationControlMarkup/);
+assert.match(shell, /role-push-notification-footer/);
+const headerActions = shell.match(/<div class="header-actions">([\s\S]*?)<\/div>/)?.[1] || "";
+assert.doesNotMatch(headerActions, /rolePushMarkup/, "Role push settings must not be placed in the global header");
+assert.match(shell, /<main class="page">[\s\S]*?rolePushMarkup/, "Role push settings must be placed below dashboard content");
+assert.match(roleUi, /push_enabled: true, categories/);
+assert.match(roleUi, /data-state="checking"/);
+assert.match(roleUi, /status unavailable/);
 assert.match(shell, /refreshRolePushNotificationButton/);
 assert.match(html, /role-push-notifications\.js/);
 
@@ -61,3 +69,23 @@ assert.match(inbox, /Dashboard notifications only/);
 assert.match(inbox, /activePersonalNotificationRole/);
 
 console.log("Role-based push settings and dashboard/push separation contract passed.");
+
+
+
+
+// Shared modular Notification Centre popup contract.
+assert.match(inbox, /openClubFormModal\(\{[\s\S]*?id: "notification-centre-overlay"/,
+  "View all notifications must open the shared modular popup");
+assert.match(inbox, /classList\.add\("notification-centre-modal"\)/,
+  "Notification Centre must receive its modal layout class");
+assert.match(inbox, /function closeNotificationCentre\(\)[\s\S]*?closeClubFormModal\("notification-centre-overlay"\)/,
+  "Notification Centre must close through the shared modal helper");
+assert.match(inbox, /data-notification-centre-filter="all"/);
+assert.match(inbox, /data-notification-centre-filter="unread"/);
+assert.match(inbox, /data-notification-centre-filter="club"/);
+assert.match(inbox, /data-notification-centre-filter="team"/);
+assert.match(inbox, /markAllHeaderNotificationsRead\(\)/);
+const notificationCss = fs.readFileSync("css/styles.css", "utf8");
+assert.match(notificationCss, /\.notification-centre-modal \.um-create-dialog/,
+  "Notification Centre must use the shared modal layout");
+console.log("Shared modular Notification Centre popup contract passed.");

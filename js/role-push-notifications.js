@@ -116,7 +116,7 @@ async function showRolePushNotificationPreferences() {
         id: "rolePushNotificationSettingsModal",
         kicker: "YOUR ACCOUNT · PUSH NOTIFICATIONS",
         title,
-        description: "Choose YES or NO. When enabled, this device is registered automatically. When disabled, push delivery stops across all your devices. In-app notifications remain available.",
+        description: "YES turns push on and registers this device automatically. NO turns push off across all your devices. Your in-app Notification Centre remains available.",
         body: '<div id="rolePushNotificationSettingsContent" class="coach-notification-settings-content"><div class="coach-notification-settings-loading">Loading your settings…</div></div>',
         submitLabel: "Save preferences",
         onSubmit: saveRolePushNotificationPreferences

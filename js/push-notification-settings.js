@@ -43,3 +43,27 @@ function sharedPushBrowserPermission() {
         Notification.permission === "granted" ? "Allowed" :
         Notification.permission === "denied" ? "Blocked in browser settings" : "Not yet allowed";
 }
+
+async function saveSharedPushNotificationPreferences(config) {
+    if (config.isBusy?.()) return;
+    config.setBusy?.(true);
+    try {
+        const values = config.readValues();
+        if (config.isEnabled(values)) await config.ensureSubscription();
+        const persisted = await config.persist(values);
+        if (!config.persistedMatches(values, persisted)) {
+            throw new Error(config.persistError || "The server did not confirm the saved notification preferences.");
+        }
+        const verified = await config.reloadFromServer();
+        if (!config.verifiedMatches(values, verified)) {
+            throw new Error(config.verifyError || "The saved notification preferences could not be verified. Please try again.");
+        }
+        await config.refreshStatus();
+        await appAlert(config.successMessage, "Preferences saved", "success");
+        await config.refreshSettings();
+    } catch (error) {
+        await appAlert(error.message || config.failureMessage || "Unable to save notification preferences.", "Save failed", "danger");
+    } finally {
+        config.setBusy?.(false);
+    }
+}

@@ -273,51 +273,32 @@ async function reloadCoachNotificationPreferences() {
 }
 
 function renderCoachNotificationPreferences(data) {
-    const host = document.getElementById("coachNotificationSettingsContent");
-    if (!host) return;
     const preferences = data.preferences || {
         push_enabled: true, club_communications_enabled: true, fixtures_enabled: true, club_events_enabled: true
     };
-    const devices = Array.isArray(data.devices) ? data.devices : [];
-    const supported = coachPushIsSupported();
-    const permission = !("Notification" in window) ? "Not supported"
-        : Notification.permission === "granted" ? "Allowed"
-        : Notification.permission === "denied" ? "Blocked in browser settings" : "Not yet allowed";
-    const preferenceRows = [
-        ["club_communications_enabled", "Club communications", "New announcements and messages published by the club."],
-        ["fixtures_enabled", "Fixtures", "New fixtures, fixture changes and cancellations."],
-        ["club_events_enabled", "Club events", "New events and changes to the club calendar."]
-    ];
-    host.innerHTML = `
-        <section class="coach-notification-settings-panel">
-            <div class="coach-notification-panel-heading"><div><h3>Push preferences</h3><p>These choices control browser push only. Your in-app Notification Centre remains available.</p></div></div>
-            <label class="coach-notification-preference-row"><span><strong>Enable push notifications</strong><small>Allow Coach push notifications on your registered devices.</small></span><input type="checkbox" data-coach-preference="push_enabled" ${preferences.push_enabled !== false ? "checked" : ""} aria-label="Enable Coach push notifications"></label>
-            <div class="coach-notification-permission"><span>Browser permission</span><strong>${escapeHTML(permission)}</strong></div>
-            ${preferenceRows.map(([key,title,description]) => `
-                <label class="coach-notification-preference-row">
-                    <span><strong>${title}</strong><small>${description}</small></span>
-                    <input type="checkbox" data-coach-preference="${key}" ${preferences[key] !== false ? "checked" : ""} aria-label="Push notifications for ${title}">
-                </label>
-            `).join("")}
-            ${!supported ? '<p class="coach-notification-settings-note">Push is not supported in this browser. You can still use the in-app Notification Centre.</p>' : ""}
-        </section>
-        <section class="coach-notification-settings-panel">
-            <div class="coach-notification-panel-heading"><div><h3>Your devices</h3><p>Push subscriptions currently linked to your Coach account.</p></div><span class="coach-notification-device-count">${devices.filter(device => device.active).length} registered</span></div>
-            ${devices.some(device => device.active) ? '<div class="coach-notification-device-list">' + devices.filter(device => device.active).map(device => `
-                <article class="coach-notification-device">
-                    <div class="coach-notification-device-main">
-                        <strong>${escapeHTML(device.current ? getCoachDeviceLabel() : (device.label || "Registered device"))}${device.current ? ' <span class="coach-notification-current">THIS DEVICE</span>' : ""}</strong>
-                        <small>Last active: ${escapeHTML(coachNotificationDate(device.last_seen_at))}</small>
-                        <small>Added: ${escapeHTML(coachNotificationDate(device.created_at))}</small>
-                    </div>
-                    <div class="coach-notification-device-actions">
-                        <span class="coach-notification-device-state ${preferences.push_enabled !== false ? "is-active" : "is-revoked"}">${preferences.push_enabled !== false ? "Push enabled" : "Push paused"}</span>
-                        ${device.active ? '<button type="button" class="coach-notification-remove-device" onclick="revokeCoachNotificationDevice(\'' + encodeURIComponent(device.id) + '\')">Remove</button>' : ""}
-                    </div>
-                </article>`).join("") + '</div>' : '<p class="coach-notification-empty-devices">No devices have been registered yet. Enable push notifications above to register this device.</p>'}
-            <p class="coach-notification-settings-note">Removing a device stops future push delivery to it. It does not affect your account or in-app notifications.</p>
-        </section>
-    `;
+    renderSharedPushNotificationSettings({
+        hostId: "coachNotificationSettingsContent",
+        preferences,
+        devices: data.devices,
+        roleLabel: "Coach",
+        masterAttribute: 'data-coach-preference="push_enabled"',
+        categoryAttribute: key => 'data-coach-preference="' + key + '"',
+        categoryRows: [
+            ["club_communications_enabled", "Club communications", "New announcements and messages published by the club."],
+            ["fixtures_enabled", "Fixtures", "New fixtures, fixture changes and cancellations."],
+            ["club_events_enabled", "Club events", "New events and changes to the club calendar."]
+        ],
+        masterEnabled: prefs => prefs.push_enabled !== false,
+        categoryEnabled: (prefs,key) => prefs[key] !== false,
+        supported: coachPushIsSupported(),
+        permission: sharedPushBrowserPermission(),
+        currentDeviceLabel: getCoachDeviceLabel,
+        formatDate: coachNotificationDate,
+        removeHandler: "revokeCoachNotificationDevice",
+        deviceDescription: "Push subscriptions currently linked to your Coach account.",
+        emptyDevicesText: "No devices have been registered yet. Enable push notifications above to register this device.",
+        removalNote: "Removing a device stops future push delivery to it. It does not affect your account or in-app notifications."
+    });
 }
 
 async function saveCoachNotificationPreferences() {

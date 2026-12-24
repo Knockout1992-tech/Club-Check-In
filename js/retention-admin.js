@@ -514,6 +514,12 @@ function organiseSystemAdminAreas() {
                 area.appendChild(panel);
             }
         });
+        if(definition.id==="overview" && typeof rolePushNotificationControlMarkup==="function"){
+            const pushFooter=document.createElement("footer");
+            pushFooter.className="coach-app-footer";
+            pushFooter.innerHTML=rolePushNotificationControlMarkup();
+            area.appendChild(pushFooter);
+        }
         root.appendChild(area);
         return area;
     });

@@ -93,6 +93,21 @@ Deno.serve(async (req: Request) => {
       .in("person_id", people).is("revoked_at", null);
     if (subscriptionError) throw subscriptionError;
 
+    // Recipient preferences apply to Web Push only. The in-app Notification
+    // Centre remains available regardless of these channel choices.
+    const { data: preferenceRows, error: preferenceError } = await db.from("coach_notification_preferences")
+      .select("person_id,club_communications_enabled,fixtures_enabled,club_events_enabled")
+      .in("person_id", people);
+    if (preferenceError) throw preferenceError;
+    const preferencesByPerson = new Map((preferenceRows ?? []).map((row: any) => [String(row.person_id), row]));
+    const preferenceKey = event.source_type === "club_communication"
+      ? "club_communications_enabled"
+      : event.source_type === "match_fixture"
+        ? "fixtures_enabled"
+        : event.source_type === "season_planner"
+          ? "club_events_enabled"
+          : null;
+
     webpush.setVapidDetails(subject, publicKey, privateKey);
     const kindText = event.event_kind === "published" ? "New event" :
       event.event_kind === "cancelled" ? "Event cancelled" : "Event updated";
@@ -117,6 +132,9 @@ Deno.serve(async (req: Request) => {
     let sent = 0;
     let failed = 0;
     for (const sub of subscriptions ?? []) {
+      const recipientPreferences = preferencesByPerson.get(String(sub.person_id));
+      if (preferenceKey && recipientPreferences?.[preferenceKey] === false) continue;
+
       const [
         { data: users, error: userError },
         { data: installations, error: installationError },

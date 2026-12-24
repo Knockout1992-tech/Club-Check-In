@@ -90,6 +90,9 @@ jobs:
       - name: Run Notification Management and Centre contract checks
         run: node tests/notification-management-contract.cjs
 
+      - name: Run Coach notification preferences and device contract checks
+        run: node tests/coach-notification-preferences-contract.cjs
+
       - name: Type-check all 14 deployed Edge Functions (advisory)
         continue-on-error: true
         run: |

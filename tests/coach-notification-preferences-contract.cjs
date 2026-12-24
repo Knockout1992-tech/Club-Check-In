@@ -1,0 +1,48 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+
+const migration = fs.readFileSync("supabase/migrations/20261224155300_coach_notification_preferences_and_devices.sql", "utf8");
+const subscriptions = fs.readFileSync("supabase/functions/coach_push_subscriptions/index.ts", "utf8");
+const dispatcher = fs.readFileSync("supabase/functions/coach_push_dispatch/index.ts", "utf8");
+const ui = fs.readFileSync("js/notifications.js", "utf8");
+const html = fs.readFileSync("index.html", "utf8");
+const styles = fs.readFileSync("css/styles.css", "utf8");
+
+assert.match(migration, /create table if not exists public\.coach_notification_preferences/i);
+assert.match(migration, /person_id text primary key[\s\S]*references public\.approved_users\(person_id\)/i);
+assert.match(migration, /club_communications_enabled boolean not null default true/i);
+assert.match(migration, /fixtures_enabled boolean not null default true/i);
+assert.match(migration, /club_events_enabled boolean not null default true/i);
+assert.match(migration, /alter table public\.coach_push_subscriptions[\s\S]*add column if not exists device_label/i);
+assert.match(migration, /enable row level security/i);
+assert.match(migration, /revoke all[\s\S]*from public, anon, authenticated/i);
+assert.match(migration, /grant all[\s\S]*to service_role/i);
+
+assert.match(subscriptions, /get_authenticated_person_id/);
+assert.match(subscriptions, /installation_user_access/);
+assert.match(subscriptions, /"list"/);
+assert.match(subscriptions, /"update_preferences"/);
+assert.match(subscriptions, /"revoke_device"/);
+assert.match(subscriptions, /\.eq\("person_id", personId\)/);
+assert.match(subscriptions, /\.eq\("id", deviceId\)\.eq\("person_id", personId\)/);
+assert.doesNotMatch(subscriptions, /select\(".*endpoint.*p256dh.*auth_secret/i,
+  "Device-list response must not expose push endpoints or encryption keys");
+assert.match(subscriptions, /device_label:/);
+
+assert.match(dispatcher, /coach_notification_preferences/);
+assert.match(dispatcher, /club_communications_enabled/);
+assert.match(dispatcher, /fixtures_enabled/);
+assert.match(dispatcher, /club_events_enabled/);
+assert.match(dispatcher, /recipientPreferences\?\.[\s\S]*?=== false/);
+
+assert.match(ui, /showCoachNotificationPreferences/);
+assert.match(ui, /saveCoachNotificationPreferences/);
+assert.match(ui, /revokeCoachNotificationDevice/);
+assert.match(ui, /getCoachDeviceLabel/);
+assert.match(ui, /coachPushRequest\("list"\)/);
+assert.match(ui, /Browser permission/);
+assert.match(html, /Preferences &amp; devices/);
+assert.match(styles, /coach-notification-settings-panel/);
+assert.match(styles, /coach-notification-device/);
+
+console.log("Coach notification preferences and device-management contract passed.");

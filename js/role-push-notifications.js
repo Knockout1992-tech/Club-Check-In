@@ -15,8 +15,8 @@ function rolePushNotificationControlMarkup() {
     const role = activeRolePushKey();
     if (!role || !currentPersonID || !currentAuthSessionToken) return "";
     const label = role === "admin" ? "Admin" : "First Aider";
-    return '<button type="button" id="rolePushNotificationToggle" class="coach-notification-toggle" data-state="off" onclick="showRolePushNotificationPreferences()" aria-label="' +
-        label + ' push notifications off"><span class="coach-notification-dot" aria-hidden="true"></span><span>Push</span><strong data-role-push-state>OFF</strong></button>';
+    return '<div class="coach-notification-control role-push-notification-control"><button type="button" id="rolePushNotificationToggle" class="coach-notification-toggle" data-state="checking" onclick="showRolePushNotificationPreferences()" aria-label="' +
+        label + ' notification status checking"><span class="coach-notification-dot" aria-hidden="true"></span><span>Notifications</span><strong data-role-push-state>…</strong></button></div>';
 }
 
 function rolePushIsSupported() {
@@ -82,6 +82,11 @@ async function refreshRolePushNotificationButton() {
         state.textContent = enabled ? "ON" : "OFF";
         button.setAttribute("aria-label", (activeRolePushKey() === "admin" ? "Admin" : "First Aider") + " push notifications " + (enabled ? "on" : "off"));
     } catch (error) {
+        if (checkId === rolePushStatusCheck && button.isConnected) {
+            button.dataset.state = "unavailable";
+            state.textContent = "?";
+            button.setAttribute("aria-label", "Push notification status unavailable");
+        }
         console.warn("Could not refresh role push status:", error);
     }
 }
@@ -208,6 +213,15 @@ async function enableRolePushNotificationsFromSettings() {
             applicationServerKey: rolePushBase64UrlToBytes(ROLE_PUSH_VAPID_PUBLIC_KEY)
         });
         await rolePushRequest("subscribe", { subscription: subscription.toJSON(), device_label: rolePushDeviceLabel() });
+        // Enabling a device is an explicit opt-in: switch on the role master
+        // preference as well, while preserving the recipient's category choices.
+        const current = await rolePushRequest("list");
+        const categories = current.preferences?.categories || Object.fromEntries(
+            rolePushPreferenceRows(activeRolePushKey()).map(([key]) => [key, true])
+        );
+        await rolePushRequest("update_preferences", {
+            preferences: { push_enabled: true, categories }
+        });
         await reloadRolePushNotificationPreferences();
     } catch (error) {
         await appAlert(error.message || "Unable to enable push on this device.", "Enable failed", "danger");

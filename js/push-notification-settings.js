@@ -67,3 +67,22 @@ async function saveSharedPushNotificationPreferences(config) {
         config.setBusy?.(false);
     }
 }
+
+function updateSharedPushNotificationToggle(button, enabled, label) {
+    if (!button) return;
+    const state = button.querySelector("[data-notification-state], [data-role-push-state]");
+    if (!state) return;
+    button.dataset.state = enabled ? "on" : "off";
+    state.textContent = enabled ? "ON" : "OFF";
+    button.setAttribute("aria-label", label + " push notifications " + (enabled ? "on" : "off") + ". Open notification settings.");
+    button.setAttribute("aria-haspopup", "dialog");
+}
+
+function markSharedPushNotificationToggleUnavailable(button) {
+    if (!button) return;
+    const state = button.querySelector("[data-notification-state], [data-role-push-state]");
+    if (!state) return;
+    button.dataset.state = "unavailable";
+    state.textContent = "?";
+    button.setAttribute("aria-label", "Push notification status unavailable");
+}

@@ -153,8 +153,7 @@ async function refreshCoachNotificationButton() {
     const checkId = ++coachNotificationStatusCheck;
     try {
         const data = await coachPushRequest("list");
-        const activeDevice = (data.devices || []).some(device => device.active);
-        const enabled = data.preferences?.push_enabled === true && activeDevice;
+        const enabled = data.preferences?.push_enabled === true;
         if (checkId !== coachNotificationStatusCheck || !button.isConnected) return;
         button.dataset.state = enabled ? "on" : "off";
         state.textContent = enabled ? "ON" : "OFF";
@@ -284,7 +283,6 @@ function renderCoachNotificationPreferences(data) {
     const permission = !("Notification" in window) ? "Not supported"
         : Notification.permission === "granted" ? "Allowed"
         : Notification.permission === "denied" ? "Blocked in browser settings" : "Not yet allowed";
-    const currentActive = devices.some(device => device.current && device.active);
     const preferenceRows = [
         ["club_communications_enabled", "Club communications", "New announcements and messages published by the club."],
         ["fixtures_enabled", "Fixtures", "New fixtures, fixture changes and cancellations."],
@@ -301,12 +299,7 @@ function renderCoachNotificationPreferences(data) {
                     <input type="checkbox" data-coach-preference="${key}" ${preferences[key] !== false ? "checked" : ""} aria-label="Push notifications for ${title}">
                 </label>
             `).join("")}
-            <div class="coach-notification-settings-actions">
-                ${supported ? (currentActive
-                    ? '<button type="button" class="secondary-button" onclick="disableCoachNotificationsFromSettings()">Disable this device</button>'
-                    : '<button type="button" class="secondary-button" onclick="enableCoachNotificationsFromSettings()">Enable this device</button>')
-                    : '<p class="coach-notification-settings-note">Push is not supported in this browser. You can still use the in-app Notification Centre.</p>'}
-            </div>
+            ${!supported ? '<p class="coach-notification-settings-note">Push is not supported in this browser. You can still use the in-app Notification Centre.</p>' : ""}
         </section>
         <section class="coach-notification-settings-panel">
             <div class="coach-notification-panel-heading"><div><h3>Your devices</h3><p>Push subscriptions currently linked to your Coach account.</p></div><span class="coach-notification-device-count">${devices.filter(device => device.active).length} active</span></div>
@@ -321,7 +314,7 @@ function renderCoachNotificationPreferences(data) {
                         <span class="coach-notification-device-state ${device.active ? "is-active" : "is-revoked"}">${device.active ? "Active" : "Removed"}</span>
                         ${device.active ? '<button type="button" class="coach-notification-remove-device" onclick="revokeCoachNotificationDevice(\'' + encodeURIComponent(device.id) + '\')">Remove</button>' : ""}
                     </div>
-                </article>`).join("") + '</div>' : '<p class="coach-notification-empty-devices">No devices have been registered yet. Enable push on this device to get started.</p>'}
+                </article>`).join("") + '</div>' : '<p class="coach-notification-empty-devices">No devices have been registered yet. Enable push notifications above to register this device.</p>'}
             <p class="coach-notification-settings-note">Removing a device stops future push delivery to it. It does not affect your account or in-app notifications.</p>
         </section>
     `;
@@ -335,6 +328,18 @@ async function saveCoachNotificationPreferences() {
         preferences[input.dataset.coachPreference] = input.checked === true;
     });
     try {
+        if (preferences.push_enabled === true) {
+            if (!coachPushIsSupported()) throw new Error("Push notifications are not available in this browser or installation. On iPhone or iPad, add Club Check-In to your Home Screen and open the installed app.");
+            const permission = await Notification.requestPermission();
+            if (permission !== "granted") throw new Error("Notifications are blocked. Allow notifications for Club Check-In in your browser or device settings.");
+            const registration = await navigator.serviceWorker.ready;
+            let subscription = await registration.pushManager.getSubscription();
+            if (!subscription) subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: coachPushBase64UrlToBytes(COACH_PUSH_VAPID_PUBLIC_KEY)
+            });
+            await coachPushRequest("subscribe", subscription.toJSON(), { device_label: getCoachDeviceLabel() });
+        }
         await coachPushRequest("update_preferences", null, { preferences });
         await appAlert("Your push notification preferences have been saved.", "Preferences saved", "success");
         await reloadCoachNotificationPreferences();

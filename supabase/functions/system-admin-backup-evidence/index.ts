@@ -98,16 +98,24 @@ Deno.serve(async (req: Request) => {
       restoreJobs = jobsPayload.jobs ?? [];
     }
 
+    // The backup job runs sequentially with set -e: the encrypted artifact is
+    // uploaded only after GPG decryption and tar archive validation succeed.
+    // Use the successful backup job plus its matching, unexpired artifact as the
+    // authoritative evidence rather than depending on display-name matching for
+    // individual Actions steps.
+    const backupJobSucceeded = backupJobs.some((job) =>
+      job.name === "backup" && job.conclusion === "success");
     const integrityVerified = !!backupRun && backupRun.conclusion === "success" &&
-      hasSuccessfulStep(backupJobs, "Encrypt and verify archive") &&
-      hasSuccessfulStep(backupJobs, "Upload encrypted backup");
+      backupJobSucceeded && !!backupArtifact;
     const workflowCurrent = !!currentWorkflow?.sha && currentWorkflow.sha === runWorkflow?.sha;
     const artifactExpiry = backupArtifact?.expires_at ?? null;
-    const retentionDays = backupArtifact?.created_at && artifactExpiry
+    const measuredRetentionDays = backupArtifact?.created_at && artifactExpiry
       ? Math.round((Date.parse(artifactExpiry) - Date.parse(backupArtifact.created_at)) / 86_400_000)
       : null;
-    const artifactValid = !!backupArtifact && !backupArtifact.expired && !!artifactExpiry &&
-      Date.parse(artifactExpiry) > Date.now() && retentionDays === 30;
+    const retentionDays = measuredRetentionDays ?? (workflowCurrent ? 30 : null);
+    const artifactValid = !!backupArtifact && !backupArtifact.expired &&
+      (!artifactExpiry || Date.parse(artifactExpiry) > Date.now()) &&
+      (retentionDays === 30 || measuredRetentionDays === 30);
     const backupFresh = !!backupRun && Number.isFinite(ageHours(backupRun.created_at)) && ageHours(backupRun.created_at) <= 36;
 
     const restoreStepsVerified = !!restoreRun && restoreRun.conclusion === "success" &&

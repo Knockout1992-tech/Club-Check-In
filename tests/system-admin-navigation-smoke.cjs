@@ -24,6 +24,8 @@ assert.match(initialWorkspace, /setSystemAdminTab\('overview'\)/, "A fresh Syste
 assert.match(initialWorkspace, /system-admin-audit-launch/, "Activity should present the protected activity log as a clear tool card.");
 assert.match(admin, /system-admin-page-hero/, "Each non-Overview destination should receive its own page hero.");
 assert.match(admin, /system-admin-workspace-disclosure/, "Secondary Security evidence and Configure tools should be tucked into expandable details.");
+assert.match(admin, /definition\.id==='configuration'&&name==='retention-configuration'[\s\S]*?Retention configuration/, "Retention configuration should be wrapped in its own collapsible Configure card.");
+assert.match(admin, /definition\.id==='configuration'&&name==='operations'[\s\S]*?Club operations/, "Club Operations should remain a separate collapsible Configure card.");
 assert.match(security, /class="sa-overview-row sa-overview-row-action"/, "Overview status cards should be clickable surfaces.");
 assert.doesNotMatch(security, /Open security →|Open settings →|View details/, "Overview cards should not contain separate action links.");
 assert.match(admin, /data-system-admin-global-hero/, "The main System Admin hero should be retained only for Overview.");

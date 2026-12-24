@@ -98,7 +98,9 @@ Deno.serve(async (req: Request) => {
       return reply({
         success: true,
         preferences: {
-          push_enabled: preferences?.push_enabled === true,
+          // Match Coach defaults: an active subscription represents an opt-in
+          // until the user has explicitly saved a role-level preference.
+          push_enabled: preferences ? preferences.push_enabled === true : (devices || []).some((device: any) => !device.revoked_at),
           categories: { ...DEFAULT_CATEGORIES[role], ...(preferences?.category_preferences || {}) },
         },
         devices: (devices || []).map((device: any) => ({

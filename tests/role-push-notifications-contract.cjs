@@ -50,6 +50,10 @@ assert.match(roleUi, /isSystemAdminWorkspace[\s\S]*System Admin notification set
 assert.match(roleUi, /showRolePushNotificationPreferences/);
 assert.match(roleUi, /push_enabled/);
 assert.match(roleUi, /Browser permission/);
+assert.match(roleUi, /YES turns push on and registers this device automatically/);
+assert.match(roleUi, /push_enabled: enabled/);
+assert.doesNotMatch(roleUi, /data-role-push-category|Enable this device|Disable this device|function enableRolePushNotificationsFromSettings|function disableRolePushNotificationsFromSettings/,
+  "Users must have one YES/NO control; device subscriptions are managed automatically");
 assert.match(roleUi, /revokeRolePushNotificationDevice/);
 assert.match(roleUi, /role-push-notification-control/);
 assert.doesNotMatch(shell, /rolePushNotificationControlMarkup/, "Role push control must not be appended after all dashboard content");
@@ -69,7 +73,8 @@ assert.match(styles, /\.cc-dialog-overlay\s*\{[^}]*z-index:\s*13000/s,
 
 assert.match(subscriptions, /preferences \? preferences\.push_enabled === true : \(devices \|\| \[\]\)\.some/,
   "An existing active device defaults to enabled until an explicit preference is stored");
-assert.match(roleUi, /push_enabled: true, categories/);
+assert.match(roleUi, /data-role-push-master/);
+assert.doesNotMatch(roleUi, /data-role-push-category/);
 assert.match(roleUi, /data-state="checking"/);
 assert.match(roleUi, /status unavailable/);
 assert.match(shell, /refreshRolePushNotificationButton/);

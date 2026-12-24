@@ -113,6 +113,8 @@ assert.match(html, /onclick="showCoachNotificationSettings\(\)"/, "Coach dashboa
 assert.doesNotMatch(html, /coach-notification-settings-link/, "Coach must not have a second, separate settings link");
 assert.match(sharedPushUi, /config\.verifiedMatches\(values, verified\)/, "The shared save flow must verify persisted settings after reloading them");
 assert.match(coachUi, /coachPreferenceSaveInProgress/, "Settings save must prevent duplicate submissions");
+assert.match(coachUi, /let coachPreferenceSaveInProgress = false;/,
+  "Coach save guard must be declared before the shared handler reads it");
 assert.match(coachSubscriptions, /\.select\("push_enabled,club_communications_enabled,fixtures_enabled,club_events_enabled"\)[\s\S]*?\.single\(\)/, "Coach preference upsert must return the values actually persisted");
 
 assert.doesNotMatch(coachUi, /data\.preferences\?\.push_enabled === true && activeDevice/, "Coach status must reflect the saved master preference, not device-list timing");

@@ -78,6 +78,14 @@ Deno.serve(async (req: Request) => {
     const backupRun = latestRun(runs, BACKUP_WORKFLOW);
     const restoreRun = latestRun(runs, RESTORE_WORKFLOW);
     const artifacts = Array.isArray(artifactsPayload.artifacts) ? artifactsPayload.artifacts : [];
+    // A scheduled workflow run only counts as a completed backup when its
+    // encrypted artifact exists. Guard-only runs with a skipped backup job
+    // therefore do not move the next eligible time to tomorrow.
+    const lastSuccessfulScheduledRun = runs
+      .filter((run) => run.path === BACKUP_WORKFLOW && run.event === "schedule" &&
+        run.conclusion === "success" &&
+        artifacts.some((item: any) => Number(item.workflow_run?.id) === Number(run.id)))
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0] ?? null;
     const backupArtifact = backupRun
       ? artifacts.find((item: any) => Number(item.workflow_run?.id) === Number(backupRun.id) && !item.expired) ?? null
       : null;
@@ -168,6 +176,7 @@ Deno.serve(async (req: Request) => {
         conclusion: backupRun?.conclusion ?? null,
         created_at: backupRun?.created_at ?? null,
         event: backupRun?.event ?? null,
+        last_successful_scheduled_at: lastSuccessfulScheduledRun?.created_at ?? null,
         artifact_name: backupArtifact?.name ?? null,
         artifact_expires_at: artifactExpiry,
         retention_days: retentionDays,

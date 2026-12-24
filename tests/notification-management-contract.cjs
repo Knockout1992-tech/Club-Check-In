@@ -13,6 +13,7 @@ const management = fs.readFileSync(path.join(root, "js/notification-management.j
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const retention = fs.readFileSync(path.join(root, "js/retention-admin.js"), "utf8");
 const shell = fs.readFileSync(path.join(root, "js/shell.js"), "utf8");
+const styles = fs.readFileSync(path.join(root, "css/styles.css"), "utf8");
 const coachDispatcher = fs.readFileSync(path.join(root, "supabase/functions/coach_push_dispatch/index.ts"), "utf8");
 
 function functionBody(name) {
@@ -181,7 +182,7 @@ assert.ok(openNotification.indexOf("await navigateToNotification(item)") < openN
   "A notification must navigate successfully before it is marked as read");
 assert.match(inbox, /markAllHeaderNotificationsRead/);
 assert.match(shell, /notificationBellMarkup\(\)/);
-assert.match(html, /js\/notification-inbox\.js\?v=header-notification-centre-3/);
+assert.match(html, /js\/notification-inbox\.js\?v=recipient-notification-centre-1/);
 assert.match(html, /js\/shell\.js\?v=header-notification-centre-3/);
 assert.match(html, /js\/notification-management\.js\?v=global-delivery-popup-1/);
 assert.match(html, /js\/first-aider-admin\.js\?v=header-notification-centre-3/);
@@ -230,3 +231,21 @@ assert.notEqual(configureRendererStart, -1, "Configure renderer must exist");
 assert.notEqual(configureRendererEnd, -1, "Configure renderer must have a clear function boundary");
 assert.doesNotMatch(management.slice(configureRendererStart, configureRendererEnd), /Recent delivery activity|Notification event history|Configuration history/,
   "Configure must not contain delivery, event or configuration history sections");
+
+
+// Recipient inbox: the bell is a preview and opens a full-page, filterable centre.
+assert.match(inbox, /function openNotificationCentre\(\)/);
+assert.match(inbox, /function closeNotificationCentre\(\)/);
+assert.match(inbox, /function notificationCentreKeydown\(event\)/);
+assert.match(inbox, /event\.key === "Escape"/);
+assert.match(inbox, /document\.removeEventListener\("keydown", notificationCentreKeydown\)/);
+for (const filter of ["all", "unread", "club", "team"]) {
+  assert.ok(inbox.includes('data-notification-centre-filter="' + filter + '"'),
+    "Notification Centre must expose the " + filter + " filter");
+}
+assert.match(inbox, /function renderNotificationCentre\(\)/);
+assert.match(inbox, /onclick="openNotificationCentre\(\)"/);
+assert.match(inbox, /function notificationCentreCategory\(item\)/);
+assert.match(styles, /\.notification-centre-overlay\{position:fixed;inset:0/);
+assert.match(styles, /\.notification-centre-list\{flex:1;min-height:0;overflow-y:auto/);
+assert.match(html, /notification-inbox\.js\?v=recipient-notification-centre-1/);

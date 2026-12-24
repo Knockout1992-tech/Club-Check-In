@@ -6,6 +6,8 @@
 let headerNotificationItems = [];
 let headerNotificationLoadError = false;
 let headerNotificationOpen = false;
+let notificationCentreFilter = "all";
+let notificationCentreOpen = false;
 
 function notificationBellMarkup() {
     const systemAdmin = !!currentSystemAdminPIN && Date.now() <= systemAdminExpiresAt;
@@ -19,7 +21,7 @@ function notificationBellMarkup() {
         '<div class="header-notification-panel-head"><div><strong>Notifications</strong><small id="header-notification-summary">Loading…</small></div>' +
         '<button type="button" class="header-notification-close" onclick="toggleNotificationBell(false)" aria-label="Close notifications">×</button></div>' +
         '<div class="header-notification-list" id="header-notification-list"><p class="header-notification-empty">Loading notifications…</p></div>' +
-        '<div class="header-notification-panel-foot"><button type="button" id="header-notification-mark-all" onclick="markAllHeaderNotificationsRead()">Mark all as read</button></div>' +
+        '<div class="header-notification-panel-foot"><button type="button" id="header-notification-mark-all" onclick="markAllHeaderNotificationsRead()">Mark all as read</button><button type="button" class="header-notification-view-all" onclick="openNotificationCentre()">View all notifications</button></div>' +
         '</section></div>';
 }
 
@@ -93,11 +95,14 @@ async function refreshHeaderNotificationBell() {
         }
         headerNotificationLoadError = false;
         renderHeaderNotificationBell();
+        if (notificationCentreOpen) renderNotificationCentre();
     } catch (error) {
         headerNotificationLoadError = true;
         if (list) list.innerHTML = '<p class="header-notification-error">' + escapeHTML(error.message || "Notifications could not be loaded.") + '</p>';
         if (summary) summary.textContent = "Unable to load";
         count.hidden = true;
+        const centreList = document.getElementById("notification-centre-list");
+        if (centreList) centreList.innerHTML = '<p class="notification-centre-empty">Notifications are unavailable. Close this view and try again.</p>';
     }
 }
 
@@ -126,6 +131,118 @@ function renderHeaderNotificationBell() {
             '<small class="header-notification-category">' + category + '</small>' + testLabel + '<span class="header-notification-body">' + body + '</span>' +
             '<small class="header-notification-date">' + escapeHTML(when) + '</small></button>';
     }).join("") : '<p class="header-notification-empty">' + (headerNotificationLoadError ? "Notifications are unavailable." : "No notifications to show.") + '</p>';
+}
+
+function notificationCentreCategory(item) {
+    const key = String(item?.rule_key || "");
+    if (key === "admin_parent_verification" || key.includes("club_communication") || key.includes("club_event")) return "club";
+    if (key.startsWith("coach_fixture_") || key.startsWith("first_aid_")) return "team";
+    return "other";
+}
+
+function setNotificationCentreFilter(value) {
+    const allowed = ["all", "unread", "club", "team"];
+    notificationCentreFilter = allowed.includes(value) ? value : "all";
+    renderNotificationCentre();
+}
+
+function renderNotificationCentre() {
+    const host = document.getElementById("notification-centre-list");
+    const summary = document.getElementById("notification-centre-summary");
+    if (!host) return;
+    const sorted = [...headerNotificationItems].sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    const filtered = sorted.filter(item => {
+        if (notificationCentreFilter === "unread") return !item.read_at;
+        if (notificationCentreFilter === "club" || notificationCentreFilter === "team") return notificationCentreCategory(item) === notificationCentreFilter;
+        return true;
+    });
+    const unread = headerNotificationItems.filter(item => !item.read_at).length;
+    if (summary) summary.textContent = unread ? unread + " unread · " + headerNotificationItems.length + " total" : headerNotificationItems.length + " notifications · all caught up";
+    document.querySelectorAll("[data-notification-centre-filter]").forEach(button => {
+        const active = button.dataset.notificationCentreFilter === notificationCentreFilter;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+    });
+    host.innerHTML = filtered.length ? filtered.map(item => {
+        const id = String(item.delivery_id || "");
+        const title = escapeHTML(item.title || "Notification");
+        const body = escapeHTML(item.body || "");
+        const when = item.created_at ? new Date(item.created_at).toLocaleString("en-GB") : "";
+        const category = escapeHTML(String(item.rule_key || "notification").replaceAll("_", " "));
+        const label = notificationCentreCategory(item);
+        const testLabel = item.is_test === true ? '<small class="header-notification-test">TEST DATA</small>' : "";
+        return '<button type="button" class="notification-centre-item' + (item.read_at ? ' is-read' : ' is-unread') +
+            '" onclick="openHeaderNotification(\'' + encodeURIComponent(id) + '\')">' +
+            '<span class="notification-centre-item-top"><strong>' + title + '</strong><span>' + (item.read_at ? "Read" : "New") + '</span></span>' +
+            '<small class="notification-centre-category">' + escapeHTML(label) + ' · ' + category + '</small>' +
+            testLabel + '<span class="notification-centre-body">' + body + '</span>' +
+            '<small class="notification-centre-date">' + escapeHTML(when) + '</small></button>';
+    }).join("") : '<p class="notification-centre-empty">' +
+        (notificationCentreFilter === "unread" ? "You have no unread notifications." : "No notifications in this view.") + '</p>';
+    const markAll = document.getElementById("notification-centre-mark-all");
+    if (markAll) markAll.disabled = unread === 0;
+}
+
+function notificationCentreKeydown(event) {
+    if (!notificationCentreOpen) return;
+    if (event.key === "Escape") {
+        event.preventDefault();
+        closeNotificationCentre();
+        return;
+    }
+    if (event.key !== "Tab") return;
+    const overlay = document.getElementById("notification-centre-overlay");
+    const focusable = overlay ? [...overlay.querySelectorAll('button:not(:disabled), [tabindex="0"]')] : [];
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+}
+
+function openNotificationCentre() {
+    const panel = document.getElementById("header-notification-panel");
+    if (panel) panel.hidden = true;
+    headerNotificationOpen = false;
+    const button = document.getElementById("header-notification-button");
+    if (button) button.setAttribute("aria-expanded", "false");
+    let overlay = document.getElementById("notification-centre-overlay");
+    if (!overlay) {
+        overlay = document.createElement("section");
+        overlay.id = "notification-centre-overlay";
+        overlay.className = "notification-centre-overlay";
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-modal", "true");
+        overlay.setAttribute("aria-labelledby", "notification-centre-title");
+        overlay.innerHTML =
+            '<div class="notification-centre-shell">' +
+                '<header class="notification-centre-header"><div><p class="notification-centre-eyebrow">YOUR UPDATES</p><h1 id="notification-centre-title">Notification Centre</h1><p id="notification-centre-summary">Loading notifications…</p></div>' +
+                '<button type="button" class="notification-centre-close" onclick="closeNotificationCentre()" aria-label="Close notification centre">×</button></header>' +
+                '<nav class="notification-centre-filters" aria-label="Filter notifications">' +
+                    '<button type="button" data-notification-centre-filter="all" onclick="setNotificationCentreFilter(\'all\')" aria-pressed="true">All</button>' +
+                    '<button type="button" data-notification-centre-filter="unread" onclick="setNotificationCentreFilter(\'unread\')" aria-pressed="false">Unread</button>' +
+                    '<button type="button" data-notification-centre-filter="club" onclick="setNotificationCentreFilter(\'club\')" aria-pressed="false">Club</button>' +
+                    '<button type="button" data-notification-centre-filter="team" onclick="setNotificationCentreFilter(\'team\')" aria-pressed="false">Team</button>' +
+                '</nav>' +
+                '<div class="notification-centre-toolbar"><span>Recent notifications</span><button type="button" id="notification-centre-mark-all" onclick="markAllHeaderNotificationsRead()">Mark all as read</button></div>' +
+                '<div class="notification-centre-list" id="notification-centre-list" tabindex="0"><p class="notification-centre-empty">Loading notifications…</p></div>' +
+            '</div>';
+        document.body.appendChild(overlay);
+    }
+    notificationCentreOpen = true;
+    document.addEventListener("keydown", notificationCentreKeydown);
+    renderNotificationCentre();
+    const close = overlay.querySelector(".notification-centre-close");
+    if (close) close.focus();
+}
+
+function closeNotificationCentre() {
+    const overlay = document.getElementById("notification-centre-overlay");
+    if (overlay) overlay.remove();
+    notificationCentreOpen = false;
+    document.removeEventListener("keydown", notificationCentreKeydown);
+    const button = document.getElementById("header-notification-button");
+    if (button) button.focus();
 }
 
 async function toggleNotificationBell(forceOpen) {
@@ -212,6 +329,7 @@ async function openHeaderNotification(encodedDeliveryId) {
         await appAlert(error.message || "The destination could not be opened. Your notification has not been marked as read.", "Could not open notification", "danger");
         return;
     }
+    closeNotificationCentre();
     const systemAdmin = !!currentSystemAdminPIN && Date.now() <= systemAdminExpiresAt;
     let saved = false;
     if (systemAdmin) {

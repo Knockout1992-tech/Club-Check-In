@@ -90,17 +90,25 @@ function renderSystemAdminBackupEvidence() {
  const label=status==="pass"?"VERIFIED":status==="attention"?"ATTENTION REQUIRED":"NOT VERIFIED";
  const backupLink=b.run_url?'<a href="'+escapeHTML(b.run_url)+'" target="_blank" rel="noopener noreferrer">Backup run #'+escapeHTML(b.run_number)+'</a>':"No backup run link available.";
  const restoreLink=r.run_url?'<a href="'+escapeHTML(r.run_url)+'" target="_blank" rel="noopener noreferrer">Restore run #'+escapeHTML(r.run_number)+'</a>':"No isolated restore run link available.";
- const expiry=b.artifact_expires_at?new Date(b.artifact_expires_at).toLocaleString("en-GB"):"Not reported";
- const lastRun=b.created_at?new Date(b.created_at).toLocaleString("en-GB",{timeZone:"Europe/London",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZoneName:"short"}):"Not recorded";
+ const formatGMT=value=>value?new Date(value).toLocaleString("en-GB",{timeZone:"UTC",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})+" GMT":"Not recorded";
+ const expiry=formatGMT(b.artifact_expires_at)||"Not reported";
+ const lastRun=formatGMT(b.created_at);
+ const scheduleMinutes=[195,555,915,1275];
  const now=new Date();
- const nextBackupDue=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate(),3,15,0));
- if(nextBackupDue<=now)nextBackupDue.setUTCDate(nextBackupDue.getUTCDate()+1);
- const nextRun=nextBackupDue.toLocaleString("en-GB",{timeZone:"Europe/London",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZoneName:"short"});
+ const todayStart=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate());
+ let nextBackupDue=null;
+ for(const minute of scheduleMinutes){
+  const candidate=new Date(todayStart+minute*60000);
+  if(candidate>now){nextBackupDue=candidate;break;}
+ }
+ if(!nextBackupDue)nextBackupDue=new Date(todayStart+86400000+scheduleMinutes[0]*60000);
+ const nextRun=formatGMT(nextBackupDue.toISOString());
+ const scheduleText="Daily scheduled checks: 03:15, 09:15, 15:15 and 21:15 GMT. Later checks automatically skip if a successful scheduled backup already exists that day.";
  const retention=Number.isFinite(Number(b.retention_days))?b.retention_days+" days":"30 days";
  const integrity=b.integrity_verified?"PASS":"NOT VERIFIED";
  const restoreStatus=r.verified?"PASS":r.conclusion==="failure"?"FAILED":"NOT VERIFIED";
  const limitations=Array.isArray(e.limitations)?e.limitations:[];
- host.innerHTML='<div class="system-admin-recovery-card system-admin-recovery-compact"><div class="system-admin-recovery-top"><strong>Backup &amp; recovery</strong><span class="system-admin-evidence-status">'+label+'</span></div><p>'+escapeHTML(b.summary||"Backup status could not be confirmed.")+'</p><div class="system-admin-recovery-snapshot"><span><b>'+escapeHTML(retention)+'</b> configured retention</span><span><b>'+integrity+'</b> integrity</span><span><b>'+restoreStatus+'</b> isolated restore</span></div><p class="system-admin-recovery-schedule"><b>Last run:</b> '+escapeHTML(lastRun)+' · <b>Next due:</b> '+escapeHTML(nextRun)+' (daily, 03:15 UTC)</p><details><summary>View backup evidence</summary><p><b>Latest backup:</b> '+backupLink+'<br><b>Last run:</b> '+escapeHTML(lastRun)+'<br><b>Next scheduled run:</b> '+escapeHTML(nextRun)+' (daily, 03:15 UTC)<br><b>Artifact expiry:</b> '+escapeHTML(expiry)+'<br><b>Integrity:</b> '+(b.integrity_verified?"Encryption and decryption verification steps succeeded.":"Archive integrity steps have not been confirmed.")+'<br><b>Isolated restore:</b> '+(r.verified?"Isolated RHRUFC Recovery database verification completed successfully.":r.conclusion==="failure"?"The latest isolated RHRUFC Recovery database verification did not pass.":"A successful isolated RHRUFC Recovery database verification is not available.")+'<br>'+restoreLink+'<br><b>Evidence checked:</b> '+escapeHTML(e.checked_at?new Date(e.checked_at).toLocaleString("en-GB"):"Not recorded")+'</p><p><b>Scope limitation:</b> '+escapeHTML(limitations.join(" "))+'</p></details></div>';
+ host.innerHTML='<div class="system-admin-recovery-card system-admin-recovery-compact"><div class="system-admin-recovery-top"><strong>Backup &amp; recovery</strong><span class="system-admin-evidence-status">'+label+'</span></div><p>'+escapeHTML(b.summary||"Backup status could not be confirmed.")+'</p><div class="system-admin-recovery-snapshot"><span><b>'+escapeHTML(retention)+'</b> configured retention</span><span><b>'+integrity+'</b> integrity</span><span><b>'+restoreStatus+'</b> isolated restore</span></div><p class="system-admin-recovery-schedule"><b>Last successful run:</b> '+escapeHTML(lastRun)+'<br><b>Next planned check:</b> '+escapeHTML(nextRun)+'</p><details><summary>View backup evidence &amp; schedule</summary><p><b>Latest backup:</b> '+backupLink+'<br><b>Last successful run:</b> '+escapeHTML(lastRun)+'<br><b>Next planned check:</b> '+escapeHTML(nextRun)+'<br><b>Schedule:</b> '+escapeHTML(scheduleText)+'<br><b>Artifact expiry:</b> '+escapeHTML(expiry)+'<br><b>Integrity:</b> '+(b.integrity_verified?"Encryption and decryption verification steps succeeded.":"Archive integrity steps have not been confirmed.")+'<br><b>Isolated restore:</b> '+(r.verified?"Isolated RHRUFC Recovery database verification completed successfully.":r.conclusion==="failure"?"The latest isolated RHRUFC Recovery database verification did not pass.":"A successful isolated RHRUFC Recovery database verification is not available.")+'<br>'+restoreLink+'<br><b>Evidence checked:</b> '+escapeHTML(formatGMT(e.checked_at))+'</p><p><b>Scope limitation:</b> '+escapeHTML(limitations.join(" "))+'</p></details></div>';
 }
 function systemAdminBackupEvidenceDetail(evidence) {
  const backup=evidence.backup||{}, restore=evidence.restore||{};

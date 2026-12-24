@@ -117,18 +117,26 @@ Deno.serve(async (req: Request) => {
     if (action === "update_preferences") {
       const incoming = body?.preferences;
       if (!validPreferences(role, incoming)) return reply({ error: "Invalid notification preferences" }, 400);
-      const { error } = await db.from("role_push_preferences").upsert({
+      const { data: savedPreferences, error } = await db.from("role_push_preferences").upsert({
         person_id: personId,
         role_key: role,
         push_enabled: incoming.push_enabled,
         category_preferences: incoming.categories,
         updated_at: new Date().toISOString(),
-      }, { onConflict: "person_id,role_key" });
-      if (error) {
-        console.error("Role push preference save failed:", error.message);
-        return reply({ error: "Unable to save notification preferences" }, 500);
+      }, { onConflict: "person_id,role_key" })
+        .select("push_enabled,category_preferences")
+        .single();
+      if (error || !savedPreferences) {
+        console.error("Role push preference save/read-back failed:", error?.message || "No row returned");
+        return reply({ error: "Unable to save and verify notification preferences" }, 500);
       }
-      return reply({ success: true });
+      return reply({
+        success: true,
+        preferences: {
+          push_enabled: savedPreferences.push_enabled === true,
+          categories: { ...DEFAULT_CATEGORIES[role], ...(savedPreferences.category_preferences || {}) },
+        },
+      });
     }
 
     if (action === "revoke_device") {

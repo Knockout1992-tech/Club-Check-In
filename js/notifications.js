@@ -303,17 +303,21 @@ function renderCoachNotificationPreferences(data) {
 
 async function saveCoachNotificationPreferences() {
     const host = document.getElementById("coachNotificationSettingsContent");
-    if (!host || coachPreferenceSaveInProgress) return;
-    coachPreferenceSaveInProgress = true;
-    const read = key => host.querySelector('[data-coach-preference="' + key + '"]')?.checked === true;
-    const preferences = {
-        push_enabled: read("push_enabled"),
-        club_communications_enabled: read("club_communications_enabled"),
-        fixtures_enabled: read("fixtures_enabled"),
-        club_events_enabled: read("club_events_enabled")
-    };
-    try {
-        if (preferences.push_enabled) {
+    if (!host) return;
+    return saveSharedPushNotificationPreferences({
+        isBusy: () => coachPreferenceSaveInProgress,
+        setBusy: value => { coachPreferenceSaveInProgress = value; },
+        readValues: () => {
+            const read = key => host.querySelector('[data-coach-preference="' + key + '"]')?.checked === true;
+            return {
+                push_enabled: read("push_enabled"),
+                club_communications_enabled: read("club_communications_enabled"),
+                fixtures_enabled: read("fixtures_enabled"),
+                club_events_enabled: read("club_events_enabled")
+            };
+        },
+        isEnabled: values => values.push_enabled,
+        ensureSubscription: async () => {
             if (!coachPushIsSupported()) throw new Error("Push notifications are not available in this browser or installation. On iPhone or iPad, add Club Check-In to your Home Screen and open the installed app.");
             const permission = await Notification.requestPermission();
             if (permission !== "granted") throw new Error("Notifications are blocked. Allow notifications for Club Check-In in your browser or device settings.");
@@ -324,26 +328,17 @@ async function saveCoachNotificationPreferences() {
                 applicationServerKey: coachPushBase64UrlToBytes(COACH_PUSH_VAPID_PUBLIC_KEY)
             });
             await coachPushRequest("subscribe", subscription.toJSON(), { device_label: getCoachDeviceLabel() });
-        }
-
-        const update = await coachPushRequest("update_preferences", null, { preferences });
-        const persisted = update.preferences || {};
-        if (Object.keys(preferences).some(key => persisted[key] !== preferences[key])) {
-            throw new Error("The server did not confirm all four saved preferences. Your changes have not been confirmed.");
-        }
-        const verified = await coachPushRequest("list");
-        if (Object.keys(preferences).some(key => verified.preferences?.[key] !== preferences[key])) {
-            throw new Error("Your preferences did not persist when reloaded. Please try saving again.");
-        }
-
-        await refreshCoachNotificationButton();
-        await appAlert("Your push notification preferences have been saved.", "Preferences saved", "success");
-        await reloadCoachNotificationPreferences();
-    } catch (error) {
-        await appAlert(error.message || "Unable to save preferences.", "Save failed", "danger");
-    } finally {
-        coachPreferenceSaveInProgress = false;
-    }
+        },
+        persist: async values => (await coachPushRequest("update_preferences", null, { preferences: values })).preferences,
+        persistedMatches: (values, saved) => !!saved && Object.keys(values).every(key => saved[key] === values[key]),
+        reloadFromServer: () => coachPushRequest("list"),
+        verifiedMatches: (values, result) => !!result?.preferences && Object.keys(values).every(key => result.preferences[key] === values[key]),
+        refreshStatus: refreshCoachNotificationButton,
+        refreshSettings: reloadCoachNotificationPreferences,
+        successMessage: "Your push notification preferences have been saved.",
+        persistError: "The server did not confirm all four saved preferences. Your changes have not been confirmed.",
+        verifyError: "Your preferences did not persist when reloaded. Please try saving again."
+    });
 }
 
 async function revokeCoachNotificationDevice(encodedId) {

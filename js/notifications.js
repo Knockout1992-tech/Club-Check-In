@@ -302,7 +302,7 @@ function renderCoachNotificationPreferences(data) {
             ${!supported ? '<p class="coach-notification-settings-note">Push is not supported in this browser. You can still use the in-app Notification Centre.</p>' : ""}
         </section>
         <section class="coach-notification-settings-panel">
-            <div class="coach-notification-panel-heading"><div><h3>Your devices</h3><p>Push subscriptions currently linked to your Coach account.</p></div><span class="coach-notification-device-count">${devices.filter(device => device.active).length} active</span></div>
+            <div class="coach-notification-panel-heading"><div><h3>Your devices</h3><p>Push subscriptions currently linked to your Coach account.</p></div><span class="coach-notification-device-count">${devices.filter(device => device.active).length} registered</span></div>
             ${devices.some(device => device.active) ? '<div class="coach-notification-device-list">' + devices.filter(device => device.active).map(device => `
                 <article class="coach-notification-device">
                     <div class="coach-notification-device-main">
@@ -311,7 +311,7 @@ function renderCoachNotificationPreferences(data) {
                         <small>Added: ${escapeHTML(coachNotificationDate(device.created_at))}</small>
                     </div>
                     <div class="coach-notification-device-actions">
-                        <span class="coach-notification-device-state ${device.active ? "is-active" : "is-revoked"}">${device.active ? "Active" : "Removed"}</span>
+                        <span class="coach-notification-device-state ${preferences.push_enabled !== false ? "is-active" : "is-revoked"}">${preferences.push_enabled !== false ? "Push enabled" : "Push paused"}</span>
                         ${device.active ? '<button type="button" class="coach-notification-remove-device" onclick="revokeCoachNotificationDevice(\'' + encodeURIComponent(device.id) + '\')">Remove</button>' : ""}
                     </div>
                 </article>`).join("") + '</div>' : '<p class="coach-notification-empty-devices">No devices have been registered yet. Enable push notifications above to register this device.</p>'}

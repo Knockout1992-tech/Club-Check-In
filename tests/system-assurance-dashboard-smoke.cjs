@@ -35,6 +35,13 @@ const fs = require("node:fs");
           generated_at: new Date().toISOString()
         }) };
       }
+      if (String(url).includes("raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/parent-access-boundary.json")) {
+        return { ok: true, json: async () => ({
+          branch: "main",
+          head_sha: window.__canonicalSha,
+          updated_at: new Date().toISOString()
+        }) };
+      }
       if (String(url).includes("api.github.com/repos/Knockout1992-tech/Club-Check-In/commits/main")) {
         return { ok: true, json: async () => ({ sha: window.__canonicalSha }) };
       }

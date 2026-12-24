@@ -7811,3 +7811,25 @@ body:has(.welcome),
 
 .coach-notification-settings-link{padding:7px 11px;border:1px solid #555;border-radius:20px;background:#242424;color:#eee;font-size:11px;font-weight:700;cursor:pointer}
 .coach-notification-settings-link:hover{border-color:#999;background:#303030}
+
+
+/* Notification Centre uses the same shared modal shell as account settings. */
+.notification-centre-modal{z-index:12000}
+.notification-centre-modal .um-create-dialog{display:flex;flex-direction:column;width:min(760px,calc(100vw - 24px));max-width:760px;max-height:calc(100dvh - 24px);overflow:hidden;background:#171717;border-color:#383838;color:#f2f2f2}
+.notification-centre-modal .um-create-head{flex:0 0 auto}
+.notification-centre-modal .um-create-body{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden;padding:0;background:#171717}
+.notification-centre-modal .notification-centre-filters{flex:0 0 auto;padding:14px 22px}
+.notification-centre-modal .notification-centre-toolbar{flex:0 0 auto;padding:14px 22px 10px}
+.notification-centre-modal .notification-centre-list{flex:1 1 auto;min-height:120px;padding:4px 22px 20px}
+.notification-centre-modal .um-create-footer{flex:0 0 auto;padding:12px 22px 18px;border-top:1px solid #383838;background:#171717}
+.notification-centre-modal .um-create-cancel{background:#303030;color:#fff}
+@media(max-width:560px){
+ .notification-centre-modal{padding:10px}
+ .notification-centre-modal .um-create-dialog{width:100%;max-height:calc(100dvh - 20px)}
+ .notification-centre-modal .um-create-head{padding:20px 18px 18px}
+ .notification-centre-modal .um-create-body{padding:0}
+ .notification-centre-modal .notification-centre-filters{padding:12px 14px}
+ .notification-centre-modal .notification-centre-toolbar{padding:12px 14px 8px}
+ .notification-centre-modal .notification-centre-list{padding:4px 14px 16px}
+ .notification-centre-modal .um-create-footer{padding:10px 14px 14px}
+}

@@ -1,0 +1,62 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+
+const migration = fs.readFileSync("supabase/migrations/20261224190000_role_based_push_notifications.sql", "utf8");
+const subscriptions = fs.readFileSync("supabase/functions/role_push_subscriptions/index.ts", "utf8");
+const dispatcher = fs.readFileSync("supabase/functions/role_push_dispatch/index.ts", "utf8");
+const roleUi = fs.readFileSync("js/role-push-notifications.js", "utf8");
+const coachUi = fs.readFileSync("js/notifications.js", "utf8");
+const coachSubscriptions = fs.readFileSync("supabase/functions/coach_push_subscriptions/index.ts", "utf8");
+const coachDispatcher = fs.readFileSync("supabase/functions/coach_push_dispatch/index.ts", "utf8");
+const shell = fs.readFileSync("js/shell.js", "utf8");
+const inbox = fs.readFileSync("js/notification-inbox.js", "utf8");
+const html = fs.readFileSync("index.html", "utf8");
+
+assert.match(migration, /create table if not exists public\.role_push_preferences/i);
+assert.match(migration, /primary key \(person_id, role_key\)/i);
+assert.match(migration, /create table if not exists public\.role_push_subscriptions/i);
+assert.match(migration, /unique\(endpoint,role_key\)/i);
+assert.match(migration, /enable row level security/i);
+assert.match(migration, /revoke all[\s\S]*from public, anon, authenticated/i);
+assert.match(migration, /grant all[\s\S]*to service_role/i);
+assert.match(migration, /after insert or update of status/i);
+assert.match(migration, /new\.channel='dashboard'[\s\S]*new\.status='sent'/i);
+assert.match(migration, /new\.channel='push'/i);
+assert.doesNotMatch(migration, /recipient_role in \([^)]*system_admin/i);
+
+assert.match(subscriptions, /user_auth_sessions/);
+assert.match(subscriptions, /installation_user_access/);
+assert.match(subscriptions, /user_role_assignments/);
+assert.match(subscriptions, /role_push_preferences/);
+assert.match(subscriptions, /role_push_subscriptions/);
+assert.match(subscriptions, /"first_aider"/);
+assert.match(subscriptions, /"admin"/);
+assert.match(subscriptions, /"revoke_device"/);
+assert.doesNotMatch(subscriptions, /select\([^\n]*endpoint[^\n]*p256dh/i,
+  "Device-list response must not expose push endpoints or encryption keys");
+
+assert.match(dispatcher, /COACH_PUSH_WEBHOOK_SECRET/);
+assert.match(dispatcher, /role_push_preferences/);
+assert.match(dispatcher, /push_enabled !== true/);
+assert.match(dispatcher, /CATEGORY_BY_RULE/);
+assert.match(dispatcher, /role_push_subscriptions/);
+assert.match(dispatcher, /statusCode === 404 \|\| error\?\.statusCode === 410/);
+
+assert.match(roleUi, /rolePushNotificationControlMarkup/);
+assert.match(roleUi, /showRolePushNotificationPreferences/);
+assert.match(roleUi, /push_enabled/);
+assert.match(roleUi, /Browser permission/);
+assert.match(roleUi, /revokeRolePushNotificationDevice/);
+assert.match(shell, /rolePushNotificationControlMarkup/);
+assert.match(shell, /refreshRolePushNotificationButton/);
+assert.match(html, /role-push-notifications\.js/);
+
+assert.match(coachSubscriptions, /push_enabled/);
+assert.match(coachDispatcher, /recipientPreferences\?\.push_enabled === false/);
+assert.match(coachUi, /data-coach-preference="push_enabled"/);
+assert.match(coachUi, /showCoachNotificationPreferences\(\)/);
+assert.match(coachUi, /data\.preferences\?\.push_enabled === true/);
+assert.match(inbox, /d\.channel='dashboard'/);
+assert.match(inbox, /activePersonalNotificationRole/);
+
+console.log("Role-based push settings and dashboard/push separation contract passed.");

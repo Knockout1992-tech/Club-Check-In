@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "workflow": "parent-access-boundary-checks",
-  "run_id": 51638115254,
-  "run_number": 48,
-  "run_url": "https://github.com/Knockout1992-tech/Club-Check-In/actions/runs/51638115254",
+  "run_id": 51686850210,
+  "run_number": 49,
+  "run_url": "https://github.com/Knockout1992-tech/Club-Check-In/actions/runs/51686850210",
   "branch": "main",
-  "head_sha": "bb9bd48ecbcb51a6b126bac7ca8d8c951463aa20",
+  "head_sha": "143c981e4ed4912e8fea1ca0ae1d3679588bf146",
   "conclusion": "success",
   "step_conclusion": "success",
-  "updated_at": "2026-12-24T17:51:42.552Z"
+  "updated_at": "2026-12-24T23:32:53.422Z"
 }

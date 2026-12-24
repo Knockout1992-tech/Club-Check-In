@@ -7,14 +7,14 @@ const privacy = fs.readFileSync(path.join(root, "js/privacy-gdpr-admin.js"), "ut
 const notifications = fs.readFileSync(path.join(root, "js/notification-management.js"), "utf8");
 const security = fs.readFileSync(path.join(root, "js/security-overview-admin.js"), "utf8");
 const panels = admin + security;
-const areas = ["overview", "security-data", "configuration", "records", "misc"];
+const areas = ["overview", "security-data", "notifications", "configuration", "records", "misc"];
 for (const area of areas) {
   assert.ok(admin.includes("id:'" + area + "'"), "missing top-to-bottom System Admin area: " + area);
 }
 for (const panel of ["assurance", "security", "data", "notifications", "recovery", "operations", "audit"]) {
   assert.match(panels, new RegExp('data-system-admin-panel="' + panel + '"'), "missing retained panel: " + panel);
 }
-assert.match(admin, /organiseSystemAdminAreas\(\)/, "System Admin should assemble five focused destinations.");
+assert.match(admin, /organiseSystemAdminAreas\(\)/, "System Admin should assemble six focused destinations.");
 assert.match(admin, /data-system-admin-nav=/, "System Admin should retain its app-style bottom navigation.");
 assert.match(admin, /setSystemAdminTab\('overview'\)/, "System Admin should open on the Overview area.");
 const initialWorkspace = admin.slice(admin.indexOf("function showRetentionAdmin"), admin.indexOf("function organiseSystemAdminAreas"));
@@ -30,9 +30,10 @@ assert.match(admin, /data-system-admin-global-hero/, "The main System Admin hero
 assert.match(admin, /function closeSystemAdminAuditLog\(/, "The activity log should close as a modal without leaving System Admin.");
 assert.match(admin, /system-admin-audit-modal/, "The protected activity log should open in a styled modal.");
 assert.match(admin, /area\.hidden=index!==0/, "Only the selected System Admin area should be visible.");
-assert.match(admin, /root\.querySelectorAll\('\[data-system-admin-area\]'\)/, "Bottom navigation should switch between the five destinations.");
+assert.match(admin, /root\.querySelectorAll\('\[data-system-admin-area\]'\)/, "Bottom navigation should switch between the six destinations.");
 assert.ok(admin.includes('<span>Overview</span>'), "Bottom navigation should include Overview.");
 assert.ok(admin.includes('<span>Security</span>'), "Bottom navigation should include Security.");
+assert.ok(admin.includes('<span>Notifications</span>'), "Bottom navigation should include Notifications.");
 assert.ok(admin.includes('<span>Configure</span>'), "Bottom navigation should include Configure.");
 assert.ok(admin.includes('<span>Activity</span>'), "Bottom navigation should include Activity.");
 assert.ok(admin.includes('<span>Improvements</span>'), "Bottom navigation should name the improvement register destination.");
@@ -56,7 +57,7 @@ assert.doesNotMatch(activeWorkspace, /renderClubPolicyEditor\(retentionAdminData
 assert.doesNotMatch(activeWorkspace, /<summary>Retention rules/, "Detailed retention rule administration must remain parked.");
 assert.match(admin, /system-admin-data-snapshot/, "System Admin should retain a compact technical data-safeguard snapshot.");
 assert.match(admin, /Configured retention rules enabled/, "The data-safeguard snapshot should show enabled retention rules.");
-assert.match(admin, /if\(areaId==='configuration'&&typeof showNotificationManagement==='function'\)showNotificationManagement\(\)/, "Configure should load notification settings directly when selected.");
+assert.match(admin, /if\(areaId==='notifications'&&typeof showNotificationManagement==='function'\)showNotificationManagement\(\)/, "Notifications should load notification settings directly when selected.");
 assert.doesNotMatch(privacy, /onclick="loadSystemAdminAuditLog\(\)"/, "Audit access should be consolidated under Records & Activity.");
 
 assert.match(admin, /function showAdvancedRetentionManagement\(/, "Detailed retention administration must remain preserved as an explicitly parked specialist screen.");
@@ -79,4 +80,4 @@ assert.match(notifications, /closeGlobalNotificationSettingsModal\(\);/, "Saving
 assert.match(panels, /function closeSystemAdminAuditLog\(/, "Activity log popup close handler should be present.");
 assert.match(admin, /onclick="closeSystemAdminAuditLog\(\)"/, "Activity log popup should expose a working close action.");
 assert.match(notifications, /function openGlobalNotificationSettings\(/, "Global delivery popup entry point should exist.");
-console.log("System Admin five-destination redesign smoke checks passed.");
+console.log("System Admin six-destination redesign smoke checks passed.");

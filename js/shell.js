@@ -37,6 +37,7 @@ function renderShell(
 ) {
 
     const notificationMarkup = typeof notificationBellMarkup === "function" ? notificationBellMarkup() : "";
+    const rolePushMarkup = typeof rolePushNotificationControlMarkup === "function" ? rolePushNotificationControlMarkup() : "";
 
     document.getElementById(
         "app"
@@ -69,7 +70,6 @@ function renderShell(
                 ? `
                     <div class="header-actions">
                         ${notificationMarkup}
-                        ${typeof rolePushNotificationControlMarkup === "function" ? rolePushNotificationControlMarkup() : ""}
                         ${showHome ? '<button class="header-button" onclick="logout()">Logout</button>' : ""}
                     </div>
                 `
@@ -80,6 +80,7 @@ function renderShell(
         <main class="page">
 
             ${content}
+            ${rolePushMarkup ? '<footer class="coach-app-footer role-push-notification-footer">' + rolePushMarkup + '</footer>' : ""}
             ${currentRole === "coach" ? coachBottomNavMarkup() : ""}
 
         </main>

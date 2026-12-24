@@ -78,14 +78,11 @@ async function refreshRolePushNotificationButton() {
         const data = await rolePushRequest("list");
         if (checkId !== rolePushStatusCheck || !button.isConnected) return;
         const enabled = data.preferences?.push_enabled === true;
-        button.dataset.state = enabled ? "on" : "off";
-        state.textContent = enabled ? "ON" : "OFF";
-        button.setAttribute("aria-label", (currentSystemAdminPIN && document.querySelector(".system-admin-home") ? "System Admin" : activeRolePushKey() === "admin" ? "Admin" : "First Aider") + " push notifications " + (enabled ? "on" : "off"));
+        const label = currentSystemAdminPIN && document.querySelector(".system-admin-home") ? "System Admin" : activeRolePushKey() === "admin" ? "Admin" : "First Aider";
+        updateSharedPushNotificationToggle(button, enabled, label);
     } catch (error) {
         if (checkId === rolePushStatusCheck && button.isConnected) {
-            button.dataset.state = "unavailable";
-            state.textContent = "?";
-            button.setAttribute("aria-label", "Push notification status unavailable");
+            markSharedPushNotificationToggleUnavailable(button);
         }
         console.warn("Could not refresh role push status:", error);
     }
@@ -149,7 +146,7 @@ function renderRolePushNotificationPreferences(data) {
         hostId: "rolePushNotificationSettingsContent",
         preferences,
         devices: data.devices,
-        roleLabel: role === "admin" ? "Admin" : "First Aider",
+        roleLabel: currentSystemAdminPIN && document.querySelector(".system-admin-home") ? "System Admin" : role === "admin" ? "Admin" : "First Aider",
         masterAttribute: "data-role-push-master",
         categoryAttribute: key => 'data-role-push-category="' + key + '"',
         categoryRows: rolePushPreferenceRows(role),

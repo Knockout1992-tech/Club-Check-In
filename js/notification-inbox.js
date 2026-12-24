@@ -204,10 +204,10 @@ function openNotificationCentre() {
         description: "Review your recent club and team notifications.",
         body:
             '<nav class="notification-centre-filters" aria-label="Filter notifications">' +
-                '<button type="button" data-notification-centre-filter="all" onclick="setNotificationCentreFilter(\\'all\\')" aria-pressed="true">All</button>' +
-                '<button type="button" data-notification-centre-filter="unread" onclick="setNotificationCentreFilter(\\'unread\\')" aria-pressed="false">Unread</button>' +
-                '<button type="button" data-notification-centre-filter="club" onclick="setNotificationCentreFilter(\\'club\\')" aria-pressed="false">Club</button>' +
-                '<button type="button" data-notification-centre-filter="team" onclick="setNotificationCentreFilter(\\'team\\')" aria-pressed="false">Team</button>' +
+                '<button type="button" data-notification-centre-filter="all" onclick="setNotificationCentreFilter(\'all\')" aria-pressed="true">All</button>' +
+                '<button type="button" data-notification-centre-filter="unread" onclick="setNotificationCentreFilter(\'unread\')" aria-pressed="false">Unread</button>' +
+                '<button type="button" data-notification-centre-filter="club" onclick="setNotificationCentreFilter(\'club\')" aria-pressed="false">Club</button>' +
+                '<button type="button" data-notification-centre-filter="team" onclick="setNotificationCentreFilter(\'team\')" aria-pressed="false">Team</button>' +
             '</nav>' +
             '<div class="notification-centre-toolbar"><span id="notification-centre-summary">Loading notifications…</span><button type="button" id="notification-centre-mark-all" onclick="markAllHeaderNotificationsRead()">Mark all as read</button></div>' +
             '<div class="notification-centre-list" id="notification-centre-list" tabindex="0"><p class="notification-centre-empty">Loading notifications…</p></div>',

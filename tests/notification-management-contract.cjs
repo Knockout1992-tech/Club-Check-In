@@ -209,15 +209,15 @@ assert.match(systemAdminInboxMigration, /d\.scheduled_for<=now\(\)/);
 console.log("Notification management contract tests passed: session-bound recipient access, read ownership, quiet-hours delivery, critical-only protected-event bypass, deduplication, scheduled worker and dashboard/event-history integration.");
 
 
-// System Admin workspace separation: notification settings, personal push controls and delivery history share the dedicated Notifications destination.
-assert.match(retention, /id:'notifications',[\s\S]*?panels:\['notifications','notification-history'\]/,
-  "Notifications must contain club settings and notification history in one dedicated destination");
+// System Admin workspace separation: notification settings and delivery history remain under Configure.
+assert.match(retention, /id:'configuration',[\s\S]*?panels:\['notifications','notification-history','retention-configuration','operations'\]/,
+  "Configure must contain notification settings and history alongside retention and club operations");
 assert.match(retention, /data-system-admin-panel="notification-history"[\s\S]*?id="notification-history-content"/,
-  "Activity must provide a dedicated notification history destination");
-assert.match(retention, /if\(areaId==='notifications'&&typeof showNotificationManagement==='function'\)showNotificationManagement\(\)/,
-  "Opening Notifications must load the settings and activity data");
+  "Configure must provide a dedicated notification history disclosure");
+assert.match(retention, /if\(areaId==='configuration'&&typeof showNotificationManagement==='function'\)showNotificationManagement\(\)/,
+  "Opening Configure must load the settings and activity data");
 assert.match(management, /function renderNotificationHistory\(\)/,
-  "Notification history must have its own Activity renderer");
+  "Notification history must have its own Configure disclosure renderer");
 assert.match(management, /sa-activity-counts/);
 assert.match(management, /sa-activity-history/);
 assert.match(management, /No delivery attempts recorded/);

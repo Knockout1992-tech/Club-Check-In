@@ -145,7 +145,7 @@ Use disposable/local test environments for schema integration. Production SQL du
 - **Changes:** documentation only; no application code, database schema, data, notification dispatch or deployment changes.
 - **Verification:** source inspection of both repositories and read-only live schema inspection.
 - **Status:** draft PR to be reviewed by the owner.
-- **Next PR:** #107 (planned) — Check-In full-page recipient Notification Centre, with the bell retained as a compact preview. Confirm the branch/PR number after creation; do not assume this planned number if GitHub assigns differently.
+- **Next PR:** #107 (planned) — Check-In full-page recipient Notification Centre, with the bell retained as a compact preview. Confirm the actual assigned PR number before updating the project record.
 
 ## 9. Decision log
 

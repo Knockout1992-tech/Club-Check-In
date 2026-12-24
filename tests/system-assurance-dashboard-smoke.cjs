@@ -35,6 +35,26 @@ const fs = require("node:fs");
           generated_at: new Date().toISOString()
         }) };
       }
+      if (String(url).includes("raw.githubusercontent.com/Knockout1992-tech/Club-Match-Availability/system-admin-evidence/live-parent-api-isolation.json")) {
+        return { ok: true, json: async () => ({
+          conclusion: window.__liveWorkflowConclusion,
+          step_conclusion: window.__liveWorkflowConclusion,
+          run_number: 19,
+          run_url: "https://github.com/Knockout1992-tech/Club-Match-Availability/actions/runs/51321208997",
+          updated_at: new Date().toISOString()
+        }) };
+      }
+      if (String(url).includes("raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/parent-access-boundary.json")) {
+        return { ok: true, json: async () => ({
+          branch: "main",
+          head_sha: window.__canonicalSha,
+          conclusion: window.__workflowConclusion,
+          step_conclusion: window.__boundaryConclusion,
+          run_number: 151,
+          run_url: "https://github.com/Knockout1992-tech/Club-Check-In/actions/runs/51283022051",
+          updated_at: window.__boundaryStale ? new Date(Date.now() - 48 * 3600000).toISOString() : new Date().toISOString()
+        }) };
+      }
       if (String(url).includes("api.github.com/repos/Knockout1992-tech/Club-Check-In/commits/main")) {
         return { ok: true, json: async () => ({ sha: window.__canonicalSha }) };
       }

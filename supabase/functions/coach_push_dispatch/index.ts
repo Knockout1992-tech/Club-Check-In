@@ -96,7 +96,7 @@ Deno.serve(async (req: Request) => {
     // Recipient preferences apply to Web Push only. The in-app Notification
     // Centre remains available regardless of these channel choices.
     const { data: preferenceRows, error: preferenceError } = await db.from("coach_notification_preferences")
-      .select("person_id,club_communications_enabled,fixtures_enabled,club_events_enabled")
+      .select("person_id,push_enabled,club_communications_enabled,fixtures_enabled,club_events_enabled")
       .in("person_id", people);
     if (preferenceError) throw preferenceError;
     const preferencesByPerson = new Map((preferenceRows ?? []).map((row: any) => [String(row.person_id), row]));
@@ -133,6 +133,7 @@ Deno.serve(async (req: Request) => {
     let failed = 0;
     for (const sub of subscriptions ?? []) {
       const recipientPreferences = preferencesByPerson.get(String(sub.person_id));
+      if (recipientPreferences?.push_enabled === false) continue;
       if (preferenceKey && recipientPreferences?.[preferenceKey] === false) continue;
 
       const [

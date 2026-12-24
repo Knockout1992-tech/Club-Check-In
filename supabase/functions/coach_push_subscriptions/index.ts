@@ -13,6 +13,7 @@ function reply(data: unknown, status = 200) {
 }
 
 const DEFAULT_PREFERENCES = {
+  push_enabled: true,
   club_communications_enabled: true,
   fixtures_enabled: true,
   club_events_enabled: true,
@@ -66,7 +67,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === "list") {
       const [{ data: preferences, error: preferenceError }, { data: devices, error: deviceError }] = await Promise.all([
-        db.from("coach_notification_preferences").select("club_communications_enabled,fixtures_enabled,club_events_enabled")
+        db.from("coach_notification_preferences").select("push_enabled,club_communications_enabled,fixtures_enabled,club_events_enabled")
           .eq("person_id", personId).maybeSingle(),
         db.from("coach_push_subscriptions").select("id,endpoint,device_label,created_at,last_seen_at,revoked_at")
           .eq("person_id", personId).order("last_seen_at", { ascending: false }),
@@ -112,12 +113,13 @@ Deno.serve(async (req: Request) => {
 
     if (action === "update_preferences") {
       const incoming = body?.preferences;
-      if (!incoming || ["club_communications_enabled", "fixtures_enabled", "club_events_enabled"]
+      if (!incoming || ["push_enabled", "club_communications_enabled", "fixtures_enabled", "club_events_enabled"]
         .some(key => typeof incoming[key] !== "boolean")) {
         return reply({ error: "All notification preferences must be supplied as true or false" }, 400);
       }
       const { error } = await db.from("coach_notification_preferences").upsert({
         person_id: personId,
+        push_enabled: incoming.push_enabled,
         club_communications_enabled: incoming.club_communications_enabled,
         fixtures_enabled: incoming.fixtures_enabled,
         club_events_enabled: incoming.club_events_enabled,

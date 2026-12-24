@@ -135,25 +135,9 @@ async function disableCoachNotifications() {
 }
 
 async function showCoachNotificationSettings() {
+    // The dashboard control is a status indicator and settings entry point only.
     if (currentRole !== "coach") return;
-    if (!coachPushIsSupported()) return;
-
-    // Request permission directly from the dashboard button tap. This is
-    // important on iOS, where the browser requires a user gesture.
-    if (Notification.permission !== "granted") {
-        return enableCoachNotifications();
-    }
-
-    const registration = await navigator.serviceWorker.ready;
-    const subscription = await registration.pushManager.getSubscription();
-    if (!subscription) return enableCoachNotifications();
-
-    const choice = await appConfirm(
-        "Notifications are enabled on this device. Would you like to turn them off?",
-        "Coach notifications"
-    );
-    if (choice) await disableCoachNotifications();
-    await refreshCoachNotificationButton();
+    return showCoachNotificationPreferences();
 }
 
 let coachNotificationStatusCheck = 0;
@@ -162,42 +146,21 @@ async function refreshCoachNotificationButton() {
     const button = document.getElementById("coachNotificationToggle");
     const control = document.querySelector(".coach-notification-control");
     if (!button || !control) return;
-
-    const supported = coachPushIsSupported();
-    // Keep the preferences/device-management entry point visible even where
-    // this browser cannot receive push notifications.
     control.hidden = false;
-    button.hidden = !supported;
-    if (!supported) return;
-
+    button.hidden = false;
     const state = button.querySelector("[data-notification-state]");
     if (!state) return;
-
-    // Ignore stale async checks when dashboard rendering triggers overlapping refreshes.
     const checkId = ++coachNotificationStatusCheck;
-
-    // A denied/default permission is a definitive OFF state. A transient service
-    // worker or PushManager read failure is not proof that the user unsubscribed.
-    if (Notification.permission !== "granted") {
-        button.dataset.state = "off";
-        state.textContent = "OFF";
-        button.setAttribute("aria-label", "Coach notifications off");
-        return;
-    }
-
     try {
-        const registration = await navigator.serviceWorker.ready;
-        const subscription = await registration.pushManager.getSubscription();
+        const data = await coachPushRequest("list");
+        const activeDevice = (data.devices || []).some(device => device.active);
+        const enabled = data.preferences?.push_enabled === true && activeDevice;
         if (checkId !== coachNotificationStatusCheck || !button.isConnected) return;
-
-        const enabled = !!subscription;
         button.dataset.state = enabled ? "on" : "off";
         state.textContent = enabled ? "ON" : "OFF";
-        button.setAttribute("aria-label", "Coach notifications " + (enabled ? "on" : "off"));
+        button.setAttribute("aria-label", "Coach push notifications " + (enabled ? "on" : "off"));
     } catch (error) {
-        // Preserve the last displayed state; never switch the user's toggle OFF
-        // merely because a status read temporarily failed.
-        console.warn("Could not read notification status; keeping last known state:", error);
+        console.warn("Could not refresh Coach push status:", error);
     }
 }
 
@@ -314,7 +277,7 @@ function renderCoachNotificationPreferences(data) {
     const host = document.getElementById("coachNotificationSettingsContent");
     if (!host) return;
     const preferences = data.preferences || {
-        club_communications_enabled: true, fixtures_enabled: true, club_events_enabled: true
+        push_enabled: true, club_communications_enabled: true, fixtures_enabled: true, club_events_enabled: true
     };
     const devices = Array.isArray(data.devices) ? data.devices : [];
     const supported = coachPushIsSupported();
@@ -330,6 +293,7 @@ function renderCoachNotificationPreferences(data) {
     host.innerHTML = `
         <section class="coach-notification-settings-panel">
             <div class="coach-notification-panel-heading"><div><h3>Push preferences</h3><p>These choices control browser push only. Your in-app Notification Centre remains available.</p></div></div>
+            <label class="coach-notification-preference-row"><span><strong>Enable push notifications</strong><small>Allow Coach push notifications on your registered devices.</small></span><input type="checkbox" data-coach-preference="push_enabled" ${preferences.push_enabled !== false ? "checked" : ""} aria-label="Enable Coach push notifications"></label>
             <div class="coach-notification-permission"><span>Browser permission</span><strong>${escapeHTML(permission)}</strong></div>
             ${preferenceRows.map(([key,title,description]) => `
                 <label class="coach-notification-preference-row">
@@ -374,6 +338,7 @@ async function saveCoachNotificationPreferences() {
         await coachPushRequest("update_preferences", null, { preferences });
         await appAlert("Your push notification preferences have been saved.", "Preferences saved", "success");
         await reloadCoachNotificationPreferences();
+        await refreshCoachNotificationButton();
     } catch (error) {
         await appAlert(error.message || "Unable to save preferences.", "Save failed", "danger");
     }

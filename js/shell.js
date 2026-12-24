@@ -69,6 +69,7 @@ function renderShell(
                 ? `
                     <div class="header-actions">
                         ${notificationMarkup}
+                        ${typeof rolePushNotificationControlMarkup === "function" ? rolePushNotificationControlMarkup() : ""}
                         ${showHome ? '<button class="header-button" onclick="logout()">Logout</button>' : ""}
                     </div>
                 `
@@ -92,6 +93,10 @@ function renderShell(
     if (document.getElementById("header-notification-button") &&
         typeof refreshHeaderNotificationBell === "function") {
         refreshHeaderNotificationBell();
+    }
+    if (document.getElementById("rolePushNotificationToggle") &&
+        typeof refreshRolePushNotificationButton === "function") {
+        refreshRolePushNotificationButton();
     }
 
 }

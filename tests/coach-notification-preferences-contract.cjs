@@ -41,7 +41,9 @@ assert.match(ui, /revokeCoachNotificationDevice/);
 assert.match(ui, /getCoachDeviceLabel/);
 assert.match(ui, /coachPushRequest\("list"\)/);
 assert.match(ui, /Browser permission/);
-assert.match(html, /Preferences &amp; devices/);
+const settingsHandler = ui.match(/async function showCoachNotificationSettings\(\)\s*\{([\s\S]*?)\n\}/)?.[1] || "";
+assert.match(settingsHandler, /showCoachNotificationPreferences\(\)/, "The Coach dashboard control must open the preferences popup.");
+assert.doesNotMatch(settingsHandler, /appConfirm\(/, "The Coach dashboard control must not directly toggle push.");
 assert.match(styles, /coach-notification-settings-panel/);
 assert.match(styles, /coach-notification-device/);
 

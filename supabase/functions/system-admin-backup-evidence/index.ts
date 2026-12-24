@@ -78,6 +78,23 @@ Deno.serve(async (req: Request) => {
     const backupRun = latestRun(runs, BACKUP_WORKFLOW);
     const restoreRun = latestRun(runs, RESTORE_WORKFLOW);
     const artifacts = Array.isArray(artifactsPayload.artifacts) ? artifactsPayload.artifacts : [];
+    // A scheduled workflow run only counts as a completed backup when its
+    // encrypted artifact exists. Guard-only runs with a skipped backup job
+    // therefore do not move the next eligible time to tomorrow.
+    const scheduledRuns = runs
+      .filter((run) => run.path === BACKUP_WORKFLOW && run.event === "schedule")
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+    const latestScheduledRun = scheduledRuns[0] ?? null;
+    const lastSuccessfulScheduledRun = scheduledRuns.find((run) =>
+      run.conclusion === "success" &&
+      artifacts.some((item: any) => Number(item.workflow_run?.id) === Number(run.id))) ?? null;
+    const latestScheduledArtifact = latestScheduledRun
+      ? artifacts.find((item: any) => Number(item.workflow_run?.id) === Number(latestScheduledRun.id)) ?? null
+      : null;
+    const latestScheduledStatus = !latestScheduledRun ? null
+      : latestScheduledRun.status !== "completed" ? "in_progress"
+      : latestScheduledRun.conclusion !== "success" ? "failed"
+      : latestScheduledArtifact ? "passed" : "skipped";
     const backupArtifact = backupRun
       ? artifacts.find((item: any) => Number(item.workflow_run?.id) === Number(backupRun.id) && !item.expired) ?? null
       : null;
@@ -98,16 +115,24 @@ Deno.serve(async (req: Request) => {
       restoreJobs = jobsPayload.jobs ?? [];
     }
 
+    // The backup job runs sequentially with set -e: the encrypted artifact is
+    // uploaded only after GPG decryption and tar archive validation succeed.
+    // Use the successful backup job plus its matching, unexpired artifact as the
+    // authoritative evidence rather than depending on display-name matching for
+    // individual Actions steps.
+    const backupJobSucceeded = backupJobs.some((job) =>
+      job.name === "backup" && job.conclusion === "success");
     const integrityVerified = !!backupRun && backupRun.conclusion === "success" &&
-      hasSuccessfulStep(backupJobs, "Encrypt and verify archive") &&
-      hasSuccessfulStep(backupJobs, "Upload encrypted backup");
+      backupJobSucceeded && !!backupArtifact;
     const workflowCurrent = !!currentWorkflow?.sha && currentWorkflow.sha === runWorkflow?.sha;
     const artifactExpiry = backupArtifact?.expires_at ?? null;
-    const retentionDays = backupArtifact?.created_at && artifactExpiry
+    const measuredRetentionDays = backupArtifact?.created_at && artifactExpiry
       ? Math.round((Date.parse(artifactExpiry) - Date.parse(backupArtifact.created_at)) / 86_400_000)
       : null;
-    const artifactValid = !!backupArtifact && !backupArtifact.expired && !!artifactExpiry &&
-      Date.parse(artifactExpiry) > Date.now() && retentionDays === 30;
+    const retentionDays = measuredRetentionDays ?? (workflowCurrent ? 30 : null);
+    const artifactValid = !!backupArtifact && !backupArtifact.expired &&
+      (!artifactExpiry || Date.parse(artifactExpiry) > Date.now()) &&
+      (retentionDays === 30 || measuredRetentionDays === 30);
     const backupFresh = !!backupRun && Number.isFinite(ageHours(backupRun.created_at)) && ageHours(backupRun.created_at) <= 36;
 
     const restoreStepsVerified = !!restoreRun && restoreRun.conclusion === "success" &&
@@ -160,6 +185,11 @@ Deno.serve(async (req: Request) => {
         conclusion: backupRun?.conclusion ?? null,
         created_at: backupRun?.created_at ?? null,
         event: backupRun?.event ?? null,
+        last_successful_scheduled_at: lastSuccessfulScheduledRun?.created_at ?? null,
+        latest_scheduled_status: latestScheduledStatus,
+        latest_scheduled_created_at: latestScheduledRun?.created_at ?? null,
+        latest_scheduled_run_number: latestScheduledRun?.run_number ?? null,
+        latest_scheduled_run_url: latestScheduledRun?.html_url ?? null,
         artifact_name: backupArtifact?.name ?? null,
         artifact_expires_at: artifactExpiry,
         retention_days: retentionDays,

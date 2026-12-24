@@ -51,11 +51,11 @@ assert.ok(html.indexOf("push-notification-settings.js") < html.indexOf("notifica
 assert.match(ui, /saveCoachNotificationPreferences/);
 assert.match(ui, /revokeCoachNotificationDevice/);
 assert.match(ui, /getCoachDeviceLabel/);
-assert.match(ui, /device\.current \? getCoachDeviceLabel\(\) : \(device\.label \|\| "Registered device"\)/, "The current device label must come directly from the browser identification.");
+assert.ok(ui.includes("currentDeviceLabel: getCoachDeviceLabel"), "Coach adapter must supply the current browser label to the shared renderer.");
 assert.match(ui, /coachPushRequest\("list"\)/);
 assert.ok(sharedPushUi.includes("activeDevices.length + \" registered\"") || sharedPushUi.includes("${activeDevices.length} registered"), "Shared UI must count registered devices");
 assert.ok(sharedPushUi.includes('masterEnabled ? "Push enabled" : "Push paused"'), "Device push status must follow the master preference.");
-assert.match(ui, /Browser permission/);
+assert.match(sharedPushUi, /Browser permission/);
 const settingsHandler = ui.match(/async function showCoachNotificationSettings\(\)\s*\{([\s\S]*?)\n\}/)?.[1] || "";
 assert.match(settingsHandler, /showCoachNotificationPreferences\(\)/, "The Coach dashboard control must open the preferences popup.");
 assert.doesNotMatch(settingsHandler, /appConfirm\(/, "The Coach dashboard control must not directly toggle push.");

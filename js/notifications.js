@@ -154,10 +154,7 @@ async function refreshCoachNotificationButton() {
         const data = await coachPushRequest("list");
         const enabled = data.preferences?.push_enabled === true;
         if (checkId !== coachNotificationStatusCheck || !button.isConnected) return;
-        button.dataset.state = enabled ? "on" : "off";
-        state.textContent = enabled ? "ON" : "OFF";
-        button.setAttribute("aria-label", "Coach push notifications " + (enabled ? "on" : "off") + ". Open notification settings.");
-        button.setAttribute("aria-haspopup", "dialog");
+        updateSharedPushNotificationToggle(button, enabled, "Coach");
     } catch (error) {
         console.warn("Could not refresh Coach push status:", error);
     }

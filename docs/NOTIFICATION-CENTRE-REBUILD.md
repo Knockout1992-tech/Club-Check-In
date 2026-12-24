@@ -169,3 +169,20 @@ Use disposable/local test environments for schema integration. Production SQL du
 - **Status:** merged to `main` on 24 December 2026 via squash merge commit `778efcbd68c2fcb4b96db2d680e07eab62565041`. No auto-merge or deployment.
 - **Next PR:** Check-In recipient preferences and device management. Planned next stage; confirm the actual assigned PR number when opened.
 
+
+
+### PR #197 — Charcoal Notification Centre, Coach preferences and device management
+
+- **Repository:** `Knockout1992-tech/Club-Check-In`
+- **Branch:** `ui/notification-centre-charcoal-monochrome`
+- **Scope added to the original visual PR:** align the Notification Centre with the charcoal/monochrome app theme and add the first Check-In recipient preference/device-management experience for Coaches.
+- **Preferences:** per-Coach push choices for Club Communications, Fixtures and Club Events. Defaults remain enabled to preserve current delivery behaviour. These preferences affect Web Push only; in-app Notification Centre delivery remains unchanged.
+- **Devices:** list the Coach's own push subscriptions with a derived device label, current-device indicator, added/last-active timestamps and active/removed state. A Coach can revoke an individual device. The UI does not expose push endpoints or encryption keys and does not store raw user-agent strings.
+- **Security:** the Edge Function resolves the recipient from the existing live personal Coach session and active installation. All preference and device queries are constrained to that resolved person. The preferences table has RLS enabled and no direct API-role grants; access is mediated by the Edge Function using service role.
+- **Dispatch:** the existing Coach push dispatcher checks the recipient's preference for the event category before sending. Existing in-app notifications and club-wide rule controls are not changed.
+- **Quiet hours:** individual quiet-hour controls are not exposed in this stage because the existing push dispatcher does not yet apply recipient-level quiet-hour scheduling. The global notification quiet-hours setting is not changed.
+- **Migration:** additive migration `20261224160000_coach_notification_preferences_and_devices.sql` added to the PR. It has **not** been applied to the live Supabase project.
+- **Tests:** added `tests/coach-notification-preferences-contract.cjs` and wired it into the existing syntax-check workflow. GitHub Actions validation is pending; do not treat static contract coverage as proof of live delivery.
+- **Not changed:** `APP_VERSION`, service-worker cache version, production mirror, production database, deployed Edge Functions or notification data.
+- **Status:** open for owner review; not merged or deployed.
+- **Remaining review points:** run the PR CI checks; inspect migration against the live schema baseline; test Coach A/B preference isolation, multi-device revoke, current-device unsubscribe, unsupported-browser access and push delivery for each category. Parent/Portal preferences remain a separate stage with their own authentication boundary.

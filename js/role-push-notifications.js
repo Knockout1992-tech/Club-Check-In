@@ -142,41 +142,28 @@ async function reloadRolePushNotificationPreferences() {
 }
 
 function renderRolePushNotificationPreferences(data) {
-    const host = document.getElementById("rolePushNotificationSettingsContent");
     const role = activeRolePushKey();
-    if (!host || !role) return;
+    if (!role) return;
     const preferences = data.preferences || { push_enabled: false, categories: {} };
-    const devices = Array.isArray(data.devices) ? data.devices : [];
-    const supported = rolePushIsSupported();
-    const permission = !("Notification" in window) ? "Not supported" :
-        Notification.permission === "granted" ? "Allowed" :
-        Notification.permission === "denied" ? "Blocked in browser settings" : "Not yet allowed";
-    const rows = rolePushPreferenceRows(role);
-    host.innerHTML = `
-        <section class="coach-notification-settings-panel">
-            <div class="coach-notification-panel-heading"><div><h3>Push preferences</h3><p>These choices control browser push only. Your in-app Notification Centre remains available.</p></div></div>
-            <label class="coach-notification-preference-row"><span><strong>Enable push notifications</strong><small>Allow ${role === "admin" ? "Admin" : "First Aider"} push notifications on your registered devices.</small></span>
-                <input type="checkbox" data-role-push-master ${preferences.push_enabled === true ? "checked" : ""} aria-label="Enable push notifications"></label>
-            <div class="coach-notification-permission"><span>Browser permission</span><strong>${escapeHTML(permission)}</strong></div>
-            ${rows.map(([key,title,description]) => `
-                <label class="coach-notification-preference-row"><span><strong>${title}</strong><small>${description}</small></span>
-                    <input type="checkbox" data-role-push-category="${key}" ${preferences.categories?.[key] !== false ? "checked" : ""} aria-label="Push notifications for ${title}"></label>
-            `).join("")}
-            ${!supported ? '<p class="coach-notification-settings-note">Push is not supported in this browser or installation. Dashboard notifications remain available.</p>' : ""}
-        </section>
-        <section class="coach-notification-settings-panel">
-            <div class="coach-notification-panel-heading"><div><h3>Your devices</h3><p>Push subscriptions linked to this role on your account.</p></div><span class="coach-notification-device-count">${devices.filter(device => device.active).length} registered</span></div>
-            ${devices.some(device => device.active) ? '<div class="coach-notification-device-list">' + devices.filter(device => device.active).map(device => `
-                <article class="coach-notification-device"><div class="coach-notification-device-main">
-                    <strong>${escapeHTML(device.current ? rolePushDeviceLabel() : (device.label || "Registered device"))}${device.current ? ' <span class="coach-notification-current">THIS DEVICE</span>' : ""}</strong>
-                    <small>Last active: ${escapeHTML(rolePushDate(device.last_seen_at))}</small>
-                    <small>Added: ${escapeHTML(rolePushDate(device.created_at))}</small>
-                </div><div class="coach-notification-device-actions">
-                    <span class="coach-notification-device-state ${preferences.push_enabled === true ? "is-active" : "is-revoked"}">${preferences.push_enabled === true ? "Push enabled" : "Push paused"}</span>
-                    <button type="button" class="coach-notification-remove-device" onclick="revokeRolePushNotificationDevice(\'${encodeURIComponent(device.id)}\')">Remove</button>
-                </div></article>`).join("") + '</div>' : '<p class="coach-notification-empty-devices">No devices have been registered yet. Enable push on this device to get started.</p>'}
-            <p class="coach-notification-settings-note">Removing a device stops future push delivery to it. It does not affect dashboard notifications.</p>
-        </section>`;
+    renderSharedPushNotificationSettings({
+        hostId: "rolePushNotificationSettingsContent",
+        preferences,
+        devices: data.devices,
+        roleLabel: role === "admin" ? "Admin" : "First Aider",
+        masterAttribute: "data-role-push-master",
+        categoryAttribute: key => 'data-role-push-category="' + key + '"',
+        categoryRows: rolePushPreferenceRows(role),
+        masterEnabled: prefs => prefs.push_enabled === true,
+        categoryEnabled: (prefs,key) => prefs.categories?.[key] !== false,
+        supported: rolePushIsSupported(),
+        permission: sharedPushBrowserPermission(),
+        currentDeviceLabel: rolePushDeviceLabel,
+        formatDate: rolePushDate,
+        removeHandler: "revokeRolePushNotificationDevice",
+        deviceDescription: "Push subscriptions linked to this role on your account.",
+        emptyDevicesText: "No devices have been registered yet. Enable push on this device to get started.",
+        removalNote: "Removing a device stops future push delivery to it. It does not affect dashboard notifications."
+    });
 }
 
 async function saveRolePushNotificationPreferences() {

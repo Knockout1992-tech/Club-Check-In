@@ -268,19 +268,32 @@ async function showCoachNotificationPreferences() {
     if (currentRole !== "coach" || !currentAuthSessionToken || !currentPersonID) {
         return appAlert("Please sign in to your Coach account first.", "Sign-in required", "warning");
     }
-    renderShell(`
-        <section class="card coach-notification-settings">
-            <button class="back-button" onclick="showCoachDashboard()">← Back to dashboard</button>
-            <header class="coach-notification-settings-heading">
-                <span class="coach-app-kicker">YOUR ACCOUNT</span>
-                <h2>Notification settings</h2>
-                <p>Choose which updates can send push notifications and manage the devices linked to your Coach account.</p>
-            </header>
+    openClubFormModal({
+        id: "coachNotificationSettingsModal",
+        kicker: "YOUR ACCOUNT · NOTIFICATIONS",
+        title: "Notification settings",
+        description: "Choose which updates can send push notifications and manage the devices linked to your Coach account.",
+        body: `
             <div id="coachNotificationSettingsContent" class="coach-notification-settings-content">
                 <div class="coach-notification-settings-loading">Loading your settings…</div>
             </div>
-        </section>
-    `);
+        `,
+        submitLabel: "Save preferences",
+        onSubmit: saveCoachNotificationPreferences
+    });
+    try {
+        await reloadCoachNotificationPreferences();
+    } catch (error) {
+        const host = document.getElementById("coachNotificationSettingsContent");
+        if (host) host.innerHTML = '<p class="coach-notification-settings-error">Unable to load notification settings. ' + escapeHTML(error.message || "") + '</p>';
+    }
+}
+
+
+async function reloadCoachNotificationPreferences() {
+    const host = document.getElementById("coachNotificationSettingsContent");
+    if (!host) return;
+    host.innerHTML = '<div class="coach-notification-settings-loading">Refreshing your settings…</div>';
     try {
         let currentSubscription = null;
         if (coachPushIsSupported()) {
@@ -293,8 +306,7 @@ async function showCoachNotificationPreferences() {
         });
         renderCoachNotificationPreferences(data);
     } catch (error) {
-        const host = document.getElementById("coachNotificationSettingsContent");
-        if (host) host.innerHTML = '<p class="coach-notification-settings-error">Unable to load notification settings. ' + escapeHTML(error.message || "") + '</p>';
+        host.innerHTML = '<p class="coach-notification-settings-error">Unable to load notification settings. ' + escapeHTML(error.message || "") + '</p>';
     }
 }
 
@@ -326,7 +338,6 @@ function renderCoachNotificationPreferences(data) {
                 </label>
             `).join("")}
             <div class="coach-notification-settings-actions">
-                <button type="button" class="primary-button" onclick="saveCoachNotificationPreferences()">Save preferences</button>
                 ${supported ? (currentActive
                     ? '<button type="button" class="secondary-button" onclick="disableCoachNotificationsFromSettings()">Disable this device</button>'
                     : '<button type="button" class="secondary-button" onclick="enableCoachNotificationsFromSettings()">Enable this device</button>')
@@ -335,7 +346,7 @@ function renderCoachNotificationPreferences(data) {
         </section>
         <section class="coach-notification-settings-panel">
             <div class="coach-notification-panel-heading"><div><h3>Your devices</h3><p>Push subscriptions currently linked to your Coach account.</p></div><span class="coach-notification-device-count">${devices.filter(device => device.active).length} active</span></div>
-            ${devices.length ? '<div class="coach-notification-device-list">' + devices.map(device => `
+            ${devices.some(device => device.active) ? '<div class="coach-notification-device-list">' + devices.filter(device => device.active).map(device => `
                 <article class="coach-notification-device">
                     <div class="coach-notification-device-main">
                         <strong>${escapeHTML(device.label || "Registered device")}${device.current ? ' <span class="coach-notification-current">THIS DEVICE</span>' : ""}</strong>
@@ -362,7 +373,7 @@ async function saveCoachNotificationPreferences() {
     try {
         await coachPushRequest("update_preferences", null, { preferences });
         await appAlert("Your push notification preferences have been saved.", "Preferences saved", "success");
-        await showCoachNotificationPreferences();
+        await reloadCoachNotificationPreferences();
     } catch (error) {
         await appAlert(error.message || "Unable to save preferences.", "Save failed", "danger");
     }
@@ -375,16 +386,22 @@ async function revokeCoachNotificationDevice(encodedId) {
     if (!confirmed) return;
     try {
         await coachPushRequest("revoke_device", null, { device_id: deviceId });
-        const registration = await navigator.serviceWorker.ready;
-        const localSubscription = await registration.pushManager.getSubscription();
-        // Only unsubscribe the browser's local subscription when this is the
-        // current installation. Remote devices are revoked server-side only.
-        if (localSubscription && getInstallationID()) {
-            const current = (await coachPushRequest("list")).devices || [];
+        let localSubscription = null;
+        if (coachPushIsSupported()) {
+            const registration = await navigator.serviceWorker.ready;
+            localSubscription = await registration.pushManager.getSubscription();
+        }
+        // Only unsubscribe the browser's local subscription when the revoked
+        // record is the exact subscription held by this browser.
+        if (localSubscription) {
+            const current = (await coachPushRequest("list", null, {
+                current_endpoint: localSubscription.endpoint,
+                current_device_label: getCoachDeviceLabel()
+            })).devices || [];
             const device = current.find(item => item.id === deviceId);
             if (device?.current) await localSubscription.unsubscribe();
         }
-        await showCoachNotificationPreferences();
+        await reloadCoachNotificationPreferences();
     } catch (error) {
         await appAlert(error.message || "Unable to remove this device.", "Device removal failed", "danger");
     }

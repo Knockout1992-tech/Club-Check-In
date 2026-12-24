@@ -153,9 +153,8 @@ async function refreshCoachNotificationButton() {
     const checkId = ++coachNotificationStatusCheck;
     try {
         const data = await coachPushRequest("list");
-        const activeDevice = (data.devices || []).some(device => device.current && device.active);
-        const enabled = coachPushIsSupported() && Notification.permission === "granted" &&
-            data.preferences?.push_enabled === true && activeDevice;
+        const activeDevice = (data.devices || []).some(device => device.active);
+        const enabled = data.preferences?.push_enabled === true && activeDevice;
         if (checkId !== coachNotificationStatusCheck || !button.isConnected) return;
         button.dataset.state = enabled ? "on" : "off";
         state.textContent = enabled ? "ON" : "OFF";

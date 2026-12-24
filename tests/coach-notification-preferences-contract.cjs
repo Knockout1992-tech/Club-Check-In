@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const sharedPushUi = fs.readFileSync("js/push-notification-settings.js", "utf8");
 
 const migration = fs.readFileSync("supabase/migrations/20261224155300_coach_notification_preferences_and_devices.sql", "utf8");
 const subscriptions = fs.readFileSync("supabase/functions/coach_push_subscriptions/index.ts", "utf8");
@@ -36,6 +37,16 @@ assert.match(dispatcher, /club_events_enabled/);
 assert.match(dispatcher, /recipientPreferences\?\.[\s\S]*?=== false/);
 
 assert.match(ui, /showCoachNotificationPreferences/);
+assert.match(ui, /renderSharedPushNotificationSettings\\(\\{/,
+  "Coach settings must use the shared dashboard settings renderer");
+assert.match(ui, /saveSharedPushNotificationPreferences\\(\\{/,
+  "Coach settings must use the shared save and verification flow");
+assert.match(sharedPushUi, /function renderSharedPushNotificationSettings/);
+assert.match(sharedPushUi, /function saveSharedPushNotificationPreferences/);
+assert.match(sharedPushUi, /masterEnabled \\? "Push enabled" : "Push paused"/);
+assert.match(sharedPushUi, /config\\.verifiedMatches/);
+assert.match(html, /push-notification-settings\\.js[\\s\\S]*?notifications\\.js/);
+
 assert.match(ui, /saveCoachNotificationPreferences/);
 assert.match(ui, /revokeCoachNotificationDevice/);
 assert.match(ui, /getCoachDeviceLabel/);

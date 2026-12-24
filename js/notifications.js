@@ -164,7 +164,10 @@ async function refreshCoachNotificationButton() {
     if (!button || !control) return;
 
     const supported = coachPushIsSupported();
-    control.hidden = !supported;
+    // Keep the preferences/device-management entry point visible even where
+    // this browser cannot receive push notifications.
+    control.hidden = false;
+    button.hidden = !supported;
     if (!supported) return;
 
     const state = button.querySelector("[data-notification-state]");

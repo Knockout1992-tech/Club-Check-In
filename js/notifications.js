@@ -339,6 +339,7 @@ async function saveCoachNotificationPreferences() {
         await coachPushRequest("update_preferences", null, { preferences });
         await appAlert("Your push notification preferences have been saved.", "Preferences saved", "success");
         await reloadCoachNotificationPreferences();
+        await refreshCoachNotificationButton();
     } catch (error) {
         await appAlert(error.message || "Unable to save preferences.", "Save failed", "danger");
     }

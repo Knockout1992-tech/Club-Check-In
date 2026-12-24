@@ -73,19 +73,11 @@ async function refreshRolePushNotificationButton() {
     const state = button.querySelector("[data-role-push-state]");
     if (!state) return;
     const checkId = ++rolePushStatusCheck;
-    if (!rolePushIsSupported() || Notification.permission !== "granted") {
-        button.dataset.state = "off";
-        state.textContent = "OFF";
-        button.setAttribute("aria-label", "Push notifications off");
-        return;
-    }
     try {
-        const registration = await navigator.serviceWorker.ready;
-        const subscription = await registration.pushManager.getSubscription();
-        const data = await rolePushRequest("list", { current_endpoint: subscription?.endpoint || null });
+        const data = await rolePushRequest("list");
         if (checkId !== rolePushStatusCheck || !button.isConnected) return;
-        const active = (data.devices || []).some(device => device.active && device.current);
-        const enabled = data.preferences?.push_enabled === true && active && !!subscription;
+        const hasActiveDevice = (data.devices || []).some(device => device.active);
+        const enabled = data.preferences?.push_enabled === true && hasActiveDevice;
         button.dataset.state = enabled ? "on" : "off";
         state.textContent = enabled ? "ON" : "OFF";
         button.setAttribute("aria-label", (activeRolePushKey() === "admin" ? "Admin" : "First Aider") + " push notifications " + (enabled ? "on" : "off"));

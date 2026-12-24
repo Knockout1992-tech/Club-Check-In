@@ -79,9 +79,9 @@ $function$;
 
 drop trigger if exists trg_queue_role_push_delivery on public.notification_deliveries;
 create trigger trg_queue_role_push_delivery
-after insert on public.notification_deliveries
+after insert or update of status on public.notification_deliveries
 for each row
-when (new.channel='dashboard' and new.recipient_role in ('admin','first_aider'))
+when (new.channel='dashboard' and new.status='sent' and new.recipient_role in ('admin','first_aider'))
 execute function public.queue_role_push_delivery();
 
 -- Dispatch push rows asynchronously. Failure to call the push worker must not

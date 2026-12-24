@@ -141,60 +141,6 @@ async function showCoachNotificationSettings() {
 }
 
 let coachNotificationStatusCheck = 0;
-let coachNotificationToggleInProgress = false;
-let coachPreferenceSaveInProgress = false;
-
-async function toggleCoachNotificationFromDashboard() {
-    if (currentRole !== "coach" || !currentAuthSessionToken || !currentPersonID || coachNotificationToggleInProgress) return;
-    const button = document.getElementById("coachNotificationToggle");
-    if (button) button.disabled = true;
-    coachNotificationToggleInProgress = true;
-    try {
-        const current = await coachPushRequest("list");
-        const existing = current.preferences || {
-            push_enabled: true,
-            club_communications_enabled: true,
-            fixtures_enabled: true,
-            club_events_enabled: true
-        };
-        const enabled = existing.push_enabled !== true;
-        const preferences = {
-            push_enabled: enabled,
-            club_communications_enabled: existing.club_communications_enabled !== false,
-            fixtures_enabled: existing.fixtures_enabled !== false,
-            club_events_enabled: existing.club_events_enabled !== false
-        };
-
-        if (enabled) {
-            if (!coachPushIsSupported()) throw new Error("Push notifications are not available in this browser or installation. On iPhone or iPad, add Club Check-In to your Home Screen and open the installed app.");
-            const permission = await Notification.requestPermission();
-            if (permission !== "granted") throw new Error("Notifications are blocked. Allow notifications for Club Check-In in your browser or device settings.");
-            const registration = await navigator.serviceWorker.ready;
-            let subscription = await registration.pushManager.getSubscription();
-            if (!subscription) subscription = await registration.pushManager.subscribe({
-                userVisibleOnly: true,
-                applicationServerKey: coachPushBase64UrlToBytes(COACH_PUSH_VAPID_PUBLIC_KEY)
-            });
-            await coachPushRequest("subscribe", subscription.toJSON(), { device_label: getCoachDeviceLabel() });
-        }
-
-        await coachPushRequest("update_preferences", null, { preferences });
-        const saved = await coachPushRequest("list");
-        if (saved.preferences?.push_enabled !== enabled) {
-            throw new Error("The notification setting was not confirmed as saved. Please try again.");
-        }
-        await refreshCoachNotificationButton();
-        await appAlert(enabled ? "Push notifications are ON." : "Push notifications are OFF.", "Notification setting saved", "success");
-    } catch (error) {
-        await refreshCoachNotificationButton();
-        await appAlert(error.message || "Unable to update notification settings.", "Update failed", "danger");
-    } finally {
-        coachNotificationToggleInProgress = false;
-        const currentButton = document.getElementById("coachNotificationToggle");
-        if (currentButton) currentButton.disabled = false;
-    }
-}
-
 async function refreshCoachNotificationButton() {
     const button = document.getElementById("coachNotificationToggle");
     const control = document.querySelector(".coach-notification-control");
@@ -210,8 +156,8 @@ async function refreshCoachNotificationButton() {
         if (checkId !== coachNotificationStatusCheck || !button.isConnected) return;
         button.dataset.state = enabled ? "on" : "off";
         state.textContent = enabled ? "ON" : "OFF";
-        button.setAttribute("aria-label", "Coach push notifications " + (enabled ? "on" : "off") + ". Activate to turn " + (enabled ? "off" : "on"));
-        button.setAttribute("aria-pressed", enabled ? "true" : "false");
+        button.setAttribute("aria-label", "Coach push notifications " + (enabled ? "on" : "off") + ". Open notification settings.");
+        button.setAttribute("aria-haspopup", "dialog");
     } catch (error) {
         console.warn("Could not refresh Coach push status:", error);
     }

@@ -53,6 +53,7 @@ assert.ok(roleUi.includes("saveSharedPushNotificationPreferences({"),
   "Admin, First Aider and System Admin settings must use the shared save and verification flow");
 assert.match(sharedPushUi, /function renderSharedPushNotificationSettings/);
 assert.match(sharedPushUi, /function saveSharedPushNotificationPreferences/);
+assert.match(sharedPushUi, /function updateSharedPushNotificationToggle/);
 assert.ok(html.indexOf("push-notification-settings.js") < html.indexOf("role-push-notifications.js"));
 
 assert.match(roleUi, /isSystemAdminWorkspace[\s\S]*System Admin notification settings/, "The unlocked System Admin workspace must use its own notification label");

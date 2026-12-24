@@ -91,11 +91,8 @@ assert.doesNotMatch(coachUi, /Enable this device|Disable this device/, "Coach de
 assert.match(coachUi, /coachPushRequest\("subscribe", subscription\.toJSON\(\)/, "Turning the master preference on must register this device automatically");
 assert.match(coachUi, /showCoachNotificationPreferences\(\)/);
 assert.match(coachUi, /data\.preferences\?\.push_enabled === true/);
-assert.match(html, /onclick="toggleCoachNotificationFromDashboard\(\)"/, "Coach dashboard ON/OFF control must toggle push directly without opening settings");
-assert.match(html, /onclick="showCoachNotificationPreferences\(\)"[\s\S]*?>Settings<\/button>/, "Coach dashboard must retain a separate entry point to its full notification settings");
-assert.match(coachUi, /async function toggleCoachNotificationFromDashboard\(\)/, "Dashboard toggle must have a dedicated save action");
-assert.match(coachUi, /aria-pressed/, "Dashboard toggle must expose its saved ON/OFF state accessibly");
-assert.match(coachUi, /saved\.preferences\?\.push_enabled !== enabled/, "Dashboard toggle must verify the saved master preference");
+assert.match(html, /onclick="showCoachNotificationSettings\(\)"/, "Coach dashboard notification button must open the same settings popup as the other dashboards");
+assert.doesNotMatch(html, /coach-notification-settings-link/, "Coach must not have a second, separate settings link");
 assert.match(coachUi, /verified\.preferences\?\.\[key\] !== preferences\[key\]/, "Settings save must reload and verify every persisted preference");
 assert.match(coachUi, /coachPreferenceSaveInProgress/, "Settings save must prevent duplicate submissions");
 assert.match(coachSubscriptions, /\.select\("push_enabled,club_communications_enabled,fixtures_enabled,club_events_enabled"\)[\s\S]*?\.single\(\)/, "Coach preference upsert must return the values actually persisted");

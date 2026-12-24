@@ -306,7 +306,7 @@ function renderCoachNotificationPreferences(data) {
             ${devices.some(device => device.active) ? '<div class="coach-notification-device-list">' + devices.filter(device => device.active).map(device => `
                 <article class="coach-notification-device">
                     <div class="coach-notification-device-main">
-                        <strong>${escapeHTML(device.label || "Registered device")}${device.current ? ' <span class="coach-notification-current">THIS DEVICE</span>' : ""}</strong>
+                        <strong>${escapeHTML(device.current ? getCoachDeviceLabel() : (device.label || "Registered device"))}${device.current ? ' <span class="coach-notification-current">THIS DEVICE</span>' : ""}</strong>
                         <small>Last active: ${escapeHTML(coachNotificationDate(device.last_seen_at))}</small>
                         <small>Added: ${escapeHTML(coachNotificationDate(device.created_at))}</small>
                     </div>

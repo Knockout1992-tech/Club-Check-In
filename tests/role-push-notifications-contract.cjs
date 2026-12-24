@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const sharedPushUi = fs.readFileSync("js/push-notification-settings.js", "utf8");
 
 const migration = fs.readFileSync("supabase/migrations/20261224190000_role_based_push_notifications.sql", "utf8");
 const subscriptions = fs.readFileSync("supabase/functions/role_push_subscriptions/index.ts", "utf8");
@@ -46,17 +47,30 @@ assert.match(dispatcher, /role_push_subscriptions/);
 assert.match(dispatcher, /statusCode === 404 \|\| error\?\.statusCode === 410/);
 
 assert.match(roleUi, /rolePushNotificationControlMarkup/);
+assert.ok(roleUi.includes("renderSharedPushNotificationSettings({"),
+  "Admin, First Aider and System Admin settings must use the shared renderer");
+assert.ok(roleUi.includes("saveSharedPushNotificationPreferences({"),
+  "Admin, First Aider and System Admin settings must use the shared save and verification flow");
+assert.match(sharedPushUi, /function renderSharedPushNotificationSettings/);
+assert.match(sharedPushUi, /function saveSharedPushNotificationPreferences/);
+assert.match(sharedPushUi, /function updateSharedPushNotificationToggle/);
+assert.ok(html.indexOf("push-notification-settings.js") < html.indexOf("role-push-notifications.js"));
+
 assert.match(roleUi, /isSystemAdminWorkspace[\s\S]*System Admin notification settings/, "The unlocked System Admin workspace must use its own notification label");
 assert.match(roleUi, /showRolePushNotificationPreferences/);
 assert.match(roleUi, /push_enabled/);
-assert.match(roleUi, /Browser permission/);
-assert.match(roleUi, /if \(enabled\)[\s\S]*?registration\.pushManager\.subscribe/ , "Enabling the master preference must register this device automatically");
-assert.match(roleUi, /push_enabled: enabled/);
+assert.match(sharedPushUi, /Browser permission/);
+assert.match(sharedPushUi, /if \(config\.isEnabled\(values\)\) await config\.ensureSubscription/ , "The shared save flow must register a device when the master preference is enabled");
+assert.match(roleUi, /push_enabled: master\?\.checked === true/);
 assert.match(roleUi, /data-role-push-category/, "Admin and First Aider category preferences must remain individually selectable");
 assert.match(roleUi, /categories\s*\}/, "Role category choices must be saved with the master preference");
 assert.doesNotMatch(roleUi, /Enable this device|Disable this device|function enableRolePushNotificationsFromSettings|function disableRolePushNotificationsFromSettings/,
   "Device subscriptions are managed automatically without separate enable/disable controls");
 assert.match(roleUi, /revokeRolePushNotificationDevice/);
+assert.ok(sharedPushUi.includes("${activeDevices.length} registered"), "Role dashboards must use the shared registered-device count");
+assert.ok(sharedPushUi.includes('masterEnabled ? "Push enabled" : "Push paused"'), "Role device status must follow the shared master preference");
+assert.ok(roleUi.includes("currentDeviceLabel: rolePushDeviceLabel"), "Role adapters must supply the current browser device label to the shared renderer");
+
 assert.match(roleUi, /role-push-notification-control/);
 assert.doesNotMatch(shell, /rolePushNotificationControlMarkup/, "Role push control must not be appended after all dashboard content");
 const headerActions = shell.match(/<div class="header-actions">([\s\S]*?)<\/div>/)?.[1] || "";
@@ -77,7 +91,7 @@ assert.match(subscriptions, /preferences \? preferences\.push_enabled === true :
   "An existing active device defaults to enabled until an explicit preference is stored");
 assert.match(roleUi, /data-role-push-master/);
 assert.match(roleUi, /data-state="checking"/);
-assert.match(roleUi, /status unavailable/);
+assert.match(sharedPushUi, /function markSharedPushNotificationToggleUnavailable/);
 assert.match(shell, /refreshRolePushNotificationButton/);
 assert.match(html, /role-push-notifications\.js/);
 
@@ -93,7 +107,7 @@ assert.match(coachUi, /showCoachNotificationPreferences\(\)/);
 assert.match(coachUi, /data\.preferences\?\.push_enabled === true/);
 assert.match(html, /onclick="showCoachNotificationSettings\(\)"/, "Coach dashboard notification button must open the same settings popup as the other dashboards");
 assert.doesNotMatch(html, /coach-notification-settings-link/, "Coach must not have a second, separate settings link");
-assert.match(coachUi, /verified\.preferences\?\.\[key\] !== preferences\[key\]/, "Settings save must reload and verify every persisted preference");
+assert.match(sharedPushUi, /config\.verifiedMatches\(values, verified\)/, "The shared save flow must verify persisted settings after reloading them");
 assert.match(coachUi, /coachPreferenceSaveInProgress/, "Settings save must prevent duplicate submissions");
 assert.match(coachSubscriptions, /\.select\("push_enabled,club_communications_enabled,fixtures_enabled,club_events_enabled"\)[\s\S]*?\.single\(\)/, "Coach preference upsert must return the values actually persisted");
 

@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const sharedPushUi = fs.readFileSync("js/push-notification-settings.js", "utf8");
 
 const migration = fs.readFileSync("supabase/migrations/20261224155300_coach_notification_preferences_and_devices.sql", "utf8");
 const subscriptions = fs.readFileSync("supabase/functions/coach_push_subscriptions/index.ts", "utf8");
@@ -36,11 +37,25 @@ assert.match(dispatcher, /club_events_enabled/);
 assert.match(dispatcher, /recipientPreferences\?\.[\s\S]*?=== false/);
 
 assert.match(ui, /showCoachNotificationPreferences/);
+assert.ok(ui.includes("renderSharedPushNotificationSettings({"),
+  "Coach settings must use the shared dashboard settings renderer");
+assert.ok(ui.includes("saveSharedPushNotificationPreferences({"),
+  "Coach settings must use the shared save and verification flow");
+assert.match(sharedPushUi, /function renderSharedPushNotificationSettings/);
+assert.match(sharedPushUi, /function saveSharedPushNotificationPreferences/);
+assert.match(sharedPushUi, /function updateSharedPushNotificationToggle/);
+assert.ok(sharedPushUi.includes('masterEnabled ? "Push enabled" : "Push paused"'));
+assert.ok(sharedPushUi.includes("config.verifiedMatches"));
+assert.ok(html.indexOf("push-notification-settings.js") < html.indexOf("notifications.js"));
+
 assert.match(ui, /saveCoachNotificationPreferences/);
 assert.match(ui, /revokeCoachNotificationDevice/);
 assert.match(ui, /getCoachDeviceLabel/);
+assert.ok(ui.includes("currentDeviceLabel: getCoachDeviceLabel"), "Coach adapter must supply the current browser label to the shared renderer.");
 assert.match(ui, /coachPushRequest\("list"\)/);
-assert.match(ui, /Browser permission/);
+assert.ok(sharedPushUi.includes("activeDevices.length + \" registered\"") || sharedPushUi.includes("${activeDevices.length} registered"), "Shared UI must count registered devices");
+assert.ok(sharedPushUi.includes('masterEnabled ? "Push enabled" : "Push paused"'), "Device push status must follow the master preference.");
+assert.match(sharedPushUi, /Browser permission/);
 const settingsHandler = ui.match(/async function showCoachNotificationSettings\(\)\s*\{([\s\S]*?)\n\}/)?.[1] || "";
 assert.match(settingsHandler, /showCoachNotificationPreferences\(\)/, "The Coach dashboard control must open the preferences popup.");
 assert.doesNotMatch(settingsHandler, /appConfirm\(/, "The Coach dashboard control must not directly toggle push.");

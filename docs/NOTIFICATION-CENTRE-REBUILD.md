@@ -1,0 +1,156 @@
+# Club Notification Centre Rebuild
+
+**Status:** Active design and implementation record  
+**Owner / merge authority:** Club owner (user)  
+**Working rule:** Changes are proposed through PRs. No automatic merge, no merge by the implementation assistant, and no production deployment without explicit owner approval.
+
+This is the durable project record for the notification rebuild across:
+
+- **Club Check-In** — staff, coaches, first-aiders and administrators.
+- **Club Portal** — parents and authorised family members.
+
+Update this document in every notification PR. At the end of each PR record its tests, evidence, outstanding risks and the next PR number/scope. At the start of each continuation, inspect this document and the latest PR status before changing code.
+
+## 1. Product outcome
+
+Build a proper notification experience, not just a settings screen and a small bell dropdown.
+
+The rebuild separates three connected areas:
+
+1. **Notification Centre (recipient experience):** a full-page inbox with unread state, filters, useful history, clear categories and links that take the recipient to the relevant part of the app. The header bell remains a compact preview and entry point.
+2. **Notification Preferences (recipient controls):** understandable category/channel preferences, device/subscription status and quiet-hours controls where supported. Do not expose controls for channels that are not implemented.
+3. **Notification Administration (club controls):** concise overview, rules and routing, channels/devices, delivery activity and global settings. Show operational health and failures without turning the page into a long technical dump.
+
+Keep the existing app visual language. Prefer compact layouts, clear contrast, progressive disclosure and minimal scrolling. Do not redesign unrelated app areas.
+
+## 2. Audited current state (24 December 2026)
+
+### Club Check-In
+
+- A header notification bell exists in `js/notification-inbox.js`. It is a compact panel, not a full recipient centre. It supports read/unread and mark-all-read, and routes notifications to existing app sections.
+- Personal inbox access uses `get_personal_notification_inbox` and `mark_personal_notification_read`, authenticated by the existing personal session token plus installation ID. The latest installation-access migration checks the active account, installation and person-to-installation link.
+- System Admin has a separate PIN-authenticated inbox RPC.
+- Notification administration exists in `js/notification-management.js`; it manages rules and history but is not a complete recipient preference/device centre.
+- Existing database foundation includes `notification_rules`, `notification_events`, `notification_deliveries`, `notification_rule_audit` and `notification_global_settings`. The delivery table has channel, recipient, status, attempts, schedule, error and read timestamp fields.
+- Coach Web Push is a separate existing pathway in `js/notifications.js`, `service-worker.js`, `coach_push_subscriptions` and `coach_notification_outbox` / dispatch Edge Functions. Preserve it; do not break or silently replace it.
+- Existing categories include coach, admin, security, privacy and first-aid. Existing global quiet hours are 21:00–08:00 Europe/London (confirm current live value before any change).
+
+### Club Portal
+
+- Portal is a separate application in `Club-Match-Availability`; it currently has club announcements, unread announcement indicators and deep links, but no parent push subscription flow or parent notification centre.
+- Parent announcements are loaded through `parent_home`. Read state is stored in `club_announcement_reads` and written through the same Edge Function using `parent_name` + `parent_pin`.
+- `parent_home` authenticates the parent PIN server-side on each request. It does not issue the same persistent personal session token used by Check-In.
+- The Portal service worker `sw.js` currently handles the app shell/cache only; it has no push or notification-click handlers.
+- The existing Home Screen install guidance must remain. Push support must not be described as universally requiring installation: iOS/iPadOS web push requires an installed Home Screen web app on supported versions; supported Android/desktop browsers can support web push without installation.
+
+### Shared Supabase project
+
+Both apps use project `muxxlewtqhpckhoqeinn`. The live schema currently contains the Check-In notification tables, coach outbox, parent accounts, announcements and announcement reads. A shared notification data model is possible, but authentication and recipient scoping must remain distinct and enforced server-side.
+
+## 3. Non-negotiable security and delivery rules
+
+- Never trust a browser-supplied parent ID, family ID, person ID, role or age-group membership as proof of identity or entitlement.
+- Parent notification registration and inbox operations must authenticate the parent using the established PIN verification path or a separately reviewed secure session/token mechanism. Do not store raw PINs or PIN hashes in notification records, browser storage, push payloads or logs.
+- Parent notifications must be scoped to the authenticated parent account. Family sharing must follow the existing family-membership rules and must not expose unrelated families or children's information.
+- Staff/coach notifications must continue to use authenticated Check-In sessions and the existing assigned-role/age-group access checks.
+- System Admin functions remain separately PIN/session protected.
+- Store minimal content in push payloads. Avoid children's names, sensitive attendance details or other unnecessary personal data in lock-screen notifications. Push should prompt the recipient to open the authenticated app for details.
+- Use idempotency/deduplication keys. Retries must be bounded and observable. Revoked/invalid device subscriptions must be deactivated safely.
+- Quiet hours and user preferences must be applied consistently; protected critical/security events may have explicit, audited exceptions.
+- Read/unread state belongs to the recipient delivery/inbox item, not the source event. Opening a deep link must only mark read after the destination is confirmed.
+- Preserve existing notification history and coach push behaviour during migration. No destructive schema changes.
+- Do not dispatch, replay or mutate production notification events as part of read-only audits.
+
+## 4. Target experience
+
+### Recipient Notification Centre
+
+- Full page in each app; bell is only a short preview.
+- Filters: All, Unread, Club, Team (show only categories the signed-in role can receive).
+- Clear unread count, mark all as read, individual read state and sensible history.
+- Each item shows title, short body, category, timestamp and priority where relevant.
+- Actionable items open a validated in-app destination. If the destination cannot open, leave the item unread and explain why.
+- Empty, loading, offline and error states are designed deliberately.
+- On mobile, keep the centre compact and easy to navigate.
+
+### Preferences
+
+- Categories with plain-language descriptions and defaults.
+- Channel controls only for channels actually supported by that app/account.
+- Device list with current device, active/revoked state and last activity where available.
+- Browser permission state must be distinguished from server subscription state.
+- Quiet hours with clear timezone and critical-alert exception explanation.
+- Installation guidance is contextual (especially iOS); never block in-app notifications or imply install is required on every platform.
+
+### Administration
+
+- **Overview:** concise counts for queued, sent, failed, suppressed and stale items; last successful dispatch; actionable warning states.
+- **Rules & routing:** event/category, recipients, supported channels, trigger and preference behaviour.
+- **Channels & devices:** push readiness, active subscriptions, invalid/revoked subscriptions and platform status.
+- **Delivery activity:** searchable/filterable attempts and errors with safe retry controls only after retry semantics are verified.
+- **Global settings:** quiet hours, timezone and protected exceptions.
+- Keep technical diagnostics behind progressive disclosure. No sprawling page.
+
+## 5. Delivery and data model direction
+
+Reuse the existing Check-In notification event/rule/delivery foundation where it is a good fit; do not create a second competing notification engine.
+
+The logical model should distinguish:
+
+- **Source event:** what happened (announcement published, fixture published/changed/cancelled, club/team update, security or operational reminder).
+- **Recipient inbox delivery:** who should see it, the app/audience boundary, category, read/archive state and validated destination.
+- **Channel attempt:** in-app, web push, and future channels as separate delivery attempts with their own status/retry metadata.
+- **Recipient preferences:** category/channel choices and quiet-hours preference where applicable.
+- **Device subscription:** recipient-bound, app-bound, installation/device-bound subscription with explicit active/revoked state.
+
+The current `notification_deliveries` table already combines recipient/channel/attempt/read fields for Check-In. Decide through schema review whether to extend it with explicit audience/app scope or add narrowly scoped companion tables. Do not make a schema change until the migration history and live schema baseline work in Club Check-In PRs #103/#104 is reconciled. Those PRs are unrelated recovery work and must not be merged or altered as part of this feature.
+
+## 6. Implementation sequence
+
+1. **Architecture and audit record (this PR):** document existing systems, security boundaries, target UX, migration constraints and staged implementation.
+2. **Check-In recipient centre:** replace the bell-only recipient experience with a full centre, preserving existing inbox RPCs, routing and read semantics. Bell remains a preview.
+3. **Check-In preferences and administration:** consolidate recipient preferences/device status and simplify System Admin notification administration into the five compact areas above.
+4. **Portal secure notification foundation:** design and test parent-authenticated inbox/preferences/device registration without trusting client identifiers or retaining PINs. Add parent push only after this boundary is proven.
+5. **Portal recipient centre:** bring announcements and other parent-relevant club/team updates into one coherent centre; preserve current announcement history and read state.
+6. **Unified delivery and operational assurance:** connect supported event sources to channels with dedupe, retries, quiet hours, revocation and auditable delivery evidence.
+7. **Cross-app security and regression:** parent-family isolation, role/age-group isolation, device lifecycle, iOS/Android/Desktop behaviour, accessibility and offline/error handling.
+
+Each stage gets a separate reviewable PR where practical. Later PRs must update this record with actual implementation and test results.
+
+## 7. Validation requirements
+
+At minimum, add/update automated tests for:
+
+- Recipient A cannot read, mark read, subscribe or receive Recipient B's notifications.
+- Parent A/family A cannot access Parent B/family B inbox items, subscriptions or deep links.
+- Staff roles and age-group assignments only receive their permitted notifications.
+- System Admin access remains separate from personal inbox access.
+- Duplicate source events do not create duplicate recipient items or push attempts.
+- Quiet hours defer ordinary push and critical exceptions are explicit/audited.
+- Failed push retries are bounded; invalid subscriptions are revoked/deactivated.
+- Mark-all-read only updates the authenticated recipient's eligible items.
+- Deep-link failure leaves an item unread.
+- Existing coach push and announcement read behaviour remain regression-tested.
+- No PIN, PIN hash, session token or sensitive child details appear in notification payloads or logs.
+
+Use disposable/local test environments for schema integration. Production SQL during audit is read-only. Any production migration requires an explicit, reviewed PR and separate owner approval.
+
+## 8. PR progress log
+
+### PR #106 — Architecture and rebuild record
+
+- **Repository:** `Knockout1992-tech/Club-Check-In`
+- **Branch:** `notifications/architecture-and-rebuild-record`
+- **Scope:** add this durable cross-app architecture, audit and implementation record.
+- **Changes:** documentation only; no application code, database schema, data, notification dispatch or deployment changes.
+- **Verification:** source inspection of both repositories and read-only live schema inspection.
+- **Status:** draft PR to be reviewed by the owner.
+- **Next PR:** #107 (planned) — Check-In full-page recipient Notification Centre, with the bell retained as a compact preview. Confirm the actual assigned PR number before updating the project record.
+
+## 9. Decision log
+
+- The user has sole merge authority. The implementation assistant must not merge or enable auto-merge.
+- No automatic production deployment. The user approves any production release separately.
+- Keep Club Portal and Club Check-In as distinct apps with separate authentication boundaries, even if they share notification infrastructure.
+- Preserve existing Coach Push and current Club Portal announcement functionality.
+- PWA install encouragement remains, but push installation requirements are platform-specific.

@@ -46,6 +46,7 @@ assert.match(dispatcher, /role_push_subscriptions/);
 assert.match(dispatcher, /statusCode === 404 \|\| error\?\.statusCode === 410/);
 
 assert.match(roleUi, /rolePushNotificationControlMarkup/);
+assert.match(roleUi, /isSystemAdminWorkspace[\s\S]*System Admin notification settings/, "The unlocked System Admin workspace must use its own notification label");
 assert.match(roleUi, /showRolePushNotificationPreferences/);
 assert.match(roleUi, /push_enabled/);
 assert.match(roleUi, /Browser permission/);

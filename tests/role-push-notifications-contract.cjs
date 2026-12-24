@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const sharedPushUi = fs.readFileSync("js/push-notification-settings.js", "utf8");
 
 const migration = fs.readFileSync("supabase/migrations/20261224190000_role_based_push_notifications.sql", "utf8");
 const subscriptions = fs.readFileSync("supabase/functions/role_push_subscriptions/index.ts", "utf8");
@@ -46,6 +47,14 @@ assert.match(dispatcher, /role_push_subscriptions/);
 assert.match(dispatcher, /statusCode === 404 \|\| error\?\.statusCode === 410/);
 
 assert.match(roleUi, /rolePushNotificationControlMarkup/);
+assert.match(roleUi, /renderSharedPushNotificationSettings\\(\\{/,
+  "Admin, First Aider and System Admin settings must use the shared renderer");
+assert.match(roleUi, /saveSharedPushNotificationPreferences\\(\\{/,
+  "Admin, First Aider and System Admin settings must use the shared save and verification flow");
+assert.match(sharedPushUi, /function renderSharedPushNotificationSettings/);
+assert.match(sharedPushUi, /function saveSharedPushNotificationPreferences/);
+assert.match(html, /push-notification-settings\\.js[\\s\\S]*?role-push-notifications\\.js/);
+
 assert.match(roleUi, /isSystemAdminWorkspace[\s\S]*System Admin notification settings/, "The unlocked System Admin workspace must use its own notification label");
 assert.match(roleUi, /showRolePushNotificationPreferences/);
 assert.match(roleUi, /push_enabled/);

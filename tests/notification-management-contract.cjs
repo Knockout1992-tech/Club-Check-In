@@ -233,12 +233,13 @@ assert.doesNotMatch(management.slice(configureRendererStart, configureRendererEn
   "Configure must not contain delivery, event or configuration history sections");
 
 
-// Recipient inbox: the bell is a preview and opens a full-page, filterable centre.
+// Recipient inbox: the bell is a preview and View all opens the shared modular popup.
 assert.match(inbox, /function openNotificationCentre\(\)/);
 assert.match(inbox, /function closeNotificationCentre\(\)/);
-assert.match(inbox, /function notificationCentreKeydown\(event\)/);
-assert.match(inbox, /event\.key === "Escape"/);
-assert.match(inbox, /document\.removeEventListener\("keydown", notificationCentreKeydown\)/);
+assert.match(inbox, /openClubFormModal\(\{/);
+assert.match(inbox, /closeClubFormModal\("notification-centre-overlay"\)/);
+assert.doesNotMatch(inbox, /notificationCentreKeydown/,
+  "Notification Centre should use the shared modal's close and keyboard handling");
 for (const filter of ["all", "unread", "club", "team"]) {
   assert.ok(inbox.includes('data-notification-centre-filter="' + filter + '"'),
     "Notification Centre must expose the " + filter + " filter");
@@ -246,6 +247,6 @@ for (const filter of ["all", "unread", "club", "team"]) {
 assert.match(inbox, /function renderNotificationCentre\(\)/);
 assert.match(inbox, /onclick="openNotificationCentre\(\)"/);
 assert.match(inbox, /function notificationCentreCategory\(item\)/);
-assert.match(styles, /\.notification-centre-overlay\{position:fixed;inset:0/);
-assert.match(styles, /\.notification-centre-list\{flex:1;min-height:0;overflow-y:auto/);
+assert.match(styles, /\.notification-centre-modal \.um-create-dialog/);
+assert.match(styles, /\.notification-centre-modal \.notification-centre-list/);
 assert.match(html, /notification-inbox\.js\?v=modular-notification-centre-2/);

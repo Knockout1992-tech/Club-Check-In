@@ -166,17 +166,24 @@ function renderRolePushNotificationPreferences(data) {
     });
 }
 
+let rolePushPreferenceSaveInProgress = false;
+
 async function saveRolePushNotificationPreferences() {
     const host = document.getElementById("rolePushNotificationSettingsContent");
     if (!host) return;
-    const master = host.querySelector("[data-role-push-master]");
-    const enabled = master?.checked === true;
-    const categories = {};
-    host.querySelectorAll("[data-role-push-category]").forEach(input => {
-        categories[input.dataset.rolePushCategory] = input.checked === true;
-    });
-    try {
-        if (enabled) {
+    return saveSharedPushNotificationPreferences({
+        isBusy: () => rolePushPreferenceSaveInProgress,
+        setBusy: value => { rolePushPreferenceSaveInProgress = value; },
+        readValues: () => {
+            const master = host.querySelector("[data-role-push-master]");
+            const categories = {};
+            host.querySelectorAll("[data-role-push-category]").forEach(input => {
+                categories[input.dataset.rolePushCategory] = input.checked === true;
+            });
+            return { push_enabled: master?.checked === true, categories };
+        },
+        isEnabled: values => values.push_enabled,
+        ensureSubscription: async () => {
             if (!rolePushIsSupported()) throw new Error("Push notifications are not supported in this browser or installation.");
             const permission = await Notification.requestPermission();
             if (permission !== "granted") throw new Error("Allow notifications in your browser or device settings, then try again.");
@@ -187,13 +194,20 @@ async function saveRolePushNotificationPreferences() {
                 applicationServerKey: rolePushBase64UrlToBytes(ROLE_PUSH_VAPID_PUBLIC_KEY)
             });
             await rolePushRequest("subscribe", { subscription: subscription.toJSON(), device_label: rolePushDeviceLabel() });
-        }
-        await rolePushRequest("update_preferences", { preferences: { push_enabled: enabled, categories } });
-        await appAlert(enabled ? "Push notifications are ON." : "Push notifications are OFF.", "Notification setting saved", "success");
-        await reloadRolePushNotificationPreferences();
-    } catch (error) {
-        await appAlert(error.message || "Unable to update push notifications.", "Update failed", "danger");
-    }
+        },
+        persist: async values => (await rolePushRequest("update_preferences", { preferences: values })).preferences,
+        persistedMatches: (values, saved) => !!saved && saved.push_enabled === values.push_enabled &&
+            Object.keys(values.categories).every(key => saved.categories?.[key] === values.categories[key]),
+        reloadFromServer: () => rolePushRequest("list"),
+        verifiedMatches: (values, result) => !!result?.preferences &&
+            result.preferences.push_enabled === values.push_enabled &&
+            Object.keys(values.categories).every(key => result.preferences.categories?.[key] === values.categories[key]),
+        refreshStatus: refreshRolePushNotificationButton,
+        refreshSettings: reloadRolePushNotificationPreferences,
+        successMessage: "Your push notification preferences have been saved.",
+        persistError: "The server did not confirm all saved role preferences.",
+        verifyError: "Your role preferences did not persist when reloaded. Please try saving again."
+    });
 }
 
 async function revokeRolePushNotificationDevice(encodedId) {

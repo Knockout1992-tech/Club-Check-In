@@ -182,7 +182,7 @@ assert.ok(openNotification.indexOf("await navigateToNotification(item)") < openN
   "A notification must navigate successfully before it is marked as read");
 assert.match(inbox, /markAllHeaderNotificationsRead/);
 assert.match(shell, /notificationBellMarkup\(\)/);
-assert.match(html, /js\/notification-inbox\.js\?v=header-notification-centre-3/);
+assert.match(html, /js\/notification-inbox\.js\?v=recipient-notification-centre-1/);
 assert.match(html, /js\/shell\.js\?v=header-notification-centre-3/);
 assert.match(html, /js\/notification-management\.js\?v=global-delivery-popup-1/);
 assert.match(html, /js\/first-aider-admin\.js\?v=header-notification-centre-3/);

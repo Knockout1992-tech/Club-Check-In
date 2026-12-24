@@ -282,8 +282,11 @@ async function showCoachNotificationPreferences() {
         </section>
     `);
     try {
-        const registration = await navigator.serviceWorker.ready;
-        const currentSubscription = await registration.pushManager.getSubscription();
+        let currentSubscription = null;
+        if (coachPushIsSupported()) {
+            const registration = await navigator.serviceWorker.ready;
+            currentSubscription = await registration.pushManager.getSubscription();
+        }
         const data = await coachPushRequest("list", null, {
             current_endpoint: currentSubscription?.endpoint || null,
             current_device_label: currentSubscription ? getCoachDeviceLabel() : null

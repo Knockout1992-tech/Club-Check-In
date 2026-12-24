@@ -59,9 +59,9 @@ assert.ok(html.indexOf("push-notification-settings.js") < html.indexOf("role-pus
 assert.match(roleUi, /isSystemAdminWorkspace[\s\S]*System Admin notification settings/, "The unlocked System Admin workspace must use its own notification label");
 assert.match(roleUi, /showRolePushNotificationPreferences/);
 assert.match(roleUi, /push_enabled/);
-assert.match(roleUi, /Browser permission/);
-assert.match(roleUi, /if \(enabled\)[\s\S]*?registration\.pushManager\.subscribe/ , "Enabling the master preference must register this device automatically");
-assert.match(roleUi, /push_enabled: enabled/);
+assert.match(sharedPushUi, /Browser permission/);
+assert.match(sharedPushUi, /if \(config\.isEnabled\(values\)\) await config\.ensureSubscription/ , "The shared save flow must register a device when the master preference is enabled");
+assert.match(roleUi, /push_enabled: master\?\.checked === true/);
 assert.match(roleUi, /data-role-push-category/, "Admin and First Aider category preferences must remain individually selectable");
 assert.match(roleUi, /categories\s*\}/, "Role category choices must be saved with the master preference");
 assert.doesNotMatch(roleUi, /Enable this device|Disable this device|function enableRolePushNotificationsFromSettings|function disableRolePushNotificationsFromSettings/,
@@ -91,7 +91,7 @@ assert.match(subscriptions, /preferences \? preferences\.push_enabled === true :
   "An existing active device defaults to enabled until an explicit preference is stored");
 assert.match(roleUi, /data-role-push-master/);
 assert.match(roleUi, /data-state="checking"/);
-assert.match(roleUi, /status unavailable/);
+assert.match(sharedPushUi, /function markSharedPushNotificationToggleUnavailable/);
 assert.match(shell, /refreshRolePushNotificationButton/);
 assert.match(html, /role-push-notifications\.js/);
 

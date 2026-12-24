@@ -91,7 +91,7 @@ assert.doesNotMatch(coachUi, /Enable this device|Disable this device/, "Coach de
 assert.match(coachUi, /coachPushRequest\("subscribe", subscription\.toJSON\(\)/, "Turning the master preference on must register this device automatically");
 assert.match(coachUi, /showCoachNotificationPreferences\(\)/);
 assert.match(coachUi, /data\.preferences\?\.push_enabled === true/);
-assert.match(coachUi, /onclick="toggleCoachNotificationFromDashboard\(\)"/, "Coach dashboard ON/OFF control must toggle push directly without opening settings");
+assert.match(html, /onclick="toggleCoachNotificationFromDashboard\(\)"/, "Coach dashboard ON/OFF control must toggle push directly without opening settings");
 assert.match(coachUi, /async function toggleCoachNotificationFromDashboard\(\)/, "Dashboard toggle must have a dedicated save action");
 assert.match(coachUi, /aria-pressed/, "Dashboard toggle must expose its saved ON/OFF state accessibly");
 assert.match(coachUi, /saved\.preferences\?\.push_enabled !== enabled/, "Dashboard toggle must verify the saved master preference");

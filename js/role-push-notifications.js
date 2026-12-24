@@ -1,5 +1,5 @@
 // =========================================================
-// ROLE-SCOPED PUSH SETTINGS — Admin and First Aider
+// ROLE-SCOPED PUSH SETTINGS — Admin, System Admin workspace and First Aider
 // Dashboard Notification Centre delivery is independent of push settings.
 // =========================================================
 
@@ -14,7 +14,8 @@ function activeRolePushKey() {
 function rolePushNotificationControlMarkup() {
     const role = activeRolePushKey();
     if (!role || !currentPersonID || !currentAuthSessionToken) return "";
-    const label = role === "admin" ? "Admin" : "First Aider";
+    const isSystemAdminWorkspace = role === "admin" && !!currentSystemAdminPIN && !!document.querySelector(".system-admin-home");
+    const label = isSystemAdminWorkspace ? "System Admin" : role === "admin" ? "Admin" : "First Aider";
     return '<div class="coach-notification-control role-push-notification-control"><button type="button" id="rolePushNotificationToggle" class="coach-notification-toggle" data-state="checking" onclick="showRolePushNotificationPreferences()" aria-label="' +
         label + ' notification status checking"><span class="coach-notification-dot" aria-hidden="true"></span><span>Notifications</span><strong data-role-push-state>…</strong></button></div>';
 }
@@ -80,7 +81,7 @@ async function refreshRolePushNotificationButton() {
         const enabled = data.preferences?.push_enabled === true && hasActiveDevice;
         button.dataset.state = enabled ? "on" : "off";
         state.textContent = enabled ? "ON" : "OFF";
-        button.setAttribute("aria-label", (activeRolePushKey() === "admin" ? "Admin" : "First Aider") + " push notifications " + (enabled ? "on" : "off"));
+        button.setAttribute("aria-label", (currentSystemAdminPIN && document.querySelector(".system-admin-home") ? "System Admin" : activeRolePushKey() === "admin" ? "Admin" : "First Aider") + " push notifications " + (enabled ? "on" : "off"));
     } catch (error) {
         if (checkId === rolePushStatusCheck && button.isConnected) {
             button.dataset.state = "unavailable";
@@ -109,7 +110,8 @@ async function showRolePushNotificationPreferences() {
     if (!role || !currentAuthSessionToken || !currentPersonID) {
         return appAlert("Please sign in to the relevant personal account first.", "Sign-in required", "warning");
     }
-    const title = role === "admin" ? "Admin notification settings" : "First Aider notification settings";
+    const isSystemAdminWorkspace = role === "admin" && !!currentSystemAdminPIN && !!document.querySelector(".system-admin-home");
+    const title = isSystemAdminWorkspace ? "System Admin notification settings" : role === "admin" ? "Admin notification settings" : "First Aider notification settings";
     openClubFormModal({
         id: "rolePushNotificationSettingsModal",
         kicker: "YOUR ACCOUNT · PUSH NOTIFICATIONS",

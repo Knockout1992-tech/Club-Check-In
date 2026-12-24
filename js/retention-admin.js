@@ -266,7 +266,7 @@ const systemAdminDashboardStyles = `<style>
 }
 
 /* System Admin — compact app-style bottom navigation */
-.system-admin-nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:20px -1px -1px;padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px));border:1px solid #dedede;border-radius:15px;background:rgba(255,255,255,.96);box-shadow:0 -5px 18px rgba(0,0,0,.07);backdrop-filter:blur(12px)}
+.system-admin-nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:20px -1px -1px;padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px));border:1px solid #dedede;border-radius:15px;background:rgba(255,255,255,.96);box-shadow:0 -5px 18px rgba(0,0,0,.07);backdrop-filter:blur(12px)}
 .system-admin-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:54px;padding:7px 4px;border:1px solid transparent;border-radius:11px;background:transparent;color:#777;font-size:10px;font-weight:750}
 .system-admin-nav button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .system-admin-nav button.is-active{border-color:#dedede;background:#242424;color:#fff}

@@ -209,15 +209,15 @@ assert.match(systemAdminInboxMigration, /d\.scheduled_for<=now\(\)/);
 console.log("Notification management contract tests passed: session-bound recipient access, read ownership, quiet-hours delivery, critical-only protected-event bypass, deduplication, scheduled worker and dashboard/event-history integration.");
 
 
-// System Admin workspace separation: settings stay in Configure; delivery/configuration history lives in Activity.
-assert.match(retention, /panels:\['notification-history','audit'\]/,
-  "Activity must include notification history alongside the protected audit log");
+// System Admin workspace separation: notification settings and delivery history remain under Configure.
+assert.match(retention, /id:'configuration',[\s\S]*?panels:\['notifications','notification-history','retention-configuration','operations'\]/,
+  "Configure must contain notification settings and history alongside retention and club operations");
 assert.match(retention, /data-system-admin-panel="notification-history"[\s\S]*?id="notification-history-content"/,
-  "Activity must provide a dedicated notification history destination");
-assert.match(retention, /if\(areaId==='records'[\s\S]*?renderNotificationHistory\(\)/,
-  "Opening Activity must populate notification history");
+  "Configure must provide a dedicated notification history disclosure");
+assert.match(retention, /if\(areaId==='configuration'&&typeof showNotificationManagement==='function'\)showNotificationManagement\(\)/,
+  "Opening Configure must load the settings and activity data");
 assert.match(management, /function renderNotificationHistory\(\)/,
-  "Notification history must have its own Activity renderer");
+  "Notification history must have its own Configure disclosure renderer");
 assert.match(management, /sa-activity-counts/);
 assert.match(management, /sa-activity-history/);
 assert.match(management, /No delivery attempts recorded/);

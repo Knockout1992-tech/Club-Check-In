@@ -24,6 +24,8 @@ assert.match(initialWorkspace, /setSystemAdminTab\('overview'\)/, "A fresh Syste
 assert.match(initialWorkspace, /system-admin-audit-launch/, "Activity should present the protected activity log as a clear tool card.");
 assert.match(admin, /system-admin-page-hero/, "Each non-Overview destination should receive its own page hero.");
 assert.match(admin, /system-admin-workspace-disclosure/, "Secondary Security evidence and Configure tools should be tucked into expandable details.");
+assert.match(admin, /definition\.id==='configuration'&&name==='retention-configuration'[\s\S]*?Retention configuration/, "Retention configuration should be wrapped in its own collapsible Configure card.");
+assert.match(admin, /definition\.id==='configuration'&&name==='operations'[\s\S]*?Club operations/, "Club Operations should remain a separate collapsible Configure card.");
 assert.match(security, /class="sa-overview-row sa-overview-row-action"/, "Overview status cards should be clickable surfaces.");
 assert.doesNotMatch(security, /Open security →|Open settings →|View details/, "Overview cards should not contain separate action links.");
 assert.match(admin, /data-system-admin-global-hero/, "The main System Admin hero should be retained only for Overview.");
@@ -33,6 +35,10 @@ assert.match(admin, /area\.hidden=index!==0/, "Only the selected System Admin ar
 assert.match(admin, /root\.querySelectorAll\('\[data-system-admin-area\]'\)/, "Bottom navigation should switch between the five destinations.");
 assert.ok(admin.includes('<span>Overview</span>'), "Bottom navigation should include Overview.");
 assert.ok(admin.includes('<span>Security</span>'), "Bottom navigation should include Security.");
+assert.doesNotMatch(admin, /data-system-admin-nav="notifications"/, "Notifications must remain inside Configure, not become a separate destination.");
+assert.match(admin, /id:\x27configuration\x27[\s\S]*?panels:\[\x27notifications\x27,\x27notification-history\x27,\x27retention-configuration\x27,\x27operations\x27\]/, "Configure must contain notification settings, notification activity, retention and club operations.");
+assert.match(admin, /definition\.id===\x27configuration\x27&&name===\x27notifications\x27[\s\S]*?Notification settings/, "Notification settings should be a collapsible Configure card.");
+assert.match(admin, /definition\.id===\x27configuration\x27&&name===\x27notification-history\x27[\s\S]*?Notification activity/, "Notification activity should be a separate collapsible Configure card.");
 assert.ok(admin.includes('<span>Configure</span>'), "Bottom navigation should include Configure.");
 assert.ok(admin.includes('<span>Activity</span>'), "Bottom navigation should include Activity.");
 assert.ok(admin.includes('<span>Improvements</span>'), "Bottom navigation should name the improvement register destination.");
@@ -56,7 +62,8 @@ assert.doesNotMatch(activeWorkspace, /renderClubPolicyEditor\(retentionAdminData
 assert.doesNotMatch(activeWorkspace, /<summary>Retention rules/, "Detailed retention rule administration must remain parked.");
 assert.match(admin, /system-admin-data-snapshot/, "System Admin should retain a compact technical data-safeguard snapshot.");
 assert.match(admin, /Configured retention rules enabled/, "The data-safeguard snapshot should show enabled retention rules.");
-assert.match(admin, /if\(areaId==='configuration'&&typeof showNotificationManagement==='function'\)showNotificationManagement\(\)/, "Configure should load notification settings directly when selected.");
+assert.match(admin, /if\(areaId==='configuration'&&typeof showNotificationManagement==='function'\)showNotificationManagement\(\)/, "Configure should initialise notification settings when selected.");
+assert.match(admin, /definition\.id===\"overview\" && typeof rolePushNotificationControlMarkup===\"function\"/, "Personal push preference control should remain on the Overview dashboard.");
 assert.doesNotMatch(privacy, /onclick="loadSystemAdminAuditLog\(\)"/, "Audit access should be consolidated under Records & Activity.");
 
 assert.match(admin, /function showAdvancedRetentionManagement\(/, "Detailed retention administration must remain preserved as an explicitly parked specialist screen.");

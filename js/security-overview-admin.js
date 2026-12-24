@@ -104,7 +104,7 @@ function renderSystemAdminBackupEvidence() {
  if(!nextBackupDue)nextBackupDue=new Date(todayStart+86400000+scheduleMinutes[0]*60000);
  const nextRun=formatGMT(nextBackupDue.toISOString());
  const scheduleText="Daily scheduled checks: 03:15, 09:15, 15:15 and 21:15 GMT. Later checks automatically skip if a successful scheduled backup already exists that day.";
- const retention=Number.isFinite(Number(b.retention_days))?b.retention_days+" days":"30 days";
+ const retention=b.retention_days!==null&&b.retention_days!==undefined&&Number.isFinite(Number(b.retention_days))?Number(b.retention_days)+" days":"30 days";
  const integrity=b.integrity_verified?"PASS":"NOT VERIFIED";
  const restoreStatus=r.verified?"PASS":r.conclusion==="failure"?"FAILED":"NOT VERIFIED";
  const limitations=Array.isArray(e.limitations)?e.limitations:[];

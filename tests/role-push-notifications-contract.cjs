@@ -9,6 +9,7 @@ const coachUi = fs.readFileSync("js/notifications.js", "utf8");
 const coachSubscriptions = fs.readFileSync("supabase/functions/coach_push_subscriptions/index.ts", "utf8");
 const coachDispatcher = fs.readFileSync("supabase/functions/coach_push_dispatch/index.ts", "utf8");
 const shell = fs.readFileSync("js/shell.js", "utf8");
+const firstAiderAdmin = fs.readFileSync("js/first-aider-admin.js", "utf8");
 const inbox = fs.readFileSync("js/notification-inbox.js", "utf8");
 const html = fs.readFileSync("index.html", "utf8");
 
@@ -48,11 +49,15 @@ assert.match(roleUi, /push_enabled/);
 assert.match(roleUi, /Browser permission/);
 assert.match(roleUi, /revokeRolePushNotificationDevice/);
 assert.match(roleUi, /role-push-notification-control/);
-assert.match(shell, /rolePushNotificationControlMarkup/);
-assert.match(shell, /role-push-notification-footer/);
+assert.doesNotMatch(shell, /rolePushNotificationControlMarkup/, "Role push control must not be appended after all dashboard content");
 const headerActions = shell.match(/<div class="header-actions">([\s\S]*?)<\/div>/)?.[1] || "";
 assert.doesNotMatch(headerActions, /rolePushMarkup/, "Role push settings must not be placed in the global header");
-assert.match(shell, /<main class="page">[\s\S]*?rolePushMarkup/, "Role push settings must be placed below dashboard content");
+assert.match(html, /<footer class="coach-app-footer">\\$\\{typeof rolePushNotificationControlMarkup/,
+  "Admin push control must sit inside the dashboard card footer");
+assert.match(firstAiderAdmin, /coach-app-footer[\\s\\S]*rolePushNotificationControlMarkup/,
+  "First Aider push control must sit inside its dashboard card footer");
+assert.match(subscriptions, /preferences \\? preferences\\.push_enabled === true : \\(devices \\|\\| \\[\\]\\)\\.some/,
+  "An existing active device defaults to enabled until an explicit preference is stored");
 assert.match(roleUi, /push_enabled: true, categories/);
 assert.match(roleUi, /data-state="checking"/);
 assert.match(roleUi, /status unavailable/);

@@ -17,6 +17,7 @@ alter table public.coach_push_subscriptions
 
 alter table public.coach_notification_preferences enable row level security;
 revoke all on public.coach_notification_preferences from public, anon, authenticated;
+grant all on public.coach_notification_preferences to service_role;
 
 -- Access is mediated by coach_push_subscriptions Edge Function, which resolves
 -- the person from a live personal Coach session and the active installation.

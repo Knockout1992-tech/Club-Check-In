@@ -272,6 +272,12 @@ const systemAdminDashboardStyles = `<style>
 .system-admin-nav button.is-active{border-color:#dedede;background:#242424;color:#fff}
 /* Dedicated System Admin notification workspace — use the existing navy/blue system identity. */
 .system-admin-home .system-admin-nav button{font-size:9px;letter-spacing:-.15px}
+.system-admin-home .system-admin-area[data-system-admin-area="notifications"]>.coach-app-footer{display:flex;justify-content:flex-end;margin:0 0 12px;padding:0}
+.system-admin-home .role-push-notification-control .coach-notification-toggle{min-height:42px;padding:9px 13px;border:1px solid #315c79;border-radius:10px;background:linear-gradient(125deg,#102b43,#17496b);color:#fff;box-shadow:0 3px 9px rgba(16,43,67,.16)}
+.system-admin-home .role-push-notification-control .coach-notification-toggle>span{color:#d8e8f2}
+.system-admin-home .role-push-notification-control .coach-notification-toggle strong{color:#fff}
+.system-admin-home .role-push-notification-control .coach-notification-dot{background:#9ed8f0;box-shadow:0 0 0 3px rgba(158,216,240,.16)}
+
 .system-admin-home .notification-management .notification-config-container,
 .system-admin-home .notification-management .fa-section,
 .system-admin-home .notification-management .notification-category{border-color:#d5e2eb!important;background:linear-gradient(145deg,#fff,#f2f7fa)!important;box-shadow:0 3px 10px rgba(20,48,72,.035)!important}

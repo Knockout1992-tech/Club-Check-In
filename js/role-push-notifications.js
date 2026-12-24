@@ -77,8 +77,7 @@ async function refreshRolePushNotificationButton() {
     try {
         const data = await rolePushRequest("list");
         if (checkId !== rolePushStatusCheck || !button.isConnected) return;
-        const hasActiveDevice = (data.devices || []).some(device => device.active);
-        const enabled = data.preferences?.push_enabled === true && hasActiveDevice;
+        const enabled = data.preferences?.push_enabled === true;
         button.dataset.state = enabled ? "on" : "off";
         state.textContent = enabled ? "ON" : "OFF";
         button.setAttribute("aria-label", (currentSystemAdminPIN && document.querySelector(".system-admin-home") ? "System Admin" : activeRolePushKey() === "admin" ? "Admin" : "First Aider") + " push notifications " + (enabled ? "on" : "off"));
@@ -116,7 +115,7 @@ async function showRolePushNotificationPreferences() {
         id: "rolePushNotificationSettingsModal",
         kicker: "YOUR ACCOUNT · PUSH NOTIFICATIONS",
         title,
-        description: "YES turns push on and registers this device automatically. NO turns push off across all your devices. Your in-app Notification Centre remains available.",
+        description: "Choose which updates can send push notifications and manage the devices linked to your account.",
         body: '<div id="rolePushNotificationSettingsContent" class="coach-notification-settings-content"><div class="coach-notification-settings-loading">Loading your settings…</div></div>',
         submitLabel: "Save preferences",
         onSubmit: saveRolePushNotificationPreferences
@@ -156,7 +155,7 @@ function renderRolePushNotificationPreferences(data) {
     host.innerHTML = `
         <section class="coach-notification-settings-panel">
             <div class="coach-notification-panel-heading"><div><h3>Push preferences</h3><p>These choices control browser push only. Your in-app Notification Centre remains available.</p></div></div>
-            <label class="coach-notification-preference-row"><span><strong>Enable push notifications</strong><small>Allow this role to send push notifications to your registered devices.</small></span>
+            <label class="coach-notification-preference-row"><span><strong>Enable push notifications</strong><small>Allow ${role === "admin" ? "Admin" : "First Aider"} push notifications on your registered devices.</small></span>
                 <input type="checkbox" data-role-push-master ${preferences.push_enabled === true ? "checked" : ""} aria-label="Enable push notifications"></label>
             <div class="coach-notification-permission"><span>Browser permission</span><strong>${escapeHTML(permission)}</strong></div>
             ${rows.map(([key,title,description]) => `

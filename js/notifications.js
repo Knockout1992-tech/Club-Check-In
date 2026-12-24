@@ -317,8 +317,8 @@ function renderCoachNotificationPreferences(data) {
             <div class="coach-notification-settings-actions">
                 <button type="button" class="primary-button" onclick="saveCoachNotificationPreferences()">Save preferences</button>
                 ${supported ? (currentActive
-                    ? '<button type="button" class="secondary-button" onclick="disableCoachNotifications();showCoachNotificationPreferences()">Disable this device</button>'
-                    : '<button type="button" class="secondary-button" onclick="enableCoachNotifications()">Enable this device</button>')
+                    ? '<button type="button" class="secondary-button" onclick="disableCoachNotificationsFromSettings()">Disable this device</button>'
+                    : '<button type="button" class="secondary-button" onclick="enableCoachNotificationsFromSettings()">Enable this device</button>')
                     : '<p class="coach-notification-settings-note">Push is not supported in this browser. You can still use the in-app Notification Centre.</p>'}
             </div>
         </section>
@@ -377,4 +377,14 @@ async function revokeCoachNotificationDevice(encodedId) {
     } catch (error) {
         await appAlert(error.message || "Unable to remove this device.", "Device removal failed", "danger");
     }
+}
+
+async function enableCoachNotificationsFromSettings() {
+    await enableCoachNotifications();
+    await showCoachNotificationPreferences();
+}
+
+async function disableCoachNotificationsFromSettings() {
+    await disableCoachNotifications();
+    await showCoachNotificationPreferences();
 }

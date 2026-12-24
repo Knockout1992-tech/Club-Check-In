@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 
-const migration = fs.readFileSync("supabase/migrations/20261224160000_coach_notification_preferences_and_devices.sql", "utf8");
+const migration = fs.readFileSync("supabase/migrations/20261224155300_coach_notification_preferences_and_devices.sql", "utf8");
 const subscriptions = fs.readFileSync("supabase/functions/coach_push_subscriptions/index.ts", "utf8");
 const dispatcher = fs.readFileSync("supabase/functions/coach_push_dispatch/index.ts", "utf8");
 const ui = fs.readFileSync("js/notifications.js", "utf8");

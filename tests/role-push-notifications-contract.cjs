@@ -50,7 +50,7 @@ assert.match(roleUi, /isSystemAdminWorkspace[\s\S]*System Admin notification set
 assert.match(roleUi, /showRolePushNotificationPreferences/);
 assert.match(roleUi, /push_enabled/);
 assert.match(roleUi, /Browser permission/);
-assert.match(roleUi, /YES turns push on and registers this device automatically/);
+assert.match(roleUi, /if \(enabled\)[\s\S]*?registration\.pushManager\.subscribe/ , "Enabling the master preference must register this device automatically");
 assert.match(roleUi, /push_enabled: enabled/);
 assert.match(roleUi, /data-role-push-category/, "Admin and First Aider category preferences must remain individually selectable");
 assert.match(roleUi, /categories\s*\}/, "Role category choices must be saved with the master preference");

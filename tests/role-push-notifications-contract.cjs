@@ -47,7 +47,13 @@ assert.match(roleUi, /showRolePushNotificationPreferences/);
 assert.match(roleUi, /push_enabled/);
 assert.match(roleUi, /Browser permission/);
 assert.match(roleUi, /revokeRolePushNotificationDevice/);
+assert.match(roleUi, /role-push-notification-control/);
 assert.match(shell, /rolePushNotificationControlMarkup/);
+assert.match(shell, /role-push-notification-footer/);
+assert.doesNotMatch(shell, /header-actions[\s\S]*?rolePushMarkup/);
+assert.match(roleUi, /push_enabled: true, categories/);
+assert.match(roleUi, /data-state="checking"/);
+assert.match(roleUi, /status unavailable/);
 assert.match(shell, /refreshRolePushNotificationButton/);
 assert.match(html, /role-push-notifications\.js/);
 

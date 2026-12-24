@@ -7808,3 +7808,6 @@ body:has(.welcome),
 .coach-notification-empty-devices,.coach-notification-settings-loading{padding:18px;border:1px dashed #4b4b4b;border-radius:10px;color:#aaa;font-size:12px;text-align:center}
 .coach-notification-settings-error{padding:14px;border:1px solid #704444;border-radius:9px;color:#f0caca;font-size:12px}
 @media(max-width:520px){.coach-notification-settings{padding:16px}.coach-notification-settings-panel{padding:13px}.coach-notification-device{align-items:flex-start}.coach-notification-device-actions{flex-direction:column;align-items:flex-end;gap:7px}.coach-notification-settings-actions>*{flex:1 1 auto}.coach-notification-settings-heading h2{font-size:23px}}
+
+.coach-notification-settings-link{padding:7px 11px;border:1px solid #555;border-radius:20px;background:#242424;color:#eee;font-size:11px;font-weight:700;cursor:pointer}
+.coach-notification-settings-link:hover{border-color:#999;background:#303030}

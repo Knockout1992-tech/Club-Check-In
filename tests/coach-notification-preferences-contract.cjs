@@ -40,6 +40,8 @@ assert.match(ui, /saveCoachNotificationPreferences/);
 assert.match(ui, /revokeCoachNotificationDevice/);
 assert.match(ui, /getCoachDeviceLabel/);
 assert.match(ui, /coachPushRequest\("list"\)/);
+assert.match(ui, /coach-notification-device-count\">\$\{devices\.filter\(device => device\.active\)\.length\} registered/);
+assert.match(ui, /preferences\.push_enabled !== false \? "Push enabled" : "Push paused"/, "Device push status must follow the master preference.");
 assert.match(ui, /Browser permission/);
 const settingsHandler = ui.match(/async function showCoachNotificationSettings\(\)\s*\{([\s\S]*?)\n\}/)?.[1] || "";
 assert.match(settingsHandler, /showCoachNotificationPreferences\(\)/, "The Coach dashboard control must open the preferences popup.");

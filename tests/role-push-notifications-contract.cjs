@@ -21,7 +21,7 @@ assert.match(migration, /revoke all[\s\S]*from public, anon, authenticated/i);
 assert.match(migration, /grant all[\s\S]*to service_role/i);
 assert.match(migration, /after insert or update of status/i);
 assert.match(migration, /new\.channel='dashboard'[\s\S]*new\.status='sent'/i);
-assert.match(migration, /new\.channel='push'/i);
+assert.match(migration, /new\.channel <> 'push'/i);
 assert.doesNotMatch(migration, /recipient_role in \([^)]*system_admin/i);
 
 assert.match(subscriptions, /user_auth_sessions/);

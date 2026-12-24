@@ -27,7 +27,7 @@
 }
 </style>
 <style>
-.coach-notification-control{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin:10px 0 0}.coach-notification-settings-link{width:auto;min-width:0;padding:7px 2px;border:0;background:transparent;color:#59625c;font-size:12px;font-weight:650;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.coach-notification-settings-link:hover{color:#176b37}
+.coach-notification-control{display:flex;justify-content:flex-end;margin:10px 0 0}
 .coach-notification-toggle{display:inline-flex;align-items:center;gap:8px;width:auto;min-width:0;padding:7px 11px;border:1px solid #b9c2bc;border-radius:20px;background:#f2f4f2;color:#26352c;font-size:12px;font-weight:600;cursor:pointer}
 .coach-notification-toggle strong{font-size:10px;letter-spacing:.5px;padding:3px 7px;border-radius:10px;background:#e2e5e2;color:#59625c}
 .coach-notification-dot{width:8px;height:8px;border-radius:50%;background:#9a4a4a}
@@ -520,8 +520,7 @@ async function showCoachDashboard() {
 
             <footer class="coach-app-footer">
                 <div class="coach-notification-control">
-                    <button type="button" class="coach-notification-settings-link" onclick="showCoachNotificationPreferences()" aria-label="Open Coach notification settings">Settings</button>
-                    <button id="coachNotificationToggle" type="button" class="coach-notification-toggle" data-state="checking" aria-pressed="false" onclick="toggleCoachNotificationFromDashboard()">
+                    <button id="coachNotificationToggle" type="button" class="coach-notification-toggle" data-state="checking" aria-pressed="false" onclick="showCoachNotificationSettings()">
                         <span class="coach-notification-dot" aria-hidden="true"></span>
                         <span>Notifications</span>
                         <strong data-notification-state>OFF</strong>

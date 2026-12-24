@@ -59,7 +59,7 @@ async function saveSharedPushNotificationPreferences(config) {
             throw new Error(config.verifyError || "The saved notification preferences could not be verified. Please try again.");
         }
         await config.refreshStatus();
-        await appAlert(config.successMessage, "Preferences saved", "success");
+        await appAlert("Preferences updated", "Preferences updated", "success");
         await config.refreshSettings();
     } catch (error) {
         await appAlert(error.message || config.failureMessage || "Unable to save notification preferences.", "Save failed", "danger");

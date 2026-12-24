@@ -57,6 +57,12 @@ assert.match(roleUi, /categories\s*\}/, "Role category choices must be saved wit
 assert.doesNotMatch(roleUi, /Enable this device|Disable this device|function enableRolePushNotificationsFromSettings|function disableRolePushNotificationsFromSettings/,
   "Device subscriptions are managed automatically without separate enable/disable controls");
 assert.match(roleUi, /revokeRolePushNotificationDevice/);
+assert.match(roleUi, /length} registered/, "Role dashboards must describe subscriptions as registered devices");
+assert.match(roleUi, /preferences\\.push_enabled === true \\? "Push enabled" : "Push paused"/,
+  "Admin, First Aider and System Admin device status must follow the single master preference");
+assert.match(roleUi, /device\\.current \\? rolePushDeviceLabel\\(\\)/,
+  "The current device label must be generated from the browser rather than a truncated saved label");
+
 assert.match(roleUi, /role-push-notification-control/);
 assert.doesNotMatch(shell, /rolePushNotificationControlMarkup/, "Role push control must not be appended after all dashboard content");
 const headerActions = shell.match(/<div class="header-actions">([\s\S]*?)<\/div>/)?.[1] || "";

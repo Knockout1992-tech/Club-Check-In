@@ -1,5 +1,5 @@
 // =========================================================
-// ROLE-SCOPED PUSH SETTINGS — Admin and First Aider
+// ROLE-SCOPED PUSH SETTINGS — Admin, System Admin workspace and First Aider
 // Dashboard Notification Centre delivery is independent of push settings.
 // =========================================================
 
@@ -14,7 +14,8 @@ function activeRolePushKey() {
 function rolePushNotificationControlMarkup() {
     const role = activeRolePushKey();
     if (!role || !currentPersonID || !currentAuthSessionToken) return "";
-    const label = role === "admin" ? "Admin" : "First Aider";
+    const isSystemAdminWorkspace = role === "admin" && !!currentSystemAdminPIN && !!document.querySelector(".system-admin-home");
+    const label = isSystemAdminWorkspace ? "System Admin" : role === "admin" ? "Admin" : "First Aider";
     return '<div class="coach-notification-control role-push-notification-control"><button type="button" id="rolePushNotificationToggle" class="coach-notification-toggle" data-state="checking" onclick="showRolePushNotificationPreferences()" aria-label="' +
         label + ' notification status checking"><span class="coach-notification-dot" aria-hidden="true"></span><span>Notifications</span><strong data-role-push-state>…</strong></button></div>';
 }
@@ -80,7 +81,7 @@ async function refreshRolePushNotificationButton() {
         const enabled = data.preferences?.push_enabled === true && hasActiveDevice;
         button.dataset.state = enabled ? "on" : "off";
         state.textContent = enabled ? "ON" : "OFF";
-        button.setAttribute("aria-label", (activeRolePushKey() === "admin" ? "Admin" : "First Aider") + " push notifications " + (enabled ? "on" : "off"));
+        button.setAttribute("aria-label", (currentSystemAdminPIN && document.querySelector(".system-admin-home") ? "System Admin" : activeRolePushKey() === "admin" ? "Admin" : "First Aider") + " push notifications " + (enabled ? "on" : "off"));
     } catch (error) {
         if (checkId === rolePushStatusCheck && button.isConnected) {
             button.dataset.state = "unavailable";
@@ -109,12 +110,13 @@ async function showRolePushNotificationPreferences() {
     if (!role || !currentAuthSessionToken || !currentPersonID) {
         return appAlert("Please sign in to the relevant personal account first.", "Sign-in required", "warning");
     }
-    const title = role === "admin" ? "Admin notification settings" : "First Aider notification settings";
+    const isSystemAdminWorkspace = role === "admin" && !!currentSystemAdminPIN && !!document.querySelector(".system-admin-home");
+    const title = isSystemAdminWorkspace ? "System Admin notification settings" : role === "admin" ? "Admin notification settings" : "First Aider notification settings";
     openClubFormModal({
         id: "rolePushNotificationSettingsModal",
         kicker: "YOUR ACCOUNT · PUSH NOTIFICATIONS",
         title,
-        description: "Manage optional push notifications and the devices linked to this role. Dashboard notifications remain available in the Notification Centre.",
+        description: "Choose YES or NO. When enabled, this device is registered automatically. When disabled, push delivery stops across all your devices. In-app notifications remain available.",
         body: '<div id="rolePushNotificationSettingsContent" class="coach-notification-settings-content"><div class="coach-notification-settings-loading">Loading your settings…</div></div>',
         submitLabel: "Save preferences",
         onSubmit: saveRolePushNotificationPreferences
@@ -144,104 +146,67 @@ function renderRolePushNotificationPreferences(data) {
     const host = document.getElementById("rolePushNotificationSettingsContent");
     const role = activeRolePushKey();
     if (!host || !role) return;
-    const preferences = data.preferences || { push_enabled: false, categories: {} };
+    const preferences = data.preferences || { push_enabled: false };
     const devices = Array.isArray(data.devices) ? data.devices : [];
     const supported = rolePushIsSupported();
     const permission = !("Notification" in window) ? "Not supported" :
         Notification.permission === "granted" ? "Allowed" :
         Notification.permission === "denied" ? "Blocked in browser settings" : "Not yet allowed";
-    const currentActive = devices.some(device => device.current && device.active);
-    const rows = rolePushPreferenceRows(role);
     host.innerHTML = `
         <section class="coach-notification-settings-panel">
-            <div class="coach-notification-panel-heading"><div><h3>Push preferences</h3><p>These settings affect push only. Your in-app Notification Centre is not switched off.</p></div></div>
-            <label class="coach-notification-preference-row"><span><strong>Enable push notifications</strong><small>Allow this role to send push notifications to your registered devices.</small></span>
-                <input type="checkbox" data-role-push-master ${preferences.push_enabled === true ? "checked" : ""} aria-label="Enable push notifications"></label>
+            <div class="coach-notification-panel-heading"><div><h3>Push notifications</h3><p>One setting controls push delivery for this role on all registered devices.</p></div></div>
+            <label class="coach-notification-preference-row"><span><strong>Push notifications</strong><small>YES turns push on and registers this device automatically. NO stops push delivery to all your devices.</small></span>
+                <input type="checkbox" data-role-push-master ${preferences.push_enabled === true ? "checked" : ""} aria-label="Push notifications on or off"></label>
             <div class="coach-notification-permission"><span>Browser permission</span><strong>${escapeHTML(permission)}</strong></div>
-            ${rows.map(([key,title,description]) => `
-                <label class="coach-notification-preference-row"><span><strong>${title}</strong><small>${description}</small></span>
-                    <input type="checkbox" data-role-push-category="${key}" ${preferences.categories?.[key] !== false ? "checked" : ""} aria-label="Push notifications for ${title}"></label>
-            `).join("")}
-            <div class="coach-notification-settings-actions">
-                ${supported ? (currentActive
-                    ? '<button type="button" class="secondary-button" onclick="disableRolePushNotificationsFromSettings()">Disable this device</button>'
-                    : '<button type="button" class="secondary-button" onclick="enableRolePushNotificationsFromSettings()">Enable this device</button>')
-                    : '<p class="coach-notification-settings-note">Push is not supported in this browser or installation. Dashboard notifications remain available.</p>'}
-            </div>
-        </section>
-        <section class="coach-notification-settings-panel">
-            <div class="coach-notification-panel-heading"><div><h3>Your devices</h3><p>Push subscriptions linked to this role on your account.</p></div><span class="coach-notification-device-count">${devices.filter(device => device.active).length} active</span></div>
-            ${devices.some(device => device.active) ? '<div class="coach-notification-device-list">' + devices.filter(device => device.active).map(device => `
-                <article class="coach-notification-device"><div class="coach-notification-device-main">
-                    <strong>${escapeHTML(device.label || "Registered device")}${device.current ? ' <span class="coach-notification-current">THIS DEVICE</span>' : ""}</strong>
-                    <small>Last active: ${escapeHTML(rolePushDate(device.last_seen_at))}</small>
-                    <small>Added: ${escapeHTML(rolePushDate(device.created_at))}</small>
-                </div><div class="coach-notification-device-actions">
-                    <span class="coach-notification-device-state is-active">Active</span>
-                    <button type="button" class="coach-notification-remove-device" onclick="revokeRolePushNotificationDevice('${encodeURIComponent(device.id)}')">Remove</button>
-                </div></article>`).join("") + '</div>' : '<p class="coach-notification-empty-devices">No devices have been registered yet. Enable push on this device to get started.</p>'}
-            <p class="coach-notification-settings-note">Removing a device stops future push delivery to it. It does not affect dashboard notifications.</p>
+            <p class="coach-notification-settings-note">${devices.filter(device => device.active).length} device(s) currently registered. Device subscriptions are managed automatically; you do not need to enable or disable them separately.</p>
+            ${!supported ? '<p class="coach-notification-settings-note">This browser or installation cannot receive push notifications. In-app notifications remain available.</p>' : ""}
         </section>`;
 }
 
 async function saveRolePushNotificationPreferences() {
     const host = document.getElementById("rolePushNotificationSettingsContent");
     if (!host) return;
-    const categories = {};
-    host.querySelectorAll("[data-role-push-category]").forEach(input => {
-        categories[input.dataset.rolePushCategory] = input.checked === true;
-    });
     const master = host.querySelector("[data-role-push-master]");
+    const enabled = master?.checked === true;
     try {
-        await rolePushRequest("update_preferences", { preferences: { push_enabled: master?.checked === true, categories } });
-        await appAlert("Your push notification preferences have been saved.", "Preferences saved", "success");
-        await reloadRolePushNotificationPreferences();
-    } catch (error) {
-        await appAlert(error.message || "Unable to save preferences.", "Save failed", "danger");
-    }
-}
-
-async function enableRolePushNotificationsFromSettings() {
-    if (!rolePushIsSupported()) return appAlert("Push notifications are not supported in this browser or installation.", "Not supported", "warning");
-    try {
-        const permission = await Notification.requestPermission();
-        if (permission !== "granted") return appAlert("Allow notifications in your browser or device settings, then try again.", "Permission not granted", "warning");
-        const registration = await navigator.serviceWorker.ready;
-        let subscription = await registration.pushManager.getSubscription();
-        if (!subscription) subscription = await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: rolePushBase64UrlToBytes(ROLE_PUSH_VAPID_PUBLIC_KEY)
-        });
-        await rolePushRequest("subscribe", { subscription: subscription.toJSON(), device_label: rolePushDeviceLabel() });
-        // Enabling a device is an explicit opt-in: switch on the role master
-        // preference as well, while preserving the recipient's category choices.
-        const current = await rolePushRequest("list");
-        const categories = current.preferences?.categories || Object.fromEntries(
-            rolePushPreferenceRows(activeRolePushKey()).map(([key]) => [key, true])
-        );
-        await rolePushRequest("update_preferences", {
-            preferences: { push_enabled: true, categories }
-        });
-        await reloadRolePushNotificationPreferences();
-    } catch (error) {
-        await appAlert(error.message || "Unable to enable push on this device.", "Enable failed", "danger");
-    }
-}
-
-async function disableRolePushNotificationsFromSettings() {
-    try {
-        await rolePushRequest("unsubscribe");
-        if (rolePushIsSupported()) {
+        if (enabled) {
+            if (!rolePushIsSupported()) throw new Error("Push notifications are not supported in this browser or installation.");
+            const permission = await Notification.requestPermission();
+            if (permission !== "granted") throw new Error("Allow notifications in your browser or device settings, then try again.");
             const registration = await navigator.serviceWorker.ready;
-            const subscription = await registration.pushManager.getSubscription();
-            if (subscription) await subscription.unsubscribe();
+            let subscription = await registration.pushManager.getSubscription();
+            if (!subscription) subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: rolePushBase64UrlToBytes(ROLE_PUSH_VAPID_PUBLIC_KEY)
+            });
+            await rolePushRequest("subscribe", { subscription: subscription.toJSON(), device_label: rolePushDeviceLabel() });
+        }
+        await rolePushRequest("update_preferences", { preferences: { push_enabled: enabled, categories: {} } });
+        await appAlert(enabled ? "Push notifications are ON." : "Push notifications are OFF.", "Notification setting saved", "success");
+        await reloadRolePushNotificationPreferences();
+    } catch (error) {
+        await appAlert(error.message || "Unable to update push notifications.", "Update failed", "danger");
+    }
+}
+
+async function revokeRolePushNotificationDevice(encodedId) {
+    const deviceId = decodeURIComponent(String(encodedId || ""));
+    if (!/^[0-9a-f-]{36}$/i.test(deviceId)) return;
+    if (!await appConfirm("Remove this device from this role? It will stop receiving future push notifications.", "Remove device")) return;
+    try {
+        const before = await rolePushRequest("list");
+        const device = (before.devices || []).find(item => item.id === deviceId);
+        await rolePushRequest("revoke_device", { device_id: deviceId });
+        if (device?.current && rolePushIsSupported()) {
+            const registration = await navigator.serviceWorker.ready;
+            const localSubscription = await registration.pushManager.getSubscription();
+            if (localSubscription) await localSubscription.unsubscribe();
         }
         await reloadRolePushNotificationPreferences();
     } catch (error) {
-        await appAlert(error.message || "Unable to disable this device.", "Update failed", "danger");
+        await appAlert(error.message || "Unable to remove this device.", "Device removal failed", "danger");
     }
 }
-
 async function revokeRolePushNotificationDevice(encodedId) {
     const deviceId = decodeURIComponent(String(encodedId || ""));
     if (!/^[0-9a-f-]{36}$/i.test(deviceId)) return;

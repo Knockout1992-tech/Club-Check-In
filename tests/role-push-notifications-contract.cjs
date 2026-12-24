@@ -9,8 +9,11 @@ const coachUi = fs.readFileSync("js/notifications.js", "utf8");
 const coachSubscriptions = fs.readFileSync("supabase/functions/coach_push_subscriptions/index.ts", "utf8");
 const coachDispatcher = fs.readFileSync("supabase/functions/coach_push_dispatch/index.ts", "utf8");
 const shell = fs.readFileSync("js/shell.js", "utf8");
+const firstAiderAdmin = fs.readFileSync("js/first-aider-admin.js", "utf8");
 const inbox = fs.readFileSync("js/notification-inbox.js", "utf8");
 const html = fs.readFileSync("index.html", "utf8");
+const retentionAdmin = fs.readFileSync("js/retention-admin.js", "utf8");
+const styles = fs.readFileSync("css/styles.css", "utf8");
 
 assert.match(migration, /create table if not exists public\.role_push_preferences/i);
 assert.match(migration, /primary key \(person_id, role_key\)/i);
@@ -43,17 +46,35 @@ assert.match(dispatcher, /role_push_subscriptions/);
 assert.match(dispatcher, /statusCode === 404 \|\| error\?\.statusCode === 410/);
 
 assert.match(roleUi, /rolePushNotificationControlMarkup/);
+assert.match(roleUi, /isSystemAdminWorkspace[\s\S]*System Admin notification settings/, "The unlocked System Admin workspace must use its own notification label");
 assert.match(roleUi, /showRolePushNotificationPreferences/);
 assert.match(roleUi, /push_enabled/);
 assert.match(roleUi, /Browser permission/);
+assert.match(roleUi, /YES turns push on and registers this device automatically/);
+assert.match(roleUi, /push_enabled: enabled/);
+assert.doesNotMatch(roleUi, /data-role-push-category|Enable this device|Disable this device|function enableRolePushNotificationsFromSettings|function disableRolePushNotificationsFromSettings/,
+  "Users must have one YES/NO control; device subscriptions are managed automatically");
 assert.match(roleUi, /revokeRolePushNotificationDevice/);
 assert.match(roleUi, /role-push-notification-control/);
-assert.match(shell, /rolePushNotificationControlMarkup/);
-assert.match(shell, /role-push-notification-footer/);
+assert.doesNotMatch(shell, /rolePushNotificationControlMarkup/, "Role push control must not be appended after all dashboard content");
 const headerActions = shell.match(/<div class="header-actions">([\s\S]*?)<\/div>/)?.[1] || "";
 assert.doesNotMatch(headerActions, /rolePushMarkup/, "Role push settings must not be placed in the global header");
-assert.match(shell, /<main class="page">[\s\S]*?rolePushMarkup/, "Role push settings must be placed below dashboard content");
-assert.match(roleUi, /push_enabled: true, categories/);
+assert.match(html, /<footer class="coach-app-footer">\$\{typeof rolePushNotificationControlMarkup/,
+  "Admin push control must sit inside the dashboard card footer");
+assert.match(firstAiderAdmin, /coach-app-footer[\s\S]*rolePushNotificationControlMarkup/,
+  "First Aider push control must sit inside its dashboard card footer");
+assert.match(retentionAdmin, /definition\.id==="overview"[\s\S]*?rolePushNotificationControlMarkup/,
+  "System Admin push control must be inside the unlocked Overview area");
+const systemAdminLogin = retentionAdmin.slice(retentionAdmin.indexOf("function showSystemAdminLogin()"), retentionAdmin.indexOf("\nasync function unlockSystemAdmin()"));
+assert.doesNotMatch(systemAdminLogin, /rolePushNotificationControlMarkup/,
+  "System Admin push control must never appear on the PIN entry page");
+assert.match(styles, /\.cc-dialog-overlay\s*\{[^}]*z-index:\s*13000/s,
+  "Preference feedback dialogs must render above modular popups");
+
+assert.match(subscriptions, /preferences \? preferences\.push_enabled === true : \(devices \|\| \[\]\)\.some/,
+  "An existing active device defaults to enabled until an explicit preference is stored");
+assert.match(roleUi, /data-role-push-master/);
+assert.doesNotMatch(roleUi, /data-role-push-category/);
 assert.match(roleUi, /data-state="checking"/);
 assert.match(roleUi, /status unavailable/);
 assert.match(shell, /refreshRolePushNotificationButton/);

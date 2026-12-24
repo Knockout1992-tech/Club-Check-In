@@ -19,7 +19,7 @@ assert.match(html, /overallPossible \+= records\.length;/,
     "Overall Coach Attendance must use each marked register's historical roster size.");
 assert.doesNotMatch(html, /getActivePlayers\(register\.age_group\)/,
     "Historical Coach Attendance must not filter attendance using today's active roster.");
-assert.match(html, /css\/styles\.css\?v=admin-attendance-insights-charcoal-181-cache-1/,
+assert.match(html, /css\/styles\.css\?v=role-push-modal-layer-2/,
     "The Admin Attendance Insights stylesheet cache key must be refreshed.");
 assert.match(html, /if \(!hasAttendanceMarks\) return;/,
     "Empty registers must not contribute to overall attendance percentages.");

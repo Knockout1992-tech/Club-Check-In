@@ -341,6 +341,7 @@ function renderFirstAiderManagement() {
             '<section class="fa-section"><div class="fa-section-heading"><div><h3>Equipment register</h3><p>Issued bags, age-group allocations and check dates.</p></div><button class="primary-button" onclick="showFirstAidBagForm()">＋ Add bag</button></div>' +
             '<div class="fa-equipment-list">' + (equipmentCards || '<div class="fa-empty">No bags match this filter.</div>') + '</div>' +
             '</section>')) +
+        (firstAiderActivePanel === "overview" ? '<footer class="coach-app-footer">' + (typeof rolePushNotificationControlMarkup === "function" ? rolePushNotificationControlMarkup() : "") + '</footer>' : "") +
         window.renderFirstAiderNavigation(firstAiderActivePanel) + '</div>'
     );
     refreshFirstAiderNotificationInbox();

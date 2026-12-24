@@ -140,6 +140,11 @@ async function showCoachNotificationSettings() {
     return showCoachNotificationPreferences();
 }
 
+// Backwards-compatible global handler for dashboard buttons rendered by older cached HTML.
+async function toggleCoachNotificationFromDashboard() {
+    return showCoachNotificationSettings();
+}
+
 let coachNotificationStatusCheck = 0;
 async function refreshCoachNotificationButton() {
     const button = document.getElementById("coachNotificationToggle");

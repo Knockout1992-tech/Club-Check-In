@@ -266,10 +266,43 @@ const systemAdminDashboardStyles = `<style>
 }
 
 /* System Admin — compact app-style bottom navigation */
-.system-admin-nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:20px -1px -1px;padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px));border:1px solid #dedede;border-radius:15px;background:rgba(255,255,255,.96);box-shadow:0 -5px 18px rgba(0,0,0,.07);backdrop-filter:blur(12px)}
+.system-admin-nav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:20px -1px -1px;padding:9px 8px calc(9px + env(safe-area-inset-bottom,0px));border:1px solid #dedede;border-radius:15px;background:rgba(255,255,255,.96);box-shadow:0 -5px 18px rgba(0,0,0,.07);backdrop-filter:blur(12px)}
 .system-admin-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:54px;padding:7px 4px;border:1px solid transparent;border-radius:11px;background:transparent;color:#777;font-size:10px;font-weight:750}
 .system-admin-nav button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .system-admin-nav button.is-active{border-color:#dedede;background:#242424;color:#fff}
+/* Dedicated System Admin notification workspace — retain the charcoal system theme. */
+.system-admin-home .system-admin-nav button{font-size:9px;letter-spacing:-.15px}
+.system-admin-home .notification-management .notification-config-container,
+.system-admin-home .notification-management .fa-section,
+.system-admin-home .notification-management .notification-category{border-color:#dedede!important;background:#fff!important;box-shadow:none!important}
+.system-admin-home .notification-management .notification-config-heading{border-color:#e5e5e5!important}
+.system-admin-home .notification-management .notification-config-heading strong,
+.system-admin-home .notification-management .fa-section-heading h3,
+.system-admin-home .notification-management .notification-global-launch h3,
+.system-admin-home .notification-management .notification-rule-row-copy strong{color:#242424!important}
+.system-admin-home .notification-management .notification-config-heading p,
+.system-admin-home .notification-management .fa-section-heading p,
+.system-admin-home .notification-management .notification-global-launch p,
+.system-admin-home .notification-management .notification-rule-row-copy small{color:#737373!important}
+.system-admin-home .notification-management .notification-global-launch,
+.system-admin-home .notification-management .notification-category-heading{border-color:#e2e2e2!important;background:#f5f5f5!important}
+.system-admin-home .notification-management .notification-global-launch .fa-hero-kicker,
+.system-admin-home .notification-management .fa-hero-kicker{color:#777!important}
+.system-admin-home .notification-management .notification-rule-row{border-color:#e5e5e5!important;background:#fff!important;color:#292929!important}
+.system-admin-home .notification-management .notification-rule-row:hover,
+.system-admin-home .notification-management .notification-category[open] .notification-category-heading{background:#f2f2f2!important}
+.system-admin-home .notification-management .notification-rule-row-status.is-enabled{background:#ededed!important;color:#333!important}
+.system-admin-home .notification-management .notification-rule-row-status.is-disabled{background:#f7eeee!important;color:#8a4141!important}
+.system-admin-home .notification-management .notification-filter-label{color:#555!important}
+.system-admin-home .notification-management select{border-color:#d5d5d5!important;border-radius:8px!important;background:#fff!important;color:#222!important}
+.system-admin-home .notification-management .notification-capability-note{border-color:#e2e2e2!important;background:#f6f6f6!important;color:#666!important}
+.system-admin-home .notification-global-dialog .system-admin-audit-heading{background:linear-gradient(135deg,#171717,#303030)!important;border-bottom-color:#555!important}
+.system-admin-home .notification-global-dialog .system-admin-kicker{color:#aaa!important}
+.system-admin-home .notification-global-dialog .notification-global-field{border-color:#dedede!important;color:#333!important}
+.system-admin-home .notification-global-dialog .notification-global-field>label,
+.system-admin-home .notification-global-dialog .notification-global-label{color:#292929!important}
+.system-admin-home .notification-global-dialog .notification-capability-note{border-color:#dedede!important;background:#f5f5f5!important;color:#666!important}
+
 .system-admin-history-grid{display:grid;grid-template-columns:1fr;gap:11px}
 .system-admin-history-card{margin:0!important;padding:0!important;border:1px solid #e1e5eb!important;border-radius:14px!important;background:linear-gradient(145deg,#fff 0%,#f7f9fc 100%)!important;overflow:hidden}
 .system-admin-history-card>summary{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none}
@@ -475,8 +508,9 @@ function organiseSystemAdminAreas() {
     const definitions=[
         {id:'overview',title:'Overview',kicker:'CLUB CHECK-IN · SYSTEM CONTROL',description:'Your system position, key checks and recovery assurance.',panels:['assurance','recovery']},
         {id:'security-data',title:'Security',kicker:'SYSTEM ADMIN · PROTECTION & ACCESS',description:'Live security alerts and technical checks, with detailed evidence when needed.',panels:['security','assurance-details']},
-        {id:'configuration',title:'Configure',kicker:'SYSTEM ADMIN · CONFIGURATION',description:'Notification delivery, data retention and club operations.',panels:['notifications','retention-configuration','operations']},
-        {id:'records',title:'Activity',kicker:'SYSTEM ADMIN · ACTIVITY',description:'Recent notification activity and the protected system history.',panels:['notification-history','audit']},
+        {id:'notifications',title:'Notifications',kicker:'SYSTEM ADMIN · NOTIFICATION CONTROL',description:'Manage your push preferences, club notification rules, quiet hours and delivery activity.',panels:['notifications','notification-history']},
+        {id:'configuration',title:'Configure',kicker:'SYSTEM ADMIN · CONFIGURATION',description:'Data retention and club operations.',panels:['retention-configuration','operations']},
+        {id:'records',title:'Activity',kicker:'SYSTEM ADMIN · ACTIVITY',description:'Review the protected system and administrator history.',panels:['audit']},
         {id:'misc',title:'Improvements',kicker:'SYSTEM ADMIN · IMPROVEMENTS',description:'A practical register of planned, active and completed work.',panels:['ideas']}
     ];
     const areas=definitions.map((definition,index)=>{
@@ -514,7 +548,7 @@ function organiseSystemAdminAreas() {
                 area.appendChild(panel);
             }
         });
-        if(definition.id==="overview" && typeof rolePushNotificationControlMarkup==="function"){
+        if(definition.id==="notifications" && typeof rolePushNotificationControlMarkup==="function"){
             const pushFooter=document.createElement("footer");
             pushFooter.className="coach-app-footer";
             pushFooter.innerHTML=rolePushNotificationControlMarkup();
@@ -529,6 +563,7 @@ function organiseSystemAdminAreas() {
     nav.innerHTML=
         '<button type="button" class="is-active" data-system-admin-nav="overview" aria-current="page" onclick="setSystemAdminTab(\'overview\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 12 4l9 8M5 10v10h14V10M9 20v-6h6v6"/></svg><span>Overview</span></button>'+
         '<button type="button" data-system-admin-nav="security-data" onclick="setSystemAdminTab(\'security-data\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Security</span></button>'+
+        '<button type="button" data-system-admin-nav="notifications" onclick="setSystemAdminTab(\'notifications\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></button>'+
         '<button type="button" data-system-admin-nav="configuration" onclick="setSystemAdminTab(\'configuration\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6M16 14v6"/></svg><span>Configure</span></button>'+
         '<button type="button" data-system-admin-nav="records" onclick="setSystemAdminTab(\'records\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v5h4M10 12h6M10 16h6"/></svg><span>Activity</span></button>'+
         '<button type="button" data-system-admin-nav="misc" onclick="setSystemAdminTab(\'misc\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14M7 7l10 10M17 7 7 17"/></svg><span>Improvements</span></button>';
@@ -539,7 +574,8 @@ function setSystemAdminTab(tab, preserveSecurityContent = false) {
     const areaAliases={
         overview:'overview',assurance:'overview',
         'security-data':'security-data',security:'security-data',data:'security-data',recovery:'security-data','assurance-details':'security-data',
-        configuration:'configuration',notifications:'configuration',operations:'configuration',
+        notifications:'notifications',
+        configuration:'configuration',operations:'configuration',
         records:'records',audit:'records',misc:'misc',ideas:'misc'
     };
     const areaId=areaAliases[tab];
@@ -565,11 +601,7 @@ function setSystemAdminTab(tab, preserveSecurityContent = false) {
     });
 
     if(areaId==='overview')loadSystemAdminAssurance();
-    if(areaId==='configuration'&&typeof showNotificationManagement==='function')showNotificationManagement();
-    if(areaId==='records'&&typeof showNotificationManagement==='function'){
-        if(notificationManagementData&&typeof renderNotificationHistory==='function')renderNotificationHistory();
-        else showNotificationManagement();
-    }
+    if(areaId==='notifications'&&typeof showNotificationManagement==='function')showNotificationManagement();
 }
 
 /* PARKED: detailed privacy policy editing and per-record retention administration.

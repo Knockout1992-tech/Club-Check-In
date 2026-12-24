@@ -37,15 +37,15 @@ assert.match(dispatcher, /club_events_enabled/);
 assert.match(dispatcher, /recipientPreferences\?\.[\s\S]*?=== false/);
 
 assert.match(ui, /showCoachNotificationPreferences/);
-assert.match(ui, /renderSharedPushNotificationSettings\\(\\{/,
+assert.ok(ui.includes("renderSharedPushNotificationSettings({"),
   "Coach settings must use the shared dashboard settings renderer");
-assert.match(ui, /saveSharedPushNotificationPreferences\\(\\{/,
+assert.ok(ui.includes("saveSharedPushNotificationPreferences({"),
   "Coach settings must use the shared save and verification flow");
 assert.match(sharedPushUi, /function renderSharedPushNotificationSettings/);
 assert.match(sharedPushUi, /function saveSharedPushNotificationPreferences/);
-assert.match(sharedPushUi, /masterEnabled \\? "Push enabled" : "Push paused"/);
-assert.match(sharedPushUi, /config\\.verifiedMatches/);
-assert.match(html, /push-notification-settings\\.js[\\s\\S]*?notifications\\.js/);
+assert.ok(sharedPushUi.includes('masterEnabled ? "Push enabled" : "Push paused"'));
+assert.ok(sharedPushUi.includes("config.verifiedMatches"));
+assert.ok(html.indexOf("push-notification-settings.js") < html.indexOf("notifications.js"));
 
 assert.match(ui, /saveCoachNotificationPreferences/);
 assert.match(ui, /revokeCoachNotificationDevice/);

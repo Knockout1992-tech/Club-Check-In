@@ -12,6 +12,12 @@ function reply(data: unknown, status = 200) {
   });
 }
 
+const DEFAULT_PREFERENCES = {
+  club_communications_enabled: true,
+  fixtures_enabled: true,
+  club_events_enabled: true,
+};
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
@@ -21,8 +27,9 @@ Deno.serve(async (req: Request) => {
     const action = body?.action;
     const credential = body?.coach_code;
     const installationId = body?.installation_id;
+    const allowedActions = ["subscribe", "unsubscribe", "list", "update_preferences", "revoke_device"];
 
-    if (!["subscribe", "unsubscribe"].includes(action) ||
+    if (!allowedActions.includes(action) ||
         typeof credential !== "string" || !/^[0-9a-f]{64}$/.test(credential) ||
         typeof installationId !== "string" || !installationId.trim()) {
       return reply({ error: "Invalid request" }, 400);
@@ -36,17 +43,18 @@ Deno.serve(async (req: Request) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
+    const cleanInstallationId = installationId.trim();
     const { data: personId, error: authError } = await db.rpc("get_authenticated_person_id", {
       supplied_credential: credential,
       required_access_role: "coach",
-      supplied_installation_id: installationId.trim(),
+      supplied_installation_id: cleanInstallationId,
     });
     if (authError || !personId) return reply({ error: "A valid personal Coach session is required" }, 401);
 
     const [{ data: user }, { data: installation }, { data: access }, { data: role }, { data: assignments }] = await Promise.all([
       db.from("approved_users").select("active").eq("person_id", personId).maybeSingle(),
-      db.from("installations").select("active").eq("installation_id", installationId.trim()).maybeSingle(),
-      db.from("installation_user_access").select("active").eq("person_id", personId).eq("installation_id", installationId.trim()).maybeSingle(),
+      db.from("installations").select("active").eq("installation_id", cleanInstallationId).maybeSingle(),
+      db.from("installation_user_access").select("active").eq("person_id", personId).eq("installation_id", cleanInstallationId).maybeSingle(),
       db.from("user_role_assignments").select("person_id").eq("person_id", personId).eq("role_key", "coach").maybeSingle(),
       db.from("user_age_group_assignments").select("age_group_id").eq("person_id", personId),
     ]);
@@ -56,13 +64,69 @@ Deno.serve(async (req: Request) => {
       return reply({ error: "Coach access is inactive or has no age-group assignments" }, 403);
     }
 
+    if (action === "list") {
+      const [{ data: preferences, error: preferenceError }, { data: devices, error: deviceError }] = await Promise.all([
+        db.from("coach_notification_preferences").select("club_communications_enabled,fixtures_enabled,club_events_enabled")
+          .eq("person_id", personId).maybeSingle(),
+        db.from("coach_push_subscriptions").select("id,installation_id,device_label,created_at,last_seen_at,revoked_at")
+          .eq("person_id", personId).order("last_seen_at", { ascending: false }),
+      ]);
+      if (preferenceError || deviceError) return reply({ error: "Unable to load notification settings" }, 500);
+      return reply({
+        success: true,
+        preferences: { ...DEFAULT_PREFERENCES, ...(preferences ?? {}) },
+        devices: (devices ?? []).map((device: any) => ({
+          id: device.id,
+          label: device.device_label || "Registered device",
+          created_at: device.created_at,
+          last_seen_at: device.last_seen_at,
+          revoked_at: device.revoked_at,
+          active: !device.revoked_at,
+          current: device.installation_id === cleanInstallationId,
+        })),
+      });
+    }
+
+    if (action === "update_preferences") {
+      const incoming = body?.preferences;
+      if (!incoming || ["club_communications_enabled", "fixtures_enabled", "club_events_enabled"]
+        .some(key => typeof incoming[key] !== "boolean")) {
+        return reply({ error: "All notification preferences must be supplied as true or false" }, 400);
+      }
+      const { error } = await db.from("coach_notification_preferences").upsert({
+        person_id: personId,
+        club_communications_enabled: incoming.club_communications_enabled,
+        fixtures_enabled: incoming.fixtures_enabled,
+        club_events_enabled: incoming.club_events_enabled,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "person_id" });
+      if (error) {
+        console.error("Preference save failed:", error.message);
+        return reply({ error: "Unable to save notification preferences" }, 500);
+      }
+      return reply({ success: true, preferences: incoming });
+    }
+
+    if (action === "revoke_device") {
+      const deviceId = body?.device_id;
+      if (typeof deviceId !== "string" || !/^[0-9a-f-]{36}$/i.test(deviceId)) {
+        return reply({ error: "Invalid device selection" }, 400);
+      }
+      const { data, error } = await db.from("coach_push_subscriptions")
+        .update({ revoked_at: new Date().toISOString() })
+        .eq("id", deviceId).eq("person_id", personId).is("revoked_at", null)
+        .select("id").maybeSingle();
+      if (error) return reply({ error: "Unable to remove this device" }, 500);
+      if (!data) return reply({ error: "This device is no longer active on your account" }, 404);
+      return reply({ success: true, revoked: true });
+    }
+
     if (action === "unsubscribe") {
-      const { error } = await db.from("coach_push_subscriptions")
+      await db.from("coach_push_subscriptions")
         .update({ revoked_at: new Date().toISOString() })
         .eq("person_id", personId)
-        .eq("installation_id", installationId.trim())
+        .eq("installation_id", cleanInstallationId)
         .is("revoked_at", null);
-      if (error) return reply({ error: "Unable to disable notifications" }, 500);
       return reply({ success: true, subscribed: false });
     }
 
@@ -75,21 +139,26 @@ Deno.serve(async (req: Request) => {
       return reply({ error: "Invalid push subscription" }, 400);
     }
 
-    const { data: existing, error: existingError } = await db.from("coach_push_subscriptions")
-      .select("person_id,installation_id")
-      .eq("endpoint", endpoint)
-      .maybeSingle();
+    const [{ data: existing, error: existingError }, { data: installationRow }] = await Promise.all([
+      db.from("coach_push_subscriptions").select("person_id,installation_id")
+        .eq("endpoint", endpoint).maybeSingle(),
+      db.from("installations").select("installation_id").eq("installation_id", cleanInstallationId).maybeSingle(),
+    ]);
     if (existingError) return reply({ error: "Unable to verify existing subscription" }, 500);
-    if (existing && (existing.person_id !== personId || existing.installation_id !== installationId.trim())) {
+    if (!installationRow || (existing && (existing.person_id !== personId || existing.installation_id !== cleanInstallationId))) {
       return reply({ error: "This device subscription is already registered to another account" }, 409);
     }
 
+    const label = typeof body?.device_label === "string"
+      ? body.device_label.replace(/[<>\u0000-\u001f]/g, "").trim().slice(0, 80)
+      : "This device";
     const { error: saveError } = await db.from("coach_push_subscriptions").upsert({
       person_id: personId,
-      installation_id: installationId.trim(),
+      installation_id: cleanInstallationId,
       endpoint,
       p256dh,
       auth_secret: authSecret,
+      device_label: label || "This device",
       last_seen_at: new Date().toISOString(),
       revoked_at: null,
     }, { onConflict: "endpoint" });

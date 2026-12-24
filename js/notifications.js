@@ -282,7 +282,12 @@ async function showCoachNotificationPreferences() {
         </section>
     `);
     try {
-        const data = await coachPushRequest("list");
+        const registration = await navigator.serviceWorker.ready;
+        const currentSubscription = await registration.pushManager.getSubscription();
+        const data = await coachPushRequest("list", null, {
+            current_endpoint: currentSubscription?.endpoint || null,
+            current_device_label: currentSubscription ? getCoachDeviceLabel() : null
+        });
         renderCoachNotificationPreferences(data);
     } catch (error) {
         const host = document.getElementById("coachNotificationSettingsContent");

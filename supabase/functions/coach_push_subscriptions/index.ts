@@ -117,19 +117,21 @@ Deno.serve(async (req: Request) => {
         .some(key => typeof incoming[key] !== "boolean")) {
         return reply({ error: "All notification preferences must be supplied as true or false" }, 400);
       }
-      const { error } = await db.from("coach_notification_preferences").upsert({
+      const { data: savedPreferences, error } = await db.from("coach_notification_preferences").upsert({
         person_id: personId,
         push_enabled: incoming.push_enabled,
         club_communications_enabled: incoming.club_communications_enabled,
         fixtures_enabled: incoming.fixtures_enabled,
         club_events_enabled: incoming.club_events_enabled,
         updated_at: new Date().toISOString(),
-      }, { onConflict: "person_id" });
-      if (error) {
-        console.error("Preference save failed:", error.message);
-        return reply({ error: "Unable to save notification preferences" }, 500);
+      }, { onConflict: "person_id" })
+        .select("push_enabled,club_communications_enabled,fixtures_enabled,club_events_enabled")
+        .single();
+      if (error || !savedPreferences) {
+        console.error("Preference save/read-back failed:", error?.message || "No row returned");
+        return reply({ error: "Unable to save and verify notification preferences" }, 500);
       }
-      return reply({ success: true, preferences: incoming });
+      return reply({ success: true, preferences: savedPreferences });
     }
 
     if (action === "revoke_device") {

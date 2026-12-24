@@ -122,11 +122,12 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "unsubscribe") {
-      await db.from("coach_push_subscriptions")
+      const { error } = await db.from("coach_push_subscriptions")
         .update({ revoked_at: new Date().toISOString() })
         .eq("person_id", personId)
         .eq("installation_id", cleanInstallationId)
         .is("revoked_at", null);
+      if (error) return reply({ error: "Unable to disable notifications" }, 500);
       return reply({ success: true, subscribed: false });
     }
 

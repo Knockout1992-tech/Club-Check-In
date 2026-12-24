@@ -137,15 +137,16 @@ Use disposable/local test environments for schema integration. Production SQL du
 
 ## 8. PR progress log
 
-### PR #106 — Architecture and rebuild record
+### PR #195 — Architecture and rebuild record
 
 - **Repository:** `Knockout1992-tech/Club-Check-In`
 - **Branch:** `notifications/architecture-and-rebuild-record`
-- **Scope:** add this durable cross-app architecture, audit and implementation record.
+- **Scope:** durable cross-app architecture, audit, security boundaries, target UX and staged implementation plan.
 - **Changes:** documentation only; no application code, database schema, data, notification dispatch or deployment changes.
 - **Verification:** source inspection of both repositories and read-only live schema inspection.
-- **Status:** draft PR to be reviewed by the owner.
-- **Next PR:** #107 (planned) — Check-In full-page recipient Notification Centre, with the bell retained as a compact preview. Confirm the actual assigned PR number before updating the project record.
+- **Status:** merged to `main` on 24 December 2026 (merge commit recorded at the time as `2e2d87e`).
+- **Next PR:** #196 — Check-In full-page recipient Notification Centre.
+
 
 ## 9. Decision log
 
@@ -154,3 +155,17 @@ Use disposable/local test environments for schema integration. Production SQL du
 - Keep Club Portal and Club Check-In as distinct apps with separate authentication boundaries, even if they share notification infrastructure.
 - Preserve existing Coach Push and current Club Portal announcement functionality.
 - PWA install encouragement remains, but push installation requirements are platform-specific.
+
+### PR #196 — Check-In recipient Notification Centre
+
+- **Repository:** `Knockout1992-tech/Club-Check-In`
+- **Branch:** `notifications/check-in-recipient-centre` (rebased onto current `main`; duplicate architecture-document conflict removed).
+- **Scope:** recipient-facing full-page inbox; All, Unread, Club and Team filters; bell retained as compact preview.
+- **Files changed:** `.github/workflows/syntax-check.yml`, `css/styles.css`, `index.html`, `js/notification-inbox.js`, `tests/notification-management-contract.cjs`, and this project record.
+- **Behaviour:** reuses existing authenticated inbox/read RPCs and notification routing; failed destinations remain unread; mark-all uses the existing recipient-scoped operation. Includes Escape-to-close and basic Tab focus containment.
+- **Compatibility:** no database migration, production data changes, authentication changes, coach push changes or dispatch changes.
+- **Verification:** contract assertions added for the centre entry point, filters, close behaviour, keyboard handling and layout; the existing syntax-check workflow invokes the contract test. CI result pending after the branch update; no passing status is claimed yet.
+- **Outstanding:** browser-level accessibility review; richer history pagination; preference-aware category/filter labelling. Club/Team categorisation is presentation-only and not an authorization boundary.
+- **Status:** open for review; not merged. No auto-merge or deployment.
+- **Next PR:** #197 (planned; confirm actual number) — Check-In recipient preferences and device management, after #196 is reviewed and merged.
+

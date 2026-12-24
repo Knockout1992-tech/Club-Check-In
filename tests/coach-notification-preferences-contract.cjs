@@ -43,6 +43,7 @@ assert.ok(ui.includes("saveSharedPushNotificationPreferences({"),
   "Coach settings must use the shared save and verification flow");
 assert.match(sharedPushUi, /function renderSharedPushNotificationSettings/);
 assert.match(sharedPushUi, /function saveSharedPushNotificationPreferences/);
+assert.match(sharedPushUi, /function updateSharedPushNotificationToggle/);
 assert.ok(sharedPushUi.includes('masterEnabled ? "Push enabled" : "Push paused"'));
 assert.ok(sharedPushUi.includes("config.verifiedMatches"));
 assert.ok(html.indexOf("push-notification-settings.js") < html.indexOf("notifications.js"));

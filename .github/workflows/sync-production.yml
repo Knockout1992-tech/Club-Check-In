@@ -7,6 +7,12 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+  # GITHUB_TOKEN-generated version commits do not reliably emit push events.
+  # Run again after the canonical versioning workflow completes so the mirror
+  # always receives the final APP_VERSION and service-worker cache revision.
+  workflow_run:
+    workflows: ["PWA Versioning and Syntax Check"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -17,6 +23,11 @@ concurrency:
 
 jobs:
   sync:
+    # Ignore PR validation runs; only a completed push on canonical main
+    # should trigger the post-versioning production sync.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
 
     steps:
@@ -106,10 +117,9 @@ jobs:
 
       - name: Commit and push production mirror
         working-directory: production
-        env:
-          CANONICAL_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           set -euo pipefail
+          CANONICAL_SHA="$(git -C ../canonical rev-parse HEAD)"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 

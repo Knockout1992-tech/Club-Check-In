@@ -33,6 +33,10 @@ assert.match(subscriptions, /installation_user_access/);
 assert.match(subscriptions, /user_role_assignments/);
 assert.match(subscriptions, /role_push_preferences/);
 assert.match(subscriptions, /role_push_subscriptions/);
+assert.match(subscriptions, /\.select\("push_enabled,category_preferences"\)[\s\S]*?\.single\(\)/,
+  "Role preference saves must return the persisted values for the shared save verifier");
+assert.match(subscriptions, /preferences:\s*\{[\s\S]*?categories:\s*\{ \.\.\.DEFAULT_CATEGORIES\[role\]/,
+  "Role preference save response must return the saved categories in the UI's expected shape");
 assert.match(subscriptions, /"first_aider"/);
 assert.match(subscriptions, /"admin"/);
 assert.match(subscriptions, /"revoke_device"/);

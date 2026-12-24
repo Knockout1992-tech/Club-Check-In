@@ -270,39 +270,38 @@ const systemAdminDashboardStyles = `<style>
 .system-admin-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:54px;padding:7px 4px;border:1px solid transparent;border-radius:11px;background:transparent;color:#777;font-size:10px;font-weight:750}
 .system-admin-nav button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .system-admin-nav button.is-active{border-color:#dedede;background:#242424;color:#fff}
-/* Dedicated System Admin notification workspace — retain the charcoal system theme. */
+/* Dedicated System Admin notification workspace — use the existing navy/blue system identity. */
 .system-admin-home .system-admin-nav button{font-size:9px;letter-spacing:-.15px}
 .system-admin-home .notification-management .notification-config-container,
 .system-admin-home .notification-management .fa-section,
-.system-admin-home .notification-management .notification-category{border-color:#dedede!important;background:#fff!important;box-shadow:none!important}
-.system-admin-home .notification-management .notification-config-heading{border-color:#e5e5e5!important}
+.system-admin-home .notification-management .notification-category{border-color:#d5e2eb!important;background:linear-gradient(145deg,#fff,#f2f7fa)!important;box-shadow:0 3px 10px rgba(20,48,72,.035)!important}
+.system-admin-home .notification-management .notification-config-heading{border-color:#dce6ed!important}
 .system-admin-home .notification-management .notification-config-heading strong,
 .system-admin-home .notification-management .fa-section-heading h3,
 .system-admin-home .notification-management .notification-global-launch h3,
-.system-admin-home .notification-management .notification-rule-row-copy strong{color:#242424!important}
+.system-admin-home .notification-management .notification-rule-row-copy strong{color:#1b3e57!important}
 .system-admin-home .notification-management .notification-config-heading p,
 .system-admin-home .notification-management .fa-section-heading p,
 .system-admin-home .notification-management .notification-global-launch p,
-.system-admin-home .notification-management .notification-rule-row-copy small{color:#737373!important}
+.system-admin-home .notification-management .notification-rule-row-copy small{color:#60798b!important}
 .system-admin-home .notification-management .notification-global-launch,
-.system-admin-home .notification-management .notification-category-heading{border-color:#e2e2e2!important;background:#f5f5f5!important}
+.system-admin-home .notification-management .notification-category-heading{border-color:#d5e2eb!important;background:linear-gradient(120deg,#edf5fa,#fff)!important}
 .system-admin-home .notification-management .notification-global-launch .fa-hero-kicker,
-.system-admin-home .notification-management .fa-hero-kicker{color:#777!important}
-.system-admin-home .notification-management .notification-rule-row{border-color:#e5e5e5!important;background:#fff!important;color:#292929!important}
+.system-admin-home .notification-management .fa-hero-kicker{color:#397fa5!important}
+.system-admin-home .notification-management .notification-rule-row{border-color:#d8e5ed!important;background:#fff!important;color:#25465d!important}
 .system-admin-home .notification-management .notification-rule-row:hover,
-.system-admin-home .notification-management .notification-category[open] .notification-category-heading{background:#f2f2f2!important}
-.system-admin-home .notification-management .notification-rule-row-status.is-enabled{background:#ededed!important;color:#333!important}
-.system-admin-home .notification-management .notification-rule-row-status.is-disabled{background:#f7eeee!important;color:#8a4141!important}
-.system-admin-home .notification-management .notification-filter-label{color:#555!important}
-.system-admin-home .notification-management select{border-color:#d5d5d5!important;border-radius:8px!important;background:#fff!important;color:#222!important}
-.system-admin-home .notification-management .notification-capability-note{border-color:#e2e2e2!important;background:#f6f6f6!important;color:#666!important}
-.system-admin-home .notification-global-dialog .system-admin-audit-heading{background:linear-gradient(135deg,#171717,#303030)!important;border-bottom-color:#555!important}
-.system-admin-home .notification-global-dialog .system-admin-kicker{color:#aaa!important}
-.system-admin-home .notification-global-dialog .notification-global-field{border-color:#dedede!important;color:#333!important}
+.system-admin-home .notification-management .notification-category[open] .notification-category-heading{background:#edf5fa!important}
+.system-admin-home .notification-management .notification-rule-row-status.is-enabled{background:#e6f1f7!important;color:#1e5d7e!important}
+.system-admin-home .notification-management .notification-rule-row-status.is-disabled{background:#f8eeee!important;color:#8a4141!important}
+.system-admin-home .notification-management .notification-filter-label{color:#35566d!important}
+.system-admin-home .notification-management select{border-color:#cbdbe6!important;border-radius:8px!important;background:#fff!important;color:#203f56!important}
+.system-admin-home .notification-management .notification-capability-note{border-color:#d5e2eb!important;background:#f0f6fa!important;color:#60798b!important}
+.system-admin-home .notification-global-dialog .system-admin-audit-heading{background:linear-gradient(125deg,#102b43,#17496b)!important;border-bottom-color:#315c79!important}
+.system-admin-home .notification-global-dialog .system-admin-kicker{color:#9ed8f0!important}
+.system-admin-home .notification-global-dialog .notification-global-field{border-color:#d8e3ec!important;color:#294b65!important}
 .system-admin-home .notification-global-dialog .notification-global-field>label,
-.system-admin-home .notification-global-dialog .notification-global-label{color:#292929!important}
-.system-admin-home .notification-global-dialog .notification-capability-note{border-color:#dedede!important;background:#f5f5f5!important;color:#666!important}
-
+.system-admin-home .notification-global-dialog .notification-global-label{color:#294b65!important}
+.system-admin-home .notification-global-dialog .notification-capability-note{border-color:#d8e5ed!important;background:#edf4f9!important;color:#60788a!important}
 .system-admin-history-grid{display:grid;grid-template-columns:1fr;gap:11px}
 .system-admin-history-card{margin:0!important;padding:0!important;border:1px solid #e1e5eb!important;border-radius:14px!important;background:linear-gradient(145deg,#fff 0%,#f7f9fc 100%)!important;overflow:hidden}
 .system-admin-history-card>summary{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none}

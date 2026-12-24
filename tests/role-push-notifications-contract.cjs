@@ -52,11 +52,11 @@ assert.match(roleUi, /role-push-notification-control/);
 assert.doesNotMatch(shell, /rolePushNotificationControlMarkup/, "Role push control must not be appended after all dashboard content");
 const headerActions = shell.match(/<div class="header-actions">([\s\S]*?)<\/div>/)?.[1] || "";
 assert.doesNotMatch(headerActions, /rolePushMarkup/, "Role push settings must not be placed in the global header");
-assert.match(html, /<footer class="coach-app-footer">\\$\\{typeof rolePushNotificationControlMarkup/,
+assert.match(html, /<footer class="coach-app-footer">\$\{typeof rolePushNotificationControlMarkup/,
   "Admin push control must sit inside the dashboard card footer");
-assert.match(firstAiderAdmin, /coach-app-footer[\\s\\S]*rolePushNotificationControlMarkup/,
+assert.match(firstAiderAdmin, /coach-app-footer[\s\S]*rolePushNotificationControlMarkup/,
   "First Aider push control must sit inside its dashboard card footer");
-assert.match(subscriptions, /preferences \\? preferences\\.push_enabled === true : \\(devices \\|\\| \\[\\]\\)\\.some/,
+assert.match(subscriptions, /preferences \? preferences\.push_enabled === true : \(devices \|\| \[\]\)\.some/,
   "An existing active device defaults to enabled until an explicit preference is stored");
 assert.match(roleUi, /push_enabled: true, categories/);
 assert.match(roleUi, /data-state="checking"/);

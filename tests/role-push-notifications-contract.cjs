@@ -12,6 +12,8 @@ const shell = fs.readFileSync("js/shell.js", "utf8");
 const firstAiderAdmin = fs.readFileSync("js/first-aider-admin.js", "utf8");
 const inbox = fs.readFileSync("js/notification-inbox.js", "utf8");
 const html = fs.readFileSync("index.html", "utf8");
+const retentionAdmin = fs.readFileSync("js/retention-admin.js", "utf8");
+const styles = fs.readFileSync("css/styles.css", "utf8");
 
 assert.match(migration, /create table if not exists public\.role_push_preferences/i);
 assert.match(migration, /primary key \(person_id, role_key\)/i);
@@ -56,6 +58,14 @@ assert.match(html, /<footer class="coach-app-footer">\$\{typeof rolePushNotifica
   "Admin push control must sit inside the dashboard card footer");
 assert.match(firstAiderAdmin, /coach-app-footer[\s\S]*rolePushNotificationControlMarkup/,
   "First Aider push control must sit inside its dashboard card footer");
+assert.match(retentionAdmin, /definition\.id==="overview"[\s\S]*?rolePushNotificationControlMarkup/,
+  "System Admin push control must be inside the unlocked Overview area");
+const systemAdminLogin = retentionAdmin.slice(retentionAdmin.indexOf("function showSystemAdminLogin()"), retentionAdmin.indexOf("\nasync function unlockSystemAdmin()"));
+assert.doesNotMatch(systemAdminLogin, /rolePushNotificationControlMarkup/,
+  "System Admin push control must never appear on the PIN entry page");
+assert.match(styles, /\.cc-dialog-overlay\s*\{[^}]*z-index:\s*13000/s,
+  "Preference feedback dialogs must render above modular popups");
+
 assert.match(subscriptions, /preferences \? preferences\.push_enabled === true : \(devices \|\| \[\]\)\.some/,
   "An existing active device defaults to enabled until an explicit preference is stored");
 assert.match(roleUi, /push_enabled: true, categories/);

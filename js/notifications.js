@@ -329,7 +329,7 @@ function renderCoachNotificationPreferences(data) {
     ];
     host.innerHTML = `
         <section class="coach-notification-settings-panel">
-            <div class="coach-notification-panel-heading"><div><h3>Push preferences</h3><p>These choices control browser push only. Your in-app Notification Centre remains available.</p></div><span class="coach-notification-status ${currentActive ? "is-on" : "is-off"}">${currentActive ? "DEVICE ACTIVE" : "NO ACTIVE DEVICE"}</span></div>
+            <div class="coach-notification-panel-heading"><div><h3>Push preferences</h3><p>These choices control browser push only. Your in-app Notification Centre remains available.</p></div></div>
             <div class="coach-notification-permission"><span>Browser permission</span><strong>${escapeHTML(permission)}</strong></div>
             ${preferenceRows.map(([key,title,description]) => `
                 <label class="coach-notification-preference-row">

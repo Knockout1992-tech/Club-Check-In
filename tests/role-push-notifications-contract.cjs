@@ -107,7 +107,7 @@ assert.match(coachUi, /showCoachNotificationPreferences\(\)/);
 assert.match(coachUi, /data\.preferences\?\.push_enabled === true/);
 assert.match(html, /onclick="showCoachNotificationSettings\(\)"/, "Coach dashboard notification button must open the same settings popup as the other dashboards");
 assert.doesNotMatch(html, /coach-notification-settings-link/, "Coach must not have a second, separate settings link");
-assert.match(coachUi, /verified\.preferences\?\.\[key\] !== preferences\[key\]/, "Settings save must reload and verify every persisted preference");
+assert.match(sharedPushUi, /config\.verifiedMatches\(values, verified\)/, "The shared save flow must verify persisted settings after reloading them");
 assert.match(coachUi, /coachPreferenceSaveInProgress/, "Settings save must prevent duplicate submissions");
 assert.match(coachSubscriptions, /\.select\("push_enabled,club_communications_enabled,fixtures_enabled,club_events_enabled"\)[\s\S]*?\.single\(\)/, "Coach preference upsert must return the values actually persisted");
 

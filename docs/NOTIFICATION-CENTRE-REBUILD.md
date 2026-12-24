@@ -186,3 +186,16 @@ Use disposable/local test environments for schema integration. Production SQL du
 - **Not changed:** `APP_VERSION`, service-worker cache version, production mirror, production database, deployed Edge Functions or notification data.
 - **Status:** open for owner review; not merged or deployed.
 - **Remaining review points:** run the PR CI checks; inspect migration against the live schema baseline; test Coach A/B preference isolation, multi-device revoke, current-device unsubscribe, unsupported-browser access and push delivery for each category. Parent/Portal preferences remain a separate stage with their own authentication boundary.
+
+
+### PR #201 — Role push status and dashboard placement correction
+
+- **Repository:** `Knockout1992-tech/Club-Check-In`
+- **Branch:** `fix/role-push-status-and-dashboard-placement`
+- **Scope:** correct the Admin / First Aider push status control and align its placement with the Coach dashboard pattern.
+- **Changes:** move the role push status control from the global header into a dashboard footer; retain the separate header bell for the in-app Notification Centre. Enabling a device now also enables the role-level push master preference while preserving category choices. Status shows a loading state and reports unavailable rather than leaving a misleading OFF label after a failed lookup.
+- **Cache:** bump the role push settings script query version.
+- **Database:** no migration or production data change.
+- **Tests:** contract assertions extended; CI validation pending.
+- **Status:** open for owner review; not merged or deployed.
+- **Next:** verify CI, confirm the device-enable flow turns the status ON, and check Admin / First Aider footer placement on desktop and mobile.

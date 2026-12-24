@@ -56,7 +56,8 @@ assert.match(coachDispatcher, /recipientPreferences\?\.push_enabled === false/);
 assert.match(coachUi, /data-coach-preference="push_enabled"/);
 assert.match(coachUi, /showCoachNotificationPreferences\(\)/);
 assert.match(coachUi, /data\.preferences\?\.push_enabled === true/);
-assert.match(inbox, /d\.channel='dashboard'/);
+assert.match(inbox, /get_personal_notification_inbox/);
+assert.match(inbox, /Dashboard notifications only/);
 assert.match(inbox, /activePersonalNotificationRole/);
 
 console.log("Role-based push settings and dashboard/push separation contract passed.");

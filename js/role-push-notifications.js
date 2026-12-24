@@ -169,7 +169,7 @@ function renderRolePushNotificationPreferences(data) {
             <div class="coach-notification-panel-heading"><div><h3>Your devices</h3><p>Push subscriptions linked to this role on your account.</p></div><span class="coach-notification-device-count">${devices.filter(device => device.active).length} active</span></div>
             ${devices.some(device => device.active) ? '<div class="coach-notification-device-list">' + devices.filter(device => device.active).map(device => `
                 <article class="coach-notification-device"><div class="coach-notification-device-main">
-                    <strong>${escapeHTML(device.label || "Registered device")}${device.current ? \' <span class="coach-notification-current">THIS DEVICE</span>\' : ""}</strong>
+                    <strong>${escapeHTML(device.label || "Registered device")}${device.current ? '<span class="coach-notification-current">THIS DEVICE</span>' : ""}</strong>
                     <small>Last active: ${escapeHTML(rolePushDate(device.last_seen_at))}</small>
                     <small>Added: ${escapeHTML(rolePushDate(device.created_at))}</small>
                 </div><div class="coach-notification-device-actions">

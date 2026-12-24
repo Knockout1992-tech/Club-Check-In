@@ -47,13 +47,13 @@ assert.match(dispatcher, /role_push_subscriptions/);
 assert.match(dispatcher, /statusCode === 404 \|\| error\?\.statusCode === 410/);
 
 assert.match(roleUi, /rolePushNotificationControlMarkup/);
-assert.match(roleUi, /renderSharedPushNotificationSettings\\(\\{/,
+assert.ok(roleUi.includes("renderSharedPushNotificationSettings({"),
   "Admin, First Aider and System Admin settings must use the shared renderer");
-assert.match(roleUi, /saveSharedPushNotificationPreferences\\(\\{/,
+assert.ok(roleUi.includes("saveSharedPushNotificationPreferences({"),
   "Admin, First Aider and System Admin settings must use the shared save and verification flow");
 assert.match(sharedPushUi, /function renderSharedPushNotificationSettings/);
 assert.match(sharedPushUi, /function saveSharedPushNotificationPreferences/);
-assert.match(html, /push-notification-settings\\.js[\\s\\S]*?role-push-notifications\\.js/);
+assert.ok(html.indexOf("push-notification-settings.js") < html.indexOf("role-push-notifications.js"));
 
 assert.match(roleUi, /isSystemAdminWorkspace[\s\S]*System Admin notification settings/, "The unlocked System Admin workspace must use its own notification label");
 assert.match(roleUi, /showRolePushNotificationPreferences/);

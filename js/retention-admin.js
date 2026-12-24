@@ -513,8 +513,7 @@ function organiseSystemAdminAreas() {
     const definitions=[
         {id:'overview',title:'Overview',kicker:'CLUB CHECK-IN · SYSTEM CONTROL',description:'Your system position, key checks and recovery assurance.',panels:['assurance','recovery']},
         {id:'security-data',title:'Security',kicker:'SYSTEM ADMIN · PROTECTION & ACCESS',description:'Live security alerts and technical checks, with detailed evidence when needed.',panels:['security','assurance-details']},
-        {id:'notifications',title:'Notifications',kicker:'SYSTEM ADMIN · NOTIFICATION CONTROL',description:'Manage your push preferences, club notification rules, quiet hours and delivery activity.',panels:['notifications','notification-history']},
-        {id:'configuration',title:'Configure',kicker:'SYSTEM ADMIN · CONFIGURATION',description:'Data retention and club operations.',panels:['retention-configuration','operations']},
+        {id:'configuration',title:'Configure',kicker:'SYSTEM ADMIN · CONFIGURATION',description:'Manage system settings, notifications, data retention and club operations.',panels:['notifications','notification-history','retention-configuration','operations']},
         {id:'records',title:'Activity',kicker:'SYSTEM ADMIN · ACTIVITY',description:'Review the protected system and administrator history.',panels:['audit']},
         {id:'misc',title:'Improvements',kicker:'SYSTEM ADMIN · IMPROVEMENTS',description:'A practical register of planned, active and completed work.',panels:['ideas']}
     ];
@@ -543,6 +542,18 @@ function organiseSystemAdminAreas() {
             }else if(definition.id==='security-data'&&name==='assurance-details'){
                 // Keep the technical-check register as one clear, expandable section.
                 area.appendChild(panel);
+            }else if(definition.id==='configuration'&&name==='notifications'){
+                const disclosure=document.createElement('details');
+                disclosure.className='system-admin-workspace-disclosure';
+                disclosure.innerHTML='<summary><span>Notification settings</span><small>Push preferences, club notification rules and quiet hours</small></summary>';
+                disclosure.appendChild(panel);
+                area.appendChild(disclosure);
+            }else if(definition.id==='configuration'&&name==='notification-history'){
+                const disclosure=document.createElement('details');
+                disclosure.className='system-admin-workspace-disclosure';
+                disclosure.innerHTML='<summary><span>Notification activity</span><small>Recent delivery and notification history</small></summary>';
+                disclosure.appendChild(panel);
+                area.appendChild(disclosure);
             }else if(definition.id==='configuration'&&name==='retention-configuration'){
                 const disclosure=document.createElement('details');
                 disclosure.className='system-admin-workspace-disclosure';
@@ -559,7 +570,7 @@ function organiseSystemAdminAreas() {
                 area.appendChild(panel);
             }
         });
-        if(definition.id==="notifications" && typeof rolePushNotificationControlMarkup==="function"){
+        if(definition.id==="overview" && typeof rolePushNotificationControlMarkup==="function"){
             const pushFooter=document.createElement("footer");
             pushFooter.className="coach-app-footer";
             pushFooter.innerHTML=rolePushNotificationControlMarkup();
@@ -574,7 +585,7 @@ function organiseSystemAdminAreas() {
     nav.innerHTML=
         '<button type="button" class="is-active" data-system-admin-nav="overview" aria-current="page" onclick="setSystemAdminTab(\'overview\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 12 4l9 8M5 10v10h14V10M9 20v-6h6v6"/></svg><span>Overview</span></button>'+
         '<button type="button" data-system-admin-nav="security-data" onclick="setSystemAdminTab(\'security-data\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg><span>Security</span></button>'+
-        '<button type="button" data-system-admin-nav="notifications" onclick="setSystemAdminTab(\'notifications\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notifications</span></button>'+
+
         '<button type="button" data-system-admin-nav="configuration" onclick="setSystemAdminTab(\'configuration\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6M16 14v6"/></svg><span>Configure</span></button>'+
         '<button type="button" data-system-admin-nav="records" onclick="setSystemAdminTab(\'records\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v5h4M10 12h6M10 16h6"/></svg><span>Activity</span></button>'+
         '<button type="button" data-system-admin-nav="misc" onclick="setSystemAdminTab(\'misc\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14M7 7l10 10M17 7 7 17"/></svg><span>Improvements</span></button>';
@@ -585,7 +596,6 @@ function setSystemAdminTab(tab, preserveSecurityContent = false) {
     const areaAliases={
         overview:'overview',assurance:'overview',
         'security-data':'security-data',security:'security-data',data:'security-data',recovery:'security-data','assurance-details':'security-data',
-        notifications:'notifications',
         configuration:'configuration',operations:'configuration',
         records:'records',audit:'records',misc:'misc',ideas:'misc'
     };
@@ -612,7 +622,7 @@ function setSystemAdminTab(tab, preserveSecurityContent = false) {
     });
 
     if(areaId==='overview')loadSystemAdminAssurance();
-    if(areaId==='notifications'&&typeof showNotificationManagement==='function')showNotificationManagement();
+    if(areaId==='configuration'&&typeof showNotificationManagement==='function')showNotificationManagement();
 }
 
 /* PARKED: detailed privacy policy editing and per-record retention administration.

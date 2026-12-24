@@ -81,11 +81,20 @@ Deno.serve(async (req: Request) => {
     // A scheduled workflow run only counts as a completed backup when its
     // encrypted artifact exists. Guard-only runs with a skipped backup job
     // therefore do not move the next eligible time to tomorrow.
-    const lastSuccessfulScheduledRun = runs
-      .filter((run) => run.path === BACKUP_WORKFLOW && run.event === "schedule" &&
-        run.conclusion === "success" &&
-        artifacts.some((item: any) => Number(item.workflow_run?.id) === Number(run.id)))
-      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0] ?? null;
+    const scheduledRuns = runs
+      .filter((run) => run.path === BACKUP_WORKFLOW && run.event === "schedule")
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+    const latestScheduledRun = scheduledRuns[0] ?? null;
+    const lastSuccessfulScheduledRun = scheduledRuns.find((run) =>
+      run.conclusion === "success" &&
+      artifacts.some((item: any) => Number(item.workflow_run?.id) === Number(run.id))) ?? null;
+    const latestScheduledArtifact = latestScheduledRun
+      ? artifacts.find((item: any) => Number(item.workflow_run?.id) === Number(latestScheduledRun.id)) ?? null
+      : null;
+    const latestScheduledStatus = !latestScheduledRun ? null
+      : latestScheduledRun.status !== "completed" ? "in_progress"
+      : latestScheduledRun.conclusion !== "success" ? "failed"
+      : latestScheduledArtifact ? "passed" : "skipped";
     const backupArtifact = backupRun
       ? artifacts.find((item: any) => Number(item.workflow_run?.id) === Number(backupRun.id) && !item.expired) ?? null
       : null;
@@ -177,6 +186,10 @@ Deno.serve(async (req: Request) => {
         created_at: backupRun?.created_at ?? null,
         event: backupRun?.event ?? null,
         last_successful_scheduled_at: lastSuccessfulScheduledRun?.created_at ?? null,
+        latest_scheduled_status: latestScheduledStatus,
+        latest_scheduled_created_at: latestScheduledRun?.created_at ?? null,
+        latest_scheduled_run_number: latestScheduledRun?.run_number ?? null,
+        latest_scheduled_run_url: latestScheduledRun?.html_url ?? null,
         artifact_name: backupArtifact?.name ?? null,
         artifact_expires_at: artifactExpiry,
         retention_days: retentionDays,

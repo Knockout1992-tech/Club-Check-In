@@ -199,3 +199,12 @@ Use disposable/local test environments for schema integration. Production SQL du
 - **Tests:** contract assertions extended; CI validation pending.
 - **Status:** open for owner review; not merged or deployed.
 - **Next:** verify CI, confirm the device-enable flow turns the status ON, and check Admin / First Aider footer placement on desktop and mobile.
+
+
+## PR #201 follow-up — modular Notification Centre popup
+
+- Updated **Bell → View all notifications** to open the shared `openClubFormModal` component, matching the modular account/settings popup pattern.
+- Kept the bell preview, All/Unread/Club/Team filters, unread counts, mark-all-read action, notification navigation and read-state handling intact.
+- Applied a responsive wider modal layout with a scrollable notification list.
+- The inbox remains shared across Coach, Admin and First Aider; no role-specific copies were introduced.
+- Validation: shared-modal contract assertions added; CI pending.

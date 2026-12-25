@@ -258,6 +258,7 @@ assert.match(html, /notification-inbox\.js\?v=modular-notification-centre-2/);
 // while First-Aider push must not be routed to the System Admin inbox identity.
 const ruleManagementUi = fs.readFileSync("js/notification-management.js", "utf8");
 const expandedRuleMigration = fs.readFileSync("supabase/migrations/20261224233000_expand_notification_rule_push_channels.sql", "utf8");
+const rolePushMigration = fs.readFileSync("supabase/migrations/20261224190000_role_based_push_notifications.sql", "utf8");
 assert.match(ruleManagementUi, /\["admin", "first_aid"\]\.includes\(rule\.category\) \? \["dashboard", "push"\]/,
   "Admin and First-Aider rules must offer dashboard and push delivery");
 assert.match(ruleManagementUi, /channels\.includes\("push"\) && rule\.category === "first_aid" && roles\.includes\("system_admin"\)/,
@@ -288,6 +289,14 @@ assert.match(configurableRuleMigration, /when 'after' then new\.scheduled_for/);
 assert.match(configurableRuleMigration, /grouping_window_minutes\*60/);
 assert.match(configurableRuleMigration, /materialize_persistent_notification_repeats/);
 assert.match(configurableRuleMigration, /frequency_mode='persistent'/);
+assert.match(configurableRuleMigration, /when 'before' then -abs\\(r\\.timing_offset_days\\)/);
+assert.match(configurableRuleMigration, /when 'after' then abs\\(r\\.timing_offset_days\\)/);
+assert.match(configurableRuleMigration, /r\\.delivery_time/);
+assert.match(configurableRuleMigration, /Persistent reminders require an interval of at least one day/);
+assert.match(configurableRuleMigration, /Enabled grouping requires a window of at least one minute/);
+assert.match(configurableRuleMigration, /p_frequency_mode is distinct from v_old\\.frequency_mode/);
+assert.match(rolePushMigration, /r\\.category,r\\.channels into v_rule_category,v_rule_channels/);
+assert.match(rolePushMigration, /not \\('push'=any\\(coalesce\\(v_rule_channels/);
 assert.match(configurableRuleMigration, /e\.event_key not like '%:repeat:%'/);
 assert.match(expandedRuleMigration, /p_channel='push'/, "Legacy migration remains available for upgrade history");
 console.log("Expanded notification rule delivery contract passed.");

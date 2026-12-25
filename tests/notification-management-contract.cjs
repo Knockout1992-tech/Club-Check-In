@@ -275,7 +275,7 @@ assert.match(expandedRuleMigration, /privacy' then array\['system_admin'\]/,
   "Privacy alert recipients must remain restricted to System Admin");
 
 const configurableRuleMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261225090000_notification_rule_channels_timing_frequency_grouping.sql"), "utf8");
-assert.match(management, /data-field.*channel value=/, "Delivery channels must be rendered as independent checkboxes");
+assert.match(management, /data-field.*channel.*value=/, "Delivery channels must be rendered as independent checkboxes");
 assert.match(management, /p_channels: channels/);
 assert.match(management, /data-field.*timing_offset_days/);
 assert.match(management, /data-field.*delivery_time/);

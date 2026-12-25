@@ -1,6 +1,6 @@
 begin;
 alter table public.notification_rules add column if not exists channels text[] not null default array['dashboard']::text[];
-update public.notification_rules set channels=array[channel] where channels is null or cardinality(channels)=0;
+update public.notification_rules set channels=array[channel];
 alter table public.notification_rules add constraint notification_rules_channels_valid
 check (cardinality(channels)>0 and channels <@ array['dashboard','push']::text[]);
 
@@ -177,6 +177,7 @@ begin
  from public.notification_events e join public.notification_rules r on r.rule_key=e.rule_key
  where r.enabled and r.frequency_mode='persistent' and r.frequency_interval_days between 1 and 365
   and e.status='dispatched' and e.resolved_at is null
+  and e.event_key not like '%:repeat:%'
   and e.occurred_at<=now()-make_interval(days=>r.frequency_interval_days)
   and not exists (
    select 1 from public.notification_events newer

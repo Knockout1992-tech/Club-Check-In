@@ -203,7 +203,7 @@ function formatSystemAdminReleaseTimestamp(value) {
  const time=timeParts.filter(part=>part.type==="hour"||part.type==="minute"||part.type==="literal")
   .map(part=>part.value).join("").trim();
  const zone=timeParts.find(part=>part.type==="timeZoneName")?.value||"";
- const normalizedZone=/^GMT\\+0{1,2}(?::?0{2})?$/i.test(zone)?"GMT":zone;
+ const normalizedZone=/^GMT\+0{1,2}(?::?0{2})?$/i.test(zone)?"GMT":zone;
  return parts+" at "+time+" "+normalizedZone+" (UK local time)";
 }
 

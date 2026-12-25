@@ -174,21 +174,39 @@ function systemAssuranceCheckCard(key,title,status,summary,detail) {
 async function loadSystemAdminReleaseEvidence() {
  systemAdminReleaseEvidence=null; systemAdminReleaseEvidenceError=null;
  try {
-  const cacheBuster=Date.now();
-  const [manifestResponse,sourceResponse]=await Promise.all([
+  const cacheBuster=Date.now(), repo="Knockout1992-tech/Club-Check-In";
+  const [manifestResponse,sourceResponse,joinedResponse]=await Promise.all([
    fetch("https://rhrufc-mini.pages.dev/club-check-in/release-manifest.json?check="+cacheBuster,{cache:"no-store"}),
-   fetch("https://raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/parent-access-boundary.json?check="+cacheBuster,{cache:"no-store"})
+   fetch("https://raw.githubusercontent.com/"+repo+"/system-admin-evidence/main-source.json?check="+cacheBuster,{cache:"no-store"}),
+   fetch("https://raw.githubusercontent.com/"+repo+"/release-evidence/production-release.json?check="+cacheBuster,{cache:"no-store"})
   ]);
   if(!manifestResponse.ok)throw new Error("The live production release manifest is unavailable ("+manifestResponse.status+").");
   if(!sourceResponse.ok)throw new Error("The canonical main revision evidence is unavailable ("+sourceResponse.status+").");
-  const [manifest,source]=await Promise.all([manifestResponse.json(),sourceResponse.json()]);
+  if(!joinedResponse.ok)throw new Error("Joined Cloudflare production deployment evidence is unavailable ("+joinedResponse.status+").");
+  const [manifest,source,joined]=await Promise.all([manifestResponse.json(),sourceResponse.json(),joinedResponse.json()]);
   const deployedSha=String(manifest.canonical_commit||"").toLowerCase();
   const currentSha=String(source.head_sha||"").toLowerCase();
+  const mirrorSha=String(joined.mirror_sha||"").toLowerCase();
+  const sourceSyncSha=String(joined.source_sync_sha||"").toLowerCase();
+  const cloudflareSha=String(joined.cloudflare_commit_sha||"").toLowerCase();
   const sourceAgeHours=source.updated_at?(Date.now()-new Date(source.updated_at).getTime())/3600000:Infinity;
+  const validSha=value=>/^[0-9a-f]{40}$/.test(String(value||""));
   if(source.branch!=="main"||!Number.isFinite(sourceAgeHours)||sourceAgeHours>36)throw new Error("The canonical main revision evidence is older than 36 hours or is not from main.");
-  if(!/^[0-9a-f]{40}$/.test(deployedSha)||!/^[0-9a-f]{40}$/.test(currentSha)||!manifest.app_version)throw new Error("The production release evidence is incomplete or malformed.");
-  const matches=deployedSha===currentSha;
-  systemAdminReleaseEvidence={state:matches?"match":"mismatch",deployed_sha:deployedSha,current_sha:currentSha,app_version:String(manifest.app_version),generated_at:manifest.generated_at||null,source_url:"https://github.com/Knockout1992-tech/Club-Check-In/commit/"+currentSha,summary:matches?"The live Cloudflare Pages site is serving the current canonical source revision ("+manifest.app_version+").":"The live Cloudflare Pages site is not serving the current canonical source revision."};
+  if(!validSha(deployedSha)||!validSha(currentSha)||!validSha(mirrorSha)||!validSha(sourceSyncSha)||!validSha(cloudflareSha)||!manifest.app_version)throw new Error("The production release evidence is incomplete or malformed.");
+  const checks=joined.checks||{};
+  const joinedMatches=joined.status==="verified"&&String(joined.canonical_sha||"").toLowerCase()===currentSha&&
+   sourceSyncSha===deployedSha&&sourceSyncSha===currentSha&&cloudflareSha===mirrorSha&&
+   String(joined.app_version||"")===String(manifest.app_version)&&
+   ["canonical_source","source_sync","cloudflare_deployment","live_production"].every(key=>checks[key]==="pass")&&
+   Number(joined.live_http_status)>=200&&Number(joined.live_http_status)<300;
+  const freshEvidence=!!joined.checked_at&&Number.isFinite(Date.parse(joined.checked_at))&&(Date.now()-Date.parse(joined.checked_at))<=36*3600000;
+  const matches=deployedSha===currentSha&&joinedMatches&&freshEvidence;
+  systemAdminReleaseEvidence={state:matches?"match":"mismatch",deployed_sha:deployedSha,current_sha:currentSha,
+   app_version:String(manifest.app_version),generated_at:manifest.generated_at||null,mirror_sha:mirrorSha,
+   cloudflare_deployment_id:joined.cloudflare_deployment_id||null,checked_at:joined.checked_at||null,
+   source_url:"https://github.com/"+repo+"/commit/"+currentSha,
+   summary:matches?"Canonical source, production mirror and Cloudflare Pages live deployment are verified for "+manifest.app_version+".":"The joined production release evidence does not match the current canonical source, production mirror and Cloudflare deployment."};
+  if(!matches)systemAdminReleaseEvidenceError=new Error(joined.message||"The Cloudflare deployment evidence is stale, failed or does not match the current production release.");
  } catch(error) { systemAdminReleaseEvidence=null; systemAdminReleaseEvidenceError=error||new Error("Production release evidence unavailable."); console.error("Production release evidence check failed",error); }
 }
 function buildSystemAssuranceOverview() {
@@ -241,7 +259,7 @@ function buildSystemAssuranceOverview() {
   {key:"retention",title:"Data retention",status:retentionStatus,summary:retentionSummary,detail:retentionDetail},
   {key:"notifications",title:"Notifications",status:notificationStatus,summary:notificationSummary,detail:!notificationKnown?"The read-only notification health check is unavailable.":notificationQueued+" queued · "+notificationFailed+" failed · "+notificationOverdue+" overdue deliveries · "+notificationEventOverdue+" overdue events. Last check: "+(notificationHealth.checked_at?new Date(notificationHealth.checked_at).toLocaleString("en-GB"):"not recorded")+". Open Notifications for recipient-level investigation."},
   {key:"backup",title:"Backups & recovery",status:backupStatus,summary:backupSummary,detail:systemAdminBackupEvidence?systemAdminBackupEvidenceDetail(systemAdminBackupEvidence):"The protected backup evidence feed is unavailable. The 30-day retention policy alone does not prove recoverability."},
-  {key:"release",title:"Production release",status:!systemAdminReleaseEvidence?"not-verified":systemAdminReleaseEvidence.state==="match"?"pass":"attention",summary:systemAdminReleaseEvidence?.summary||"The live production release could not be verified.",detail:systemAdminReleaseEvidence?"Deployed app version: "+systemAdminReleaseEvidence.app_version+". Deployed canonical commit: "+systemAdminReleaseEvidence.deployed_sha+". Current canonical main commit: "+systemAdminReleaseEvidence.current_sha+". Release manifest generated: "+(systemAdminReleaseEvidence.generated_at||"not recorded")+". "+systemAdminReleaseEvidence.source_url:"The dashboard reads the release manifest from the live Cloudflare Pages site and compares its canonical source commit with GitHub main. "+(systemAdminReleaseEvidenceError?.message||"Refresh to retry.")},
+  {key:"release",title:"Production release",status:!systemAdminReleaseEvidence?"not-verified":systemAdminReleaseEvidence.state==="match"?"pass":"attention",summary:systemAdminReleaseEvidence?.summary||"The live production release could not be verified.",detail:systemAdminReleaseEvidence?"Deployed app version: "+systemAdminReleaseEvidence.app_version+". Deployed canonical commit: "+systemAdminReleaseEvidence.deployed_sha+". Current canonical main commit: "+systemAdminReleaseEvidence.current_sha+". Production mirror commit: "+(systemAdminReleaseEvidence.mirror_sha||"not recorded")+". Cloudflare deployment: "+(systemAdminReleaseEvidence.cloudflare_deployment_id||"not recorded")+". Release manifest generated: "+(systemAdminReleaseEvidence.generated_at||"not recorded")+". Joined evidence checked: "+(systemAdminReleaseEvidence.checked_at||"not recorded")+". "+systemAdminReleaseEvidence.source_url:"The dashboard reads the release manifest from the live Cloudflare Pages site and compares its canonical source commit with GitHub main. "+(systemAdminReleaseEvidenceError?.message||"Refresh to retry.")},
   {key:"boundaries",title:"Parent, child & role access",status:(systemAdminBoundaryEvidence?.workflow_attention||systemAdminBoundaryEvidence?.step_conclusion==="failure"||systemAdminLiveParentEvidence?.state==="failure")?"attention":(systemAdminBoundaryEvidence?.state==="success"&&systemAdminBoundaryEvidence?.step_conclusion==="success"&&systemAdminBoundaryEvidence?.fresh===true&&systemAdminLiveParentEvidence?.state==="success")?"pass":"not-verified",summary:systemAdminLiveParentEvidence?.summary||systemAdminBoundaryEvidence?.summary||"Parent access evidence is not available.",detail:"Synthetic database checks and live Parent Home API isolation are reported separately. The live check authenticates two verified test accounts and confirms each receives its own saved child while the other parent's child is absent. This does not prove every other endpoint or production RLS. "+(systemAdminLiveParentEvidence?.run_url?"Latest live API check #"+systemAdminLiveParentEvidence.run_number+" ("+systemAdminLiveParentEvidence.state+"): "+systemAdminLiveParentEvidence.summary+" "+systemAdminLiveParentEvidence.run_url+". ":"")+(systemAdminBoundaryEvidence?.run_url?"Latest synthetic database run #"+systemAdminBoundaryEvidence.run_number+": "+systemAdminBoundaryEvidence.summary+" "+systemAdminBoundaryEvidence.run_url+". ":"")+(systemAdminBoundaryEvidenceError||systemAdminLiveParentEvidenceError?"One or more GitHub Actions evidence feeds could not be read. ":"")+"The completed evidence covers the synthetic database boundary suite and live Parent Home API isolation for the two test accounts. It does not prove every other endpoint or production RLS. A Pass requires both the synthetic boundary suite and a fresh live API isolation run to pass."}
  ];
  const totals=checks.reduce((o,x)=>(o[x.status]++,o),{pass:0,attention:0,"not-verified":0});

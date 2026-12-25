@@ -44,6 +44,19 @@ const fs = require("node:fs");
           updated_at: new Date().toISOString()
         }) };
       }
+      if (String(url).includes("raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/release-evidence/production-release.json")) {
+        if (window.__releaseMode === "missing-evidence") return { ok: false, status: 404 };
+        return { ok: true, json: async () => ({
+          schema_version: 1, status: window.__releaseMode === "mismatch" ? "failed" : "verified",
+          checked_at: new Date().toISOString(), canonical_sha: window.__canonicalSha,
+          mirror_sha: "1234567890123456789012345678901234567890",
+          source_sync_sha: window.__releaseMode === "mismatch" ? "0000000000000000000000000000000000000000" : window.__canonicalSha,
+          cloudflare_commit_sha: "1234567890123456789012345678901234567890",
+          app_version: "V2.4.6", cloudflare_deployment_id: "synthetic-deployment",
+          live_http_status: 200, checks: { canonical_source: "pass", source_sync: "pass", cloudflare_deployment: "pass", live_production: "pass" },
+          message: "Synthetic release verification."
+        }) };
+      }
       if (String(url).includes("raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/parent-access-boundary.json")) {
         return { ok: true, json: async () => ({
           branch: "main",
@@ -214,6 +227,10 @@ const fs = require("node:fs");
   await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
   assert.equal(await page.locator('[data-assurance-key="release"].sa-check-detail .sa-check-status').innerText(), "Not verified",
     "A missing production manifest must fail closed.");
+  await page.evaluate(() => { window.__releaseMode = "missing-evidence"; return loadSystemAdminAssurance(); });
+  await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
+  assert.equal(await page.locator('[data-assurance-key="release"].sa-check-detail .sa-check-status').innerText(), "Not verified",
+    "Missing joined Cloudflare deployment evidence must fail closed.");
   await page.evaluate(() => { window.__releaseMode = "match"; return loadSystemAdminAssurance(); });
   assert.equal(await page.locator('[data-assurance-key="boundaries"].sa-check-detail .sa-check-status').innerText(), "Pass",
     "The parent access card should pass only when synthetic and fresh live API checks both pass.");

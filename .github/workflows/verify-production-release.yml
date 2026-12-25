@@ -1,0 +1,73 @@
+name: Verify production release
+on:
+  workflow_run:
+    workflows:
+      - Sync canonical Club Check-In to production
+    types:
+      - completed
+    branches:
+      - main
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: club-check-in-production-release-verification
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out current canonical source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: canonical
+          fetch-depth: 1
+      - name: Check out production mirror
+        uses: actions/checkout@v4
+        with:
+          repository: Knockout1992-tech/Club-Match-Availability
+          ref: main
+          token: ${{ secrets.CLUB_CHECK_IN_SYNC_TOKEN }}
+          path: production
+          fetch-depth: 1
+      - name: Verify canonical source, mirror, Cloudflare deployment and live site
+        id: verify
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PAGES_PROJECT: club-match-availability-legacy
+          PRODUCTION_URL: https://rhrufc-mini.pages.dev/club-check-in/
+          RELEASE_EVIDENCE_PATH: ${{ runner.temp }}/production-release.json
+        run: |
+          set -euo pipefail
+          node canonical/tests/production-release-verification-contract.cjs
+          python3 -m py_compile canonical/scripts/verify-production-release.py
+          python3 canonical/scripts/verify-production-release.py
+      - name: Publish read-only evidence for System Admin
+        if: always()
+        env:
+          EVIDENCE_PATH: ${{ runner.temp }}/production-release.json
+        run: |
+          set -euo pipefail
+          test -s "$EVIDENCE_PATH"
+          git -C canonical config user.name "github-actions[bot]"
+          git -C canonical config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C canonical fetch origin release-evidence || true
+          if git -C canonical show-ref --verify --quiet refs/remotes/origin/release-evidence; then
+            git -C canonical checkout -B release-evidence origin/release-evidence
+          else
+            git -C canonical checkout --orphan release-evidence
+            git -C canonical rm -rf . >/dev/null 2>&1 || true
+          fi
+          cp "$EVIDENCE_PATH" canonical/production-release.json
+          git -C canonical add production-release.json
+          git -C canonical commit -m "chore: publish production release evidence [skip ci]" || true
+          git -C canonical push origin HEAD:release-evidence
+      - name: Fail when production release verification failed
+        if: steps.verify.outcome != 'success'
+        run: |
+          echo "::error::Production release was not verified. Review the published release evidence."
+          exit 1

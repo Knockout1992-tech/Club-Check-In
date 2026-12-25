@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -47,39 +48,61 @@ def main():
                f"canonical={canonical_sha}; mirror_manifest={mirror_manifest.get('canonical_commit')}; mirror_commit={mirror_sha}")
         failed |= not mirror_match
 
-        live_url = evidence["production_url"].rstrip("/") + "/release-manifest.json?release_check=" + str(int(datetime.now(timezone.utc).timestamp()))
-        live_manifest = request_json(live_url)
-        live_match = live_manifest.get("canonical_commit", "").lower() == canonical_sha.lower()
-        record("live_pages_manifest", live_match,
-               f"live={live_manifest.get('canonical_commit')}; canonical={canonical_sha}; app_version={live_manifest.get('app_version')}")
-        failed |= not live_match
-
+        live_url = evidence["production_url"].rstrip("/") + "/release-manifest.json?release_check="
         token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
         account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
         project = evidence["project"]
         if not token or not account:
             raise RuntimeError("Cloudflare API token or account ID secret is missing.")
         api_url = f"https://api.cloudflare.com/client/v4/accounts/{account}/pages/projects/{project}/deployments?env=production&page=1&per_page=1"
-        payload = request_json(api_url, {"Authorization": f"Bearer {token}", "Content-Type": "application/json", "User-Agent": "Club-Check-In-Release-Verifier"})
-        if payload.get("success") is not True or not payload.get("result"):
-            raise RuntimeError("Cloudflare Pages returned no successful production deployment record.")
-        deployment = payload["result"][0]
-        metadata = (deployment.get("deployment_trigger") or {}).get("metadata") or {}
-        stage = deployment.get("latest_stage") or {}
-        deployed_mirror_sha = str(metadata.get("commit_hash") or "").lower()
-        deployment_ok = (deployment.get("environment") == "production"
-                         and stage.get("name") == "deploy" and stage.get("status") == "success"
-                         and metadata.get("branch") == "main"
-                         and deployed_mirror_sha == mirror_sha.lower())
+
+        # The mirror sync workflow can finish before the Pages build/deploy completes.
+        # Poll both independent production signals so this verifier does not report
+        # a false failure during that normal deployment window.
+        live_manifest = {}
+        deployment = {}
+        deployment_ok = False
+        live_match = False
+        deployment_detail = "No production deployment response received."
+        for attempt in range(20):
+            try:
+                live_manifest = request_json(live_url + str(int(datetime.now(timezone.utc).timestamp())))
+                live_match = live_manifest.get("canonical_commit", "").lower() == canonical_sha.lower()
+
+                payload = request_json(api_url, {"Authorization": f"Bearer {token}", "Content-Type": "application/json", "User-Agent": "Club-Check-In-Release-Verifier"})
+                if payload.get("success") is not True or not payload.get("result"):
+                    raise RuntimeError("Cloudflare Pages returned no production deployment record.")
+                deployment = payload["result"][0]
+                metadata = (deployment.get("deployment_trigger") or {}).get("metadata") or {}
+                stage = deployment.get("latest_stage") or {}
+                deployed_mirror_sha = str(metadata.get("commit_hash") or "").lower()
+                deployment_ok = (deployment.get("environment") == "production"
+                                 and stage.get("name") == "deploy" and stage.get("status") == "success"
+                                 and metadata.get("branch") == "main"
+                                 and deployed_mirror_sha == mirror_sha.lower())
+                deployment_detail = (
+                    f"deployment={deployment.get('id')}; stage={stage.get('name')}:{stage.get('status')}; "
+                    f"deployed_mirror={deployed_mirror_sha}; mirror_main={mirror_sha}"
+                )
+                if live_match and deployment_ok:
+                    break
+            except Exception as error:
+                deployment_detail = f"{type(error).__name__}: {error}"
+            if attempt < 19:
+                print(f"Production deployment not yet converged (attempt {attempt + 1}/20); retrying in 15 seconds.")
+                time.sleep(15)
+
+        record("live_pages_manifest", live_match,
+               f"live={live_manifest.get('canonical_commit')}; canonical={canonical_sha}; app_version={live_manifest.get('app_version')}")
+        failed |= not live_match
         evidence["cloudflare_deployment"] = {
             "id": deployment.get("id"),
             "url": deployment.get("url"),
             "created_on": deployment.get("created_on"),
-            "mirror_commit": deployed_mirror_sha,
-            "stage": stage,
+            "mirror_commit": ((deployment.get("deployment_trigger") or {}).get("metadata") or {}).get("commit_hash"),
+            "stage": deployment.get("latest_stage") or {},
         }
-        record("cloudflare_pages_deployment", deployment_ok,
-               f"deployment={deployment.get('id')}; stage={stage.get('status')}; deployed_mirror={deployed_mirror_sha}; mirror_main={mirror_sha}")
+        record("cloudflare_pages_deployment", deployment_ok, deployment_detail)
         failed |= not deployment_ok
         evidence.update({
             "canonical_commit": canonical_sha,

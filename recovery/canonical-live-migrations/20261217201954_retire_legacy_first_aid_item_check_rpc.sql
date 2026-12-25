@@ -1,0 +1,1 @@
+drop function if exists public.update_first_aid_bag_content(text,bigint,date,text,boolean);

@@ -1,0 +1,47 @@
+name: Recovered migration archive integrity check
+
+on:
+  push:
+    branches: [recovery/canonical-live-migrations-20261220]
+  pull_request:
+    branches: [main]
+    paths:
+      - "recovery/canonical-live-migrations/**"
+      - ".github/workflows/recovered-migration-replay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archive-integrity:
+    name: Validate all 185 recovered migration source files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout recovery branch
+        uses: actions/checkout@v4
+
+      - name: Validate recovered migration archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find recovery/canonical-live-migrations -maxdepth 1 -type f -name '*.sql' | sort)
+          count="${#files[@]}"
+          test "$count" -eq 185
+
+          versions_file="$RUNNER_TEMP/recovered-migration-versions.txt"
+          : > "$versions_file"
+          for file in "${files[@]}"; do
+            name="$(basename "$file")"
+            version="${name%%_*}"
+            [[ "$version" =~ ^[0-9]{14}$ ]]
+            test -s "$file"
+            grep -q '[^[:space:]]' "$file"
+            printf '%s\n' "$version" >> "$versions_file"
+          done
+
+          unique_count="$(sort -u "$versions_file" | wc -l)"
+          test "$unique_count" -eq 185
+          echo "Validated $count non-empty SQL files with $unique_count unique 14-digit version identifiers."
+          echo "This is an archive-integrity check only; it does not claim the history can bootstrap an empty database."

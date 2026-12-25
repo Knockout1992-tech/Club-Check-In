@@ -1,0 +1,1 @@
+GRANT INSERT ON TABLE public.system_admin_audit_log TO service_role;

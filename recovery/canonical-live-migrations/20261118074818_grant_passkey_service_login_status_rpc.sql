@@ -1,0 +1,1 @@
+GRANT EXECUTE ON FUNCTION public.get_personal_pin_login_status(text) TO service_role;

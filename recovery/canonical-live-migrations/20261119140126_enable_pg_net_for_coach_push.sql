@@ -1,0 +1,1 @@
+create schema if not exists extensions; create extension if not exists pg_net with schema extensions;

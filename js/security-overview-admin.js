@@ -177,7 +177,7 @@ async function loadSystemAdminReleaseEvidence() {
   const cacheBuster=Date.now();
   const [manifestResponse,sourceResponse]=await Promise.all([
    fetch("https://rhrufc-mini.pages.dev/club-check-in/release-manifest.json?check="+cacheBuster,{cache:"no-store"}),
-   fetch("https://raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/parent-access-boundary.json?check="+cacheBuster,{cache:"no-store"})
+   fetch("https://raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/main-source.json?check="+cacheBuster,{cache:"no-store"})
   ]);
   if(!manifestResponse.ok)throw new Error("The live production release manifest is unavailable ("+manifestResponse.status+").");
   if(!sourceResponse.ok)throw new Error("The canonical main revision evidence is unavailable ("+sourceResponse.status+").");

@@ -217,7 +217,7 @@ Use disposable/local test environments for schema integration. Production SQL du
 - **Status:** merged to `main`; production mirror sync completed and the Club-Match-Availability Pages build passed.
 - **Supabase:** migration `20261225090000_notification_rule_channels_timing_frequency_grouping` deployed and verified separately. No further database changes were made for the Portal work.
 
-### PR # next — Club Portal parent session security foundation (design audit)
+### PR #211 — Club Portal parent session security foundation (design audit)
 
 - **Branch:** `notifications/portal-parent-session-foundation`
 - **Scope:** source-level audit and proposed session/token boundary before parent notifications.

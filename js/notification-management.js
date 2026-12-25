@@ -130,9 +130,9 @@ function openNotificationRule(ruleKey) {
             '</div></details><details class="notification-form-module"><summary>Delivery method</summary><div class="notification-form-module-content">' +
             notificationHelpField("Delivery channels","channels","Choose one or both supported channels. Dashboard inbox delivery remains independent of personal push preferences. Push delivery is additionally gated by each recipient's master switch and individual preference. First-Aider push is restricted to First Aiders.",'<div class="um-create-check-list" id="notification-channels">' + channelOptions + '</div>') +
             '</div></details><details class="notification-form-module"><summary>Timing and behaviour</summary><div class="notification-form-module-content">' +
-            notificationHelpField("Trigger schedule","timing","Timing is controlled by the source workflow so reminders stay aligned with the real event, due date or security milestone.",'<p class="um-create-hint">' + notificationEscape(notificationRuleTimingSummary(rule)) + '</p>',true) +
-            notificationHelpField("Frequency","frequency","The source workflow controls deduplication, milestone repetition and when an outstanding alert is resolved.",'<p class="um-create-hint">' + notificationEscape(notificationRuleFrequencySummary(rule)) + '</p>',true) +
-            notificationHelpField("Notification grouping","grouping","Grouping is applied by the destination workflow. Separate security incidents are never merged.",'<p class="um-create-hint">' + notificationEscape(notificationRuleGroupingSummary(rule)) + '</p>',true) +
+            notificationHelpField("Trigger schedule","timing","For event-triggered rules, choose when the alert is released relative to the source event. Scheduled safety and expiry milestones retain their source due-date calculation.",rule.trigger_type === "event" ? '<select class="um-create-select" data-field="timing_mode"' + disabled + '><option value="immediate"' + (rule.timing_mode === "immediate" ? " selected" : "") + '>Immediately</option><option value="before"' + (rule.timing_mode === "before" ? " selected" : "") + '>Before the event</option><option value="on"' + (rule.timing_mode === "on" ? " selected" : "") + '>On the event date</option><option value="after"' + (rule.timing_mode === "after" ? " selected" : "") + '>After the event</option></select><label class="um-create-field-label">Offset in days<input class="um-create-input" type="number" min="0" max="365" data-field="timing_offset_days" value="' + Number(rule.timing_offset_days || 0) + '"' + disabled + '></label><label class="um-create-field-label">Delivery time<input class="um-create-input" type="time" data-field="delivery_time" value="' + notificationEscape(String(rule.delivery_time || "08:00").slice(0,5)) + '"' + disabled + '></label>' : '<p class="um-create-hint">' + notificationEscape(notificationRuleTimingSummary(rule)) + ' Timing is retained by the source planner for this scheduled rule.</p>',true) +
+            notificationHelpField("Frequency","frequency","Choose whether the source event is sent once, per milestone, or repeated while it remains unresolved. Persistent repeats require an interval in days.",'<select class="um-create-select" data-field="frequency_mode"' + disabled + '><option value="once"' + (rule.frequency_mode === "once" ? " selected" : "") + '>Once</option><option value="milestone"' + (rule.frequency_mode === "milestone" ? " selected" : "") + '>Each milestone</option><option value="persistent"' + (rule.frequency_mode === "persistent" ? " selected" : "") + '>Repeat while outstanding</option></select><label class="um-create-field-label">Repeat interval (days)<input class="um-create-input" type="number" min="0" max="365" data-field="frequency_interval_days" value="' + Number(rule.frequency_interval_days || 0) + '"' + disabled + '></label>',true) +
+            notificationHelpField("Notification grouping","grouping","Group related notifications within a time window. Protected critical security alerts are never grouped.",'<label class="um-create-check-row"><input type="checkbox" data-field="grouping_enabled" ' + (rule.grouping_enabled ? "checked" : "") + disabled + '> Enable grouping</label><label class="um-create-field-label">Grouping window (minutes)<input class="um-create-input" type="number" min="0" max="120" data-field="grouping_window_minutes" value="' + Number(rule.grouping_window_minutes || 0) + '"' + disabled + '></label>',true) +
             '</div></details>' +
             (rule.protected ? '<p class="notification-protected-note">Protected critical security rule · always enabled · immediate System Admin alert · quiet hours bypassed.</p>' : ''),
         submitLabel:locked ? "" : "Save notification", onSubmit:() => saveNotificationRule(ruleKey), focusId:"notification-channels"
@@ -292,6 +292,10 @@ async function saveNotificationRule(ruleKey) {
         await appAlert("Select at least one delivery channel.", "Delivery channel required", "warning");
         return;
     }
+    if (["admin","first_aid"].includes(rule.category) && !channels.includes("dashboard")) {
+        await appAlert("Dashboard inbox must remain selected. Push can be added as a second channel.", "Dashboard channel required", "warning");
+        return;
+    }
     if (channels.includes("push") && rule.category === "first_aid" && roles.includes("system_admin")) {
         await appAlert("First-Aider push can only be sent to First Aiders. Remove System Admin from the recipients or choose Dashboard alert.", "Recipient selection required", "warning");
         return;
@@ -303,13 +307,13 @@ async function saveNotificationRule(ruleKey) {
         p_recipient_roles: roles,
         p_recipient_age_group_ids: rule.recipient_age_group_ids || [],
         p_channels: channels,
-        p_timing_mode: rule.timing_mode,
-        p_timing_offset_days: Number(rule.timing_offset_days || 0),
-        p_delivery_time: rule.delivery_time || "08:00",
-        p_frequency_mode: rule.frequency_mode,
-        p_frequency_interval_days: Number(rule.frequency_interval_days || 0),
-        p_grouping_enabled: Boolean(rule.grouping_enabled),
-        p_grouping_window_minutes: Number(rule.grouping_window_minutes || 0),
+        p_timing_mode: field("timing_mode")?.value || rule.timing_mode,
+        p_timing_offset_days: Number(field("timing_offset_days")?.value ?? rule.timing_offset_days ?? 0),
+        p_delivery_time: field("delivery_time")?.value || rule.delivery_time || "08:00",
+        p_frequency_mode: field("frequency_mode")?.value || rule.frequency_mode,
+        p_frequency_interval_days: Number(field("frequency_interval_days")?.value ?? rule.frequency_interval_days ?? 0),
+        p_grouping_enabled: field("grouping_enabled") ? field("grouping_enabled").checked : Boolean(rule.grouping_enabled),
+        p_grouping_window_minutes: Number(field("grouping_window_minutes")?.value ?? rule.grouping_window_minutes ?? 0),
         p_quiet_hours_enabled: Boolean(rule.quiet_hours_enabled),
         p_quiet_hours_start: rule.quiet_hours_start || null,
         p_quiet_hours_end: rule.quiet_hours_end || null

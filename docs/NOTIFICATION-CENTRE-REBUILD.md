@@ -217,12 +217,14 @@ Use disposable/local test environments for schema integration. Production SQL du
 - **Status:** merged to `main`; production mirror sync completed and the Club-Match-Availability Pages build passed.
 - **Supabase:** migration `20261225090000_notification_rule_channels_timing_frequency_grouping` deployed and verified separately. No further database changes were made for the Portal work.
 
-### PR #211 — Club Portal parent session security foundation (design audit)
+### PR #211 — Club Portal parent push notifications (revised requirements)
 
 - **Branch:** `notifications/portal-parent-session-foundation`
-- **Scope:** source-level audit and proposed session/token boundary before parent notifications.
-- **Findings:** Portal currently verifies parent name + six-digit PIN server-side on Parent Home and other parent Edge Function requests. The browser keeps the PIN in page-level JavaScript variables and resubmits it. Parent identity and family scope are derived server-side after PIN verification; saved-child owner/family filtering is already present. The existing live isolation workflow covers Parent Home's synthetic Parent A/B child visibility only, not session lifecycle or notification/device access.
-- **Proposal:** introduce a separate opaque parent session, store only a token hash server-side, resolve parent identity from the session, re-read current family membership for each family-scoped operation, and remove retained/resubmitted browser PINs. Notification APIs must never accept browser-supplied parent/family/device ownership as authority.
-- **Safety boundary:** documentation only. No application code, migration, production SQL, parent test-account changes, Edge Function deployment, notification dispatch or production deployment.
-- **Verification:** reviewed the Portal Parent Home, saved-child helper, family management, availability submission, calendar and browser client sources, plus the existing parent access contract and live isolation test. This is not a live RLS audit or proof of production isolation.
-- **Next:** Stage A implementation — parent session creation, resolution and revocation, followed by endpoint/client refactoring and synthetic integration tests. No parent push rollout until session and parent/family isolation tests pass.
+- **Scope:** opt-in parent push for fixture updates targeted to saved-child age groups, plus club-wide communications to all opted-in parents.
+- **Routing:** fixture updates use server-resolved saved-child age groups; club communications go to every opted-in parent regardless of saved-child status. Deduplicate across multiple children in the same age group and retries.
+- **Authentication:** preserve existing Parent Portal PIN sign-in and server-side parent authentication. No reusable parent-session rebuild. Resolve recipient, saved-child age groups and device ownership server-side.
+- **Controls:** simple parent push enable/disable and device subscription lifecycle. Only fixture updates and club communications are in scope.
+- **Existing access assurance:** retain the dashboard's existing Pass evidence: live Parent Home isolation check #9 and synthetic parent/child/role database check #69. Do not reopen those tests as a prerequisite; add only feature-specific notification targeting and subscription ownership tests.
+- **Out of scope:** parent Notification Centre, broader authentication/RLS rebuild, new notification categories, Check-In staff/coach auth changes, Coach Push changes and System Admin rule changes.
+- **Safety boundary:** this PR remains documentation/requirements only. No application code, migration, production SQL, parent test-account changes, Edge Function deployment, notification dispatch or production deployment.
+- **Next:** inspect the real Portal fixture and club communication event sources and saved-child age-group fields, then implement the smallest reviewable parent push feature against verified source behaviour. Any production migration or deployment requires separate review and explicit approval.

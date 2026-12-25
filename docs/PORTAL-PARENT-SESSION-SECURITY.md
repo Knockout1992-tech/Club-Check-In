@@ -97,3 +97,58 @@ Add only feature-specific tests: authenticated subscription ownership, opt-in/op
 - Existing Portal and Check-In push subscription/dispatch patterns, preserving the application boundary.
 
 Implementation must use verified source fields and event flows, not guessed table or function names.
+
+
+## 10. Verified Portal source-flow audit
+
+The source audit has now confirmed the actual data and lifecycle paths. Portal application code is in `Knockout1992-tech/Club-Match-Availability`; shared administration Edge Functions are maintained in `Knockout1992-tech/Club-Check-In`.
+
+### Fixture source and lifecycle
+
+- Parent saved-child targeting data is `match_parent_saved_children`, with `age_group_id`, `owner_parent_id`, `family_id` and `active`.
+- `loadParentSavedChildren` resolves both the parent's own active saved children and active saved children shared through the parent's current family. It de-duplicates by saved-child ID.
+- Fixture audience data is `match_fixture_age_groups(fixture_id, age_group_id)`, joined to `age_groups`.
+- Manually managed fixtures are created by `create_fixture` as `draft`, with their age-group links added, then published by `publish_fixture` by changing status from `draft` to `open`.
+- Manual fixture edits and cancellations are handled by `admin_fixtures`. Edits update fixture details and may update age-group links; cancellation changes status to `cancelled`.
+- Season Planner events are synchronised through the authorised `parent_home` `sync_calendar` action. `syncCurrentSeasonEvents` groups current-season `season_planner_events`, creates or updates linked `match_fixtures`, and maintains `season_event_fixture_links` and `match_fixture_age_groups`. Disabled or cancelled Planner events close their linked availability fixture; a Planner cancellation is represented by the source event's `event_type = cancelled`.
+- Parent Home itself reads already-synchronised open fixtures; it does not create them during a normal parent read.
+
+**Implementation implication:** targeting must use the persisted fixture-to-age-group links and current active saved-child/family records, not browser filters or the Parent Home display payload. Fixture lifecycle coverage must account for both direct fixture functions and Season Planner synchronisation. A naive trigger on fixture insert alone is insufficient because direct fixture creation inserts the fixture and age-group links in separate requests, and Planner sync can update existing fixtures repeatedly. The implementation must enqueue only material, publishable changes after the age-group audience is available and deduplicate repeated syncs.
+
+### Club communication source and lifecycle
+
+- Club communications are managed by `manage_club_communications` and stored in `club_announcements`.
+- The save action creates or updates an announcement as `draft` or `published`, with `published_at`, `expires_at`, `priority` and `pinned`.
+- A scheduled announcement is stored with `status = published` and a future `published_at`; Parent Home does not return it until `published_at <= now`.
+- The Parent Home query returns published/archived announcements whose publication time has arrived. It is a whole-club communication feed, not an age-group-targeted feed.
+- Archiving changes status to `archived`; it is not a new communication and must not create a new push.
+- Attachments are stored separately in `club_announcement_attachments`; push payloads should not contain attachment URLs or message contents.
+
+**Implementation implication:** immediate announcements can be queued on first publication; future-scheduled announcements need reliable due-time processing at `published_at`. Editing an already-published announcement must not accidentally send it as a brand-new announcement. Archiving must not send. Expiry should prevent stale scheduled delivery.
+
+### Existing Portal push capability
+
+- Portal `sw.js` currently implements app-shell caching only. It has no `push` or `notificationclick` handlers.
+- The existing Coach Web Push implementation belongs to Check-In and uses its own subscription endpoint, preferences and service-worker path. It is not a parent subscription mechanism and must remain unchanged.
+- Parent push therefore needs a Portal-scoped subscription and delivery path, while preserving the existing parent PIN authentication and existing service-worker registration.
+
+### Source files verified
+
+**Club-Match-Availability**
+- `supabase/functions/parent_home/index.ts`
+- `supabase/functions/parent_home/saved_children.ts`
+- `supabase/functions/parent_calendar/index.ts`
+- `supabase/functions/submit_availability/index.ts`
+- `app.js`
+- `sw.js`
+- `tests/communications-contract.cjs`
+
+**Club-Check-In**
+- `supabase/functions/create_fixture/index.ts`
+- `supabase/functions/publish_fixture/index.ts`
+- `supabase/functions/admin_fixtures/index.ts`
+- `supabase/functions/manage_club_communications/index.ts`
+- `club-check-in/js/club-communications.js`
+- `club-check-in/js/notifications.js` (Coach implementation reviewed for separation only)
+
+This is a source-level flow review. No live database data was read or changed, and no notification was dispatched.

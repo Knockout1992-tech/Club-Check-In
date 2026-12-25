@@ -67,8 +67,10 @@ assert.match(management, /\.map\(role => \(\{coach:"Coaches",admin:"Admins",syst
 assert.match(management, /notificationRuleTimingSummary/);
 assert.match(management, /notificationRuleFrequencySummary/);
 assert.match(management, /notificationRuleGroupingSummary/);
-assert.doesNotMatch(management, /data-field="timing"|data-field="frequency"|data-field="grouping"/,
-  "Source-managed timing, frequency and grouping must not be presented as editable controls");
+assert.match(management, /data-field.*timing_mode/);
+assert.match(management, /data-field="frequency_mode"/);
+assert.match(management, /data-field.*grouping_enabled/);
+assert.match(management, /data-field.*grouping_window_minutes/);
 assert.match(inboxRpc, /extensions\.digest\(convert_to\(supplied_session_token/);
 assert.match(inboxRpc, /s\.installation_id=btrim\(supplied_installation_id\)/);
 assert.match(inboxRpc, /s\.revoked_at is null[\s\S]*?s\.expires_at>now\(\)/);
@@ -250,3 +252,51 @@ assert.match(inbox, /function notificationCentreCategory\(item\)/);
 assert.match(styles, /\.notification-centre-modal \.um-create-dialog/);
 assert.match(styles, /\.notification-centre-modal \.notification-centre-list/);
 assert.match(html, /notification-inbox\.js\?v=modular-notification-centre-2/);
+
+
+// Expanded rule delivery controls: Admin and First-Aider rules may use push,
+// while First-Aider push must not be routed to the System Admin inbox identity.
+const ruleManagementUi = fs.readFileSync("js/notification-management.js", "utf8");
+const expandedRuleMigration = fs.readFileSync("supabase/migrations/20261224233000_expand_notification_rule_push_channels.sql", "utf8");
+const rolePushMigration = fs.readFileSync("supabase/migrations/20261224190000_role_based_push_notifications.sql", "utf8");
+assert.match(ruleManagementUi, /\["admin", "first_aid"\]\.includes\(rule\.category\) \? \["dashboard", "push"\]/,
+  "Admin and First-Aider rules must offer dashboard and push delivery");
+assert.match(ruleManagementUi, /channels\.includes\("push"\) && rule\.category === "first_aid" && roles\.includes\("system_admin"\)/,
+  "The UI must prevent First-Aider push from being assigned to System Admin recipients");
+assert.match(expandedRuleMigration, /p_channel='push' and v_old\.category not in \('coach','admin','first_aid'\)/,
+  "The rule-save RPC must allow push only for supported Coach, Admin and First-Aider categories");
+assert.match(expandedRuleMigration, /p_channel='push' and v_old\.category='first_aid'[\s\S]*?'system_admin'=any\(p_recipient_roles\)/,
+  "The database must prevent First-Aider push deliveries from targeting System Admin");
+assert.match(expandedRuleMigration, /v_old\.protected[\s\S]*?p_channel<>'dashboard'/,
+  "Protected critical System Admin security alerts must remain dashboard-only");
+assert.match(expandedRuleMigration, /security' then array\['system_admin'\]/,
+  "Security alert recipients must remain restricted to System Admin");
+assert.match(expandedRuleMigration, /privacy' then array\['system_admin'\]/,
+  "Privacy alert recipients must remain restricted to System Admin");
+
+const configurableRuleMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261225090000_notification_rule_channels_timing_frequency_grouping.sql"), "utf8");
+assert.match(management, /data-field.*channel.*value=/, "Delivery channels must be rendered as independent checkboxes");
+assert.match(management, /p_channels: channels/);
+assert.match(management, /data-field.*timing_offset_days/);
+assert.match(management, /data-field.*delivery_time/);
+assert.match(management, /data-field.*frequency_interval_days/);
+assert.match(configurableRuleMigration, /add column if not exists channels text\[\]/i);
+assert.match(configurableRuleMigration, /p_channels text\[\]/);
+assert.match(configurableRuleMigration, /channels=p_channels/);
+assert.match(configurableRuleMigration, /apply_notification_rule_event_settings/);
+assert.match(configurableRuleMigration, /when 'before' then new\.scheduled_for/);
+assert.match(configurableRuleMigration, /when 'after' then new\.scheduled_for/);
+assert.match(configurableRuleMigration, /grouping_window_minutes\*60/);
+assert.match(configurableRuleMigration, /materialize_persistent_notification_repeats/);
+assert.match(configurableRuleMigration, /frequency_mode='persistent'/);
+assert.match(configurableRuleMigration, /when 'before' then -abs\(r\.timing_offset_days\)/);
+assert.match(configurableRuleMigration, /when 'after' then abs\(r\.timing_offset_days\)/);
+assert.match(configurableRuleMigration, /r\.delivery_time/);
+assert.match(configurableRuleMigration, /Persistent reminders require an interval of at least one day/);
+assert.match(configurableRuleMigration, /Enabled grouping requires a window of at least one minute/);
+assert.match(configurableRuleMigration, /p_frequency_mode is distinct from v_old\.frequency_mode/);
+assert.match(rolePushMigration, /r\.category,r\.channels into v_rule_category,v_rule_channels/);
+assert.match(rolePushMigration, /not \('push'=any\(coalesce\(v_rule_channels/);
+assert.match(configurableRuleMigration, /e\.event_key not like '%:repeat:%'/);
+assert.match(expandedRuleMigration, /p_channel='push'/, "Legacy migration remains available for upgrade history");
+console.log("Expanded notification rule delivery contract passed.");

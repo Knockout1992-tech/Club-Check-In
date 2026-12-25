@@ -107,13 +107,19 @@ function openNotificationRule(ruleKey) {
     const rule = (notificationManagementData?.rules || []).find(item => item.rule_key === ruleKey);
     if (!rule) return;
     const locked = rule.protected;
+    const configurableBehaviour = ["admin","first_aid","privacy"].includes(rule.category);
     const allowed = {coach:["coach"],admin:["admin"],security:["system_admin"],privacy:["system_admin"],first_aid:["first_aider","system_admin"]}[rule.category] || [];
     const roleOptions = allowed.map(role => '<label class="um-create-check-row"><input type="checkbox" data-field="role" value="' + role + '"' +
         ((rule.recipient_roles || []).includes(role) ? ' checked' : '') + (locked ? ' disabled' : '') + '> ' +
         ({coach:"Coaches",admin:"Admins",system_admin:"System Admin",first_aider:"First Aiders"}[role]) + '</label>').join("");
-    const channelOptions = (rule.category === "coach" ? ["push"] : ["dashboard"]).map(channel =>
-        '<option value="' + channel + '"' + (rule.channel === channel ? ' selected' : '') + '>' +
-        (channel === "push" ? "Push notification" : "Dashboard alert") + '</option>').join("");
+    const supportedChannels = rule.category === "coach" ? ["push"] :
+        ["admin", "first_aid"].includes(rule.category) ? ["dashboard", "push"] : ["dashboard"];
+    const selectedChannels = Array.isArray(rule.channels) && rule.channels.length
+        ? rule.channels : [rule.channel || "dashboard"];
+    const channelOptions = supportedChannels.map(channel =>
+        '<label class="um-create-check-row"><input type="checkbox" data-field="channel" value="' + channel + '"' +
+        (selectedChannels.includes(channel) ? ' checked' : '') + (locked ? ' disabled' : '') + '> ' +
+        (channel === "push" ? "Push notification" : "Dashboard inbox") + '</label>').join("");
     const disabled = locked ? " disabled" : "";
     openClubFormModal({
         id:"notificationRuleModal", kicker:"SYSTEM ADMIN · NOTIFICATION RULE", title:rule.title,
@@ -123,14 +129,14 @@ function openNotificationRule(ruleKey) {
             notificationHelpField("Rule status","enabled","Switch this notification on or off. Protected critical security alerts cannot be disabled.",'<label class="um-create-check-row"><input type="checkbox" data-field="enabled" ' + (rule.enabled ? "checked" : "") + disabled + '> Enable this notification</label>',true) +
             notificationHelpField("Recipients","recipients","Choose who receives the alert. Coach notifications must remain limited to Coaches assigned to the relevant age groups. Security and privacy alerts are restricted to System Admin.",'<div class="um-create-check-list">' + roleOptions + '</div><p class="um-create-hint">Recipient choices are restricted to the roles permitted for this notification.</p>',true) +
             '</div></details><details class="notification-form-module"><summary>Delivery method</summary><div class="notification-form-module-content">' +
-            notificationHelpField("Delivery method","channel","How the alert is delivered. This rule only offers channels currently supported for its category; unavailable channels must not be presented as active.",'<select class="um-create-select" id="notification-channel" data-field="channel"' + disabled + '>' + channelOptions + '</select>') +
+            notificationHelpField("Delivery channels","channels","Choose one or both supported channels. Dashboard inbox delivery remains independent of personal push preferences. Push delivery is additionally gated by each recipient's master switch and individual preference. First-Aider push is restricted to First Aiders.",'<div class="um-create-check-list" id="notification-channels">' + channelOptions + '</div>') +
             '</div></details><details class="notification-form-module"><summary>Timing and behaviour</summary><div class="notification-form-module-content">' +
-            notificationHelpField("Trigger schedule","timing","Timing is controlled by the source workflow so reminders stay aligned with the real event, due date or security milestone.",'<p class="um-create-hint">' + notificationEscape(notificationRuleTimingSummary(rule)) + '</p>',true) +
-            notificationHelpField("Frequency","frequency","The source workflow controls deduplication, milestone repetition and when an outstanding alert is resolved.",'<p class="um-create-hint">' + notificationEscape(notificationRuleFrequencySummary(rule)) + '</p>',true) +
-            notificationHelpField("Notification grouping","grouping","Grouping is applied by the destination workflow. Separate security incidents are never merged.",'<p class="um-create-hint">' + notificationEscape(notificationRuleGroupingSummary(rule)) + '</p>',true) +
+            notificationHelpField("Trigger schedule","timing","Choose when an Admin parent-verification alert is released relative to registration, or adjust First-Aider reminders relative to the bag-check/expiry date. Coach dispatch and protected security signals retain their source timing.",((rule.trigger_type === "event" && rule.category === "admin") || rule.category === "first_aid") ? '<select class="um-create-select" data-field="timing_mode"' + disabled + '><option value="immediate"' + (rule.timing_mode === "immediate" ? " selected" : "") + '>Immediately</option><option value="before"' + (rule.timing_mode === "before" ? " selected" : "") + '>Before the event</option><option value="on"' + (rule.timing_mode === "on" ? " selected" : "") + '>On the event date</option><option value="after"' + (rule.timing_mode === "after" ? " selected" : "") + '>After the event</option></select><label class="um-create-field-label">Offset in days<input class="um-create-input" type="number" min="0" max="365" data-field="timing_offset_days" value="' + Number(rule.timing_offset_days || 0) + '"' + disabled + '></label><label class="um-create-field-label">Delivery time<input class="um-create-input" type="time" data-field="delivery_time" value="' + notificationEscape(String(rule.delivery_time || "08:00").slice(0,5)) + '"' + disabled + '></label>' : '<p class="um-create-hint">' + notificationEscape(notificationRuleTimingSummary(rule)) + ' Timing is retained by the source planner for this scheduled rule.</p>',true) +
+            notificationHelpField("Frequency","frequency","Choose whether the source event is sent once, per milestone, or repeated while it remains unresolved. Persistent repeats require an interval in days.",configurableBehaviour ? '<select class="um-create-select" data-field="frequency_mode"' + disabled + '><option value="once"' + (rule.frequency_mode === "once" ? " selected" : "") + '>Once</option><option value="milestone"' + (rule.frequency_mode === "milestone" ? " selected" : "") + '>Each milestone</option><option value="persistent"' + (rule.frequency_mode === "persistent" ? " selected" : "") + '>Repeat while outstanding</option></select><label class="um-create-field-label">Repeat interval (days)<input class="um-create-input" type="number" min="0" max="365" data-field="frequency_interval_days" value="' + Number(rule.frequency_interval_days || 0) + '"' + disabled + '></label>' : '<p class="um-create-hint">' + notificationEscape(notificationRuleFrequencySummary(rule)) + '</p>',true) +
+            notificationHelpField("Notification grouping","grouping","Group related notifications within a time window. Protected critical security alerts are never grouped.",configurableBehaviour ? '<label class="um-create-check-row"><input type="checkbox" data-field="grouping_enabled" ' + (rule.grouping_enabled ? "checked" : "") + disabled + '> Enable grouping</label><label class="um-create-field-label">Grouping window (minutes)<input class="um-create-input" type="number" min="0" max="120" data-field="grouping_window_minutes" value="' + Number(rule.grouping_window_minutes || 0) + '"' + disabled + '></label>' : '<p class="um-create-hint">' + notificationEscape(notificationRuleGroupingSummary(rule)) + '</p>',true) +
             '</div></details>' +
             (rule.protected ? '<p class="notification-protected-note">Protected critical security rule · always enabled · immediate System Admin alert · quiet hours bypassed.</p>' : ''),
-        submitLabel:locked ? "" : "Save notification", onSubmit:() => saveNotificationRule(ruleKey), focusId:"notification-channel"
+        submitLabel:locked ? "" : "Save notification", onSubmit:() => saveNotificationRule(ruleKey), focusId:"notification-channels"
     });
     const modal = document.getElementById("notificationRuleModal");
     modal?.querySelectorAll("[data-notification-help]").forEach(button => {
@@ -178,7 +184,7 @@ function renderNotificationManagement() {
         '<div class="notification-management"><style>.notification-config-container{padding:14px;border:1px solid #cbdce8;border-radius:14px;background:linear-gradient(145deg,#fff 0%,#f5f9fc 100%);box-shadow:0 4px 12px rgba(20,48,72,.045)}.notification-config-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 12px;padding:2px 1px 11px;border-bottom:1px solid #e2ebf2}.notification-config-heading strong{display:block;color:#1d3e56;font-size:14px}.notification-config-heading p{margin:4px 0 0;color:#718596;font-size:11px;line-height:1.4}.notification-global-launch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:12px 13px;border:1px solid #d5e3ed;border-radius:11px;background:linear-gradient(120deg,#edf5fa,#fff)}.notification-global-launch>div{min-width:0}.notification-global-launch .fa-hero-kicker{color:#397b9e;font-size:9px;font-weight:850;letter-spacing:1px}.notification-global-launch h3{margin:4px 0;font-size:13px;color:#1c3d56}.notification-global-launch p{margin:0;font-size:10px;line-height:1.4;color:#708596}.notification-global-launch button{flex:0 0 auto;min-height:38px;padding:8px 11px;font-size:10px}.notification-management .fa-section{margin-top:10px;padding:13px;border-color:#d8e5ed;border-radius:11px;background:#fff}.notification-management .fa-section-heading h3{font-size:14px}.notification-management .fa-section-heading p{font-size:10px}.notification-management .notification-capability-note{font-size:10px;line-height:1.4}.notification-management .notification-category{margin-top:9px;padding:0;border:1px solid #d8e5ed;border-radius:11px;background:#fff;overflow:hidden}.notification-management .notification-category-heading{padding:12px 13px;margin:0;background:#f6f9fc}.notification-management .notification-category[open] .notification-category-heading{border-bottom:1px solid #e5edf3;background:#edf5fa}.notification-management .notification-rule-list{padding:8px 12px}@media(max-width:520px){.notification-global-launch{align-items:flex-start;flex-direction:column}.notification-global-launch button{width:100%}.notification-config-container{padding:11px}}</style><div class="notification-config-container"><div class="notification-config-heading"><div><strong>Club notifications</strong><p>Manage notification delivery settings and the alerts used across the club.</p></div></div><section class="fa-section notification-global-launch"><div><span class="fa-hero-kicker">GLOBAL DELIVERY SETTINGS</span><h3>Quiet hours</h3><p>Control when non-critical notifications are held.</p></div><button type="button" class="secondary-button" onclick="openGlobalNotificationSettings()">Manage settings</button></section>' +
         '<section class="fa-section"><div class="fa-section-heading"><div><h3>Notification rules</h3><p>Choose which alerts are enabled and who receives them. Source workflows control the exact trigger schedule.</p></div></div>' +
         '<label class="notification-filter-label">Filter rules<select id="notification-rule-filter" onchange="setNotificationManagementFilter(this.value)">' + options + '</select></label>' +
-        '<p class="notification-capability-note">Dashboard alerts and existing Coach push are available. Other push/email channels are not enabled by this foundation.</p></section>' +
+        '<p class="notification-capability-note">Dashboard alerts and push are available for Coach, Admin and First-Aider rules. System Admin security and privacy alerts remain protected dashboard alerts.</p></section>' +
         sections + '</div></div>';
     renderNotificationHistory();
 }
@@ -282,20 +288,33 @@ async function saveNotificationRule(ruleKey) {
     if (!rule || !card) return;
     const field = name => card.querySelector('[data-field="' + name + '"]');
     const roles = [...card.querySelectorAll("[data-field=\"role\"]:checked")].map(option => option.value);
+    const channels = [...card.querySelectorAll("[data-field=\"channel\"]:checked")].map(option => option.value);
+    if (!channels.length) {
+        await appAlert("Select at least one delivery channel.", "Delivery channel required", "warning");
+        return;
+    }
+    if (["admin","first_aid"].includes(rule.category) && !channels.includes("dashboard")) {
+        await appAlert("Dashboard inbox must remain selected. Push can be added as a second channel.", "Dashboard channel required", "warning");
+        return;
+    }
+    if (channels.includes("push") && rule.category === "first_aid" && roles.includes("system_admin")) {
+        await appAlert("First-Aider push can only be sent to First Aiders. Remove System Admin from the recipients or choose Dashboard alert.", "Recipient selection required", "warning");
+        return;
+    }
     const args = {
         p_system_admin_pin: currentSystemAdminPIN,
         p_rule_key: ruleKey,
         p_enabled: field("enabled").checked,
         p_recipient_roles: roles,
         p_recipient_age_group_ids: rule.recipient_age_group_ids || [],
-        p_channel: field("channel").value,
-        p_timing_mode: rule.timing_mode,
-        p_timing_offset_days: Number(rule.timing_offset_days || 0),
-        p_delivery_time: rule.delivery_time || "08:00",
-        p_frequency_mode: rule.frequency_mode,
-        p_frequency_interval_days: Number(rule.frequency_interval_days || 0),
-        p_grouping_enabled: Boolean(rule.grouping_enabled),
-        p_grouping_window_minutes: Number(rule.grouping_window_minutes || 0),
+        p_channels: channels,
+        p_timing_mode: field("timing_mode")?.value || rule.timing_mode,
+        p_timing_offset_days: Number(field("timing_offset_days")?.value ?? rule.timing_offset_days ?? 0),
+        p_delivery_time: field("delivery_time")?.value || rule.delivery_time || "08:00",
+        p_frequency_mode: field("frequency_mode")?.value || rule.frequency_mode,
+        p_frequency_interval_days: Number(field("frequency_interval_days")?.value ?? rule.frequency_interval_days ?? 0),
+        p_grouping_enabled: field("grouping_enabled") ? field("grouping_enabled").checked : Boolean(rule.grouping_enabled),
+        p_grouping_window_minutes: Number(field("grouping_window_minutes")?.value ?? rule.grouping_window_minutes ?? 0),
         p_quiet_hours_enabled: Boolean(rule.quiet_hours_enabled),
         p_quiet_hours_start: rule.quiet_hours_start || null,
         p_quiet_hours_end: rule.quiet_hours_end || null

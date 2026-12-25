@@ -183,6 +183,12 @@ const fs = require("node:fs");
     "System Admin should open on the live assurance overview.");
   await page.addScriptTag({ path: path.resolve(__dirname, "../js/security-overview-admin.js") });
 
+  assert.equal(await page.evaluate(() => formatSystemAdminReleaseTimestamp("2026-12-25T06:31:28Z")),
+    "25 December 2026 at 06:31 GMT (UK local time)",
+    "The release manifest timestamp should be displayed as a readable UK local date and time.");
+  assert.equal(await page.evaluate(() => formatSystemAdminReleaseTimestamp("2026-07-25T06:31:28Z")),
+    "25 July 2026 at 07:31 BST (UK local time)",
+    "The release timestamp should account for British Summer Time.");
   await page.evaluate(() => loadSystemAdminAssurance());
   await page.locator(".sa-detail-register").evaluate(element => { element.open = true; });
   assert.equal(await page.locator('[data-assurance-key="database"].sa-overview-row .sa-check-status').innerText(), "Pass",

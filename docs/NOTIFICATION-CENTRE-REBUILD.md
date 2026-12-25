@@ -208,3 +208,21 @@ Use disposable/local test environments for schema integration. Production SQL du
 - Applied a responsive wider modal layout with a scrollable notification list.
 - The inbox remains shared across Coach, Admin and First Aider; no role-specific copies were introduced.
 - Validation: shared-modal contract assertions added; CI pending.
+
+
+### PR #210 — Configurable System Admin notification rules
+
+- **Repository:** `Knockout1992-tech/Club-Check-In`
+- **Scope:** configurable timing, frequency, grouping and multi-channel delivery for supported notification rules.
+- **Status:** merged to `main`; production mirror sync completed and the Club-Match-Availability Pages build passed.
+- **Supabase:** migration `20261225090000_notification_rule_channels_timing_frequency_grouping` deployed and verified separately. No further database changes were made for the Portal work.
+
+### PR # next — Club Portal parent session security foundation (design audit)
+
+- **Branch:** `notifications/portal-parent-session-foundation`
+- **Scope:** source-level audit and proposed session/token boundary before parent notifications.
+- **Findings:** Portal currently verifies parent name + six-digit PIN server-side on Parent Home and other parent Edge Function requests. The browser keeps the PIN in page-level JavaScript variables and resubmits it. Parent identity and family scope are derived server-side after PIN verification; saved-child owner/family filtering is already present. The existing live isolation workflow covers Parent Home's synthetic Parent A/B child visibility only, not session lifecycle or notification/device access.
+- **Proposal:** introduce a separate opaque parent session, store only a token hash server-side, resolve parent identity from the session, re-read current family membership for each family-scoped operation, and remove retained/resubmitted browser PINs. Notification APIs must never accept browser-supplied parent/family/device ownership as authority.
+- **Safety boundary:** documentation only. No application code, migration, production SQL, parent test-account changes, Edge Function deployment, notification dispatch or production deployment.
+- **Verification:** reviewed the Portal Parent Home, saved-child helper, family management, availability submission, calendar and browser client sources, plus the existing parent access contract and live isolation test. This is not a live RLS audit or proof of production isolation.
+- **Next:** Stage A implementation — parent session creation, resolution and revocation, followed by endpoint/client refactoring and synthetic integration tests. No parent push rollout until session and parent/family isolation tests pass.

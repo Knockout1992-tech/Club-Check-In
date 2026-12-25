@@ -134,6 +134,8 @@ begin
 end;
 $function$;
 
+-- Retire the single-channel RPC so older clients cannot bypass the channel-set model.
+revoke all on function public.save_notification_rule(text,text,boolean,text[],bigint[],text,text,integer,time,text,integer,boolean,integer,boolean,time,time) from public,anon,authenticated;
 revoke all on function public.save_notification_rule(text,text,boolean,text[],bigint[],text[],text,integer,time,text,integer,boolean,integer,boolean,time,time) from public;
 grant execute on function public.save_notification_rule(text,text,boolean,text[],bigint[],text[],text,integer,time,text,integer,boolean,integer,boolean,time,time) to anon, authenticated;
 

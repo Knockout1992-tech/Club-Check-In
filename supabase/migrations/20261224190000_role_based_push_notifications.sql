@@ -51,15 +51,20 @@ set search_path = ''
 as $function$
 declare
     v_rule_category text;
+    v_rule_channels text[];
 begin
     if new.channel <> 'dashboard' or new.recipient_role not in ('admin','first_aider') then
         return new;
     end if;
 
-    select r.category into v_rule_category
+    select r.category,r.channels into v_rule_category,v_rule_channels
       from public.notification_events e
       join public.notification_rules r on r.rule_key=e.rule_key
      where e.id=new.event_id;
+
+    if not ('push'=any(coalesce(v_rule_channels,array['dashboard']::text[]))) then
+        return new;
+    end if;
 
     if (new.recipient_role='admin' and v_rule_category <> 'admin')
        or (new.recipient_role='first_aider' and v_rule_category <> 'first_aid') then

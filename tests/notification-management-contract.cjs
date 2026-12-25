@@ -260,7 +260,7 @@ const ruleManagementUi = fs.readFileSync("js/notification-management.js", "utf8"
 const expandedRuleMigration = fs.readFileSync("supabase/migrations/20261224233000_expand_notification_rule_push_channels.sql", "utf8");
 assert.match(ruleManagementUi, /\["admin", "first_aid"\]\.includes\(rule\.category\) \? \["dashboard", "push"\]/,
   "Admin and First-Aider rules must offer dashboard and push delivery");
-assert.match(ruleManagementUi, /channels\\.includes\\("push"\\) && rule\\.category === "first_aid" && roles\\.includes\\("system_admin"\\)/,
+assert.match(ruleManagementUi, /channels\.includes\("push"\) && rule\.category === "first_aid" && roles\.includes\("system_admin"\)/,
   "The UI must prevent First-Aider push from being assigned to System Admin recipients");
 assert.match(expandedRuleMigration, /p_channel='push' and v_old\.category not in \('coach','admin','first_aid'\)/,
   "The rule-save RPC must allow push only for supported Coach, Admin and First-Aider categories");
@@ -279,15 +279,15 @@ assert.match(management, /p_channels: channels/);
 assert.match(management, /data-field="timing_offset_days"/);
 assert.match(management, /data-field="delivery_time"/);
 assert.match(management, /data-field="frequency_interval_days"/);
-assert.match(configurableRuleMigration, /add column if not exists channels text\\[\\]/i);
-assert.match(configurableRuleMigration, /p_channels text\\[\\]/);
+assert.match(configurableRuleMigration, /add column if not exists channels text\[\]/i);
+assert.match(configurableRuleMigration, /p_channels text\[\]/);
 assert.match(configurableRuleMigration, /channels=p_channels/);
 assert.match(configurableRuleMigration, /apply_notification_rule_event_settings/);
-assert.match(configurableRuleMigration, /when 'before' then new\\.scheduled_for/);
-assert.match(configurableRuleMigration, /when 'after' then new\\.scheduled_for/);
-assert.match(configurableRuleMigration, /grouping_window_minutes\\*60/);
+assert.match(configurableRuleMigration, /when 'before' then new\.scheduled_for/);
+assert.match(configurableRuleMigration, /when 'after' then new\.scheduled_for/);
+assert.match(configurableRuleMigration, /grouping_window_minutes\*60/);
 assert.match(configurableRuleMigration, /materialize_persistent_notification_repeats/);
 assert.match(configurableRuleMigration, /frequency_mode='persistent'/);
-assert.match(configurableRuleMigration, /e\\.event_key not like '%:repeat:%'/);
+assert.match(configurableRuleMigration, /e\.event_key not like '%:repeat:%'/);
 assert.match(expandedRuleMigration, /p_channel='push'/, "Legacy migration remains available for upgrade history");
 console.log("Expanded notification rule delivery contract passed.");

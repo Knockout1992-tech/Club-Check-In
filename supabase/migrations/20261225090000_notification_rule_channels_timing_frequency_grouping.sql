@@ -211,4 +211,192 @@ begin
  end if;
 end;
 $schedule$;
+-- First-Aider reminders now calculate their due date from the editable rule timing.
+create or replace function public.plan_first_aid_notification_events()
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+    v_inserted integer := 0;
+    v_today date := (now() at time zone 'Europe/London')::date;
+begin
+    create temporary table if not exists pg_temp.first_aid_notification_plan (
+        rule_key text not null,
+        source_type text not null,
+        source_id text not null,
+        event_key text primary key,
+        milestone_key text not null,
+        title text not null,
+        body text not null,
+        payload jsonb not null,
+        scheduled_for timestamptz not null,
+        group_key text not null
+    ) on commit drop;
+    truncate table pg_temp.first_aid_notification_plan;
+
+    -- Bag check due soon and first overdue day.
+    insert into pg_temp.first_aid_notification_plan
+    select
+        x.rule_key, 'first_aid_bag', b.id::text,
+        'first-aid-bag:' || b.id::text || ':' || x.milestone || ':' || b.next_check_due_date::text,
+        x.milestone, x.title, x.body,
+        jsonb_build_object(
+            'bag_id',b.id,
+            'bag_contact_person_id',b.bag_contact_person_id,
+            'recipient_person_ids',coalesce((
+                select jsonb_agg(distinct ura.person_id)
+                from public.user_role_assignments ura
+                where ura.role_key='first_aider'
+                  and (
+                    ura.person_id=b.bag_contact_person_id
+                    or exists (
+                        select 1
+                        from public.user_age_group_assignments uga
+                        join public.first_aid_bag_age_group_assignments baga
+                          on baga.age_group_id=uga.age_group_id
+                         and baga.bag_id=b.id
+                         and baga.unassigned_at is null
+                        where uga.person_id=ura.person_id
+                    )
+                  )
+            ),'[]'::jsonb),
+            'planned_age_group_ids',b.planned_age_group_ids,
+            'due_date',b.next_check_due_date,
+            'destination','first-aider-management'
+        ),
+        ((b.next_check_due_date + case r.timing_mode
+            when 'before' then -abs(r.timing_offset_days)
+            when 'after' then abs(r.timing_offset_days)
+            when 'on' then 0 else x.day_offset end)::timestamp + r.delivery_time)
+            at time zone coalesce(r.timezone,'Europe/London'),
+        'first-aid-bag:' || b.id::text || ':' || b.next_check_due_date::text
+    from public.first_aid_bags b
+    cross join (values
+        ('first_aid_check_due_soon','due_soon','Equipment check due soon',
+         'A first-aid bag check is due in 30 days.',-30),
+        ('first_aid_check_overdue','overdue','Equipment check overdue',
+         'A scheduled first-aid bag check is now overdue.',1)
+    ) as x(rule_key,milestone,title,body,day_offset)
+    join public.notification_rules r on r.rule_key=x.rule_key and r.enabled
+    where b.issued is true
+      and b.next_check_due_date is not null
+      and (
+        (x.milestone='due_soon' and b.next_check_due_date >= v_today)
+        or
+        (x.milestone='overdue' and b.next_check_due_date < v_today)
+      );
+
+    -- Expiry milestones for active items only. No expiry date means no alert.
+    insert into pg_temp.first_aid_notification_plan
+    select
+        x.rule_key, 'first_aid_item', c.id::text,
+        'first-aid-item:' || c.id::text || ':' || x.milestone || ':' || c.expiry_date::text,
+        x.milestone, x.title, x.body,
+        jsonb_build_object(
+            'item_id',c.id,'bag_id',b.id,
+            'bag_contact_person_id',b.bag_contact_person_id,
+            'recipient_person_ids',coalesce((
+                select jsonb_agg(distinct ura.person_id)
+                from public.user_role_assignments ura
+                where ura.role_key='first_aider'
+                  and (
+                    ura.person_id=b.bag_contact_person_id
+                    or exists (
+                        select 1
+                        from public.user_age_group_assignments uga
+                        join public.first_aid_bag_age_group_assignments baga
+                          on baga.age_group_id=uga.age_group_id
+                         and baga.bag_id=b.id
+                         and baga.unassigned_at is null
+                        where uga.person_id=ura.person_id
+                    )
+                  )
+            ),'[]'::jsonb),
+            'planned_age_group_ids',b.planned_age_group_ids,
+            'expiry_date',c.expiry_date,
+            'destination','first-aider-management'
+        ),
+        ((c.expiry_date + case r.timing_mode
+            when 'before' then -abs(r.timing_offset_days)
+            when 'after' then abs(r.timing_offset_days)
+            when 'on' then 0 else x.day_offset end)::timestamp + r.delivery_time)
+            at time zone coalesce(r.timezone,'Europe/London'),
+        'first-aid-bag:' || b.id::text || ':' || c.expiry_date::text
+    from public.first_aid_bag_contents c
+    join public.first_aid_bags b on b.id=c.bag_id
+    cross join (values
+        ('first_aid_expiry_approaching','expiry_approaching','Equipment expiry approaching',
+         'An item in a first-aid bag expires in 30 days.',-30),
+        ('first_aid_item_expired','expired','Equipment item expired',
+         'An item in a first-aid bag has reached its expiry date.',0),
+        ('first_aid_remains_expired','remains_expired','Item remains expired',
+         'An item remains expired 30 days after its expiry date.',30)
+    ) as x(rule_key,milestone,title,body,day_offset)
+    join public.notification_rules r on r.rule_key=x.rule_key and r.enabled
+    where b.issued is true
+      and c.removed_at is null
+      and c.condition_status='serviceable'
+      and c.expiry_date is not null
+      and (
+        (x.milestone='expiry_approaching' and c.expiry_date > v_today)
+        or
+        (x.milestone='expired' and c.expiry_date <= v_today and c.expiry_date > v_today - 30)
+        or
+        (x.milestone='remains_expired' and c.expiry_date + 30 <= v_today
+          and c.removed_at is null)
+      );
+
+    -- Cancel only obsolete, not-yet-delivered first-aid events. Delivered
+    -- milestones remain in history for audit purposes.
+    update public.notification_events e
+       set status='cancelled',updated_at=now()
+     where e.rule_key in (
+        'first_aid_check_due_soon','first_aid_check_overdue',
+        'first_aid_expiry_approaching','first_aid_item_expired','first_aid_remains_expired'
+     )
+       and e.status in ('scheduled','pending')
+       and not exists (
+           select 1 from pg_temp.first_aid_notification_plan p
+           where p.event_key=e.event_key
+       );
+    update public.notification_events e
+       set status='resolved',resolved_at=now(),updated_at=now()
+     where e.rule_key in (
+        'first_aid_check_due_soon','first_aid_check_overdue',
+        'first_aid_expiry_approaching','first_aid_item_expired','first_aid_remains_expired'
+     )
+       and e.status='dispatched'
+       and exists (
+           select 1 from public.notification_rules r
+            where r.rule_key=e.rule_key and r.enabled
+       )
+       and not exists (
+           select 1 from pg_temp.first_aid_notification_plan p
+           where p.event_key=e.event_key
+       );
+
+    insert into public.notification_events as existing_events
+        (rule_key,source_type,source_id,event_key,milestone_key,title,body,payload,
+         status,scheduled_for,group_key)
+    select p.rule_key,p.source_type,p.source_id,p.event_key,p.milestone_key,p.title,p.body,
+           p.payload,
+           case when p.scheduled_for <= now() then 'pending' else 'scheduled' end,
+           p.scheduled_for,p.group_key
+    from pg_temp.first_aid_notification_plan p
+    on conflict (event_key) do update
+       set status=excluded.status,
+           scheduled_for=excluded.scheduled_for,
+           payload=excluded.payload,
+           resolved_at=null,
+           updated_at=now()
+     where existing_events.status in ('cancelled','resolved');
+
+    get diagnostics v_inserted = row_count;
+    return v_inserted;
+end;
+$function$;
+revoke all on function public.plan_first_aid_notification_events() from public,anon,authenticated;
+
 commit;

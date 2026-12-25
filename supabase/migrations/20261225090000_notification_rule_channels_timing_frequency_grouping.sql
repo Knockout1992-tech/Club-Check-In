@@ -58,7 +58,13 @@ begin
 
     if p_timing_offset_days not between -365 and 365 then raise exception 'Timing offset is out of range'; end if;
     if p_frequency_interval_days not between 0 and 365 then raise exception 'Frequency interval is out of range'; end if;
+    if p_frequency_mode='persistent' and p_frequency_interval_days<1 then
+        raise exception 'Persistent reminders require an interval of at least one day';
+    end if;
     if p_grouping_window_minutes not between 0 and 120 then raise exception 'Grouping window is out of range'; end if;
+    if coalesce(p_grouping_enabled,false) and p_grouping_window_minutes<1 then
+        raise exception 'Enabled grouping requires a window of at least one minute';
+    end if;
     if p_recipient_age_group_ids is not null and exists (select 1 from unnest(p_recipient_age_group_ids) x where x<=0) then
         raise exception 'Invalid age-group selection';
     end if;
@@ -93,6 +99,10 @@ begin
         or p_recipient_roles is distinct from array['system_admin']::text[]
         or not ('dashboard'=any(p_channels))
         or p_timing_mode<>'immediate'
+        or p_frequency_mode is distinct from v_old.frequency_mode
+        or p_frequency_interval_days is distinct from v_old.frequency_interval_days
+        or p_grouping_enabled is distinct from v_old.grouping_enabled
+        or p_grouping_window_minutes is distinct from v_old.grouping_window_minutes
         or coalesce(p_quiet_hours_enabled,false)
     ) then
         raise exception 'Critical System Admin security alerts are protected and cannot be disabled, redirected or delayed';

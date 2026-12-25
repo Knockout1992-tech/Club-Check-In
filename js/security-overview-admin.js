@@ -197,10 +197,14 @@ function formatSystemAdminReleaseTimestamp(value) {
  const parts=new Intl.DateTimeFormat("en-GB",{
   timeZone:"Europe/London",day:"2-digit",month:"long",year:"numeric"
  }).format(date);
- const time=new Intl.DateTimeFormat("en-GB",{
+ const timeParts=new Intl.DateTimeFormat("en-GB",{
   timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",timeZoneName:"short"
- }).format(date);
- return parts+" at "+time+" (UK local time)";
+ }).formatToParts(date);
+ const time=timeParts.filter(part=>part.type==="hour"||part.type==="minute"||part.type==="literal")
+  .map(part=>part.value).join("").trim();
+ const zone=timeParts.find(part=>part.type==="timeZoneName")?.value||"";
+ const normalizedZone=/^GMT\\+0{1,2}(?::?0{2})?$/i.test(zone)?"GMT":zone;
+ return parts+" at "+time+" "+normalizedZone+" (UK local time)";
 }
 
 function buildSystemAssuranceOverview() {

@@ -150,7 +150,7 @@ async function loadSystemAdminLiveParentEvidence() {
 async function loadSystemAdminBoundaryEvidence() {
  systemAdminBoundaryEvidence=null; systemAdminBoundaryEvidenceError=null;
  try {
-  const url="https://raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/parent-access-boundary.json?check="+Date.now();
+  const url="https://raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/main-source.json?check="+Date.now();
   const response=await fetch(url,{cache:"no-store"});
   if(!response.ok)throw new Error("Synthetic boundary evidence unavailable ("+response.status+").");
   const evidence=await response.json();
@@ -177,7 +177,7 @@ async function loadSystemAdminReleaseEvidence() {
   const cacheBuster=Date.now();
   const [manifestResponse,sourceResponse]=await Promise.all([
    fetch("https://rhrufc-mini.pages.dev/club-check-in/release-manifest.json?check="+cacheBuster,{cache:"no-store"}),
-   fetch("https://raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/parent-access-boundary.json?check="+cacheBuster,{cache:"no-store"})
+   fetch("https://raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/main-source.json?check="+cacheBuster,{cache:"no-store"})
   ]);
   if(!manifestResponse.ok)throw new Error("The live production release manifest is unavailable ("+manifestResponse.status+").");
   if(!sourceResponse.ok)throw new Error("The canonical main revision evidence is unavailable ("+sourceResponse.status+").");

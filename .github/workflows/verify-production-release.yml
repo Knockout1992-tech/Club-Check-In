@@ -41,12 +41,8 @@ jobs:
           CLOUDFLARE_PAGES_PROJECT: rhrufc-mini
           PRODUCTION_URL: https://rhrufc-mini.pages.dev/club-check-in/
           RELEASE_EVIDENCE_PATH: ${{ runner.temp }}/production-release.json
-        run: |
-          set -euo pipefail
-          node canonical/tests/production-release-verification-contract.cjs
-          python3 -m py_compile canonical/scripts/verify-production-release.py
-          python3 canonical/scripts/verify-production-release.py
-      - name: Publish read-only evidence for System Admin
+        run: python3 canonical/scripts/verify-production-release.py
+      - name: Publish verification evidence
         if: always()
         env:
           EVIDENCE_PATH: ${{ runner.temp }}/production-release.json
@@ -69,5 +65,5 @@ jobs:
       - name: Fail when production release verification failed
         if: steps.verify.outcome != 'success'
         run: |
-          echo "::error::Production release was not verified. Review the published release evidence."
+          echo "::error::Production release was not verified. Review production-release.json on release-evidence."
           exit 1

@@ -287,7 +287,7 @@ async function saveNotificationRule(ruleKey) {
     if (!rule || !card) return;
     const field = name => card.querySelector('[data-field="' + name + '"]');
     const roles = [...card.querySelectorAll("[data-field=\"role\"]:checked")].map(option => option.value);
-    const channels = [...card.querySelectorAll("[data-field=\\"channel\\"]:checked")].map(option => option.value);
+    const channels = [...card.querySelectorAll("[data-field=\"channel\"]:checked")].map(option => option.value);
     if (!channels.length) {
         await appAlert("Select at least one delivery channel.", "Delivery channel required", "warning");
         return;

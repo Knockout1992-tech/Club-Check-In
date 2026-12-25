@@ -113,9 +113,12 @@ function openNotificationRule(ruleKey) {
         ({coach:"Coaches",admin:"Admins",system_admin:"System Admin",first_aider:"First Aiders"}[role]) + '</label>').join("");
     const supportedChannels = rule.category === "coach" ? ["push"] :
         ["admin", "first_aid"].includes(rule.category) ? ["dashboard", "push"] : ["dashboard"];
+    const selectedChannels = Array.isArray(rule.channels) && rule.channels.length
+        ? rule.channels : [rule.channel || "dashboard"];
     const channelOptions = supportedChannels.map(channel =>
-        '<option value="' + channel + '"' + (rule.channel === channel ? ' selected' : '') + '>' +
-        (channel === "push" ? "Push notification" : "Dashboard alert") + '</option>').join("");
+        '<label class="um-create-check-row"><input type="checkbox" data-field="channel" value="' + channel + '"' +
+        (selectedChannels.includes(channel) ? ' checked' : '') + (locked ? ' disabled' : '') + '> ' +
+        (channel === "push" ? "Push notification" : "Dashboard inbox") + '</label>').join("");
     const disabled = locked ? " disabled" : "";
     openClubFormModal({
         id:"notificationRuleModal", kicker:"SYSTEM ADMIN · NOTIFICATION RULE", title:rule.title,
@@ -125,14 +128,14 @@ function openNotificationRule(ruleKey) {
             notificationHelpField("Rule status","enabled","Switch this notification on or off. Protected critical security alerts cannot be disabled.",'<label class="um-create-check-row"><input type="checkbox" data-field="enabled" ' + (rule.enabled ? "checked" : "") + disabled + '> Enable this notification</label>',true) +
             notificationHelpField("Recipients","recipients","Choose who receives the alert. Coach notifications must remain limited to Coaches assigned to the relevant age groups. Security and privacy alerts are restricted to System Admin.",'<div class="um-create-check-list">' + roleOptions + '</div><p class="um-create-hint">Recipient choices are restricted to the roles permitted for this notification.</p>',true) +
             '</div></details><details class="notification-form-module"><summary>Delivery method</summary><div class="notification-form-module-content">' +
-            notificationHelpField("Delivery method","channel","Choose dashboard inbox delivery or push where supported. Admin and First-Aider push uses each recipient's master switch and individual category preference. First-Aider push requires First Aiders only; System Admin recipients continue to receive dashboard alerts.",'<select class="um-create-select" id="notification-channel" data-field="channel"' + disabled + '>' + channelOptions + '</select>') +
+            notificationHelpField("Delivery channels","channels","Choose one or both supported channels. Dashboard inbox delivery remains independent of personal push preferences. Push delivery is additionally gated by each recipient's master switch and individual preference. First-Aider push is restricted to First Aiders.",'<div class="um-create-check-list" id="notification-channels">' + channelOptions + '</div>') +
             '</div></details><details class="notification-form-module"><summary>Timing and behaviour</summary><div class="notification-form-module-content">' +
             notificationHelpField("Trigger schedule","timing","Timing is controlled by the source workflow so reminders stay aligned with the real event, due date or security milestone.",'<p class="um-create-hint">' + notificationEscape(notificationRuleTimingSummary(rule)) + '</p>',true) +
             notificationHelpField("Frequency","frequency","The source workflow controls deduplication, milestone repetition and when an outstanding alert is resolved.",'<p class="um-create-hint">' + notificationEscape(notificationRuleFrequencySummary(rule)) + '</p>',true) +
             notificationHelpField("Notification grouping","grouping","Grouping is applied by the destination workflow. Separate security incidents are never merged.",'<p class="um-create-hint">' + notificationEscape(notificationRuleGroupingSummary(rule)) + '</p>',true) +
             '</div></details>' +
             (rule.protected ? '<p class="notification-protected-note">Protected critical security rule · always enabled · immediate System Admin alert · quiet hours bypassed.</p>' : ''),
-        submitLabel:locked ? "" : "Save notification", onSubmit:() => saveNotificationRule(ruleKey), focusId:"notification-channel"
+        submitLabel:locked ? "" : "Save notification", onSubmit:() => saveNotificationRule(ruleKey), focusId:"notification-channels"
     });
     const modal = document.getElementById("notificationRuleModal");
     modal?.querySelectorAll("[data-notification-help]").forEach(button => {
@@ -284,8 +287,12 @@ async function saveNotificationRule(ruleKey) {
     if (!rule || !card) return;
     const field = name => card.querySelector('[data-field="' + name + '"]');
     const roles = [...card.querySelectorAll("[data-field=\"role\"]:checked")].map(option => option.value);
-    const channel = field("channel").value;
-    if (channel === "push" && rule.category === "first_aid" && roles.includes("system_admin")) {
+    const channels = [...card.querySelectorAll("[data-field=\\"channel\\"]:checked")].map(option => option.value);
+    if (!channels.length) {
+        await appAlert("Select at least one delivery channel.", "Delivery channel required", "warning");
+        return;
+    }
+    if (channels.includes("push") && rule.category === "first_aid" && roles.includes("system_admin")) {
         await appAlert("First-Aider push can only be sent to First Aiders. Remove System Admin from the recipients or choose Dashboard alert.", "Recipient selection required", "warning");
         return;
     }
@@ -295,7 +302,7 @@ async function saveNotificationRule(ruleKey) {
         p_enabled: field("enabled").checked,
         p_recipient_roles: roles,
         p_recipient_age_group_ids: rule.recipient_age_group_ids || [],
-        p_channel: channel,
+        p_channels: channels,
         p_timing_mode: rule.timing_mode,
         p_timing_offset_days: Number(rule.timing_offset_days || 0),
         p_delivery_time: rule.delivery_time || "08:00",

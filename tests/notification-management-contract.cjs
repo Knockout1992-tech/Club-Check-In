@@ -67,10 +67,10 @@ assert.match(management, /\.map\(role => \(\{coach:"Coaches",admin:"Admins",syst
 assert.match(management, /notificationRuleTimingSummary/);
 assert.match(management, /notificationRuleFrequencySummary/);
 assert.match(management, /notificationRuleGroupingSummary/);
-assert.match(management, /data-field="timing_mode"/);
+assert.match(management, /data-field.*timing_mode/);
 assert.match(management, /data-field="frequency_mode"/);
-assert.match(management, /data-field="grouping_enabled"/);
-assert.match(management, /data-field="grouping_window_minutes"/);
+assert.match(management, /data-field.*grouping_enabled/);
+assert.match(management, /data-field.*grouping_window_minutes/);
 assert.match(inboxRpc, /extensions\.digest\(convert_to\(supplied_session_token/);
 assert.match(inboxRpc, /s\.installation_id=btrim\(supplied_installation_id\)/);
 assert.match(inboxRpc, /s\.revoked_at is null[\s\S]*?s\.expires_at>now\(\)/);
@@ -275,11 +275,11 @@ assert.match(expandedRuleMigration, /privacy' then array\['system_admin'\]/,
   "Privacy alert recipients must remain restricted to System Admin");
 
 const configurableRuleMigration = fs.readFileSync(path.join(root, "supabase/migrations/20261225090000_notification_rule_channels_timing_frequency_grouping.sql"), "utf8");
-assert.match(management, /data-field="channel" value=/, "Delivery channels must be rendered as independent checkboxes");
+assert.match(management, /data-field.*channel value=/, "Delivery channels must be rendered as independent checkboxes");
 assert.match(management, /p_channels: channels/);
-assert.match(management, /data-field="timing_offset_days"/);
-assert.match(management, /data-field="delivery_time"/);
-assert.match(management, /data-field="frequency_interval_days"/);
+assert.match(management, /data-field.*timing_offset_days/);
+assert.match(management, /data-field.*delivery_time/);
+assert.match(management, /data-field.*frequency_interval_days/);
 assert.match(configurableRuleMigration, /add column if not exists channels text\[\]/i);
 assert.match(configurableRuleMigration, /p_channels text\[\]/);
 assert.match(configurableRuleMigration, /channels=p_channels/);

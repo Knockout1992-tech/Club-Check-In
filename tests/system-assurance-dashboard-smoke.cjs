@@ -44,7 +44,7 @@ const fs = require("node:fs");
           updated_at: new Date().toISOString()
         }) };
       }
-      if (String(url).includes("raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/parent-access-boundary.json")) {
+      if (String(url).includes("raw.githubusercontent.com/Knockout1992-tech/Club-Check-In/system-admin-evidence/main-source.json")) {
         return { ok: true, json: async () => ({
           branch: "main",
           head_sha: window.__canonicalSha,

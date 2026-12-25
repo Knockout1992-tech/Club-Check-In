@@ -96,6 +96,11 @@ jobs:
       - name: Run role-based push notification contract checks
         run: node tests/role-push-notifications-contract.cjs
 
+      - name: Run production release verification contract checks
+        run: |
+          python3 -m py_compile scripts/verify-production-release.py
+          node tests/production-release-verification-contract.cjs
+
       - name: Type-check all 16 deployed Edge Functions (advisory)
         continue-on-error: true
         run: |

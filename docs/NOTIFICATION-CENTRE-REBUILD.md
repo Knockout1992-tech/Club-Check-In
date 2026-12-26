@@ -260,3 +260,14 @@ Use disposable/local test environments for schema integration. Production SQL du
 - **Database:** additive migration `20261226140000_club_communication_update_all_audiences.sql` adds Coach and Admin update rules.
 - **Tests:** contract coverage checks all three queues, update rules, role-specific routing and first-publication separation.
 - **Status:** implementation PR for owner review; no merge or production deployment performed.
+
+
+### PR #217 — restore Coach outbox service-role insert permission
+
+- **Incident:** Club Communication edits with the update checkbox selected saved the announcement but failed while inserting the Coach update into `coach_notification_outbox`.
+- **Root cause:** Postgres returned SQLSTATE `42501` (`permission denied for table coach_notification_outbox`) for the service-role PostgREST request. The table's INSERT grant was missing.
+- **Production mitigation:** grant applied directly and verified with `has_table_privilege('service_role', 'public.coach_notification_outbox', 'INSERT') = true`.
+- **Durable fix:** migration `20261226150000_grant_coach_outbox_service_role_insert.sql` grants INSERT to `service_role`, so future database rebuilds/environments receive the same permission.
+- **Scope:** permissions only; no changes to audience routing, subscription state, or notification dispatch behaviour.
+- **Verification:** production privilege check confirms INSERT and SELECT are available to service_role.
+- **Status:** PR created to preserve the production mitigation in source control; merge/deployment are separate.

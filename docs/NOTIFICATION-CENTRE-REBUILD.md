@@ -208,3 +208,18 @@ Use disposable/local test environments for schema integration. Production SQL du
 - Applied a responsive wider modal layout with a scrollable notification list.
 - The inbox remains shared across Coach, Admin and First Aider; no role-specific copies were introduced.
 - Validation: shared-modal contract assertions added; CI pending.
+
+
+### PR #214 — Coach and Admin Club Communications push delivery
+
+- **Repository:** `Knockout1992-tech/Club-Check-In`
+- **Branch:** `notifications/coach-admin-club-communications-push`
+- **Scope:** add Admin push and in-app delivery for first publication of a Club Communication, alongside the existing Coach delivery.
+- **Audience boundary:** Coach/Admin delivery is entirely within Club Check-In. Parent-facing delivery remains in the separate Club Portal repository and is not changed by this PR.
+- **Changes:** adds an Admin-specific notification rule/event and dashboard delivery; the existing role-push trigger creates the separate push delivery and applies Admin master/category preferences and active-device checks. Adds the Club Communications category to Admin push preferences. Admin inbox and push taps open the relevant Club Communications item. Existing Coach outbox and dashboard notification remain intact.
+- **Deep links:** validated communication UUID is retained across service-worker click and sign-in, then the matching Club Check-In announcement is opened and highlighted.
+- **Database:** additive migration `20261226120000_admin_club_communication_push.sql`; not applied to production.
+- **Tests:** extended Club Communications contract checks for Admin event, push category, preferences, in-app destination and sign-in-resumed push destination. CI pending.
+- **Status:** open for owner review; not merged or deployed.
+- **Outstanding:** verify CI, inspect live Admin preference/device state before any production rollout, apply migration and deploy the two role-push Edge Functions only after separate owner deployment approval.
+- **Next:** owner review and CI results; no automatic merge or deployment.

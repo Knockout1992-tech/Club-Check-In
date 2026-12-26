@@ -14,11 +14,38 @@ function storeCoachNotificationTarget(source, id) {
     return false;
 }
 
+function storeClubCommunicationNotificationTarget(id) {
+    const communicationId = String(id || "").trim();
+    if (!/^[0-9a-f-]{36}$/i.test(communicationId)) return false;
+    sessionStorage.setItem("pendingClubCommunicationNotification", communicationId);
+    return true;
+}
+
+async function openPendingClubCommunicationNotification() {
+    const communicationId = sessionStorage.getItem("pendingClubCommunicationNotification");
+    if (!communicationId) return;
+    if (!currentPersonID || !["coach", "senior"].includes(currentRole)) return;
+    if (currentRole === "senior" && !currentUserRoles?.includes("admin")) return;
+    try {
+        await showClubCommunications();
+        const target = document.getElementById("club-communication-" + communicationId);
+        if (!target) throw new Error("The announcement could not be found in Club Communications.");
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.classList.add("is-notification-target");
+        sessionStorage.removeItem("pendingClubCommunicationNotification");
+    } catch (error) {
+        console.error("Could not open Club Communication notification:", error);
+        await appAlert(error.message || "Club Communications could not be opened.", "Communication unavailable", "warning");
+    }
+}
+
 (function captureCoachNotificationTarget() {
     try {
         const params = new URLSearchParams(window.location.search);
         if (params.get("notification") === "1") {
-            storeCoachNotificationTarget(params.get("source") || "", params.get("id"));
+            const source = params.get("source") || "";
+            if (source === "club_communication") storeClubCommunicationNotificationTarget(params.get("id"));
+            else storeCoachNotificationTarget(source, params.get("id"));
             params.delete("notification");
             params.delete("source");
             params.delete("id");
@@ -37,7 +64,14 @@ if ("serviceWorker" in navigator) {
             const url = new URL(event.data.url, window.location.href);
             const appPath = new URL("./", window.location.href).pathname;
             if (url.origin !== window.location.origin || !url.pathname.startsWith(appPath)) return;
-            if (!storeCoachNotificationTarget(url.searchParams.get("source") || "", url.searchParams.get("id"))) return;
+            const source = url.searchParams.get("source") || "";
+            if (source === "club_communication") {
+                if (!storeClubCommunicationNotificationTarget(url.searchParams.get("id"))) return;
+                if (currentPersonID) openPendingClubCommunicationNotification();
+                else if (typeof showWelcome === "function") showWelcome();
+                return;
+            }
+            if (!storeCoachNotificationTarget(source, url.searchParams.get("id"))) return;
             if (currentRole === "coach" && currentAccessPIN) {
                 openPendingCoachNotification();
             } else if (currentPersonID) {

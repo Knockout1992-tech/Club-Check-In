@@ -265,6 +265,20 @@ async function navigateToNotification(item) {
         }
         return;
     }
+    if (key === "admin_club_communication_published") {
+        if (activePersonalNotificationRole() !== "admin") throw new Error("This Admin notification is not available in the active role.");
+        if (typeof showClubCommunications !== "function") throw new Error("Club Communications is unavailable.");
+        await showClubCommunications();
+        if (!document.querySelector(".club-communications-page")) throw new Error("Club Communications did not open. Your notification has been left unread.");
+        const communicationId = item.payload?.communication_id;
+        if (communicationId) {
+            const target = document.getElementById("club-communication-" + String(communicationId));
+            if (!target) throw new Error("The relevant communication could not be found. Your notification has been left unread.");
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+            target.classList.add("is-notification-target");
+        }
+        return;
+    }
     if (key.startsWith("first_aid_")) {
         if (activePersonalNotificationRole() !== "first_aider" || typeof showFirstAiderManagement !== "function") throw new Error("First-Aider Management is not available in your current role.");
         await showFirstAiderManagement();

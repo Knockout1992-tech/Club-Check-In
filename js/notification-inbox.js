@@ -136,7 +136,7 @@ function renderHeaderNotificationBell() {
 function notificationCentreCategory(item) {
     const key = String(item?.rule_key || "");
     if (key === "admin_parent_verification" || key.includes("club_communication") || key.includes("club_event")) return "club";
-    if (key.startsWith("coach_fixture_") || key.startsWith("admin_fixture_") || key.startsWith("first_aid_")) return "team";
+    if (key.startsWith("coach_fixture_") || key.startsWith("admin_fixture_") || key.startsWith("coach_club_event_") || key.startsWith("admin_club_event_") || key.startsWith("first_aid_")) return "team";
     return "other";
 }
 
@@ -276,6 +276,22 @@ async function navigateToNotification(item) {
             if (!target) throw new Error("The relevant communication could not be found. Your notification has been left unread.");
             target.scrollIntoView({ behavior: "smooth", block: "center" });
             target.classList.add("is-notification-target");
+        }
+        return;
+    }
+    if (key.startsWith("admin_club_event_") || key.startsWith("coach_club_event_")) {
+        const expectedRole = key.startsWith("admin_") ? "admin" : "coach";
+        if (activePersonalNotificationRole() !== expectedRole) {
+            throw new Error("This Season Planner fixture notification is not available in the active role.");
+        }
+        const eventId = Number(item.payload?.planner_event_id);
+        const destinationRole = expectedRole === "admin" ? "senior" : "coach";
+        if (!Number.isInteger(eventId) || eventId <= 0 || typeof openDashboardEvent !== "function") {
+            throw new Error("The Season Planner destination is unavailable. Your notification has been left unread.");
+        }
+        await openDashboardEvent(eventId, destinationRole);
+        if (!seasonPlannerData?.events?.some(event => Number(event.id) === eventId)) {
+            throw new Error("The relevant Season Planner fixture could not be opened. Your notification has been left unread.");
         }
         return;
     }

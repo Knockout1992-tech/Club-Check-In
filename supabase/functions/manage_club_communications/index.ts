@@ -213,6 +213,8 @@ Deno.serve(async (req) => {
       }
 
       let queuedParentCount = 0;
+      let queuedCoachCount = 0;
+      let queuedAdminCount = 0;
       if (sendParentNotification) {
         const { data: preferences, error: preferenceError } = await db.from("parent_push_preferences")
           .select("parent_access_id").eq("enabled", true);
@@ -239,8 +241,87 @@ Deno.serve(async (req) => {
             queuedParentCount = deliveries.length;
           }
         }
+
+        // Staff updates use the independent Club Check-In notification pipelines.
+        // This branch is reached only for an explicitly ticked update to an
+        // already-published communication; first publication remains trigger-driven.
+        const updateKey = crypto.randomUUID();
+        const [{ data: coachRule, error: coachRuleError }, { data: adminRule, error: adminRuleError }] = await Promise.all([
+          db.from("notification_rules").select("enabled").eq("rule_key", "coach_club_communication_updated").maybeSingle(),
+          db.from("notification_rules").select("enabled").eq("rule_key", "admin_club_communication_updated").maybeSingle(),
+        ]);
+        if (coachRuleError || adminRuleError) throw new Error("Communication saved, but staff notification rules could not be loaded.");
+
+        if (coachRule?.enabled === true) {
+          const coachEventKey = "club-communication-updated:" + id + ":" + updateKey;
+          const { error: coachOutboxError } = await db.from("coach_notification_outbox").insert({
+            event_key: coachEventKey, dedupe_key: coachEventKey, event_kind: "updated",
+            source_type: "club_communication", source_id: 0, event_title: title,
+            event_date: null, event_type: "communication", age_group_ids: [],
+          });
+          if (coachOutboxError) throw new Error("Communication saved, but the Coach push update could not be queued.");
+
+          const coachDashboardKey = "coach-club-communication-update-dashboard:" + id + ":" + updateKey;
+          const { data: coachEvent, error: coachEventError } = await db.from("notification_events").insert({
+            rule_key: "coach_club_communication_updated", source_type: "club_communication",
+            source_id: id, event_key: coachDashboardKey, milestone_key: "updated",
+            title: "Club communication updated", body: title,
+            payload: { communication_id: id, destination: "club-communications" },
+            status: "dispatched", scheduled_for: new Date().toISOString(),
+            group_key: "club-communication-update:" + id + ":" + updateKey,
+          }).select("id").single();
+          if (coachEventError || !coachEvent) throw new Error("Communication saved, but the Coach in-app update could not be queued.");
+          const { data: coachRecipients, error: coachRecipientsError } = await db.from("user_role_assignments")
+            .select("person_id").eq("role_key", "coach");
+          if (coachRecipientsError) throw new Error("Communication saved, but Coach recipients could not be loaded.");
+          if ((coachRecipients ?? []).length) {
+            const { error: coachDeliveryError } = await db.from("notification_deliveries").insert(
+              [...new Set(coachRecipients.map((row: any) => String(row.person_id)))].map((personId: string) => ({
+                event_id: coachEvent.id, recipient_role: "coach", recipient_id: personId,
+                channel: "dashboard", status: "sent", scheduled_for: new Date().toISOString(),
+                sent_at: new Date().toISOString(),
+                dedupe_key: coachEvent.id + ":coach:" + personId + ":dashboard",
+              }))
+            );
+            if (coachDeliveryError) throw new Error("Communication saved, but Coach in-app deliveries could not be queued.");
+            queuedCoachCount = new Set(coachRecipients.map((row: any) => String(row.person_id))).size;
+          }
+        }
+
+        if (adminRule?.enabled === true) {
+          const adminEventKey = "admin-club-communication-update-dashboard:" + id + ":" + updateKey;
+          const { data: adminEvent, error: adminEventError } = await db.from("notification_events").insert({
+            rule_key: "admin_club_communication_updated", source_type: "club_communication",
+            source_id: id, event_key: adminEventKey, milestone_key: "updated",
+            title: "Club communication updated", body: title,
+            payload: { communication_id: id, destination: "club-communications" },
+            status: "dispatched", scheduled_for: new Date().toISOString(),
+            group_key: "admin-club-communication-update:" + id + ":" + updateKey,
+          }).select("id").single();
+          if (adminEventError || !adminEvent) throw new Error("Communication saved, but the Admin update could not be queued.");
+          const { data: adminRecipients, error: adminRecipientsError } = await db.from("user_role_assignments")
+            .select("person_id").eq("role_key", "admin");
+          if (adminRecipientsError) throw new Error("Communication saved, but Admin recipients could not be loaded.");
+          if ((adminRecipients ?? []).length) {
+            const { error: adminDeliveryError } = await db.from("notification_deliveries").insert(
+              [...new Set(adminRecipients.map((row: any) => String(row.person_id)))].map((personId: string) => ({
+                event_id: adminEvent.id, recipient_role: "admin", recipient_id: personId,
+                channel: "dashboard", status: "sent", scheduled_for: new Date().toISOString(),
+                sent_at: new Date().toISOString(),
+                dedupe_key: adminEvent.id + ":admin:" + personId + ":dashboard",
+              }))
+            );
+            if (adminDeliveryError) throw new Error("Communication saved, but Admin in-app deliveries could not be queued.");
+            queuedAdminCount = new Set(adminRecipients.map((row: any) => String(row.person_id))).size;
+          }
+        }
       }
-      return response({ success: true, announcement_id: id, parent_notification_queued_count: queuedParentCount });
+      return response({
+        success: true, announcement_id: id,
+        parent_notification_queued_count: queuedParentCount,
+        coach_notification_queued_count: queuedCoachCount,
+        admin_notification_queued_count: queuedAdminCount,
+      });
     }
 
     if (action === "archive") {

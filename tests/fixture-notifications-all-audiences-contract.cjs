@@ -13,18 +13,25 @@ const auth = fs.readFileSync("js/auth.js", "utf8");
 for (const kind of ["published", "updated", "cancelled"]) {
   assert.match(migration, new RegExp("admin_fixture_" + kind));
   assert.match(migration, new RegExp("coach_fixture_" + kind));
+  assert.match(migration, new RegExp("admin_club_event_" + kind));
 }
 assert.match(migration, /coach-fixture-dashboard:/);
 assert.match(migration, /admin-fixture-dashboard:/);
+assert.match(migration, /coach-planner-fixture-dashboard:/);
+assert.match(migration, /admin-planner-fixture-dashboard:/);
 assert.match(migration, /'coach','dashboard','sent'/);
 assert.match(migration, /'admin','dashboard','sent'/);
 assert.match(roleDispatcher, /admin_fixture_published: "fixtures"/);
+assert.match(roleDispatcher, /admin_club_event_published: "fixtures"/);
 assert.match(roleSubscriptions, /admin: \{ parent_verification: true, club_communications: true, fixtures: true \}/);
 assert.match(roleUi, /\["fixtures", "Fixtures"/);
 assert.match(inbox, /admin_fixture_published/);
 assert.match(inbox, /coach_fixture_published/);
+assert.match(inbox, /admin_club_event_published/);
+assert.match(inbox, /openDashboardEvent\(eventId, destinationRole\)/);
 assert.match(notifications, /target\.source === "match_fixture"/);
 assert.match(notifications, /viewMatchFixture\(eventId\)/);
 assert.match(auth, /await openPendingCoachNotification\(\)/);
 
+assert.match(notifications, /target\.source === "season_planner" && isAdmin/);
 console.log("Fixture notification all-audience contract passed.");

@@ -69,6 +69,17 @@ assert.ok(styles.includes("env(safe-area-inset-bottom, 0px)"));
 
 assert.ok(adminUi.includes('item.status !== "archived"'));
 
+assert.ok(adminUi.includes('id="clubCommunicationSendParentUpdate"'), "Editing a currently published communication must expose the parent update notification option");
+assert.ok(adminUi.includes('status === "published" && existingItem?.status === "published"'), "Parent update notifications must only be requested when saving an existing published communication");
+assert.ok(adminUi.includes("send_parent_notification: sendParentNotification"), "The editor must pass the explicit parent notification choice to the authenticated backend");
+assert.ok(adminUi.includes("parent_notification_queued_count"), "The editor must report whether parent notifications were actually queued");
+assert.ok(endpoint.includes("body?.send_parent_notification === true"), "The backend must require an explicit editor opt-in");
+assert.ok(endpoint.includes('from("parent_push_preferences")') && endpoint.includes('from("parent_push_subscriptions")'), "Parent delivery must respect account opt-in and active device subscriptions");
+assert.ok(endpoint.includes('from("parent_push_deliveries").insert(deliveries)'), "Parent updates must enter the separate Portal parent-push outbox");
+assert.ok(endpoint.includes('"announcement-update:" + id + ":" + crypto.randomUUID()'), "Each editor-requested announcement update must have a unique delivery key");
+assert.ok(endpoint.includes("existing.status !== \"published\"") && endpoint.includes("existing.expires_at"), "The backend must reject notification requests for non-currently-published communications");
+
+
 // Coach and Admin Check-In notifications are independent of the parent-facing Portal.
 const staffPushMigration = read("supabase/migrations/20261226120000_admin_club_communication_push.sql");
 const roleDispatcher = read("supabase/functions/role_push_dispatch/index.ts");

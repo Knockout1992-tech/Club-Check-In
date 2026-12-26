@@ -111,7 +111,8 @@ Deno.serve(async (req: Request) => {
     webpush.setVapidDetails(subject, publicKey, privateKey);
     const kindText = event.event_kind === "published" ? "New event" :
       event.event_kind === "cancelled" ? "Event cancelled" : "Event updated";
-    const title = event.source_type === "match_fixture"
+    const isFixture = event.source_type === "match_fixture" || (event.source_type === "season_planner" && event.event_type === "match");
+    const title = isFixture
       ? (event.event_kind === "published" ? "New fixture" : event.event_kind === "cancelled" ? "Fixture cancelled" : "Fixture updated") :
       isClubCommunication
       ? (event.event_kind === "updated" ? "Club communication updated" : "New club communication") :
@@ -127,7 +128,7 @@ Deno.serve(async (req: Request) => {
       body: bodyText || kindText,
       url: "./?notification=1&source=" + encodeURIComponent(String(event.source_type || "")) +
         "&id=" + encodeURIComponent(communicationId),
-      tag: (isClubCommunication ? "club-communication-" : event.source_type === "match_fixture" ? "fixture-" : "club-event-") + event.event_key,
+      tag: (isClubCommunication ? "club-communication-" : isFixture ? "fixture-" : "club-event-") + event.event_key,
     });
 
     let sent = 0;

@@ -136,7 +136,7 @@ function renderHeaderNotificationBell() {
 function notificationCentreCategory(item) {
     const key = String(item?.rule_key || "");
     if (key === "admin_parent_verification" || key.includes("club_communication") || key.includes("club_event")) return "club";
-    if (key.startsWith("coach_fixture_") || key.startsWith("first_aid_")) return "team";
+    if (key.startsWith("coach_fixture_") || key.startsWith("admin_fixture_") || key.startsWith("first_aid_")) return "team";
     return "other";
 }
 
@@ -276,6 +276,21 @@ async function navigateToNotification(item) {
             if (!target) throw new Error("The relevant communication could not be found. Your notification has been left unread.");
             target.scrollIntoView({ behavior: "smooth", block: "center" });
             target.classList.add("is-notification-target");
+        }
+        return;
+    }
+    if (key.startsWith("admin_fixture_") || key.startsWith("coach_fixture_")) {
+        const expectedRole = key.startsWith("admin_fixture_") ? "admin" : "coach";
+        if (activePersonalNotificationRole() !== expectedRole) {
+            throw new Error("This fixture notification is not available in the active role.");
+        }
+        const fixtureId = Number(item.payload?.fixture_id);
+        if (!Number.isInteger(fixtureId) || fixtureId <= 0 || typeof viewMatchFixture !== "function") {
+            throw new Error("The fixture destination is unavailable. Your notification has been left unread.");
+        }
+        await viewMatchFixture(fixtureId);
+        if (!document.querySelector("#matchFixtureDetailScreen")) {
+            throw new Error("The fixture details did not open. Your notification has been left unread.");
         }
         return;
     }

@@ -77,7 +77,7 @@ assert.ok(endpoint.includes("body?.send_parent_notification === true"), "The bac
 assert.ok(endpoint.includes('from("parent_push_preferences")') && endpoint.includes('from("parent_push_subscriptions")'), "Parent delivery must respect account opt-in and active device subscriptions");
 assert.ok(endpoint.includes('from("parent_push_deliveries").insert(deliveries)'), "Parent updates must enter the separate Portal parent-push outbox");
 assert.ok(endpoint.includes('"announcement-update:" + id + ":" + crypto.randomUUID()'), "Each editor-requested announcement update must have a unique delivery key");
-assert.ok(endpoint.includes("existing.status !== \"published\"") && endpoint.includes("existing.expires_at"), "The backend must reject notification requests for non-currently-published communications");
+assert.ok(endpoint.includes("existing.status !== \\"published\\"") && endpoint.includes("new Date(publishedAt).getTime() > Date.now()") && endpoint.includes("new Date(expiresAt).getTime() <= Date.now()"), "The backend must reject requests outside the saved publication window");
 
 
 // Coach and Admin Check-In notifications are independent of the parent-facing Portal.

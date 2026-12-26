@@ -418,7 +418,13 @@ async function saveClubCommunication(status) {
                 priority, pinned, published_at: publishedAt, expires_at: expiresAt
             });
         }
-        await appAlert(status === "published" ? "The club communication has been saved." : "The draft has been saved.", "Communication saved", "success");
+        const queuedParentCount = Number(result.parent_notification_queued_count || 0);
+        const successMessage = sendParentNotification
+            ? (queuedParentCount > 0
+                ? "The communication was saved and a parent notification update was queued for " + queuedParentCount + " opted-in parent account(s)."
+                : "The communication was saved. No opted-in parent devices were available to notify.")
+            : (status === "published" ? "The club communication has been saved." : "The draft has been saved.");
+        await appAlert(successMessage, "Communication saved", "success");
         await loadClubCommunications();
     } catch (error) {
         clubCommunicationDiagnostic("error", "Save/publish flow failed", { message: error?.message || String(error) });

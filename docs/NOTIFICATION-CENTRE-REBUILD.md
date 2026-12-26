@@ -208,3 +208,25 @@ Use disposable/local test environments for schema integration. Production SQL du
 - Applied a responsive wider modal layout with a scrollable notification list.
 - The inbox remains shared across Coach, Admin and First Aider; no role-specific copies were introduced.
 - Validation: shared-modal contract assertions added; CI pending.
+
+
+### PR #210 — Configurable System Admin notification rules
+
+- **Repository:** `Knockout1992-tech/Club-Check-In`
+- **Scope:** configurable timing, frequency, grouping and multi-channel delivery for supported notification rules.
+- **Status:** merged to `main`; production mirror sync completed and the Club-Match-Availability Pages build passed.
+- **Supabase:** migration `20261225090000_notification_rule_channels_timing_frequency_grouping` deployed and verified separately. No further database changes were made for the Portal work.
+
+### PR #211 — Club Portal parent push notifications (requirements and source audit)
+
+- **Branch:** `notifications/portal-parent-session-foundation`
+- **Scope:** opt-in parent push for fixture updates targeted to saved-child age groups, plus club-wide communications to all opted-in parents.
+- **Routing:** fixture audience is sourced from `match_fixture_age_groups` and server-resolved active saved children in `match_parent_saved_children`, including current family-shared saved children. Club communications go to every opted-in parent regardless of saved-child status.
+- **Verified fixture lifecycle:** manual fixtures use `create_fixture` → `publish_fixture`; updates/cancellations use `admin_fixtures`. Season Planner fixtures are synchronised through `parent_home` `sync_calendar`, which creates/updates linked fixtures and age-group links. The implementation must handle both paths, avoid premature enqueue before audience links exist, and ignore unchanged repeat syncs.
+- **Verified communications lifecycle:** `manage_club_communications` stores immediate or scheduled publication in `club_announcements`. Scheduled posts use `published_at`; due-time processing is required. Edits to already-published posts and archiving must not create a new announcement push.
+- **Portal capability:** `sw.js` currently has cache handlers only. Existing Coach Push is a separate Check-In path and must remain unchanged.
+- **Authentication:** preserve existing Parent Portal PIN sign-in and server-side parent authentication. No reusable parent-session rebuild.
+- **Controls:** simple parent push enable/disable and device subscription lifecycle. Only fixture updates and club communications are in scope.
+- **Existing access assurance:** retain the dashboard's existing Pass evidence: live Parent Home isolation check #9 and synthetic parent/child/role database check #69. Do not reopen those tests as a prerequisite; add only feature-specific subscription ownership, opt-in/out, targeting and deduplication tests.
+- **Safety boundary:** requirements/source audit only. No application code, migration, production SQL, parent test-account changes, Edge Function deployment, notification dispatch or production deployment.
+- **Next:** implement the smallest Portal-scoped subscription, event queue and dispatch path against these verified lifecycle sources. Any production migration or deployment requires separate review and explicit approval.

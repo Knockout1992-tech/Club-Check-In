@@ -38,7 +38,7 @@ Deno.serve(async (req: Request) => {
     // This suppresses events already queued or waiting for retry when an Admin
     // switches a Coach notification rule off.
     const coachRuleKey = event.source_type === "club_communication"
-      ? (event.event_kind === "published" ? "coach_club_communication_published" : null)
+      ? ({ published: "coach_club_communication_published", updated: "coach_club_communication_updated" } as Record<string, string>)[event.event_kind]
       : event.source_type === "match_fixture"
         ? ({ published: "coach_fixture_published", updated: "coach_fixture_updated", cancelled: "coach_fixture_cancelled" } as Record<string, string>)[event.event_kind]
         : event.source_type === "season_planner"
@@ -111,13 +111,14 @@ Deno.serve(async (req: Request) => {
     webpush.setVapidDetails(subject, publicKey, privateKey);
     const kindText = event.event_kind === "published" ? "New event" :
       event.event_kind === "cancelled" ? "Event cancelled" : "Event updated";
-    const title = isClubCommunication ? "New club communication" :
+    const title = isClubCommunication
+      ? (event.event_kind === "updated" ? "Club communication updated" : "New club communication") :
       event.event_kind === "published" ? "New club event" :
       event.event_kind === "cancelled" ? "Club event cancelled" : "Club event updated";
     const dateText = event.event_date ? new Date(event.event_date + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "";
     const bodyText = [event.event_title, dateText].filter(Boolean).join(" · ");
     const communicationId = isClubCommunication
-      ? String(event.event_key || "").replace(/^club-communication-published:/, "")
+      ? String(event.event_key || "").replace(/^club-communication-(published|updated):/, "").split(":")[0]
       : String(event.source_id || "");
     const notification = JSON.stringify({
       title: event.event_kind === "published" && event.event_type === "match" ? "New fixture" :

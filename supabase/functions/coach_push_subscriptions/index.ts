@@ -78,6 +78,8 @@ Deno.serve(async (req: Request) => {
       // push subscription. Compare the endpoint supplied by this browser instead.
       const currentEndpoint = typeof body?.current_endpoint === "string" &&
         body.current_endpoint.startsWith("https://") ? body.current_endpoint : null;
+      const currentEndpointInvalidated = !!currentEndpoint && (devices ?? []).some((device: any) =>
+        device.endpoint === currentEndpoint && !device.revoked_at && !!device.invalidated_at);
       const currentDevice = currentEndpoint
         ? (devices ?? []).find((device: any) => device.endpoint === currentEndpoint && !device.revoked_at && !device.invalidated_at)
         : null;
@@ -97,6 +99,7 @@ Deno.serve(async (req: Request) => {
       return reply({
         success: true,
         preferences: { ...DEFAULT_PREFERENCES, ...(preferences ?? {}) },
+        current_endpoint_invalidated: currentEndpointInvalidated,
         devices: (devices ?? []).map((device: any) => ({
           id: device.id,
           label: device.id === currentDevice?.id && currentLabel

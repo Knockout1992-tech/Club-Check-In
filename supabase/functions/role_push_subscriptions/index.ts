@@ -9,7 +9,7 @@ const corsHeaders = {
 const ROLE_KEYS = ["admin", "first_aider"] as const;
 type RoleKey = typeof ROLE_KEYS[number];
 const DEFAULT_CATEGORIES: Record<RoleKey, Record<string, boolean>> = {
-  admin: { parent_verification: true, club_communications: true },
+  admin: { parent_verification: true, club_communications: true, fixtures: true },
   first_aider: {
     bag_check_due: true,
     bag_check_overdue: true,

@@ -236,3 +236,14 @@ Use disposable/local test environments for schema integration. Production SQL du
 - **Tests:** extend the Club Communications contract test for checkbox visibility, explicit opt-in, eligibility validation, parent preference/device filtering and Portal outbox insertion.
 - **Database/deployment:** no schema migration. Edge Function and app changes require the normal Club Check-In release; no production deployment is included in this PR.
 - **Status:** implementation branch; owner review and CI required. No merge or deployment performed.
+
+
+### PR #215 follow-up — distinguish invalid push endpoints from user revocation
+
+- **Scope:** keep Coach push subscription lifecycle truthful when a browser/provider endpoint expires.
+- **Behaviour:** explicit Coach unsubscribe or device removal continues to set `revoked_at`. Provider HTTP 404/410 sets `invalidated_at`, `invalidation_reason` and a bounded `last_provider_error`; it does not change the user's push preferences or record a user-requested revocation.
+- **Dispatch:** invalid endpoints are excluded from subsequent sends. Other provider/network errors remain retryable and are logged; they do not invalidate the device.
+- **Device UI:** report provider-invalid endpoints separately from devices the Coach deliberately removed. Re-subscribing clears invalidation for the newly registered endpoint.
+- **Migration:** additive `20261226130000_coach_push_endpoint_invalidation.sql`; no existing subscription history is rewritten.
+- **Verification:** add contract coverage for the distinct lifecycle states and dispatcher filtering. Production migration and Edge Function deployment remain separate release steps.
+- **Status:** added to PR #215 for owner review; no merge or deployment.

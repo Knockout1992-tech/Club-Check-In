@@ -4,6 +4,7 @@ import webpush from "npm:web-push@3.6.7";
 const corsHeaders = { "Content-Type": "application/json" };
 const CATEGORY_BY_RULE: Record<string, string> = {
   admin_parent_verification: "parent_verification",
+  admin_club_communication_published: "club_communications",
   first_aid_check_due_soon: "bag_check_due",
   first_aid_check_overdue: "bag_check_overdue",
   first_aid_expiry_approaching: "expiry_approaching",
@@ -82,7 +83,10 @@ Deno.serve(async (req: Request) => {
     const notification = JSON.stringify({
       title: String(event.title || "Club Check-In notification").slice(0, 120),
       body: String(event.body || "").slice(0, 240),
-      url: "./",
+      url: event.rule_key === "admin_club_communication_published"
+        ? "./?notification=1&source=club_communication&id=" +
+          encodeURIComponent(String(event.payload?.communication_id || ""))
+        : "./",
       tag: "club-check-in-" + String(delivery.event_id),
     });
     let sent = 0;

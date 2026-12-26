@@ -72,3 +72,7 @@ assert.match(dispatcher, /is\("invalidated_at", null\)/);
 assert.match(dispatcher, /invalidated_at: new Date\(\)\.toISOString\(\)/);
 assert.match(dispatcher, /invalidation_reason: "provider_" \+ providerStatus/);
 assert.match(dispatcher, /user subscription preference unchanged/);
+
+assert.match(subscriptions, /current_endpoint_invalidated: currentEndpointInvalidated/);
+assert.match(ui, /health\.current_endpoint_invalidated === true/);
+assert.match(ui, /await subscription\.unsubscribe\(\);\s*subscription = null;/);

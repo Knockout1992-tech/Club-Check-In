@@ -198,9 +198,9 @@ Deno.serve(async (req) => {
 
       const sendParentNotification = body?.send_parent_notification === true;
       if (sendParentNotification && (
-        status !== "published" || existing.status !== "published" || !existing.published_at ||
-        new Date(existing.published_at).getTime() > Date.now() ||
-        (existing.expires_at && new Date(existing.expires_at).getTime() <= Date.now())
+        status !== "published" || existing.status !== "published" || !publishedAt ||
+        new Date(publishedAt).getTime() > Date.now() || !expiresAt ||
+        new Date(expiresAt).getTime() <= Date.now()
       )) {
         return response({ error: "Parent update notifications are only available when editing a currently published communication. Save the change without the notification, or publish it first." }, 409);
       }

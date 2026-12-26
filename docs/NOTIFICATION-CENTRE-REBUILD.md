@@ -260,3 +260,15 @@ Use disposable/local test environments for schema integration. Production SQL du
 - **Database:** additive migration `20261226140000_club_communication_update_all_audiences.sql` adds Coach and Admin update rules.
 - **Tests:** contract coverage checks all three queues, update rules, role-specific routing and first-publication separation.
 - **Status:** implementation PR for owner review; no merge or production deployment performed.
+
+
+
+
+### PR #217 — restore service-role access for communication notification queues
+
+- **Incident:** Club Communication edits with the update checkbox selected saved the announcement but failed during the Coach outbox insert.
+- **Root cause:** Production PostgREST logs showed HTTP 403 on the outbox INSERT. The table INSERT grant alone was insufficient: `coach_notification_outbox.id` is BIGSERIAL and the service role lacked USAGE on `coach_notification_outbox_id_seq`. The outbox insert therefore still failed when `nextval()` was evaluated. The notification event/delivery table grants are also included for the subsequent Coach/Admin writes.
+- **Production mitigation:** direct grants applied and verified: service_role has INSERT on `coach_notification_outbox`, USAGE/SELECT on its ID sequence, and INSERT/SELECT on `notification_events` and `notification_deliveries`.
+- **Durable fix:** migration `20261226150000_grant_coach_outbox_service_role_insert.sql` records all required service-role grants.
+- **Scope:** database permissions only; no change to audience routing, subscription state, or dispatch logic.
+- **Status:** PR for owner review; merge and app deployment remain separate.

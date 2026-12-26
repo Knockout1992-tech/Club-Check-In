@@ -265,7 +265,7 @@ async function navigateToNotification(item) {
         }
         return;
     }
-    if (key === "admin_club_communication_published") {
+    if ((key === "admin_club_communication_published" || key === "admin_club_communication_updated")) {
         if (activePersonalNotificationRole() !== "admin") throw new Error("This Admin notification is not available in the active role.");
         if (typeof showClubCommunications !== "function") throw new Error("Club Communications is unavailable.");
         await showClubCommunications();
@@ -296,7 +296,7 @@ async function navigateToNotification(item) {
         }
         return;
     }
-    if (key === "coach_club_communication_published") {
+    if (key === "coach_club_communication_published" || key === "coach_club_communication_updated") {
         if (activePersonalNotificationRole() !== "coach") throw new Error("This Coach notification is not available in the active role.");
         if (typeof showClubCommunications !== "function") throw new Error("Club Communications is unavailable.");
         await showClubCommunications();

@@ -87,6 +87,9 @@ jobs:
       - name: Run Club Communications contract checks
         run: node tests/club-communications-contract.cjs
 
+      - name: Run all-audience Club Communication update contract checks
+        run: node tests/club-communication-update-all-audiences-contract.cjs
+
       - name: Run Notification Management and Centre contract checks
         run: node tests/notification-management-contract.cjs
 

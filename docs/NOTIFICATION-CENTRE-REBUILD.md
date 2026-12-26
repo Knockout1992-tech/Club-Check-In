@@ -247,3 +247,16 @@ Use disposable/local test environments for schema integration. Production SQL du
 - **Migration:** additive `20261226130000_coach_push_endpoint_invalidation.sql`; no existing subscription history is rewritten.
 - **Verification:** add contract coverage for the distinct lifecycle states and dispatcher filtering. Production migration and Edge Function deployment remain separate release steps.
 - **Status:** added to PR #215 for owner review; no merge or deployment.
+
+
+### PR #216 — send opted-in communication updates to all audiences
+
+- **Scope:** the existing editor checkbox controls a single explicit update request across all three independent audiences.
+- **Parents:** retain the separate Club Portal parent delivery queue and subscription/preferences checks.
+- **Coaches:** add a Coach update outbox event and Check-In Notification Centre dashboard deliveries; Web Push uses the Coach communication category, rule and active-device preferences.
+- **Admins:** add an Admin update Notification Centre event and dashboard deliveries; the existing role-push trigger creates the separate Admin push delivery and applies Admin category/master/device preferences.
+- **Deep links:** Coach and Admin push/in-app actions open the exact updated communication in Club Check-In. Parent routing remains in Club Portal.
+- **Safety:** update delivery is only created for an explicitly selected checkbox on an existing published item that remains within its publication window. Save draft and first publication do not create update events. Each audience uses a unique event key; all recipient deliveries use dedupe keys.
+- **Database:** additive migration `20261226140000_club_communication_update_all_audiences.sql` adds Coach and Admin update rules.
+- **Tests:** contract coverage checks all three queues, update rules, role-specific routing and first-publication separation.
+- **Status:** implementation PR for owner review; no merge or production deployment performed.

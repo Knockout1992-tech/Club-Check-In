@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const sharedPushUi = fs.readFileSync("js/push-notification-settings.js", "utf8");
 
 const migration = fs.readFileSync("supabase/migrations/20261224155300_coach_notification_preferences_and_devices.sql", "utf8");
+const lifecycleMigration = fs.readFileSync("supabase/migrations/20261226130000_coach_push_endpoint_invalidation.sql", "utf8");
 const subscriptions = fs.readFileSync("supabase/functions/coach_push_subscriptions/index.ts", "utf8");
 const dispatcher = fs.readFileSync("supabase/functions/coach_push_dispatch/index.ts", "utf8");
 const ui = fs.readFileSync("js/notifications.js", "utf8");
@@ -64,7 +65,7 @@ assert.match(styles, /coach-notification-device/);
 
 console.log("Coach notification preferences and device-management contract passed.");
 
-assert.match(migration, /add column if not exists invalidated_at timestamptz/i);
+assert.match(lifecycleMigration, /add column if not exists invalidated_at timestamptz/i);
 assert.match(subscriptions, /invalidated_at/);
 assert.match(subscriptions, /status: device\.revoked_at \? "removed" : device\.invalidated_at \? "endpoint_invalid" : "active"/);
 assert.match(dispatcher, /is\("invalidated_at", null\)/);

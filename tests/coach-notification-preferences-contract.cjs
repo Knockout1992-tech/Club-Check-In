@@ -63,7 +63,6 @@ assert.doesNotMatch(settingsHandler, /appConfirm\(/, "The Coach dashboard contro
 assert.match(styles, /coach-notification-settings-panel/);
 assert.match(styles, /coach-notification-device/);
 
-console.log("Coach notification preferences and device-management contract passed.");
 
 assert.match(lifecycleMigration, /add column if not exists invalidated_at timestamptz/i);
 assert.match(subscriptions, /invalidated_at/);
@@ -76,3 +75,5 @@ assert.match(dispatcher, /user subscription preference unchanged/);
 assert.match(subscriptions, /current_endpoint_invalidated: currentEndpointInvalidated/);
 assert.match(ui, /health\.current_endpoint_invalidated === true/);
 assert.match(ui, /await subscription\.unsubscribe\(\);\s*subscription = null;/);
+
+console.log("Coach notification preferences and device-management contract passed.");

@@ -228,11 +228,11 @@ Use disposable/local test environments for schema integration. Production SQL du
 
 - **Repository:** `Knockout1992-tech/Club-Check-In`
 - **Scope:** restore the editor-controlled **Send notification update** option for existing, currently published Club Communications.
-- **Editor behaviour:** the option appears in the shared edit form for every current published communication, regardless of whether the editor opened it from Current, Previous, search/filter results or another list section. It is unticked by default.
+- **Editor behaviour:** the option appears in the shared edit form for every existing item whose status is published, regardless of whether the editor opened it from Current, Previous, scheduled/expired published lists, search/filter results or another list section. It is unticked by default.
 - **Save variations:** selecting the option and choosing **Save changes** queues a parent update. Choosing **Save draft** never queues a notification, even if the option was ticked. New publications and draft-to-published transitions retain their existing first-publication notification behaviour.
 - **Audience boundary:** only opted-in parent accounts with at least one active Portal push subscription are added to `parent_push_deliveries`. The Portal dispatcher, Portal service worker and parent subscriptions remain unchanged. Coach/Admin Check-In notification paths are not altered.
-- **Backend:** the Admin-authenticated `manage_club_communications` save action validates that the source communication is currently published and not expired, then creates a unique `announcement-update` delivery key. The response reports the number of parent accounts queued; the editor reports zero eligible devices honestly.
-- **Failure handling:** notification requests for drafts, scheduled items, archived items or expired communications are rejected. A notification is never queued for a draft save.
+- **Backend:** the Admin-authenticated `manage_club_communications` save action validates that the existing item is published and that the saved publication date is due and saved display-until date is still in the future, then creates a unique `announcement-update` delivery key. The response reports the number of parent accounts queued; the editor reports zero eligible devices honestly.
+- **Failure handling:** notification requests for drafts, archived items, future-scheduled publication windows or expired saved display windows are rejected. A notification is never queued for a draft save.
 - **Tests:** extend the Club Communications contract test for checkbox visibility, explicit opt-in, eligibility validation, parent preference/device filtering and Portal outbox insertion.
 - **Database/deployment:** no schema migration. Edge Function and app changes require the normal Club Check-In release; no production deployment is included in this PR.
 - **Status:** implementation branch; owner review and CI required. No merge or deployment performed.

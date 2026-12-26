@@ -455,8 +455,10 @@ async function completePersonalLogin(data, authMethod = "pin") {
         currentAgeGroup = selectedAgeGroups[0] || null;
         await showCoachDashboard();
         await openPendingCoachNotification();
+        await openPendingClubCommunicationNotification();
     } else {
         await showSeniorDashboard();
+        await openPendingClubCommunicationNotification();
     }
 }
 

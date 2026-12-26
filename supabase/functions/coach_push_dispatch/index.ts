@@ -174,7 +174,6 @@ Deno.serve(async (req: Request) => {
         }, notification, { TTL: 3600 });
         sent++;
       } catch (error: any) {
-        failed++;
         if (error?.statusCode === 404 || error?.statusCode === 410) {
           const providerStatus = Number(error.statusCode);
           const providerMessage = String(error?.body || error?.message || "Push endpoint is no longer valid").slice(0, 300);

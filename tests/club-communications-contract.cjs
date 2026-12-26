@@ -69,4 +69,26 @@ assert.ok(styles.includes("env(safe-area-inset-bottom, 0px)"));
 
 assert.ok(adminUi.includes('item.status !== "archived"'));
 
+// Coach and Admin Check-In notifications are independent of the parent-facing Portal.
+const staffPushMigration = read("supabase/migrations/20261226120000_admin_club_communication_push.sql");
+const roleDispatcher = read("supabase/functions/role_push_dispatch/index.ts");
+const roleSubscriptions = read("supabase/functions/role_push_subscriptions/index.ts");
+const roleSettings = read("js/role-push-notifications.js");
+const inbox = read("js/notification-inbox.js");
+const pushClient = read("js/notifications.js");
+const auth = read("js/auth.js");
+assert.ok(staffPushMigration.includes("admin_club_communication_published"));
+assert.ok(staffPushMigration.includes("array['dashboard','push']"));
+assert.ok(staffPushMigration.includes("'admin',ura.person_id,'dashboard','sent'"));
+assert.ok(staffPushMigration.includes("coach_notification_outbox"), "Existing Coach push outbox must be preserved");
+assert.ok(roleDispatcher.includes('admin_club_communication_published: "club_communications"'));
+assert.ok(roleDispatcher.includes("event.payload?.communication_id"));
+assert.ok(roleSubscriptions.includes("club_communications: true"));
+assert.ok(roleSettings.includes('"club_communications", "Club Communications"'));
+assert.ok(inbox.includes('key === "admin_club_communication_published"'));
+assert.ok(pushClient.includes("storeClubCommunicationNotificationTarget"));
+assert.ok(pushClient.includes("openPendingClubCommunicationNotification"));
+assert.ok(auth.includes("await openPendingClubCommunicationNotification()"));
+
+
 console.log("Club Communications contract checks passed: Admin-only publishing, Coach read-only sharing, private attachments, section grouping, archive separation and filters.");

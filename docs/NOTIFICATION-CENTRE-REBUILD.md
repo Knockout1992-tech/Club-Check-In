@@ -262,12 +262,13 @@ Use disposable/local test environments for schema integration. Production SQL du
 - **Status:** implementation PR for owner review; no merge or production deployment performed.
 
 
-### PR #217 — restore Coach outbox service-role insert permission
 
-- **Incident:** Club Communication edits with the update checkbox selected saved the announcement but failed while inserting the Coach update into `coach_notification_outbox`.
-- **Root cause:** Postgres returned SQLSTATE `42501` (`permission denied for table coach_notification_outbox`) for the service-role PostgREST request. The table's INSERT grant was missing.
-- **Production mitigation:** grant applied directly and verified with `has_table_privilege('service_role', 'public.coach_notification_outbox', 'INSERT') = true`.
-- **Durable fix:** migration `20261226150000_grant_coach_outbox_service_role_insert.sql` grants INSERT to `service_role`, so future database rebuilds/environments receive the same permission.
-- **Scope:** permissions only; no changes to audience routing, subscription state, or notification dispatch behaviour.
-- **Verification:** production privilege check confirms INSERT and SELECT are available to service_role.
-- **Status:** PR created to preserve the production mitigation in source control; merge/deployment are separate.
+
+### PR #217 — restore service-role access for communication notification queues
+
+- **Incident:** Club Communication edits with the update checkbox selected saved the announcement but failed during the Coach outbox insert.
+- **Root cause:** Production PostgREST logs identified SQLSTATE `42501` (`permission denied for table coach_notification_outbox`). Further privilege inspection found the service role also lacked INSERT/SELECT on `notification_events` and INSERT/SELECT on `notification_deliveries`, which the Coach/Admin update pipelines and dispatchers use.
+- **Production mitigation:** grants applied directly and verified: service_role has INSERT on `coach_notification_outbox`, INSERT/SELECT on `notification_events`, and INSERT/SELECT on `notification_deliveries`.
+- **Durable fix:** migration `20261226150000_grant_coach_outbox_service_role_insert.sql` records all required service-role grants.
+- **Scope:** database permissions only; no change to audience routing, subscription state, or dispatch logic.
+- **Status:** PR for owner review; merge and app deployment remain separate.

@@ -137,6 +137,13 @@ async function enableCoachNotifications() {
 
         const registration = await navigator.serviceWorker.ready;
         let subscription = await registration.pushManager.getSubscription();
+        if (subscription) {
+            const health = await coachPushRequest("list", null, { current_endpoint: subscription.endpoint });
+            if (health.current_endpoint_invalidated === true) {
+                await subscription.unsubscribe();
+                subscription = null;
+            }
+        }
         if (!subscription) {
             subscription = await registration.pushManager.subscribe({
                 userVisibleOnly: true,
@@ -361,6 +368,13 @@ async function saveCoachNotificationPreferences() {
             if (permission !== "granted") throw new Error("Notifications are blocked. Allow notifications for Club Check-In in your browser or device settings.");
             const registration = await navigator.serviceWorker.ready;
             let subscription = await registration.pushManager.getSubscription();
+            if (subscription) {
+                const health = await coachPushRequest("list", null, { current_endpoint: subscription.endpoint });
+                if (health.current_endpoint_invalidated === true) {
+                    await subscription.unsubscribe();
+                    subscription = null;
+                }
+            }
             if (!subscription) subscription = await registration.pushManager.subscribe({
                 userVisibleOnly: true,
                 applicationServerKey: coachPushBase64UrlToBytes(COACH_PUSH_VAPID_PUBLIC_KEY)

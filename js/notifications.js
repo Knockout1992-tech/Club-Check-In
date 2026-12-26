@@ -226,6 +226,11 @@ async function openPendingCoachNotification() {
             await viewMatchFixture(eventId);
             return;
         }
+        if (target.source === "season_planner" && isAdmin) {
+            if (typeof openDashboardEvent !== "function") throw new Error("The Season Planner destination is unavailable.");
+            await openDashboardEvent(eventId, "senior");
+            return;
+        }
         if (!isCoach) return;
         await showCoachSeasonPlanner();
         const matching = (seasonPlannerData?.events || []).find(event =>

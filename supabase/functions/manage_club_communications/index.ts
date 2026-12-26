@@ -202,7 +202,7 @@ Deno.serve(async (req) => {
         new Date(publishedAt).getTime() > Date.now() || !expiresAt ||
         new Date(expiresAt).getTime() <= Date.now()
       )) {
-        return response({ error: "Parent update notifications are only available when editing a currently published communication. Save the change without the notification, or publish it first." }, 409);
+        return response({ error: "Update notifications are only available when editing a currently published communication. Save the change without the notification, or publish it first." }, 409);
       }
 
       const { error } = await db.from("club_announcements").update(values).eq("id", id);

@@ -74,6 +74,8 @@ if ("serviceWorker" in navigator) {
             if (!storeCoachNotificationTarget(source, url.searchParams.get("id"))) return;
             if (currentRole === "coach" && currentAccessPIN) {
                 openPendingCoachNotification();
+            } else if (currentRole === "senior" && currentUserRoles?.includes("admin")) {
+                openPendingCoachNotification();
             } else if (currentPersonID) {
                 showWelcome();
             }
@@ -207,7 +209,9 @@ async function refreshCoachNotificationButton() {
 }
 
 async function openPendingCoachNotification() {
-    if (currentRole !== "coach" || !currentAccessPIN) return;
+    const isCoach = currentRole === "coach" && !!currentAccessPIN;
+    const isAdmin = currentRole === "senior" && !!currentSeniorPIN && currentUserRoles?.includes("admin");
+    if (!isCoach && !isAdmin) return;
     let target = null;
     try {
         target = JSON.parse(sessionStorage.getItem("pendingCoachNotification") || "null");
@@ -215,8 +219,15 @@ async function openPendingCoachNotification() {
     } catch (_) {}
     if (!target || !Number.isInteger(Number(target.id)) || Number(target.id) <= 0) return;
     try {
-        await showCoachSeasonPlanner();
         const eventId = Number(target.id);
+        if (target.source === "match_fixture") {
+            if (isAdmin && typeof showMatchAvailabilityAdmin === "function") await showMatchAvailabilityAdmin();
+            if (typeof viewMatchFixture !== "function") throw new Error("The fixture details screen is unavailable.");
+            await viewMatchFixture(eventId);
+            return;
+        }
+        if (!isCoach) return;
+        await showCoachSeasonPlanner();
         const matching = (seasonPlannerData?.events || []).find(event =>
             target.source === "season_planner"
                 ? Number(event.id) === eventId

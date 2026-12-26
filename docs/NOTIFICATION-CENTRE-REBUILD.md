@@ -267,8 +267,8 @@ Use disposable/local test environments for schema integration. Production SQL du
 ### PR #217 — restore service-role access for communication notification queues
 
 - **Incident:** Club Communication edits with the update checkbox selected saved the announcement but failed during the Coach outbox insert.
-- **Root cause:** Production PostgREST logs identified SQLSTATE `42501` (`permission denied for table coach_notification_outbox`). Further privilege inspection found the service role also lacked INSERT/SELECT on `notification_events` and INSERT/SELECT on `notification_deliveries`, which the Coach/Admin update pipelines and dispatchers use.
-- **Production mitigation:** grants applied directly and verified: service_role has INSERT on `coach_notification_outbox`, INSERT/SELECT on `notification_events`, and INSERT/SELECT on `notification_deliveries`.
+- **Root cause:** Production PostgREST logs showed HTTP 403 on the outbox INSERT. The table INSERT grant alone was insufficient: `coach_notification_outbox.id` is BIGSERIAL and the service role lacked USAGE on `coach_notification_outbox_id_seq`. The outbox insert therefore still failed when `nextval()` was evaluated. The notification event/delivery table grants are also included for the subsequent Coach/Admin writes.
+- **Production mitigation:** direct grants applied and verified: service_role has INSERT on `coach_notification_outbox`, USAGE/SELECT on its ID sequence, and INSERT/SELECT on `notification_events` and `notification_deliveries`.
 - **Durable fix:** migration `20261226150000_grant_coach_outbox_service_role_insert.sql` records all required service-role grants.
 - **Scope:** database permissions only; no change to audience routing, subscription state, or dispatch logic.
 - **Status:** PR for owner review; merge and app deployment remain separate.

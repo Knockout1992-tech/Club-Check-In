@@ -63,3 +63,11 @@ assert.match(styles, /coach-notification-settings-panel/);
 assert.match(styles, /coach-notification-device/);
 
 console.log("Coach notification preferences and device-management contract passed.");
+
+assert.match(migration, /add column if not exists invalidated_at timestamptz/i);
+assert.match(subscriptions, /invalidated_at/);
+assert.match(subscriptions, /status: device\.revoked_at \? "removed" : device\.invalidated_at \? "endpoint_invalid" : "active"/);
+assert.match(dispatcher, /is\("invalidated_at", null\)/);
+assert.match(dispatcher, /invalidated_at: new Date\(\)\.toISOString\(\)/);
+assert.match(dispatcher, /invalidation_reason: "provider_" \+ providerStatus/);
+assert.match(dispatcher, /user subscription preference unchanged/);

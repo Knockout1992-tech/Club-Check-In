@@ -316,9 +316,7 @@ function showClubCommunicationEditor(id = null) {
     const item = id ? clubCommunications.find(x => String(x.id) === String(id)) : null;
     if (id && !item) return;
     editingClubCommunicationId = item?.id || null;
-    const canSendParentUpdate = item?.status === "published" && item?.published_at &&
-        new Date(item.published_at).getTime() <= Date.now() &&
-        (!item.expires_at || new Date(item.expires_at).getTime() > Date.now());
+    const canSendParentUpdate = item?.status === "published";
     const host = document.getElementById("clubCommunicationsContent");
     if (!host) return;
     host.innerHTML = `

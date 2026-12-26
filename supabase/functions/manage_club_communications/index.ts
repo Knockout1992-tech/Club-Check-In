@@ -195,13 +195,52 @@ Deno.serve(async (req) => {
         .eq("id", id).maybeSingle();
       if (existingError || !existing) return response({ error: "Communication not found." }, 404);
       if (existing.status === "archived") return response({ error: "Archived communications cannot be edited." }, 409);
+
+      const sendParentNotification = body?.send_parent_notification === true;
+      if (sendParentNotification && (
+        status !== "published" || existing.status !== "published" || !publishedAt ||
+        new Date(publishedAt).getTime() > Date.now() || !expiresAt ||
+        new Date(expiresAt).getTime() <= Date.now()
+      )) {
+        return response({ error: "Parent update notifications are only available when editing a currently published communication. Save the change without the notification, or publish it first." }, 409);
+      }
+
       const { error } = await db.from("club_announcements").update(values).eq("id", id);
       if (error) throw new Error("Unable to save the communication");
       await writeAudit(db, id, actorId, "edited", existing, values);
       if (status === "published" && existing.status !== "published") {
         await writeAudit(db, id, actorId, "published", existing, values);
       }
-      return response({ success: true, announcement_id: id });
+
+      let queuedParentCount = 0;
+      if (sendParentNotification) {
+        const { data: preferences, error: preferenceError } = await db.from("parent_push_preferences")
+          .select("parent_access_id").eq("enabled", true);
+        if (preferenceError) throw new Error("Communication saved, but parent notification preferences could not be loaded.");
+
+        const parentIds = [...new Set((preferences ?? [])
+          .map((row: any) => Number(row.parent_access_id)).filter((parentId: number) => Number.isInteger(parentId) && parentId > 0))];
+        if (parentIds.length) {
+          const { data: subscriptions, error: subscriptionError } = await db.from("parent_push_subscriptions")
+            .select("parent_access_id").in("parent_access_id", parentIds).is("revoked_at", null);
+          if (subscriptionError) throw new Error("Communication saved, but parent notification devices could not be loaded.");
+
+          const subscribedIds = [...new Set((subscriptions ?? []).map((row: any) => Number(row.parent_access_id)))];
+          if (subscribedIds.length) {
+            const deliveries = subscribedIds.map((parentId: number) => ({
+              event_key: "announcement-update:" + id + ":" + crypto.randomUUID(),
+              source_type: "announcement",
+              source_id: id,
+              recipient_parent_id: parentId,
+              available_at: new Date().toISOString(),
+            }));
+            const { error: deliveryError } = await db.from("parent_push_deliveries").insert(deliveries);
+            if (deliveryError) throw new Error("Communication saved, but the parent notification update could not be queued.");
+            queuedParentCount = deliveries.length;
+          }
+        }
+      }
+      return response({ success: true, announcement_id: id, parent_notification_queued_count: queuedParentCount });
     }
 
     if (action === "archive") {

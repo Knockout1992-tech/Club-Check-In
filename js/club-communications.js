@@ -316,6 +316,7 @@ function showClubCommunicationEditor(id = null) {
     const item = id ? clubCommunications.find(x => String(x.id) === String(id)) : null;
     if (id && !item) return;
     editingClubCommunicationId = item?.id || null;
+    const canSendParentUpdate = item?.status === "published";
     const host = document.getElementById("clubCommunicationsContent");
     if (!host) return;
     host.innerHTML = `
@@ -335,6 +336,7 @@ function showClubCommunicationEditor(id = null) {
                 <div><label for="clubCommunicationExpiresAt">Display until</label><input id="clubCommunicationExpiresAt" type="datetime-local" value="${clubCommunicationLocalDate(item?.expires_at)}"><small>Choose when this announcement should stop appearing in Current announcements. Once this date and time passes, it moves to Previous announcements. Only the two most recent published announcements remain current; older ones move to Previous automatically. Required before publishing.</small></div>
             </div>
             <label class="club-communication-pin-option"><input id="clubCommunicationPinned" type="checkbox" ${item?.pinned ? "checked" : ""}> Pin this announcement at the top</label>
+            ${canSendParentUpdate ? '<label class="club-communication-pin-option"><input id="clubCommunicationSendParentUpdate" type="checkbox"> Send notification update to parents</label>' : ""}
             <div class="club-communication-upload">
                 <label for="clubCommunicationFiles">Photos or posters (JPG, PNG, WebP or PDF · up to 15 MB each)</label>
                 <input id="clubCommunicationFiles" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple>
@@ -375,6 +377,8 @@ async function saveClubCommunication(status) {
         const stagingStatus = status === "published" && existingItem?.status !== "published" ? "draft" : status;
         const priority = document.getElementById("clubCommunicationPriority")?.value || "normal";
         const pinned = document.getElementById("clubCommunicationPinned")?.checked === true;
+        const sendParentNotification = status === "published" && existingItem?.status === "published" &&
+            document.getElementById("clubCommunicationSendParentUpdate")?.checked === true;
         const publishedAt = publishedValue ? new Date(publishedValue).toISOString() : new Date().toISOString();
         const expiresAt = expiresValue ? new Date(expiresValue).toISOString() : null;
         if (status === "published" && (!Number.isFinite(new Date(expiresAt).getTime()) || new Date(expiresAt).getTime() <= Date.now() || new Date(expiresAt).getTime() <= new Date(publishedAt).getTime())) {
@@ -385,6 +389,7 @@ async function saveClubCommunication(status) {
             announcement_id: editingClubCommunicationId,
             title, body: message, status: stagingStatus,
             priority, pinned,
+            send_parent_notification: sendParentNotification,
             published_at: stagingStatus === "published" ? publishedAt : null,
             expires_at: expiresAt
         });
@@ -411,7 +416,13 @@ async function saveClubCommunication(status) {
                 priority, pinned, published_at: publishedAt, expires_at: expiresAt
             });
         }
-        await appAlert(status === "published" ? "The club communication has been saved." : "The draft has been saved.", "Communication saved", "success");
+        const queuedParentCount = Number(result.parent_notification_queued_count || 0);
+        const successMessage = sendParentNotification
+            ? (queuedParentCount > 0
+                ? "The communication was saved and a parent notification update was queued for " + queuedParentCount + " opted-in parent account(s)."
+                : "The communication was saved. No opted-in parent devices were available to notify.")
+            : (status === "published" ? "The club communication has been saved." : "The draft has been saved.");
+        await appAlert(successMessage, "Communication saved", "success");
         await loadClubCommunications();
     } catch (error) {
         clubCommunicationDiagnostic("error", "Save/publish flow failed", { message: error?.message || String(error) });

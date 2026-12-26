@@ -34,6 +34,7 @@ function renderSharedPushNotificationSettings(config) {
                     <span class="coach-notification-device-state ${masterEnabled ? "is-active" : "is-revoked"}">${masterEnabled ? "Push enabled" : "Push paused"}</span>
                     <button type="button" class="coach-notification-remove-device" onclick="${config.removeHandler}('${encodeURIComponent(device.id)}')">Remove</button>
                 </div></article>`).join("") + '</div>' : '<p class="coach-notification-empty-devices">' + escapeHTML(config.emptyDevicesText) + '</p>'}
+            ${devices.some(device => device.status === "endpoint_invalid") ? '<p class="coach-notification-settings-note">A browser push endpoint expired or was rejected by the provider. This is not a device you manually removed. Enable push on that browser to register a fresh endpoint.</p>' : ""}
             <p class="coach-notification-settings-note">${escapeHTML(config.removalNote)}</p>
         </section>`;
 }

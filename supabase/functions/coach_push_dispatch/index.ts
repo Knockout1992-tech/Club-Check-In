@@ -90,7 +90,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: subscriptions, error: subscriptionError } = await db.from("coach_push_subscriptions")
       .select("id,person_id,installation_id,endpoint,p256dh,auth_secret")
-      .in("person_id", people).is("revoked_at", null);
+      .in("person_id", people).is("revoked_at", null).is("invalidated_at", null);
     if (subscriptionError) throw subscriptionError;
 
     // Recipient preferences apply to Web Push only. The in-app Notification
@@ -174,11 +174,25 @@ Deno.serve(async (req: Request) => {
         }, notification, { TTL: 3600 });
         sent++;
       } catch (error: any) {
-        failed++;
         if (error?.statusCode === 404 || error?.statusCode === 410) {
-          await db.from("coach_push_subscriptions").update({ revoked_at: new Date().toISOString() }).eq("id", sub.id);
+          const providerStatus = Number(error.statusCode);
+          const providerMessage = String(error?.body || error?.message || "Push endpoint is no longer valid").slice(0, 300);
+          const { error: invalidationError } = await db.from("coach_push_subscriptions").update({
+            invalidated_at: new Date().toISOString(),
+            invalidation_reason: "provider_" + providerStatus,
+            last_provider_error: providerMessage,
+          }).eq("id", sub.id).is("revoked_at", null);
+          if (invalidationError) {
+            console.error("Could not mark invalid push endpoint; retaining subscription record", sub.id, invalidationError.message);
+            failed++;
+          } else {
+            console.warn("Push endpoint invalidated by provider; user subscription preference unchanged", {
+              subscription_id: sub.id, provider_status: providerStatus, provider_message: providerMessage,
+            });
+          }
         } else {
           console.error("Push delivery failed for subscription", sub.id, error?.statusCode || error?.message);
+          failed++;
         }
       }
     }

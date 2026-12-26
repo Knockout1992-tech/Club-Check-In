@@ -69,7 +69,7 @@ Deno.serve(async (req: Request) => {
       const [{ data: preferences, error: preferenceError }, { data: devices, error: deviceError }] = await Promise.all([
         db.from("coach_notification_preferences").select("push_enabled,club_communications_enabled,fixtures_enabled,club_events_enabled")
           .eq("person_id", personId).maybeSingle(),
-        db.from("coach_push_subscriptions").select("id,endpoint,device_label,created_at,last_seen_at,revoked_at")
+        db.from("coach_push_subscriptions").select("id,endpoint,device_label,created_at,last_seen_at,revoked_at,invalidated_at,invalidation_reason")
           .eq("person_id", personId).order("last_seen_at", { ascending: false }),
       ]);
       if (preferenceError || deviceError) return reply({ error: "Unable to load notification settings" }, 500);
@@ -78,8 +78,10 @@ Deno.serve(async (req: Request) => {
       // push subscription. Compare the endpoint supplied by this browser instead.
       const currentEndpoint = typeof body?.current_endpoint === "string" &&
         body.current_endpoint.startsWith("https://") ? body.current_endpoint : null;
+      const currentEndpointInvalidated = !!currentEndpoint && (devices ?? []).some((device: any) =>
+        device.endpoint === currentEndpoint && !device.revoked_at && !!device.invalidated_at);
       const currentDevice = currentEndpoint
-        ? (devices ?? []).find((device: any) => device.endpoint === currentEndpoint && !device.revoked_at)
+        ? (devices ?? []).find((device: any) => device.endpoint === currentEndpoint && !device.revoked_at && !device.invalidated_at)
         : null;
       const currentLabel = typeof body?.current_device_label === "string"
         ? body.current_device_label.replace(/[<>\\u0000-\\u001f]/g, "").trim().slice(0, 80)
@@ -90,13 +92,14 @@ Deno.serve(async (req: Request) => {
       if (currentDevice && currentLabel && currentDevice.device_label !== currentLabel) {
         const { error: labelError } = await db.from("coach_push_subscriptions")
           .update({ device_label: currentLabel })
-          .eq("id", currentDevice.id).eq("person_id", personId).is("revoked_at", null);
+          .eq("id", currentDevice.id).eq("person_id", personId).is("revoked_at", null).is("invalidated_at", null);
         if (labelError) console.warn("Current device label refresh failed:", labelError.message);
       }
 
       return reply({
         success: true,
         preferences: { ...DEFAULT_PREFERENCES, ...(preferences ?? {}) },
+        current_endpoint_invalidated: currentEndpointInvalidated,
         devices: (devices ?? []).map((device: any) => ({
           id: device.id,
           label: device.id === currentDevice?.id && currentLabel
@@ -105,7 +108,9 @@ Deno.serve(async (req: Request) => {
           created_at: device.created_at,
           last_seen_at: device.last_seen_at,
           revoked_at: device.revoked_at,
-          active: !device.revoked_at,
+          invalidated_at: device.invalidated_at,
+          status: device.revoked_at ? "removed" : device.invalidated_at ? "endpoint_invalid" : "active",
+          active: !device.revoked_at && !device.invalidated_at,
           current: device.id === currentDevice?.id,
         })),
       });
@@ -189,6 +194,9 @@ Deno.serve(async (req: Request) => {
       device_label: label || "This device",
       last_seen_at: new Date().toISOString(),
       revoked_at: null,
+      invalidated_at: null,
+      invalidation_reason: null,
+      last_provider_error: null,
     }, { onConflict: "endpoint" });
 
     if (saveError) {

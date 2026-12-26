@@ -336,7 +336,7 @@ function showClubCommunicationEditor(id = null) {
                 <div><label for="clubCommunicationExpiresAt">Display until</label><input id="clubCommunicationExpiresAt" type="datetime-local" value="${clubCommunicationLocalDate(item?.expires_at)}"><small>Choose when this announcement should stop appearing in Current announcements. Once this date and time passes, it moves to Previous announcements. Only the two most recent published announcements remain current; older ones move to Previous automatically. Required before publishing.</small></div>
             </div>
             <label class="club-communication-pin-option"><input id="clubCommunicationPinned" type="checkbox" ${item?.pinned ? "checked" : ""}> Pin this announcement at the top</label>
-            ${canSendParentUpdate ? '<label class="club-communication-pin-option"><input id="clubCommunicationSendParentUpdate" type="checkbox"> Send notification update to parents</label>' : ""}
+            ${canSendParentUpdate ? '<label class="club-communication-pin-option"><input id="clubCommunicationSendParentUpdate" type="checkbox"> Send notification update to parents, coaches and admins</label>' : ""}
             <div class="club-communication-upload">
                 <label for="clubCommunicationFiles">Photos or posters (JPG, PNG, WebP or PDF · up to 15 MB each)</label>
                 <input id="clubCommunicationFiles" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple>
@@ -417,10 +417,11 @@ async function saveClubCommunication(status) {
             });
         }
         const queuedParentCount = Number(result.parent_notification_queued_count || 0);
+        const queuedCoachCount = Number(result.coach_notification_queued_count || 0);
+        const queuedAdminCount = Number(result.admin_notification_queued_count || 0);
         const successMessage = sendParentNotification
-            ? (queuedParentCount > 0
-                ? "The communication was saved and a parent notification update was queued for " + queuedParentCount + " opted-in parent account(s)."
-                : "The communication was saved. No opted-in parent devices were available to notify.")
+            ? "The communication was saved. Update notifications queued — Parents: " + queuedParentCount +
+              ", Coaches: " + queuedCoachCount + ", Admins: " + queuedAdminCount + "."
             : (status === "published" ? "The club communication has been saved." : "The draft has been saved.");
         await appAlert(successMessage, "Communication saved", "success");
         await loadClubCommunications();

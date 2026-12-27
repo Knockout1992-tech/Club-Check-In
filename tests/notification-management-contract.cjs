@@ -126,8 +126,12 @@ assert.ok(coachRetryWorker.includes("created_at >= now() - interval '48 hours'")
 assert.ok(coachRetryWorker.includes("attempts < 5") && coachRetryWorker.includes("dispatch_attempts < 5"));
 assert.match(coachRetryWorker, /for update skip locked/i);
 assert.ok(migration.includes("'coach-push-outbox-retry'") && migration.includes("'*/5 * * * *'"));
-assert.ok(coachDispatcher.includes("processed_at: failed ? null : new Date().toISOString()"));
-assert.ok(coachDispatcher.includes("retry_pending: failed > 0"));
+assert.ok(coachDispatcher.includes("processed_at: retryableFailed ? null : new Date().toISOString()"));
+assert.ok(coachDispatcher.includes("retry_pending: retryableFailed > 0"));
+assert.doesNotMatch(coachDispatcher, /invalidated_at:\s*new Date\(\)\.toISOString\(\)/,
+  "Provider errors must not automatically invalidate or revoke Coach device subscriptions");
+assert.doesNotMatch(coachDispatcher, /\.is\("invalidated_at",\s*null\)/,
+  "Provider-invalidated historical rows must remain eligible for future Coach notification attempts");
 assert.match(coachDispatcher, /from\("notification_rules"\)[\s\S]*?select\("enabled"\)/);
 assert.match(coachDispatcher, /suppressed: true/);
 assert.match(coachDispatcher, /Suppressed because the matching notification rule is disabled/);

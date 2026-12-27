@@ -66,7 +66,8 @@ assert.match(styles, /coach-notification-device/);
 
 assert.match(lifecycleMigration, /add column if not exists invalidated_at timestamptz/i);
 assert.match(subscriptions, /invalidated_at/);
-assert.match(subscriptions, /status: device\.revoked_at \? "removed" : device\.invalidated_at \? "endpoint_invalid" : "active"/);
+assert.match(subscriptions, /status: device\.revoked_at \? "removed" : "active"/);
+assert.match(subscriptions, /active: !device\.revoked_at/);
 assert.doesNotMatch(dispatcher, /is\("invalidated_at", null\)/,
   "Historical provider-invalidated devices must remain eligible for future Coach push attempts");
 assert.doesNotMatch(dispatcher, /invalidated_at: new Date\(\)\.toISOString\(\)/,

@@ -90,7 +90,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: subscriptions, error: subscriptionError } = await db.from("coach_push_subscriptions")
       .select("id,person_id,installation_id,endpoint,p256dh,auth_secret")
-      .in("person_id", people).is("revoked_at", null).is("invalidated_at", null);
+      .in("person_id", people).is("revoked_at", null);
     if (subscriptionError) throw subscriptionError;
 
     // Recipient preferences apply to Web Push only. The in-app Notification
@@ -133,6 +133,7 @@ Deno.serve(async (req: Request) => {
 
     let sent = 0;
     let failed = 0;
+    let retryableFailed = 0;
     for (const sub of subscriptions ?? []) {
       const recipientPreferences = preferencesByPerson.get(String(sub.person_id));
       if (recipientPreferences?.push_enabled === false) continue;
@@ -176,39 +177,26 @@ Deno.serve(async (req: Request) => {
         }, notification, { TTL: 3600 });
         sent++;
       } catch (error: any) {
-        if (error?.statusCode === 404 || error?.statusCode === 410) {
-          const providerStatus = Number(error.statusCode);
-          const providerMessage = String(error?.body || error?.message || "Push endpoint is no longer valid").slice(0, 300);
-          const { error: invalidationError } = await db.from("coach_push_subscriptions").update({
-            invalidated_at: new Date().toISOString(),
-            invalidation_reason: "provider_" + providerStatus,
-            last_provider_error: providerMessage,
-          }).eq("id", sub.id).is("revoked_at", null);
-          if (invalidationError) {
-            console.error("Could not mark invalid push endpoint; retaining subscription record", sub.id, invalidationError.message);
-            failed++;
-          } else {
-            console.warn("Push endpoint invalidated by provider; user subscription preference unchanged", {
-              subscription_id: sub.id, provider_status: providerStatus, provider_message: providerMessage,
-            });
-          }
-        } else {
-          console.error("Push delivery failed for subscription", sub.id, error?.statusCode || error?.message);
-          failed++;
-        }
+        const providerStatus = Number(error?.statusCode || 0);
+        const providerMessage = String(error?.body || error?.message || "Unknown push provider error").slice(0, 300);
+        console.error("Coach push delivery failed; subscription retained", {
+          subscription_id: sub.id, provider_status: providerStatus, provider_message: providerMessage,
+        });
+        failed++;
+        if (providerStatus !== 404 && providerStatus !== 410) retryableFailed++;
       }
     }
 
     await db.from("coach_notification_outbox").update({
       // Keep partially failed events open so the scheduled retry worker can
       // retry them. The stable Web Push tag collapses repeat notifications.
-      processed_at: failed ? null : new Date().toISOString(),
+      processed_at: retryableFailed ? null : new Date().toISOString(),
       attempts: Number(event.attempts || 0) + 1,
       last_attempt_at: new Date().toISOString(),
-      last_error: failed ? failed + " delivery attempt(s) failed" : null,
+      last_error: failed ? failed + " delivery attempt(s) failed; provider-rejected endpoints were retained" : null,
     }).eq("id", outboxId);
 
-    return new Response(JSON.stringify({ success: true, sent, failed, retry_pending: failed > 0 }), { headers: corsHeaders });
+    return new Response(JSON.stringify({ success: true, sent, failed, retry_pending: retryableFailed > 0 }), { headers: corsHeaders });
   } catch (error) {
     console.error("Coach push dispatch failed:", error);
     return new Response(JSON.stringify({ error: "Push dispatch failed" }), { status: 500, headers: corsHeaders });

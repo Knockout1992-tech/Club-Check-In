@@ -48,7 +48,9 @@ assert.match(dispatcher, /role_push_preferences/);
 assert.match(dispatcher, /push_enabled !== true/);
 assert.match(dispatcher, /CATEGORY_BY_RULE/);
 assert.match(dispatcher, /role_push_subscriptions/);
-assert.match(dispatcher, /statusCode === 404 \|\| error\?\.statusCode === 410/);
+assert.doesNotMatch(dispatcher, /update\(\{ revoked_at:/,
+  "Provider errors must never revoke Admin or First-Aider device subscriptions");
+assert.match(dispatcher, /subscription retained/);
 
 assert.match(roleUi, /rolePushNotificationControlMarkup/);
 assert.ok(roleUi.includes("renderSharedPushNotificationSettings({"),

@@ -66,11 +66,15 @@ assert.match(styles, /coach-notification-device/);
 
 assert.match(lifecycleMigration, /add column if not exists invalidated_at timestamptz/i);
 assert.match(subscriptions, /invalidated_at/);
-assert.match(subscriptions, /status: device\.revoked_at \? "removed" : device\.invalidated_at \? "endpoint_invalid" : "active"/);
-assert.match(dispatcher, /is\("invalidated_at", null\)/);
-assert.match(dispatcher, /invalidated_at: new Date\(\)\.toISOString\(\)/);
-assert.match(dispatcher, /invalidation_reason: "provider_" \+ providerStatus/);
-assert.match(dispatcher, /user subscription preference unchanged/);
+assert.match(subscriptions, /status: device\.revoked_at \? "removed" : "active"/);
+assert.match(subscriptions, /active: !device\.revoked_at/);
+assert.doesNotMatch(dispatcher, /is\("invalidated_at", null\)/,
+  "Historical provider-invalidated devices must remain eligible for future Coach push attempts");
+assert.doesNotMatch(dispatcher, /invalidated_at: new Date\(\)\.toISOString\(\)/,
+  "Provider errors must not invalidate or revoke a saved Coach device subscription");
+assert.doesNotMatch(subscriptions, /device\.invalidated_at \? "endpoint_invalid"/,
+  "Historical provider errors must not make a saved Coach device appear removed or inactive");
+assert.match(subscriptions, /active: !device\.revoked_at/);
 
 assert.match(subscriptions, /current_endpoint_invalidated: currentEndpointInvalidated/);
 assert.match(ui, /health\.current_endpoint_invalidated === true/);

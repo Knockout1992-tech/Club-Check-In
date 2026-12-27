@@ -118,12 +118,11 @@ Deno.serve(async (req: Request) => {
         sent++;
       } catch (error: any) {
         failed++;
-        if (error?.statusCode === 404 || error?.statusCode === 410) {
-          await db.from("role_push_subscriptions").update({ revoked_at: new Date().toISOString() })
-            .eq("id", subscription.id);
-        } else {
-          console.error("Role push delivery failed", subscription.id, error?.statusCode || error?.message);
-        }
+        console.error("Role push delivery failed; subscription retained", {
+          subscription_id: subscription.id,
+          provider_status: Number(error?.statusCode || 0),
+          provider_message: String(error?.body || error?.message || "Unknown push provider error").slice(0, 300),
+        });
       }
     }
 

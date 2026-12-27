@@ -273,3 +273,11 @@ Use disposable/local test environments for schema integration. Production SQL du
 - **Database:** additive migration `20261226160000_fixture_notifications_all_audiences.sql`; updates the existing fixture trigger function without changing parent queue triggers.
 - **Tests:** fixture notification contract checks cover all three event kinds, role routing, preferences and exact fixture destinations.
 - **Status:** implementation PR for owner review; no merge or production deployment performed.
+
+
+### PR #219 — durable notification queue permissions
+
+- Persist the production service-role grants required for Coach outbox inserts, BIGSERIAL sequence usage, Notification Centre event/delivery inserts and delivery status updates.
+- These permissions are required by the Club Communications update path and the fixture notification triggers/dispatchers.
+- The equivalent grants have already been applied to production as an incident mitigation; this migration makes them reproducible in future environments.
+- Includes `UPDATE` on `notification_deliveries` so dispatchers can persist delivery outcomes.

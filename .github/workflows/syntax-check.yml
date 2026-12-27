@@ -99,6 +99,9 @@ jobs:
       - name: Run role-based push notification contract checks
         run: node tests/role-push-notifications-contract.cjs
 
+      - name: Run all-audience fixture notification contract checks
+        run: node tests/fixture-notifications-all-audiences-contract.cjs
+
       - name: Run production release verification contract checks
         run: |
           python3 -m py_compile scripts/verify-production-release.py

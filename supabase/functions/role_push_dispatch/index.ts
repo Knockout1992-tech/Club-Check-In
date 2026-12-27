@@ -6,6 +6,12 @@ const CATEGORY_BY_RULE: Record<string, string> = {
   admin_parent_verification: "parent_verification",
   admin_club_communication_published: "club_communications",
   admin_club_communication_updated: "club_communications",
+  admin_fixture_published: "fixtures",
+  admin_fixture_updated: "fixtures",
+  admin_fixture_cancelled: "fixtures",
+  admin_club_event_published: "fixtures",
+  admin_club_event_updated: "fixtures",
+  admin_club_event_cancelled: "fixtures",
   first_aid_check_due_soon: "bag_check_due",
   first_aid_check_overdue: "bag_check_overdue",
   first_aid_expiry_approaching: "expiry_approaching",
@@ -87,7 +93,11 @@ Deno.serve(async (req: Request) => {
       url: ["admin_club_communication_published", "admin_club_communication_updated"].includes(String(event.rule_key))
         ? "./?notification=1&source=club_communication&id=" +
           encodeURIComponent(String(event.payload?.communication_id || ""))
-        : "./",
+        : ["admin_fixture_published", "admin_fixture_updated", "admin_fixture_cancelled"].includes(String(event.rule_key))
+          ? "./?notification=1&source=match_fixture&id=" + encodeURIComponent(String(event.payload?.fixture_id || ""))
+          : ["admin_club_event_published", "admin_club_event_updated", "admin_club_event_cancelled"].includes(String(event.rule_key))
+            ? "./?notification=1&source=season_planner&id=" + encodeURIComponent(String(event.payload?.planner_event_id || ""))
+            : "./",
       tag: "club-check-in-" + String(delivery.event_id),
     });
     let sent = 0;

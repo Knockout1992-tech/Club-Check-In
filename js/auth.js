@@ -458,6 +458,7 @@ async function completePersonalLogin(data, authMethod = "pin") {
         await openPendingClubCommunicationNotification();
     } else {
         await showSeniorDashboard();
+        await openPendingCoachNotification();
         await openPendingClubCommunicationNotification();
     }
 }

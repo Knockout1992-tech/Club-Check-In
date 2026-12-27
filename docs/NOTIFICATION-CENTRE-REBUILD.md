@@ -260,3 +260,16 @@ Use disposable/local test environments for schema integration. Production SQL du
 - **Database:** additive migration `20261226140000_club_communication_update_all_audiences.sql` adds Coach and Admin update rules.
 - **Tests:** contract coverage checks all three queues, update rules, role-specific routing and first-publication separation.
 - **Status:** implementation PR for owner review; no merge or production deployment performed.
+
+
+### PR #218 — fixture notifications across Parents, Coaches and Admins
+
+- **Scope:** complete the existing fixture notification path across the three app audiences.
+- **Parents:** retain the independent Club Portal `parent_push_deliveries` fixture queue and Portal deep link.
+- **Coaches:** retain the existing `coach_notification_outbox` Web Push route, add Coach Notification Centre dashboard deliveries for assigned age groups, and route notification taps to the exact Match Availability fixture.
+- **Admins:** add fixture published/updated/cancelled rules, Admin Notification Centre deliveries and preference-aware Admin push through the existing role dispatcher.
+- **Deep links:** both Coach and Admin fixture notifications carry the fixture ID and open the exact fixture detail screen in Club Check-In. Club Portal remains separate.
+- **Preferences:** Admin gets an explicit Fixtures push category; Coach Fixtures preference remains unchanged. In-app dashboard notifications are independent of push preferences.
+- **Database:** additive migration `20261226160000_fixture_notifications_all_audiences.sql`; updates the existing fixture trigger function without changing parent queue triggers.
+- **Tests:** fixture notification contract checks cover all three event kinds, role routing, preferences and exact fixture destinations.
+- **Status:** implementation PR for owner review; no merge or production deployment performed.

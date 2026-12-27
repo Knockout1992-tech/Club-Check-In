@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "verified_at": "2026-12-27T10:21:47.241668+00:00",
+  "verified_at": "2026-12-27T10:26:56.332885+00:00",
   "project": "rhrufc-mini",
   "production_url": "https://rhrufc-mini.pages.dev/club-check-in/",
   "checks": {
     "canonical_to_mirror_manifest": {
       "passed": true,
-      "detail": "canonical=3a3edc1610246484a7810662768528a4015a90d4; mirror_manifest=3a3edc1610246484a7810662768528a4015a90d4; mirror_commit=bc441eba114effa0f1ba2813b72ebd58fed03f44"
+      "detail": "canonical=c6f360067d6838fd683035192814b6234f014f43; mirror_manifest=c6f360067d6838fd683035192814b6234f014f43; mirror_commit=3e891bb1cf8389400c2dad0420f0e5668912c51c"
     },
     "live_pages_manifest": {
-      "passed": false,
-      "detail": "live=c6f360067d6838fd683035192814b6234f014f43; canonical=3a3edc1610246484a7810662768528a4015a90d4; app_version=V2.9.6"
+      "passed": true,
+      "detail": "live=c6f360067d6838fd683035192814b6234f014f43; canonical=c6f360067d6838fd683035192814b6234f014f43; app_version=V2.9.6"
     },
     "cloudflare_pages_deployment": {
-      "passed": false,
-      "detail": "deployment=cfcaa1ad-e996-47e1-974a-9dfbd5edc3dd; stage=deploy:success; deployed_mirror=3e891bb1cf8389400c2dad0420f0e5668912c51c; mirror_main=bc441eba114effa0f1ba2813b72ebd58fed03f44"
+      "passed": true,
+      "detail": "deployment=cfcaa1ad-e996-47e1-974a-9dfbd5edc3dd; stage=deploy:success; deployed_mirror=3e891bb1cf8389400c2dad0420f0e5668912c51c; mirror_main=3e891bb1cf8389400c2dad0420f0e5668912c51c"
     }
   },
   "cloudflare_deployment": {
@@ -29,8 +29,8 @@
       "status": "success"
     }
   },
-  "canonical_commit": "3a3edc1610246484a7810662768528a4015a90d4",
-  "production_mirror_commit": "bc441eba114effa0f1ba2813b72ebd58fed03f44",
+  "canonical_commit": "c6f360067d6838fd683035192814b6234f014f43",
+  "production_mirror_commit": "3e891bb1cf8389400c2dad0420f0e5668912c51c",
   "app_version": "V2.9.6",
   "live_manifest": {
     "schema_version": 1,
@@ -38,5 +38,5 @@
     "app_version": "V2.9.6",
     "generated_at": "2026-12-27T10:22:12Z"
   },
-  "status": "attention"
+  "status": "pass"
 }

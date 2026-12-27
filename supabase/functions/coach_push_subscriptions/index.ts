@@ -78,10 +78,12 @@ Deno.serve(async (req: Request) => {
       // push subscription. Compare the endpoint supplied by this browser instead.
       const currentEndpoint = typeof body?.current_endpoint === "string" &&
         body.current_endpoint.startsWith("https://") ? body.current_endpoint : null;
-      const currentEndpointInvalidated = !!currentEndpoint && (devices ?? []).some((device: any) =>
-        device.endpoint === currentEndpoint && !device.revoked_at && !!device.invalidated_at);
+      // Provider failures no longer invalidate a saved device subscription.
+      // Historical invalidated_at values are ignored; only explicit user removal
+      // (revoked_at) makes a saved device inactive.
+      const currentEndpointInvalidated = false;
       const currentDevice = currentEndpoint
-        ? (devices ?? []).find((device: any) => device.endpoint === currentEndpoint && !device.revoked_at && !device.invalidated_at)
+        ? (devices ?? []).find((device: any) => device.endpoint === currentEndpoint && !device.revoked_at)
         : null;
       const currentLabel = typeof body?.current_device_label === "string"
         ? body.current_device_label.replace(/[<>\\u0000-\\u001f]/g, "").trim().slice(0, 80)
@@ -92,7 +94,7 @@ Deno.serve(async (req: Request) => {
       if (currentDevice && currentLabel && currentDevice.device_label !== currentLabel) {
         const { error: labelError } = await db.from("coach_push_subscriptions")
           .update({ device_label: currentLabel })
-          .eq("id", currentDevice.id).eq("person_id", personId).is("revoked_at", null).is("invalidated_at", null);
+          .eq("id", currentDevice.id).eq("person_id", personId).is("revoked_at", null);
         if (labelError) console.warn("Current device label refresh failed:", labelError.message);
       }
 
@@ -109,8 +111,8 @@ Deno.serve(async (req: Request) => {
           last_seen_at: device.last_seen_at,
           revoked_at: device.revoked_at,
           invalidated_at: device.invalidated_at,
-          status: device.revoked_at ? "removed" : device.invalidated_at ? "endpoint_invalid" : "active",
-          active: !device.revoked_at && !device.invalidated_at,
+          status: device.revoked_at ? "removed" : "active",
+          active: !device.revoked_at,
           current: device.id === currentDevice?.id,
         })),
       });

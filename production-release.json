@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "verified_at": "2026-12-28T00:21:50.802749+00:00",
+  "verified_at": "2026-12-28T07:03:03.401552+00:00",
   "project": "rhrufc-mini",
   "production_url": "https://rhrufc-mini.pages.dev/club-check-in/",
   "checks": {
     "canonical_to_mirror_manifest": {
       "passed": true,
-      "detail": "canonical=c6f360067d6838fd683035192814b6234f014f43; mirror_manifest=c6f360067d6838fd683035192814b6234f014f43; mirror_commit=41ce3ae6181bcd672ad919d556c14ef088d68fd6"
+      "detail": "canonical=c6f360067d6838fd683035192814b6234f014f43; mirror_manifest=c6f360067d6838fd683035192814b6234f014f43; mirror_commit=614af3fc273130e912a1aacfdc599d88360cacdc"
     },
     "live_pages_manifest": {
       "passed": true,
@@ -14,29 +14,29 @@
     },
     "cloudflare_pages_deployment": {
       "passed": true,
-      "detail": "deployment=86dd0310-b686-4ecb-9642-bf279105fb69; stage=deploy:success; deployed_mirror=41ce3ae6181bcd672ad919d556c14ef088d68fd6; mirror_main=41ce3ae6181bcd672ad919d556c14ef088d68fd6"
+      "detail": "deployment=56c52906-c07e-48a0-b409-74429af51b85; stage=deploy:success; deployed_mirror=614af3fc273130e912a1aacfdc599d88360cacdc; mirror_main=614af3fc273130e912a1aacfdc599d88360cacdc"
     }
   },
   "cloudflare_deployment": {
-    "id": "86dd0310-b686-4ecb-9642-bf279105fb69",
-    "url": "https://86dd0310.rhrufc-mini.pages.dev",
-    "created_on": "2026-12-28T00:21:27.225808Z",
-    "mirror_commit": "41ce3ae6181bcd672ad919d556c14ef088d68fd6",
+    "id": "56c52906-c07e-48a0-b409-74429af51b85",
+    "url": "https://56c52906.rhrufc-mini.pages.dev",
+    "created_on": "2026-12-28T07:02:52.144777Z",
+    "mirror_commit": "614af3fc273130e912a1aacfdc599d88360cacdc",
     "stage": {
       "name": "deploy",
-      "started_on": "2026-12-28T00:21:44.81795Z",
-      "ended_on": "2026-12-28T00:21:50.135979Z",
+      "started_on": "2026-12-28T07:03:09.630499Z",
+      "ended_on": "2026-12-28T07:03:14.828761Z",
       "status": "success"
     }
   },
   "canonical_commit": "c6f360067d6838fd683035192814b6234f014f43",
-  "production_mirror_commit": "41ce3ae6181bcd672ad919d556c14ef088d68fd6",
+  "production_mirror_commit": "614af3fc273130e912a1aacfdc599d88360cacdc",
   "app_version": "V2.9.6",
   "live_manifest": {
     "schema_version": 1,
     "canonical_commit": "c6f360067d6838fd683035192814b6234f014f43",
     "app_version": "V2.9.6",
-    "generated_at": "2026-12-28T00:21:24Z"
+    "generated_at": "2026-12-28T07:02:49Z"
   },
   "status": "pass"
 }

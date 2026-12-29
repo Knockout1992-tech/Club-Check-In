@@ -281,3 +281,18 @@ Use disposable/local test environments for schema integration. Production SQL du
 - These permissions are required by the Club Communications update path and the fixture notification triggers/dispatchers.
 - The equivalent grants have already been applied to production as an incident mitigation; this migration makes them reproducible in future environments.
 - Includes `UPDATE` on `notification_deliveries` so dispatchers can persist delivery outcomes.
+
+
+### PR #221 — make dashboard push status reflect the registered browser subscription
+
+- **Scope:** correct the difference between a saved push preference and a usable subscription on the browser currently showing the dashboard.
+- **Dashboards:** Coach, Admin, First Aider and System Admin now show ON only when the relevant role preference is enabled and the exact browser endpoint is registered and not explicitly revoked. Missing or revoked current-browser subscriptions show OFF even when the saved preference remains enabled. An API/status lookup failure remains unknown rather than being reported as OFF.
+- **Role endpoint lookup:** the role subscription list accepts the current browser endpoint and marks only its matching active record as current. It does not expose the endpoint or encryption keys in the response. Matching by installation ID alone is no longer used for the dashboard indicator.
+- **Settings UI:** registered-device state is independent of the account master preference; a preference being paused no longer makes an otherwise registered device appear removed.
+- **Club Portal boundary:** parent settings already compare the local browser subscription with the server-reported device status. No Portal files, parent queue, dispatcher, or service worker are changed.
+- **Files:** `js/notifications.js`, `js/role-push-notifications.js`, `js/push-notification-settings.js`, `supabase/functions/role_push_subscriptions/index.ts`, `index.html`, and `tests/role-push-notifications-contract.cjs`.
+- **Database/schema:** no migration; existing subscription and preference tables are used.
+- **Tests:** contract assertions added for endpoint-specific matching and preference-plus-subscription dashboard state. GitHub syntax and browser checks were triggered; results pending at PR creation.
+- **Risks/limits:** provider acceptance cannot be proven from a saved subscription alone. ON means the browser subscription is present and registered server-side, not that a future provider delivery is guaranteed. Provider errors remain recorded without automatic revocation, per PR #220.
+- **Status:** open for owner review; not merged or deployed.
+- **Next:** confirm CI, then owner authorisation to merge and deploy.

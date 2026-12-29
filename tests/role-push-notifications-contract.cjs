@@ -74,7 +74,7 @@ assert.doesNotMatch(roleUi, /Enable this device|Disable this device|function ena
   "Device subscriptions are managed automatically without separate enable/disable controls");
 assert.match(roleUi, /revokeRolePushNotificationDevice/);
 assert.ok(sharedPushUi.includes("${activeDevices.length} registered"), "Role dashboards must use the shared registered-device count");
-assert.ok(sharedPushUi.includes('masterEnabled ? "Push enabled" : "Push paused"'), "Role device status must follow the shared master preference");
+assert.ok(sharedPushUi.includes('device.active ? "Subscription registered" : "Subscription removed"'), "Device status must reflect the actual subscription record, not the account preference");
 assert.ok(roleUi.includes("currentDeviceLabel: rolePushDeviceLabel"), "Role adapters must supply the current browser device label to the shared renderer");
 
 assert.match(roleUi, /role-push-notification-control/);
@@ -97,6 +97,10 @@ assert.match(subscriptions, /preferences \? preferences\.push_enabled === true :
   "An existing active device defaults to enabled until an explicit preference is stored");
 assert.match(roleUi, /data-role-push-master/);
 assert.match(roleUi, /data-state="checking"/);
+assert.match(roleUi, /current_endpoint: subscription\?\.endpoint \|\| null/, "Admin, First Aider and System Admin dashboard status must check this browser's exact subscription endpoint");
+assert.match(roleUi, /data\.devices\?\.some\(device => device\.current === true && device\.active === true\)/, "Role dashboard status must require an active server-registered subscription on this browser");
+assert.match(subscriptions, /select\("id,installation_id,endpoint,device_label,created_at,last_seen_at,revoked_at"\)/, "Role status lookup must compare the current browser endpoint");
+assert.match(subscriptions, /device\.endpoint === currentEndpoint && !device\.revoked_at/, "A previously revoked endpoint must not appear active in the dashboard");
 assert.match(sharedPushUi, /function markSharedPushNotificationToggleUnavailable/);
 assert.match(shell, /refreshRolePushNotificationButton/);
 assert.match(html, /role-push-notifications\.js/);
@@ -110,7 +114,8 @@ assert.match(coachUi, /\["club_events_enabled", "Club events"/);
 assert.doesNotMatch(coachUi, /Enable this device|Disable this device/, "Coach device subscriptions must not have separate enable/disable controls");
 assert.match(coachUi, /coachPushRequest\("subscribe", subscription\.toJSON\(\)/, "Turning the master preference on must register this device automatically");
 assert.match(coachUi, /showCoachNotificationPreferences\(\)/);
-assert.match(coachUi, /data\.preferences\?\.push_enabled === true/);
+assert.match(coachUi, /data\.preferences\?\.push_enabled === true && registeredHere/, "Coach dashboard status must require both the preference and a registered current-browser subscription");
+assert.match(coachUi, /current_endpoint: subscription\?\.endpoint \|\| null/, "Coach dashboard status must check the exact browser endpoint");
 assert.match(html, /onclick="showCoachNotificationSettings\(\)"/, "Coach dashboard notification button must open the same settings popup as the other dashboards");
 assert.doesNotMatch(html, /coach-notification-settings-link/, "Coach must not have a second, separate settings link");
 assert.match(sharedPushUi, /config\.verifiedMatches\(values, verified\)/, "The shared save flow must verify persisted settings after reloading them");
@@ -119,7 +124,7 @@ assert.match(coachUi, /let coachPreferenceSaveInProgress = false;/,
   "Coach save guard must be declared before the shared handler reads it");
 assert.match(coachSubscriptions, /\.select\("push_enabled,club_communications_enabled,fixtures_enabled,club_events_enabled"\)[\s\S]*?\.single\(\)/, "Coach preference upsert must return the values actually persisted");
 
-assert.doesNotMatch(coachUi, /data\.preferences\?\.push_enabled === true && activeDevice/, "Coach status must reflect the saved master preference, not device-list timing");
+assert.doesNotMatch(coachUi, /data\.preferences\?\.push_enabled === true && activeDevice/, "Coach status must not use the old preference-only status check");
 assert.match(inbox, /get_personal_notification_inbox/);
 assert.match(inbox, /Dashboard notifications only/);
 assert.match(inbox, /activePersonalNotificationRole/);

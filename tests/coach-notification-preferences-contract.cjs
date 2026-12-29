@@ -45,7 +45,7 @@ assert.ok(ui.includes("saveSharedPushNotificationPreferences({"),
 assert.match(sharedPushUi, /function renderSharedPushNotificationSettings/);
 assert.match(sharedPushUi, /function saveSharedPushNotificationPreferences/);
 assert.match(sharedPushUi, /function updateSharedPushNotificationToggle/);
-assert.ok(sharedPushUi.includes('masterEnabled ? "Push enabled" : "Push paused"'));
+assert.ok(sharedPushUi.includes('device.active ? "Subscription registered" : "Subscription removed"'));
 assert.ok(sharedPushUi.includes("config.verifiedMatches"));
 assert.ok(html.indexOf("push-notification-settings.js") < html.indexOf("notifications.js"));
 
@@ -54,8 +54,11 @@ assert.match(ui, /revokeCoachNotificationDevice/);
 assert.match(ui, /getCoachDeviceLabel/);
 assert.ok(ui.includes("currentDeviceLabel: getCoachDeviceLabel"), "Coach adapter must supply the current browser label to the shared renderer.");
 assert.match(ui, /coachPushRequest\("list"\)/);
+assert.match(ui, /current_endpoint: subscription\?\.endpoint \|\| null/, "Coach dashboard must send the exact browser endpoint for subscription status");
+assert.match(ui, /data\.devices\?\.some\(device => device\.current === true && device\.active === true\)/, "Coach dashboard must require a current, active server registration");
+assert.match(ui, /data\.preferences\?\.push_enabled === true && registeredHere/, "Coach dashboard must combine preference and actual browser registration");
 assert.ok(sharedPushUi.includes("activeDevices.length + \" registered\"") || sharedPushUi.includes("${activeDevices.length} registered"), "Shared UI must count registered devices");
-assert.ok(sharedPushUi.includes('masterEnabled ? "Push enabled" : "Push paused"'), "Device push status must follow the master preference.");
+assert.ok(sharedPushUi.includes('device.active ? "Subscription registered" : "Subscription removed"'), "Device push status must follow the actual subscription record, independently of preferences.");
 assert.match(sharedPushUi, /Browser permission/);
 const settingsHandler = ui.match(/async function showCoachNotificationSettings\(\)\s*\{([\s\S]*?)\n\}/)?.[1] || "";
 assert.match(settingsHandler, /showCoachNotificationPreferences\(\)/, "The Coach dashboard control must open the preferences popup.");

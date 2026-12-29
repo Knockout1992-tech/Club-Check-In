@@ -31,7 +31,7 @@ function renderSharedPushNotificationSettings(config) {
                     <small>Last active: ${escapeHTML(config.formatDate(device.last_seen_at))}</small>
                     <small>Added: ${escapeHTML(config.formatDate(device.created_at))}</small>
                 </div><div class="coach-notification-device-actions">
-                    <span class="coach-notification-device-state ${masterEnabled ? "is-active" : "is-revoked"}">${masterEnabled ? "Push enabled" : "Push paused"}</span>
+                    <span class="coach-notification-device-state ${device.active ? "is-active" : "is-revoked"}">${device.active ? "Subscription registered" : "Subscription removed"}</span>
                     <button type="button" class="coach-notification-remove-device" onclick="${config.removeHandler}('${encodeURIComponent(device.id)}')">Remove</button>
                 </div></article>`).join("") + '</div>' : '<p class="coach-notification-empty-devices">' + escapeHTML(config.emptyDevicesText) + '</p>'}
             ${devices.some(device => device.status === "endpoint_invalid") ? '<p class="coach-notification-settings-note">A browser push endpoint expired or was rejected by the provider. This is not a device you manually removed. Enable push on that browser to register a fresh endpoint.</p>' : ""}

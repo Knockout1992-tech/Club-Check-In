@@ -1,42 +1,42 @@
 {
   "schema_version": 1,
-  "verified_at": "2026-12-30T05:42:07.743850+00:00",
+  "verified_at": "2026-12-30T05:42:48.272774+00:00",
   "project": "rhrufc-mini",
   "production_url": "https://rhrufc-mini.pages.dev/club-check-in/",
   "checks": {
     "canonical_to_mirror_manifest": {
       "passed": true,
-      "detail": "canonical=7649722d40048b3b5689d07c368cec86149b1355; mirror_manifest=7649722d40048b3b5689d07c368cec86149b1355; mirror_commit=da4e85fbba528871fc4b5e6906f6f2d9aa965286"
+      "detail": "canonical=ed6c1eb20a94d07b75e09eb5f1dfdf30d608ec18; mirror_manifest=ed6c1eb20a94d07b75e09eb5f1dfdf30d608ec18; mirror_commit=f0af04b241ca27ea1840fd6ddcbf5d3d6717b5fc"
     },
     "live_pages_manifest": {
       "passed": true,
-      "detail": "live=7649722d40048b3b5689d07c368cec86149b1355; canonical=7649722d40048b3b5689d07c368cec86149b1355; app_version=V2.9.6"
+      "detail": "live=ed6c1eb20a94d07b75e09eb5f1dfdf30d608ec18; canonical=ed6c1eb20a94d07b75e09eb5f1dfdf30d608ec18; app_version=V2.9.7"
     },
     "cloudflare_pages_deployment": {
       "passed": true,
-      "detail": "deployment=d0ac2629-2c84-4ad5-8a48-e7b9137f9c0d; stage=deploy:success; deployed_mirror=da4e85fbba528871fc4b5e6906f6f2d9aa965286; mirror_main=da4e85fbba528871fc4b5e6906f6f2d9aa965286"
+      "detail": "deployment=58ac143d-50d6-4bb2-a5d1-44ccb705d87b; stage=deploy:success; deployed_mirror=f0af04b241ca27ea1840fd6ddcbf5d3d6717b5fc; mirror_main=f0af04b241ca27ea1840fd6ddcbf5d3d6717b5fc"
     }
   },
   "cloudflare_deployment": {
-    "id": "d0ac2629-2c84-4ad5-8a48-e7b9137f9c0d",
-    "url": "https://d0ac2629.rhrufc-mini.pages.dev",
-    "created_on": "2026-12-30T05:41:54.081692Z",
-    "mirror_commit": "da4e85fbba528871fc4b5e6906f6f2d9aa965286",
+    "id": "58ac143d-50d6-4bb2-a5d1-44ccb705d87b",
+    "url": "https://58ac143d.rhrufc-mini.pages.dev",
+    "created_on": "2026-12-30T05:42:36.629505Z",
+    "mirror_commit": "f0af04b241ca27ea1840fd6ddcbf5d3d6717b5fc",
     "stage": {
       "name": "deploy",
-      "started_on": "2026-12-30T05:42:08.565526Z",
-      "ended_on": "2026-12-30T05:42:14.407678Z",
+      "started_on": "2026-12-30T05:42:53.204991Z",
+      "ended_on": "2026-12-30T05:42:58.948043Z",
       "status": "success"
     }
   },
-  "canonical_commit": "7649722d40048b3b5689d07c368cec86149b1355",
-  "production_mirror_commit": "da4e85fbba528871fc4b5e6906f6f2d9aa965286",
-  "app_version": "V2.9.6",
+  "canonical_commit": "ed6c1eb20a94d07b75e09eb5f1dfdf30d608ec18",
+  "production_mirror_commit": "f0af04b241ca27ea1840fd6ddcbf5d3d6717b5fc",
+  "app_version": "V2.9.7",
   "live_manifest": {
     "schema_version": 1,
-    "canonical_commit": "7649722d40048b3b5689d07c368cec86149b1355",
-    "app_version": "V2.9.6",
-    "generated_at": "2026-12-30T05:41:51Z"
+    "canonical_commit": "ed6c1eb20a94d07b75e09eb5f1dfdf30d608ec18",
+    "app_version": "V2.9.7",
+    "generated_at": "2026-12-30T05:42:34Z"
   },
   "status": "pass"
 }

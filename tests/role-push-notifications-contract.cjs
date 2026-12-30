@@ -44,6 +44,8 @@ assert.doesNotMatch(subscriptions, /select\([^\n]*endpoint[^\n]*p256dh/i,
   "Device-list response must not expose push endpoints or encryption keys");
 
 assert.match(dispatcher, /COACH_PUSH_WEBHOOK_SECRET/);
+assert.match(dispatcher, /\.select\("id,event_id,recipient_role,recipient_id,status,channel,attempt_count"\)/,
+  "Role push dispatch must load the persisted attempt count before incrementing it");
 assert.match(dispatcher, /role_push_preferences/);
 assert.match(dispatcher, /push_enabled !== true/);
 assert.match(dispatcher, /CATEGORY_BY_RULE/);

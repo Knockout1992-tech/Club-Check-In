@@ -39,7 +39,11 @@ async function getCoachScope(db: any, personId: string) {
   const { data, error } = await db.from("user_age_group_assignments")
     .select("age_group_id").eq("person_id", personId);
   if (error) throw new Error("Unable to load Coach age-group permissions");
-  return [...new Set((data ?? []).map((x: any) => Number(x.age_group_id)).filter((x: number) => Number.isInteger(x) && x > 0))];
+  const assignments = (data ?? []) as Array<{ age_group_id: number | string | null }>;
+  const ageGroupIds: number[] = assignments
+    .map((assignment) => Number(assignment.age_group_id))
+    .filter((id) => Number.isInteger(id) && id > 0);
+  return [...new Set<number>(ageGroupIds)];
 }
 
 async function getParentsForCoach(db: any, ageGroupIds: number[]) {

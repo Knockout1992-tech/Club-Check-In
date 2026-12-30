@@ -15,6 +15,18 @@ function response(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
 
+interface GitHubWorkflowRun {
+  id: number;
+  path: string;
+  event: string;
+  created_at: string;
+  status: string;
+  conclusion: string | null;
+  run_number: number;
+  html_url: string;
+  head_sha: string;
+}
+
 async function githubJson(path: string, token: string) {
   const result = await fetch(GITHUB_API + path, {
     headers: {
@@ -27,7 +39,7 @@ async function githubJson(path: string, token: string) {
   return await result.json();
 }
 
-function latestRun(runs: any[], workflowPath: string) {
+function latestRun(runs: GitHubWorkflowRun[], workflowPath: string): GitHubWorkflowRun | null {
   return runs.filter((run) => run.path === workflowPath)
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0] ?? null;
 }
@@ -74,7 +86,9 @@ Deno.serve(async (req: Request) => {
       githubJson("/repos/" + BACKUP_REPOSITORY + "/actions/artifacts?per_page=100", githubToken),
       githubJson("/repos/" + BACKUP_REPOSITORY + "/contents/" + BACKUP_WORKFLOW, githubToken),
     ]);
-    const runs = Array.isArray(runsPayload.workflow_runs) ? runsPayload.workflow_runs : [];
+    const runs: GitHubWorkflowRun[] = Array.isArray(runsPayload.workflow_runs)
+      ? runsPayload.workflow_runs as GitHubWorkflowRun[]
+      : [];
     const backupRun = latestRun(runs, BACKUP_WORKFLOW);
     const restoreRun = latestRun(runs, RESTORE_WORKFLOW);
     const artifacts = Array.isArray(artifactsPayload.artifacts) ? artifactsPayload.artifacts : [];

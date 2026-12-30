@@ -158,7 +158,7 @@ Deno.serve(async (req: Request) => {
 
     let status = "not-verified";
     let summary = "Backup and restore evidence is incomplete; recovery is not verified.";
-    if (backupRun && ["failure", "cancelled", "timed_out", "action_required"].includes(backupRun.conclusion)) {
+    if (backupRun?.conclusion && ["failure", "cancelled", "timed_out", "action_required"].includes(backupRun.conclusion)) {
       status = "attention";
       summary = "The latest encrypted backup workflow did not complete successfully.";
     } else if (backupRun?.conclusion === "success" && (!backupArtifact || !artifactValid)) {
@@ -167,7 +167,7 @@ Deno.serve(async (req: Request) => {
     } else if (backupRun?.conclusion === "success" && !integrityVerified) {
       status = "attention";
       summary = "The latest backup run did not confirm archive encryption and decryption verification.";
-    } else if (restoreRun && ["failure", "cancelled", "timed_out", "action_required"].includes(restoreRun.conclusion)) {
+    } else if (restoreRun?.conclusion && ["failure", "cancelled", "timed_out", "action_required"].includes(restoreRun.conclusion)) {
       status = "attention";
       summary = "The latest isolated recovery database verification did not complete successfully.";
     } else if (backupRun?.conclusion === "success" && integrityVerified && artifactValid && backupFresh && workflowCurrent && restoreVerified) {

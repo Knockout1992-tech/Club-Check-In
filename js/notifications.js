@@ -199,11 +199,26 @@ async function refreshCoachNotificationButton() {
     if (!state) return;
     const checkId = ++coachNotificationStatusCheck;
     try {
-        const data = await coachPushRequest("list");
-        const enabled = data.preferences?.push_enabled === true;
+        if (!coachPushIsSupported() || Notification.permission !== "granted") {
+            if (checkId === coachNotificationStatusCheck && button.isConnected) {
+                updateSharedPushNotificationToggle(button, false, "Coach");
+            }
+            return;
+        }
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription();
+        const data = await coachPushRequest("list", null, {
+            current_endpoint: subscription?.endpoint || null
+        });
+        const registeredHere = !!subscription &&
+            data.devices?.some(device => device.current === true && device.active === true);
+        const enabled = data.preferences?.push_enabled === true && registeredHere;
         if (checkId !== coachNotificationStatusCheck || !button.isConnected) return;
         updateSharedPushNotificationToggle(button, enabled, "Coach");
     } catch (error) {
+        if (checkId === coachNotificationStatusCheck && button.isConnected) {
+            markSharedPushNotificationToggleUnavailable(button);
+        }
         console.warn("Could not refresh Coach push status:", error);
     }
 }

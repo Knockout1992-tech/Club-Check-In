@@ -75,9 +75,21 @@ async function refreshRolePushNotificationButton() {
     if (!state) return;
     const checkId = ++rolePushStatusCheck;
     try {
-        const data = await rolePushRequest("list");
+        if (!rolePushIsSupported() || Notification.permission !== "granted") {
+            if (checkId === rolePushStatusCheck && button.isConnected) {
+                updateSharedPushNotificationToggle(button, false, "Role");
+            }
+            return;
+        }
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription();
+        const data = await rolePushRequest("list", {
+            current_endpoint: subscription?.endpoint || null
+        });
         if (checkId !== rolePushStatusCheck || !button.isConnected) return;
-        const enabled = data.preferences?.push_enabled === true;
+        const registeredHere = !!subscription &&
+            data.devices?.some(device => device.current === true && device.active === true);
+        const enabled = data.preferences?.push_enabled === true && registeredHere;
         const label = currentSystemAdminPIN && document.querySelector(".system-admin-home") ? "System Admin" : activeRolePushKey() === "admin" ? "Admin" : "First Aider";
         updateSharedPushNotificationToggle(button, enabled, label);
     } catch (error) {

@@ -91,10 +91,15 @@ Deno.serve(async (req: Request) => {
       const [{ data: preferences, error: preferenceError }, { data: devices, error: deviceError }] = await Promise.all([
         db.from("role_push_preferences").select("push_enabled,category_preferences")
           .eq("person_id", personId).eq("role_key", role).maybeSingle(),
-        db.from("role_push_subscriptions").select("id,installation_id,device_label,created_at,last_seen_at,revoked_at")
+        db.from("role_push_subscriptions").select("id,installation_id,endpoint,device_label,created_at,last_seen_at,revoked_at")
           .eq("person_id", personId).eq("role_key", role).order("last_seen_at", { ascending: false }),
       ]);
       if (preferenceError || deviceError) return reply({ error: "Unable to load notification settings" }, 500);
+      const currentEndpoint = typeof body?.current_endpoint === "string" &&
+        body.current_endpoint.startsWith("https://") ? body.current_endpoint : null;
+      const currentDevice = currentEndpoint
+        ? (devices || []).find((device: any) => device.endpoint === currentEndpoint && !device.revoked_at)
+        : null;
       return reply({
         success: true,
         preferences: {
@@ -109,7 +114,7 @@ Deno.serve(async (req: Request) => {
           created_at: device.created_at,
           last_seen_at: device.last_seen_at,
           active: !device.revoked_at,
-          current: device.installation_id === installationId,
+          current: device.id === currentDevice?.id,
         })),
       });
     }

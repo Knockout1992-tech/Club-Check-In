@@ -45,7 +45,7 @@ Deno.serve(async (req: Request) => {
 
     const db = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: delivery, error: deliveryError } = await db.from("notification_deliveries")
-      .select("id,event_id,recipient_role,recipient_id,status,channel")
+      .select("id,event_id,recipient_role,recipient_id,status,channel,attempt_count")
       .eq("id", deliveryId).maybeSingle();
     if (deliveryError || !delivery) return response({ error: "Delivery not found" }, 404);
     if (delivery.channel !== "push" || !["admin", "first_aider"].includes(delivery.recipient_role)) {

@@ -8021,3 +8021,116 @@ body:has(.welcome),
 .admin-player-management-page .admin-player-back:hover {
     background:rgba(255,255,255,.15);
 }
+
+
+/* Start New Season: reuse the Admin Dashboard neutral visual system */
+.season-rollover-page .season-rollover-summary {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.season-rollover-page .season-rollover-section {
+    margin:0 0 16px;
+}
+.season-rollover-page .season-rollover-section .admin-dashboard-section-topline {
+    margin:0 0 12px;
+}
+.season-rollover-page .season-rollover-section .admin-dashboard-section-topline h3 {
+    margin:0;
+    color:#222;
+    font-size:16px;
+}
+.season-rollover-page .season-rollover-section .admin-dashboard-section-topline p {
+    margin:4px 0 0;
+    color:#858585;
+    font-size:11px;
+    line-height:1.45;
+}
+.season-rollover-page .season-rollover-progression {
+    overflow:hidden;
+    border:1px solid #e8e8e8;
+    border-radius:12px;
+    background:#fff;
+}
+.season-rollover-page .promotion-row {
+    min-height:42px;
+    align-items:center;
+    gap:12px;
+    padding:11px 13px;
+    border-bottom:1px solid #ededed;
+    color:#222;
+    font-size:12px;
+}
+.season-rollover-page .promotion-row:last-child {
+    border-bottom:0;
+}
+.season-rollover-page .promotion-row strong {
+    flex:0 0 auto;
+    color:#222;
+    font-size:13px;
+}
+.season-rollover-page .season-rollover-empty {
+    padding:18px 14px;
+    color:#777;
+    font-size:12px;
+    text-align:center;
+}
+.season-rollover-page .season-rollover-records {
+    display:grid;
+    gap:10px;
+}
+.season-rollover-page .season-rollover-records .list-row {
+    margin:0;
+    padding:13px;
+    border:1px solid #e8e8e8;
+    border-radius:11px;
+    background:#fff;
+}
+.season-rollover-page .season-rollover-records .list-title {
+    color:#222;
+    font-size:13px;
+}
+.season-rollover-page .season-rollover-records .list-sub {
+    color:#777;
+    font-size:11px;
+    line-height:1.45;
+}
+.season-rollover-page .season-rollover-guidance {
+    margin:0 0 12px;
+    color:#666;
+    font-size:11px;
+    line-height:1.5;
+}
+.season-rollover-page .season-rollover-final-note {
+    margin:0 0 14px;
+    border:1px solid #e1e1e1;
+    border-radius:11px;
+    background:#f5f5f5;
+    color:#555;
+    font-size:11px;
+    line-height:1.5;
+}
+.season-rollover-page .season-rollover-footer {
+    display:flex;
+    justify-content:flex-end;
+}
+.season-rollover-page .season-rollover-confirm {
+    min-height:42px;
+    padding:10px 14px;
+    background:#f1f1f1;
+    border-color:#d8d8d8;
+    color:#222;
+}
+@media(max-width:520px) {
+    .season-rollover-page .season-rollover-summary {
+        gap:8px;
+    }
+    .season-rollover-page .season-rollover-section {
+        padding:13px;
+    }
+    .season-rollover-page .season-rollover-footer {
+        display:block;
+    }
+    .season-rollover-page .season-rollover-confirm {
+        width:100%;
+        justify-content:space-between;
+    }
+}

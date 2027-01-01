@@ -151,7 +151,11 @@
 .fa-contents-screen details.fa-bag-item{display:block!important;padding:0!important;gap:0!important;overflow:hidden!important}
 .fa-contents-screen details.fa-bag-item>.fa-bag-item-summary{border:0!important;border-bottom:0!important;padding:13px 15px!important}
 .fa-contents-screen details.fa-bag-item[open]>.fa-bag-item-summary{border-bottom:1px solid #e7e7e7!important}
-.fa-contents-screen details.fa-bag-item>.fa-bag-item-details{display:flex!important}
+/* Keep the item editor genuinely collapsed until its details row is opened. */
+.fa-contents-screen details.fa-bag-item:not([open])>.fa-bag-item-details{display:none!important}
+.fa-contents-screen details.fa-bag-item[open]>.fa-bag-item-details{display:flex!important}
+/* The badge uses inline-flex styling, so explicitly honour the HTML hidden state. */
+.fa-contents-screen .fa-bag-item-summary .fa-item-alert[hidden]{display:none!important}
 </style>`;;
 
 

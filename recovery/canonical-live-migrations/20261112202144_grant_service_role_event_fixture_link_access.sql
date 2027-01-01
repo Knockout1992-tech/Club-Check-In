@@ -1,0 +1,1 @@
+grant select, insert, update, delete on table public.season_event_fixture_links to service_role;

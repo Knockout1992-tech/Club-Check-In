@@ -1,0 +1,1 @@
+grant select on table public.season_planner_events to service_role;

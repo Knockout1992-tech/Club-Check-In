@@ -1,0 +1,3263 @@
+{
+  "scope": "Current live catalog reference only; not a historical baseline reconstruction.",
+  "tables": [
+    {
+      "table": "age_groups",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "age_group",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "display_name",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "sort_order",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "int4",
+          "data_type": "integer",
+          "generated": "NEVER"
+        },
+        {
+          "name": "active",
+          "default": "true",
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "next_age_group_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 6,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "updated_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 8,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX age_groups_age_group_key ON public.age_groups USING btree (age_group)",
+        "CREATE UNIQUE INDEX age_groups_pkey ON public.age_groups USING btree (id)",
+        "CREATE UNIQUE INDEX age_groups_sort_order_key ON public.age_groups USING btree (sort_order)"
+      ],
+      "policies": [
+        {
+          "name": "Allow public read age groups",
+          "check": null,
+          "roles": [
+            "anon"
+          ],
+          "using": "true",
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER preserve_dummy_age_group_display_name BEFORE UPDATE OF display_name ON age_groups FOR EACH ROW EXECUTE FUNCTION preserve_dummy_identifier_prefix('display_name')",
+        "CREATE TRIGGER preserve_dummy_age_group_name BEFORE UPDATE OF age_group ON age_groups FOR EACH ROW EXECUTE FUNCTION preserve_dummy_identifier_prefix('age_group')",
+        "CREATE TRIGGER sync_all_age_group_season_schedules AFTER INSERT OR UPDATE OF active ON age_groups FOR EACH ROW EXECUTE FUNCTION sync_all_age_group_season_schedules()"
+      ],
+      "constraints": [
+        {
+          "name": "age_groups_age_group_key",
+          "type": "u",
+          "definition": "UNIQUE (age_group)"
+        },
+        {
+          "name": "age_groups_next_age_group_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (next_age_group_id) REFERENCES age_groups(id)"
+        },
+        {
+          "name": "age_groups_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "age_groups_sort_order_key",
+          "type": "u",
+          "definition": "UNIQUE (sort_order)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "approved_users",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "person_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "name",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "active",
+          "default": "true",
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "protected_user",
+          "default": "false",
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "updated_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "system_admin_authorised",
+          "default": "false",
+          "identity": "NO",
+          "nullable": false,
+          "position": 8,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX approved_users_person_id_key ON public.approved_users USING btree (person_id)",
+        "CREATE UNIQUE INDEX approved_users_pkey ON public.approved_users USING btree (id)"
+      ],
+      "policies": [],
+      "triggers": [
+        "CREATE TRIGGER preserve_dummy_approved_user_name BEFORE UPDATE OF name ON approved_users FOR EACH ROW EXECUTE FUNCTION preserve_dummy_identifier_prefix('name')",
+        "CREATE TRIGGER trg_revoke_coach_push_approved_user AFTER DELETE OR UPDATE ON approved_users FOR EACH ROW EXECUTE FUNCTION revoke_coach_push_subscriptions()"
+      ],
+      "constraints": [
+        {
+          "name": "approved_users_person_id_key",
+          "type": "u",
+          "definition": "UNIQUE (person_id)"
+        },
+        {
+          "name": "approved_users_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "attendance_history",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "register_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "season_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "register_date",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "date",
+          "data_type": "date",
+          "generated": "NEVER"
+        },
+        {
+          "name": "age_group",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "total_players",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "int4",
+          "data_type": "integer",
+          "generated": "NEVER"
+        },
+        {
+          "name": "present_count",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "int4",
+          "data_type": "integer",
+          "generated": "NEVER"
+        },
+        {
+          "name": "absent_count",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 8,
+          "udt_name": "int4",
+          "data_type": "integer",
+          "generated": "NEVER"
+        },
+        {
+          "name": "finalised_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 9,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX attendance_history_pkey ON public.attendance_history USING btree (id)",
+        "CREATE UNIQUE INDEX attendance_history_register_id_key ON public.attendance_history USING btree (register_id)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "attendance_history_absent_count_check",
+          "type": "c",
+          "definition": "CHECK (absent_count >= 0)"
+        },
+        {
+          "name": "attendance_history_counts_match",
+          "type": "c",
+          "definition": "CHECK ((present_count + absent_count) = total_players)"
+        },
+        {
+          "name": "attendance_history_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "attendance_history_present_count_check",
+          "type": "c",
+          "definition": "CHECK (present_count >= 0)"
+        },
+        {
+          "name": "attendance_history_register_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (register_id) REFERENCES attendance_registers(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "attendance_history_register_id_key",
+          "type": "u",
+          "definition": "UNIQUE (register_id)"
+        },
+        {
+          "name": "attendance_history_season_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (season_id) REFERENCES seasons(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "attendance_history_total_players_check",
+          "type": "c",
+          "definition": "CHECK (total_players >= 0)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "attendance_records",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "register_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "player_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "present",
+          "default": "false",
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "updated_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX attendance_records_pkey ON public.attendance_records USING btree (id)",
+        "CREATE UNIQUE INDEX attendance_records_unique_player_per_register ON public.attendance_records USING btree (register_id, player_id)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "attendance_records_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "attendance_records_player_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (player_id) REFERENCES players(player_id)"
+        },
+        {
+          "name": "attendance_records_register_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (register_id) REFERENCES attendance_registers(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "attendance_records_unique_player_per_register",
+          "type": "u",
+          "definition": "UNIQUE (register_id, player_id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "attendance_registers",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "season_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "register_date",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "date",
+          "data_type": "date",
+          "generated": "NEVER"
+        },
+        {
+          "name": "age_group",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "submitted",
+          "default": "false",
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "closed_automatically",
+          "default": "false",
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "updated_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 8,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX attendance_registers_pkey ON public.attendance_registers USING btree (id)",
+        "CREATE UNIQUE INDEX attendance_registers_unique_date_age_group ON public.attendance_registers USING btree (register_date, age_group)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "attendance_registers_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "attendance_registers_season_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (season_id) REFERENCES seasons(id)"
+        },
+        {
+          "name": "attendance_registers_unique_date_age_group",
+          "type": "u",
+          "definition": "UNIQUE (register_date, age_group)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "club_settings",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "current_season_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 2,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "initial_download_code_hash",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 3,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "coach_access_code_hash",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 4,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "senior_access_code_hash",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 5,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "updated_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "season_rollover_start_month",
+          "default": "8",
+          "identity": "NO",
+          "nullable": false,
+          "position": 8,
+          "udt_name": "int4",
+          "data_type": "integer",
+          "generated": "NEVER"
+        },
+        {
+          "name": "season_rollover_start_day",
+          "default": "1",
+          "identity": "NO",
+          "nullable": false,
+          "position": 9,
+          "udt_name": "int4",
+          "data_type": "integer",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX club_settings_pkey ON public.club_settings USING btree (id)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "club_settings_current_season_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (current_season_id) REFERENCES seasons(id)"
+        },
+        {
+          "name": "club_settings_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "club_settings_rollover_day_valid",
+          "type": "c",
+          "definition": "CHECK (season_rollover_start_day >= 1 AND season_rollover_start_day <= 31)"
+        },
+        {
+          "name": "club_settings_rollover_month_valid",
+          "type": "c",
+          "definition": "CHECK (season_rollover_start_month >= 1 AND season_rollover_start_month <= 12)"
+        },
+        {
+          "name": "club_settings_single_row",
+          "type": "c",
+          "definition": "CHECK (id = 1)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "installations",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "installation_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "person_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "active",
+          "default": "true",
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "last_seen_at",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 6,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX installations_installation_id_key ON public.installations USING btree (installation_id)",
+        "CREATE UNIQUE INDEX installations_one_active_per_person ON public.installations USING btree (person_id) WHERE (active = true)",
+        "CREATE UNIQUE INDEX installations_pkey ON public.installations USING btree (id)"
+      ],
+      "policies": [],
+      "triggers": [
+        "CREATE TRIGGER trg_revoke_coach_push_installation AFTER DELETE OR UPDATE ON installations FOR EACH ROW EXECUTE FUNCTION revoke_coach_push_subscriptions()"
+      ],
+      "constraints": [
+        {
+          "name": "installations_installation_id_key",
+          "type": "u",
+          "definition": "UNIQUE (installation_id)"
+        },
+        {
+          "name": "installations_person_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (person_id) REFERENCES approved_users(person_id)"
+        },
+        {
+          "name": "installations_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "match_availability",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "submission_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "player_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 3,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "child_name",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "age_group_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "school_year",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 6,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "availability",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "duplicate_review_status",
+          "default": "'not_checked'::text",
+          "identity": "NO",
+          "nullable": false,
+          "position": 8,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 9,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "updated_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 10,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "saved_child_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 11,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_match_availability_duplicate_lookup ON public.match_availability USING btree (lower(TRIM(BOTH FROM child_name)), age_group_id, school_year)",
+        "CREATE INDEX idx_match_availability_player ON public.match_availability USING btree (player_id)",
+        "CREATE INDEX idx_match_availability_saved_child_id ON public.match_availability USING btree (saved_child_id)",
+        "CREATE INDEX idx_match_availability_submission ON public.match_availability USING btree (submission_id)",
+        "CREATE UNIQUE INDEX idx_match_availability_unique_child_submission ON public.match_availability USING btree (submission_id, lower(TRIM(BOTH FROM child_name)), age_group_id, lower(TRIM(BOTH FROM school_year)))",
+        "CREATE UNIQUE INDEX match_availability_pkey ON public.match_availability USING btree (id)"
+      ],
+      "policies": [],
+      "triggers": [
+        "CREATE TRIGGER preserve_dummy_availability_child_name BEFORE UPDATE OF child_name ON match_availability FOR EACH ROW EXECUTE FUNCTION preserve_dummy_identifier_prefix('child_name')"
+      ],
+      "constraints": [
+        {
+          "name": "match_availability_age_group_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (age_group_id) REFERENCES age_groups(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "match_availability_availability_check",
+          "type": "c",
+          "definition": "CHECK (availability = ANY (ARRAY['available'::text, 'unavailable'::text, 'unsure'::text]))"
+        },
+        {
+          "name": "match_availability_child_name_not_empty",
+          "type": "c",
+          "definition": "CHECK (length(TRIM(BOTH FROM child_name)) > 0)"
+        },
+        {
+          "name": "match_availability_duplicate_review_status_check",
+          "type": "c",
+          "definition": "CHECK (duplicate_review_status = ANY (ARRAY['not_checked'::text, 'pending'::text, 'cleared'::text, 'confirmed_distinct'::text]))"
+        },
+        {
+          "name": "match_availability_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "match_availability_player_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (player_id) REFERENCES players(player_id) ON DELETE SET NULL"
+        },
+        {
+          "name": "match_availability_saved_child_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (saved_child_id) REFERENCES match_parent_saved_children(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "match_availability_school_year_not_empty",
+          "type": "c",
+          "definition": "CHECK (length(TRIM(BOTH FROM school_year)) > 0)"
+        },
+        {
+          "name": "match_availability_submission_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (submission_id) REFERENCES match_submissions(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "match_fixture_age_groups",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "fixture_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "age_group_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_match_fixture_age_groups_fixture ON public.match_fixture_age_groups USING btree (fixture_id)",
+        "CREATE UNIQUE INDEX match_fixture_age_groups_pkey ON public.match_fixture_age_groups USING btree (id)",
+        "CREATE UNIQUE INDEX match_fixture_age_groups_unique ON public.match_fixture_age_groups USING btree (fixture_id, age_group_id)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "match_fixture_age_groups_age_group_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (age_group_id) REFERENCES age_groups(id) ON DELETE RESTRICT"
+        },
+        {
+          "name": "match_fixture_age_groups_fixture_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (fixture_id) REFERENCES match_fixtures(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "match_fixture_age_groups_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "match_fixture_age_groups_unique",
+          "type": "u",
+          "definition": "UNIQUE (fixture_id, age_group_id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "match_fixtures",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "opposition",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "fixture_date",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "date",
+          "data_type": "date",
+          "generated": "NEVER"
+        },
+        {
+          "name": "venue",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 4,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "season_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 5,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "response_deadline",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 6,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "status",
+          "default": "'draft'::text",
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "public_token_hash",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 8,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 9,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "fixture_type",
+          "default": "'home'::text",
+          "identity": "NO",
+          "nullable": false,
+          "position": 10,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "kick_off_time",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 11,
+          "udt_name": "time",
+          "data_type": "time without time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "venue_address",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 12,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "public_token_encrypted",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 13,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "cancelled_at",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 14,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_match_fixtures_date ON public.match_fixtures USING btree (fixture_date)",
+        "CREATE INDEX idx_match_fixtures_status ON public.match_fixtures USING btree (status)",
+        "CREATE UNIQUE INDEX match_fixtures_pkey ON public.match_fixtures USING btree (id)",
+        "CREATE UNIQUE INDEX match_fixtures_public_token_hash_key ON public.match_fixtures USING btree (public_token_hash)"
+      ],
+      "policies": [],
+      "triggers": [
+        "CREATE TRIGGER preserve_dummy_fixture_opposition BEFORE UPDATE OF opposition ON match_fixtures FOR EACH ROW EXECUTE FUNCTION preserve_dummy_identifier_prefix('opposition')",
+        "CREATE TRIGGER trg_match_fixture_cancelled_at BEFORE INSERT OR UPDATE OF status ON match_fixtures FOR EACH ROW EXECUTE FUNCTION set_match_fixture_cancelled_at()",
+        "CREATE TRIGGER trg_queue_coach_fixture_notification AFTER INSERT OR UPDATE ON match_fixtures FOR EACH ROW EXECUTE FUNCTION queue_coach_fixture_notification()"
+      ],
+      "constraints": [
+        {
+          "name": "match_fixtures_fixture_type_check",
+          "type": "c",
+          "definition": "CHECK (fixture_type = ANY (ARRAY['home'::text, 'away'::text, 'training'::text, 'other'::text]))"
+        },
+        {
+          "name": "match_fixtures_opposition_not_empty",
+          "type": "c",
+          "definition": "CHECK (length(TRIM(BOTH FROM opposition)) > 0)"
+        },
+        {
+          "name": "match_fixtures_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "match_fixtures_public_token_hash_key",
+          "type": "u",
+          "definition": "UNIQUE (public_token_hash)"
+        },
+        {
+          "name": "match_fixtures_season_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (season_id) REFERENCES seasons(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "match_fixtures_status_check",
+          "type": "c",
+          "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'open'::text, 'closed'::text, 'cancelled'::text]))"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "match_parent_families",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_by_parent_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX match_parent_families_pkey ON public.match_parent_families USING btree (id)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "match_parent_families_created_by_parent_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (created_by_parent_id) REFERENCES match_parent_access(id)"
+        },
+        {
+          "name": "match_parent_families_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "match_parent_family_invitations",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "family_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "invited_by_parent_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "token_hash",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "expires_at",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "accepted_at",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 6,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "accepted_by_parent_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 7,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "revoked_at",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 8,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 9,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX match_parent_family_invitations_pkey ON public.match_parent_family_invitations USING btree (id)",
+        "CREATE UNIQUE INDEX match_parent_family_invitations_token_hash_key ON public.match_parent_family_invitations USING btree (token_hash)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "match_parent_family_invitations_accepted_by_parent_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (accepted_by_parent_id) REFERENCES match_parent_access(id)"
+        },
+        {
+          "name": "match_parent_family_invitations_family_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (family_id) REFERENCES match_parent_families(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "match_parent_family_invitations_invited_by_parent_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (invited_by_parent_id) REFERENCES match_parent_access(id)"
+        },
+        {
+          "name": "match_parent_family_invitations_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "match_parent_family_invitations_token_hash_key",
+          "type": "u",
+          "definition": "UNIQUE (token_hash)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "match_parent_family_invites",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "family_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "invited_by_parent_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "token_hash",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "expires_at",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "accepted_by_parent_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 6,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "accepted_at",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 7,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "revoked_at",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 8,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 9,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_match_parent_family_invites_family ON public.match_parent_family_invites USING btree (family_id)",
+        "CREATE UNIQUE INDEX match_parent_family_invites_pkey ON public.match_parent_family_invites USING btree (id)",
+        "CREATE UNIQUE INDEX match_parent_family_invites_token_hash_key ON public.match_parent_family_invites USING btree (token_hash)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "match_parent_family_invites_accepted_by_parent_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (accepted_by_parent_id) REFERENCES match_parent_access(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "match_parent_family_invites_family_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (family_id) REFERENCES match_parent_families(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "match_parent_family_invites_invited_by_parent_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (invited_by_parent_id) REFERENCES match_parent_access(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "match_parent_family_invites_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "match_parent_family_invites_token_hash_key",
+          "type": "u",
+          "definition": "UNIQUE (token_hash)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "match_parent_family_members",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "family_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "parent_access_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "linked_by_parent_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 4,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "joined_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_match_parent_family_members_family ON public.match_parent_family_members USING btree (family_id)",
+        "CREATE UNIQUE INDEX match_parent_family_members_pair_unique ON public.match_parent_family_members USING btree (family_id, parent_access_id)",
+        "CREATE UNIQUE INDEX match_parent_family_members_parent_unique ON public.match_parent_family_members USING btree (parent_access_id)",
+        "CREATE UNIQUE INDEX match_parent_family_members_pkey ON public.match_parent_family_members USING btree (id)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "match_parent_family_members_family_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (family_id) REFERENCES match_parent_families(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "match_parent_family_members_linked_by_parent_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (linked_by_parent_id) REFERENCES match_parent_access(id)"
+        },
+        {
+          "name": "match_parent_family_members_pair_unique",
+          "type": "u",
+          "definition": "UNIQUE (family_id, parent_access_id)"
+        },
+        {
+          "name": "match_parent_family_members_parent_access_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (parent_access_id) REFERENCES match_parent_access(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "match_parent_family_members_parent_unique",
+          "type": "u",
+          "definition": "UNIQUE (parent_access_id)"
+        },
+        {
+          "name": "match_parent_family_members_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "match_submissions",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "fixture_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "parent_name",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "parent_contact",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 4,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "edit_token_hash",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 5,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "submitted_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "updated_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "edit_lock_token_hash",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 8,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "edit_lock_expires_at",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 9,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "family_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 10,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "last_updated_by_parent_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 11,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_match_submissions_fixture ON public.match_submissions USING btree (fixture_id)",
+        "CREATE UNIQUE INDEX idx_match_submissions_unique_family_fixture ON public.match_submissions USING btree (family_id, fixture_id) WHERE (family_id IS NOT NULL)",
+        "CREATE UNIQUE INDEX match_submissions_edit_token_hash_key ON public.match_submissions USING btree (edit_token_hash)",
+        "CREATE UNIQUE INDEX match_submissions_pkey ON public.match_submissions USING btree (id)"
+      ],
+      "policies": [],
+      "triggers": [
+        "CREATE TRIGGER preserve_dummy_submission_parent_name BEFORE UPDATE OF parent_name ON match_submissions FOR EACH ROW EXECUTE FUNCTION preserve_dummy_identifier_prefix('parent_name')"
+      ],
+      "constraints": [
+        {
+          "name": "match_submissions_edit_token_hash_key",
+          "type": "u",
+          "definition": "UNIQUE (edit_token_hash)"
+        },
+        {
+          "name": "match_submissions_family_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (family_id) REFERENCES match_parent_families(id)"
+        },
+        {
+          "name": "match_submissions_fixture_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (fixture_id) REFERENCES match_fixtures(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "match_submissions_last_updated_by_parent_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (last_updated_by_parent_id) REFERENCES match_parent_access(id)"
+        },
+        {
+          "name": "match_submissions_parent_name_not_empty",
+          "type": "c",
+          "definition": "CHECK (length(TRIM(BOTH FROM parent_name)) > 0)"
+        },
+        {
+          "name": "match_submissions_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "players",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "name",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "age_group",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "gms",
+          "default": "false",
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "coach_gms_suggestion",
+          "default": "false",
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "active",
+          "default": "true",
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "archived",
+          "default": "false",
+          "identity": "NO",
+          "nullable": false,
+          "position": 8,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "last_attendance_date",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 9,
+          "udt_name": "date",
+          "data_type": "date",
+          "generated": "NEVER"
+        },
+        {
+          "name": "player_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 10,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "archived_at",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 11,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX \"Players_pkey\" ON public.players USING btree (id)",
+        "CREATE UNIQUE INDEX players_player_id_key ON public.players USING btree (player_id)"
+      ],
+      "policies": [],
+      "triggers": [
+        "CREATE TRIGGER preserve_dummy_players_name BEFORE UPDATE OF name ON players FOR EACH ROW EXECUTE FUNCTION preserve_dummy_identifier_prefix('name')",
+        "CREATE TRIGGER prevent_dummy_player_delete_if_real_availability BEFORE DELETE ON players FOR EACH ROW WHEN (old.name ~~* 'DUMMY%'::text) EXECUTE FUNCTION prevent_dummy_player_delete_if_real_availability()"
+      ],
+      "constraints": [
+        {
+          "name": "Players_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "players_active_archived_consistent",
+          "type": "c",
+          "definition": "CHECK (active = true AND archived = false OR active = false AND archived = true)"
+        },
+        {
+          "name": "players_player_id_key",
+          "type": "u",
+          "definition": "UNIQUE (player_id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "retention_audit_log",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "run_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 2,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "occurred_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "policy_key",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "action",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "records_checked",
+          "default": "0",
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "int4",
+          "data_type": "integer",
+          "generated": "NEVER"
+        },
+        {
+          "name": "records_affected",
+          "default": "0",
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "int4",
+          "data_type": "integer",
+          "generated": "NEVER"
+        },
+        {
+          "name": "outcome",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 8,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "details",
+          "default": "'{}'::jsonb",
+          "identity": "NO",
+          "nullable": false,
+          "position": 9,
+          "udt_name": "jsonb",
+          "data_type": "jsonb",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX retention_audit_log_pkey ON public.retention_audit_log USING btree (id)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "retention_audit_log_outcome_check",
+          "type": "c",
+          "definition": "CHECK (outcome = ANY (ARRAY['would_process'::text, 'processed'::text, 'skipped'::text, 'failed'::text, 'review_required'::text]))"
+        },
+        {
+          "name": "retention_audit_log_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "retention_audit_log_run_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (run_id) REFERENCES retention_runs(id) ON DELETE RESTRICT"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "retention_policies",
+      "columns": [
+        {
+          "name": "policy_key",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "record_type",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "retention_value",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 3,
+          "udt_name": "int4",
+          "data_type": "integer",
+          "generated": "NEVER"
+        },
+        {
+          "name": "retention_unit",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 4,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "action",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "enabled",
+          "default": "true",
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "enforcement_enabled",
+          "default": "false",
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "notes",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 8,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "policy_version",
+          "default": "1",
+          "identity": "NO",
+          "nullable": false,
+          "position": 9,
+          "udt_name": "int4",
+          "data_type": "integer",
+          "generated": "NEVER"
+        },
+        {
+          "name": "updated_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 10,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "updated_by",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 11,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "review_period_months",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 12,
+          "udt_name": "int4",
+          "data_type": "integer",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX retention_policies_pkey ON public.retention_policies USING btree (policy_key)"
+      ],
+      "policies": [],
+      "triggers": [
+        "CREATE TRIGGER trg_retention_policy_audit AFTER UPDATE ON retention_policies FOR EACH ROW EXECUTE FUNCTION audit_retention_policy_change()"
+      ],
+      "constraints": [
+        {
+          "name": "retention_policies_action_check",
+          "type": "c",
+          "definition": "CHECK (action = ANY (ARRAY['delete'::text, 'anonymise'::text, 'review'::text, 'external'::text]))"
+        },
+        {
+          "name": "retention_policies_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (policy_key)"
+        },
+        {
+          "name": "retention_policies_review_period_months_check",
+          "type": "c",
+          "definition": "CHECK (review_period_months IS NULL OR review_period_months >= 1 AND review_period_months <= 24)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "retention_runs",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "started_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "completed_at",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 3,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "run_mode",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "status",
+          "default": "'running'::text",
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "policy_snapshot",
+          "default": "'{}'::jsonb",
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "jsonb",
+          "data_type": "jsonb",
+          "generated": "NEVER"
+        },
+        {
+          "name": "summary",
+          "default": "'{}'::jsonb",
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "jsonb",
+          "data_type": "jsonb",
+          "generated": "NEVER"
+        },
+        {
+          "name": "error_message",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 8,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX retention_runs_pkey ON public.retention_runs USING btree (id)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "retention_runs_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "retention_runs_run_mode_check",
+          "type": "c",
+          "definition": "CHECK (run_mode = ANY (ARRAY['dry_run'::text, 'enforcement'::text]))"
+        },
+        {
+          "name": "retention_runs_status_check",
+          "type": "c",
+          "definition": "CHECK (status = ANY (ARRAY['running'::text, 'succeeded'::text, 'partial'::text, 'failed'::text]))"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "season_planner_breaks",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "season_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "age_group_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 3,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "start_date",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "date",
+          "data_type": "date",
+          "generated": "NEVER"
+        },
+        {
+          "name": "end_date",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "date",
+          "data_type": "date",
+          "generated": "NEVER"
+        },
+        {
+          "name": "label",
+          "default": "'Holiday'::text",
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX season_planner_breaks_age_group_fk_idx ON public.season_planner_breaks USING btree (age_group_id)",
+        "CREATE UNIQUE INDEX season_planner_breaks_pkey ON public.season_planner_breaks USING btree (id)",
+        "CREATE INDEX season_planner_breaks_season_dates_idx ON public.season_planner_breaks USING btree (season_id, start_date, end_date)"
+      ],
+      "policies": [],
+      "triggers": [
+        "CREATE TRIGGER preserve_dummy_break_label BEFORE UPDATE OF label ON season_planner_breaks FOR EACH ROW EXECUTE FUNCTION preserve_dummy_identifier_prefix('label')"
+      ],
+      "constraints": [
+        {
+          "name": "season_planner_breaks_age_group_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (age_group_id) REFERENCES age_groups(id)"
+        },
+        {
+          "name": "season_planner_breaks_dates_check",
+          "type": "c",
+          "definition": "CHECK (end_date >= start_date)"
+        },
+        {
+          "name": "season_planner_breaks_label_check",
+          "type": "c",
+          "definition": "CHECK (length(TRIM(BOTH FROM label)) > 0)"
+        },
+        {
+          "name": "season_planner_breaks_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "season_planner_breaks_season_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (season_id) REFERENCES seasons(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "season_planner_events",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "schedule_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "season_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "age_group_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "event_date",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "date",
+          "data_type": "date",
+          "generated": "NEVER"
+        },
+        {
+          "name": "event_type",
+          "default": "'training'::text",
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "title",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "start_time",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 8,
+          "udt_name": "time",
+          "data_type": "time without time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "end_time",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 9,
+          "udt_name": "time",
+          "data_type": "time without time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "venue",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 10,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "opposition",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 11,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "notes",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 12,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "holiday_break_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 13,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 14,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "updated_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 15,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "match_location",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 16,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "availability_enabled",
+          "default": "true",
+          "identity": "NO",
+          "nullable": false,
+          "position": 17,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX season_planner_events_age_group_fk_idx ON public.season_planner_events USING btree (age_group_id)",
+        "CREATE INDEX season_planner_events_break_fk_idx ON public.season_planner_events USING btree (holiday_break_id)",
+        "CREATE UNIQUE INDEX season_planner_events_pkey ON public.season_planner_events USING btree (id)",
+        "CREATE UNIQUE INDEX season_planner_events_schedule_age_date_unique ON public.season_planner_events USING btree (schedule_id, age_group_id, event_date)",
+        "CREATE INDEX season_planner_events_season_age_date_idx ON public.season_planner_events USING btree (season_id, age_group_id, event_date)"
+      ],
+      "policies": [],
+      "triggers": [
+        "CREATE TRIGGER preserve_dummy_event_opposition BEFORE UPDATE OF opposition ON season_planner_events FOR EACH ROW EXECUTE FUNCTION preserve_dummy_identifier_prefix('opposition')",
+        "CREATE TRIGGER preserve_dummy_event_title BEFORE UPDATE OF title ON season_planner_events FOR EACH ROW EXECUTE FUNCTION preserve_dummy_identifier_prefix('title')",
+        "CREATE TRIGGER trg_queue_coach_planner_notification AFTER INSERT OR UPDATE ON season_planner_events FOR EACH ROW EXECUTE FUNCTION queue_coach_planner_notification()"
+      ],
+      "constraints": [
+        {
+          "name": "season_planner_events_age_group_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (age_group_id) REFERENCES age_groups(id)"
+        },
+        {
+          "name": "season_planner_events_holiday_break_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (holiday_break_id) REFERENCES season_planner_breaks(id) ON DELETE SET NULL"
+        },
+        {
+          "name": "season_planner_events_match_location_check",
+          "type": "c",
+          "definition": "CHECK (match_location IS NULL OR (match_location = ANY (ARRAY['home'::text, 'away'::text])))"
+        },
+        {
+          "name": "season_planner_events_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "season_planner_events_schedule_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (schedule_id) REFERENCES season_planner_schedules(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "season_planner_events_season_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (season_id) REFERENCES seasons(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "season_planner_events_time_check",
+          "type": "c",
+          "definition": "CHECK (start_time IS NULL OR end_time IS NULL OR end_time > start_time)"
+        },
+        {
+          "name": "season_planner_events_type_check",
+          "type": "c",
+          "definition": "CHECK (event_type = ANY (ARRAY['training'::text, 'match'::text, 'holiday'::text, 'cancelled'::text, 'other'::text]))"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "season_planner_periods",
+      "columns": [
+        {
+          "name": "season_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "start_date",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "date",
+          "data_type": "date",
+          "generated": "NEVER"
+        },
+        {
+          "name": "end_date",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "date",
+          "data_type": "date",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "updated_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX season_planner_periods_pkey ON public.season_planner_periods USING btree (season_id)"
+      ],
+      "policies": [
+        {
+          "name": "Public season planner periods are readable",
+          "check": null,
+          "roles": [
+            "anon",
+            "authenticated"
+          ],
+          "using": "true",
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "season_planner_periods_dates_check",
+          "type": "c",
+          "definition": "CHECK (end_date >= start_date)"
+        },
+        {
+          "name": "season_planner_periods_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (season_id)"
+        },
+        {
+          "name": "season_planner_periods_season_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (season_id) REFERENCES seasons(id) ON DELETE CASCADE"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "season_planner_schedules",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "season_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "age_group_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "schedule_name",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "schedule_start_date",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "date",
+          "data_type": "date",
+          "generated": "NEVER"
+        },
+        {
+          "name": "schedule_end_date",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "date",
+          "data_type": "date",
+          "generated": "NEVER"
+        },
+        {
+          "name": "weekday",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "int2",
+          "data_type": "smallint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "recurrence_interval_weeks",
+          "default": "1",
+          "identity": "NO",
+          "nullable": false,
+          "position": 8,
+          "udt_name": "int2",
+          "data_type": "smallint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "start_time",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 9,
+          "udt_name": "time",
+          "data_type": "time without time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "end_time",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 10,
+          "udt_name": "time",
+          "data_type": "time without time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "venue",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 11,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "active",
+          "default": "true",
+          "identity": "NO",
+          "nullable": false,
+          "position": 12,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 13,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "updated_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 14,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "applies_to_all",
+          "default": "false",
+          "identity": "NO",
+          "nullable": false,
+          "position": 15,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "is_one_off",
+          "default": "false",
+          "identity": "NO",
+          "nullable": false,
+          "position": 16,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX season_planner_schedules_age_group_fk_idx ON public.season_planner_schedules USING btree (age_group_id)",
+        "CREATE UNIQUE INDEX season_planner_schedules_pkey ON public.season_planner_schedules USING btree (id)",
+        "CREATE INDEX season_planner_schedules_season_age_idx ON public.season_planner_schedules USING btree (season_id, age_group_id, active)"
+      ],
+      "policies": [],
+      "triggers": [
+        "CREATE TRIGGER preserve_dummy_schedule_name BEFORE UPDATE OF schedule_name ON season_planner_schedules FOR EACH ROW EXECUTE FUNCTION preserve_dummy_identifier_prefix('schedule_name')"
+      ],
+      "constraints": [
+        {
+          "name": "season_planner_schedules_age_group_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (age_group_id) REFERENCES age_groups(id)"
+        },
+        {
+          "name": "season_planner_schedules_dates_check",
+          "type": "c",
+          "definition": "CHECK (schedule_end_date >= schedule_start_date)"
+        },
+        {
+          "name": "season_planner_schedules_interval_check",
+          "type": "c",
+          "definition": "CHECK (recurrence_interval_weeks >= 1 AND recurrence_interval_weeks <= 4)"
+        },
+        {
+          "name": "season_planner_schedules_name_check",
+          "type": "c",
+          "definition": "CHECK (length(TRIM(BOTH FROM schedule_name)) > 0)"
+        },
+        {
+          "name": "season_planner_schedules_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "season_planner_schedules_season_id_fkey",
+          "type": "f",
+          "definition": "FOREIGN KEY (season_id) REFERENCES seasons(id) ON DELETE CASCADE"
+        },
+        {
+          "name": "season_planner_schedules_time_check",
+          "type": "c",
+          "definition": "CHECK (end_time > start_time)"
+        },
+        {
+          "name": "season_planner_schedules_weekday_check",
+          "type": "c",
+          "definition": "CHECK (weekday >= 0 AND weekday <= 6)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "seasons",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "season_name",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "is_current",
+          "default": "false",
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "created_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "start_date",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 5,
+          "udt_name": "date",
+          "data_type": "date",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX seasons_pkey ON public.seasons USING btree (id)",
+        "CREATE UNIQUE INDEX seasons_season_name_key ON public.seasons USING btree (season_name)"
+      ],
+      "policies": [
+        {
+          "name": "Allow public read seasons",
+          "check": null,
+          "roles": [
+            "anon"
+          ],
+          "using": "true",
+          "command": "SELECT"
+        }
+      ],
+      "triggers": [
+        "CREATE TRIGGER preserve_dummy_season_name BEFORE UPDATE OF season_name ON seasons FOR EACH ROW EXECUTE FUNCTION preserve_dummy_identifier_prefix('season_name')"
+      ],
+      "constraints": [
+        {
+          "name": "seasons_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "name": "seasons_season_name_key",
+          "type": "u",
+          "definition": "UNIQUE (season_name)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "system_admin_audit_log",
+      "columns": [
+        {
+          "name": "id",
+          "default": null,
+          "identity": "YES",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "int8",
+          "data_type": "bigint",
+          "generated": "NEVER"
+        },
+        {
+          "name": "occurred_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "event_type",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "outcome",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 4,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "details",
+          "default": "'{}'::jsonb",
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "jsonb",
+          "data_type": "jsonb",
+          "generated": "NEVER"
+        },
+        {
+          "name": "source_system",
+          "default": "'club_check_in'::text",
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "severity",
+          "default": "'info'::text",
+          "identity": "NO",
+          "nullable": false,
+          "position": 7,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "actor_type",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 8,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "actor_reference",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 9,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "request_id",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 10,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE INDEX idx_system_admin_audit_log_occurred_at ON public.system_admin_audit_log USING btree (occurred_at DESC)",
+        "CREATE INDEX idx_system_admin_audit_log_source_event ON public.system_admin_audit_log USING btree (source_system, event_type, occurred_at DESC)",
+        "CREATE UNIQUE INDEX system_admin_audit_log_pkey ON public.system_admin_audit_log USING btree (id)"
+      ],
+      "policies": [],
+      "triggers": [
+        "CREATE TRIGGER trg_capture_privacy_security_signal AFTER INSERT ON system_admin_audit_log FOR EACH ROW EXECUTE FUNCTION capture_privacy_security_signal()"
+      ],
+      "constraints": [
+        {
+          "name": "system_admin_audit_log_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "rls_enabled": true
+    },
+    {
+      "table": "system_admin_credentials",
+      "columns": [
+        {
+          "name": "singleton",
+          "default": "true",
+          "identity": "NO",
+          "nullable": false,
+          "position": 1,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "pin_hash",
+          "default": null,
+          "identity": "NO",
+          "nullable": false,
+          "position": 2,
+          "udt_name": "text",
+          "data_type": "text",
+          "generated": "NEVER"
+        },
+        {
+          "name": "failed_attempts",
+          "default": "0",
+          "identity": "NO",
+          "nullable": false,
+          "position": 3,
+          "udt_name": "int4",
+          "data_type": "integer",
+          "generated": "NEVER"
+        },
+        {
+          "name": "locked_until",
+          "default": null,
+          "identity": "NO",
+          "nullable": true,
+          "position": 4,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        },
+        {
+          "name": "must_change_pin",
+          "default": "true",
+          "identity": "NO",
+          "nullable": false,
+          "position": 5,
+          "udt_name": "bool",
+          "data_type": "boolean",
+          "generated": "NEVER"
+        },
+        {
+          "name": "updated_at",
+          "default": "now()",
+          "identity": "NO",
+          "nullable": false,
+          "position": 6,
+          "udt_name": "timestamptz",
+          "data_type": "timestamp with time zone",
+          "generated": "NEVER"
+        }
+      ],
+      "indexes": [
+        "CREATE UNIQUE INDEX system_admin_credentials_pkey ON public.system_admin_credentials USING btree (singleton)"
+      ],
+      "policies": [],
+      "triggers": [],
+      "constraints": [
+        {
+          "name": "system_admin_credentials_pkey",
+          "type": "p",
+          "definition": "PRIMARY KEY (singleton)"
+        },
+        {
+          "name": "system_admin_credentials_singleton_check",
+          "type": "c",
+          "definition": "CHECK (singleton)"
+        }
+      ],
+      "rls_enabled": true
+    }
+  ],
+  "captured_at_utc": "2026-12-21T07:52:10.961794"
+}

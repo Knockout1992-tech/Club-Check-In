@@ -694,9 +694,29 @@ function spRenderAvailabilityReview() {
             children + '</section>';
     }).join("") || '<div class="sp-empty">No parent responses have been submitted yet.</div>';
 
-    return '<div class="sp-review-toolbar">' +
-        (currentRole === "coach" ? "" : '<button type="button" class="secondary-button" onclick="spSetPage(\'calendar\')">← Back to calendar</button>') +
-        '<button type="button" class="secondary-button" onclick="copyMatchFixtureLink(' + Number(f.id) + ')">Copy Fixture Link</button></div>' +
+    const backButton = currentRole === "coach" ? "" :
+        '<button type="button" class="admin-player-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>';
+    const toolbar = '<div class="sp-review-toolbar">' +
+        (currentRole === "coach" ? '<button type="button" class="secondary-button" onclick="spSetPage(\'calendar\')">← Back to calendar</button>' : '') +
+        '<button type="button" class="secondary-button" onclick="copyMatchFixtureLink(' + Number(f.id) + ')">Copy Fixture Link</button></div>';
+
+    if (currentRole !== "coach") {
+        return '<header class="fa-hero admin-panel-hero sp-admin-availability-hero"><div>' +
+            backButton +
+            '<span class="fa-hero-kicker">CLUB MANAGEMENT · EVENT AVAILABILITY</span>' +
+            '<h2>' + spEsc(f.opposition || "Club event") + '</h2>' +
+            '<p>' + spDate(f.fixture_date) + ' · ' + spEsc(matchAdminFixtureType(f.fixture_type, f.status)) +
+            ' · ' + Number(f.children_count || 0) + ' player responses from ' + Number(f.response_count || 0) + ' parents</p>' +
+            '</div></header>' +
+            '<div class="sp-admin-availability-actions"><button type="button" class="admin-dashboard-coach" onclick="copyMatchFixtureLink(' + Number(f.id) + ')">Copy Fixture Link</button></div>' +
+            '<section class="admin-panel-section sp-admin-availability-panel"><div class="admin-dashboard-section-topline"><div><h3>Age group availability</h3><p>Response totals for each age group.</p></div></div>' +
+            '<div class="sp-availability-summary">' + groups + '</div></section>' +
+            '<section class="admin-panel-section sp-admin-availability-panel"><div class="admin-dashboard-section-topline"><div><h3>Parent responses</h3><p>Review and update individual player availability.</p></div>' +
+            '<span class="admin-dashboard-row-count">' + Number((f.submissions || []).length) + ' submissions</span></div>' +
+            '<div class="sp-response-parent-list">' + submissions + '</div></section>';
+    }
+
+    return toolbar +
         '<section class="sp-page-hero sp-availability-hero"><span class="sp-section-kicker">CLUB MANAGEMENT · EVENT AVAILABILITY</span>' +
         '<h2>' + spEsc(f.opposition || "Club event") + '</h2>' +
         '<p>' + spDate(f.fixture_date) + ' · ' + spEsc(matchAdminFixtureType(f.fixture_type, f.status)) +
@@ -707,7 +727,6 @@ function spRenderAvailabilityReview() {
         '<span class="sp-availability-response-count">' + Number((f.submissions || []).length) + ' submissions</span></div>' +
         '<div class="sp-response-parent-list">' + submissions + '</div></section>';
 }
-
 async function spDeleteDuplicateAvailability(childId,fixtureId) {
     if (!spCoachOrSenior()) return;
     if (!await appConfirm("Delete this potential duplicate child entry? Only this entry will be removed; the rest of the parent's submission will remain.","Delete duplicate")) return;
@@ -785,6 +804,19 @@ async function saveSeasonPlannerSetupDates(seasonId) {
 function renderSeasonPlanner() {
     const root=document.getElementById("seasonPlannerContent");
     if(!root||!seasonPlannerData) return;
+    const adminAvailability = seasonPlannerPage === "availability-review" && currentRole !== "coach";
+    const availabilityShell = root.closest(".season-planner-shell");
+    if (availabilityShell) {
+        availabilityShell.classList.toggle("admin-dashboard", adminAvailability);
+        availabilityShell.classList.toggle("fa-admin", adminAvailability);
+        availabilityShell.classList.toggle("sp-admin-availability-page", adminAvailability);
+        const headerTitle = availabilityShell.querySelector("#spPageTitle");
+        const headerDescription = availabilityShell.querySelector("#spPageDescription");
+        const headerBack = availabilityShell.querySelector("#spHeaderBack");
+        if (headerTitle) headerTitle.hidden = adminAvailability;
+        if (headerDescription) headerDescription.hidden = adminAvailability;
+        if (headerBack) headerBack.hidden = adminAvailability;
+    }
     const pages={home:spRenderHome,schedules:spRenderSchedules,holidays:spRenderHolidays,calendar:spRenderCalendar,setup:spRenderSetup,"new-event":spRenderNewEvent,"edit-event":spRenderEventEditor,"availability-review":spRenderAvailabilityReview,"event-detail":spRenderDashboardEvent};
     const headers={
         home:["Season Planner","Plan recurring training, matches, holidays and other age-group events across the full season."],

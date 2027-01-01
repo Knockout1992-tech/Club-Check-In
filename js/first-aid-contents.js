@@ -93,15 +93,15 @@
 .fa-contents-screen .fa-bag-item-summary>strong{display:block!important;min-width:0!important;color:#222!important;font-size:15px!important;line-height:1.35!important;font-weight:800!important}
 .fa-contents-screen .fa-bag-item-summary-meta{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;flex:0 0 auto!important;max-width:60%!important}
 .fa-contents-screen .fa-bag-item-summary-value{color:#555!important;font-size:12px!important;font-weight:750!important;white-space:nowrap!important}
-.fa-contents-screen .fa-bag-item-summary .fa-item-alert,.fa-contents-screen .fa-bag-item-summary .fa-item-ok{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:5px 8px!important;border-radius:18px!important;font-size:10px!important;line-height:1.2!important;font-weight:800!important;white-space:nowrap!important;background:#fde8e8!important;color:#a61b1b!important}
+.fa-contents-screen .fa-bag-item-summary .fa-item-alert,.fa-contents-screen .fa-bag-item-summary .fa-item-ok,.fa-contents-screen .fa-bag-item-summary .fa-bag-item-summary-condition{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;padding:5px 8px!important;border:0!important;border-radius:18px!important;font-size:10px!important;line-height:1.2!important;font-weight:800!important;white-space:nowrap!important;background:#fde8e8!important;color:#a61b1b!important}
 .fa-contents-screen .fa-bag-item-summary .fa-item-ok{background:#e6f4eb!important;color:#176b37!important}
-.fa-contents-screen .fa-bag-item-summary .fa-condition-serviceable{background:#e6f4eb!important;color:#176b37!important;border:1px solid #b7dfc5!important}
-.fa-contents-screen .fa-bag-item-summary .fa-condition-damaged{background:#fff0d9!important;color:#8a4b08!important;border:1px solid #f0d19e!important}
-.fa-contents-screen .fa-bag-item-summary .fa-condition-missing{background:#fde8e8!important;color:#a61b1b!important;border:1px solid #efb5b5!important}
+.fa-contents-screen .fa-bag-item-summary .fa-condition-serviceable{background:#e6f4eb!important;color:#176b37!important}
+.fa-contents-screen .fa-bag-item-summary .fa-condition-damaged{background:#fff0d9!important;color:#8a4b08!important}
+.fa-contents-screen .fa-bag-item-summary .fa-condition-missing{background:#fde8e8!important;color:#a61b1b!important}
 .fa-contents-screen .fa-bag-item-chevron{width:8px!important;height:8px!important;border-right:2px solid #777!important;border-bottom:2px solid #777!important;transform:rotate(45deg)!important;transition:transform .15s ease!important;margin:0 3px 4px 5px!important}
 .fa-contents-screen .fa-bag-item[open] .fa-bag-item-chevron{transform:rotate(225deg)!important;margin-bottom:0!important}
 .fa-contents-screen .fa-bag-item-details{display:flex!important;flex-direction:column!important;gap:15px!important;padding:15px!important;border-top:1px solid #e7e7e7!important}
-@media(max-width:480px){.fa-contents-screen .fa-bag-item-summary{gap:8px!important;padding:12px!important}.fa-contents-screen .fa-bag-item-summary>strong{font-size:13px!important}.fa-contents-screen .fa-bag-item-summary-meta{gap:5px!important;max-width:58%!important}.fa-contents-screen .fa-bag-item-summary-value{font-size:11px!important}.fa-contents-screen .fa-bag-item-summary .fa-item-alert,.fa-contents-screen .fa-bag-item-summary .fa-item-ok{font-size:9px!important;padding:4px 6px!important}}
+@media(max-width:480px){.fa-contents-screen .fa-bag-item-summary{gap:8px!important;padding:12px!important}.fa-contents-screen .fa-bag-item-summary>strong{font-size:13px!important}.fa-contents-screen .fa-bag-item-summary-meta{gap:5px!important;max-width:58%!important}.fa-contents-screen .fa-bag-item-summary-value{font-size:11px!important}.fa-contents-screen .fa-bag-item-summary .fa-item-alert,.fa-contents-screen .fa-bag-item-summary .fa-item-ok,.fa-contents-screen .fa-bag-item-summary .fa-bag-item-summary-condition{font-size:9px!important;padding:4px 6px!important}}
 .fa-contents-screen .fa-bag-item{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:15px!important;width:100%!important;min-width:0!important;padding:17px!important;border:1px solid #dedede!important;border-radius:13px!important;background:#fff!important;box-shadow:0 2px 7px rgba(0,0,0,.035)!important}
 .fa-contents-screen .fa-bag-item-head{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;padding:0 0 12px!important;border-bottom:1px solid #e7e7e7!important}
 .fa-contents-screen .fa-bag-item-head strong{display:block!important;min-width:0!important;color:#222!important;font-size:16px!important;line-height:1.35!important;font-weight:800!important}
@@ -151,10 +151,7 @@
 .fa-contents-screen details.fa-bag-item{display:block!important;padding:0!important;gap:0!important;overflow:hidden!important}
 .fa-contents-screen details.fa-bag-item>.fa-bag-item-summary{border:0!important;border-bottom:0!important;padding:13px 15px!important}
 .fa-contents-screen details.fa-bag-item[open]>.fa-bag-item-summary{border-bottom:1px solid #e7e7e7!important}
-/* Keep the item editor genuinely collapsed until its details row is opened. */
-.fa-contents-screen details.fa-bag-item:not([open])>.fa-bag-item-details{display:none!important}
-.fa-contents-screen details.fa-bag-item[open]>.fa-bag-item-details{display:flex!important}
-/* The badge uses inline-flex styling, so explicitly honour the HTML hidden state. */
+/* Respect the hidden state on an empty expiry warning badge. */
 .fa-contents-screen .fa-bag-item-summary .fa-item-alert[hidden]{display:none!important}
 </style>`;;
 

@@ -152,7 +152,7 @@
 .fa-contents-screen details.fa-bag-item>.fa-bag-item-summary{border:0!important;border-bottom:0!important;padding:13px 15px!important}
 .fa-contents-screen details.fa-bag-item[open]>.fa-bag-item-summary{border-bottom:1px solid #e7e7e7!important}
 /* Respect the hidden state on an empty expiry warning badge. */
-.fa-contents-screen .fa-bag-item-summary .fa-item-alert[hidden]{display:none!important}
+.fa-contents-screen .fa-bag-item-summary .fa-item-alert[hidden],.fa-contents-screen .fa-bag-item-summary .fa-bag-item-summary-condition[hidden]{display:none!important}
 </style>`;;
 
 
@@ -295,7 +295,7 @@
             const summaryLabel = item.expiry_date
                 ? new Date(item.expiry_date + "T00:00:00").toLocaleDateString("en-GB")
                 : conditionLabel;
-            const expiryAlert = expired ? "Expired" : noExpiry ? "Expiry missing" : "";
+            const expiryAlert = expired ? "Expired" : "";
             const conditionClass = item.condition_status === "missing" ? "fa-condition-missing" : item.condition_status === "damaged" ? "fa-condition-damaged" : "fa-condition-serviceable";
             return `
               <details class="fa-bag-item">
@@ -303,7 +303,7 @@
                   <strong>${firstAiderEscape(item.item_name)}</strong>
                   <span class="fa-bag-item-summary-meta">
                     <span id="fa-summary-alert-${Number(item.id)}" class="fa-item-alert" ${expiryAlert ? "" : "hidden"}>${firstAiderEscape(expiryAlert)}</span>
-                    <span id="fa-summary-condition-${Number(item.id)}" class="fa-bag-item-summary-condition ${conditionClass}">${firstAiderEscape(conditionLabel)}</span>
+                    <span id="fa-summary-condition-${Number(item.id)}" class="fa-bag-item-summary-condition ${conditionClass}" ${expired ? "hidden" : ""}>${firstAiderEscape(conditionLabel)}</span>
                     <span id="fa-summary-value-${Number(item.id)}" class="fa-bag-item-summary-value">${item.expiry_date ? firstAiderEscape(summaryLabel) : ""}</span>
                     <span class="fa-bag-item-chevron" aria-hidden="true"></span>
                   </span>
@@ -390,16 +390,16 @@
         // Refresh the collapsed summary immediately after a successful save.
         const conditionLabel = condition === "missing" ? "Missing" : condition === "damaged" ? "Damaged" : "Serviceable";
         const conditionBadge = document.getElementById("fa-summary-condition-" + id);
+        const isExpired = !!expiry && expiry < today();
         if (conditionBadge) {
             conditionBadge.textContent = conditionLabel;
             conditionBadge.className = "fa-bag-item-summary-condition " + (condition === "missing" ? "fa-condition-missing" : condition === "damaged" ? "fa-condition-damaged" : "fa-condition-serviceable");
+            conditionBadge.hidden = isExpired;
         }
         const expiryAlert = document.getElementById("fa-summary-alert-" + id);
-        const isExpired = !!expiry && expiry < today();
-        const needsExpiry = !!item.expiry_required && !expiry;
         if (expiryAlert) {
-            expiryAlert.textContent = isExpired ? "Expired" : needsExpiry ? "Expiry missing" : "";
-            expiryAlert.hidden = !(isExpired || needsExpiry);
+            expiryAlert.textContent = isExpired ? "Expired" : "";
+            expiryAlert.hidden = !isExpired;
         }
         const expiryValue = document.getElementById("fa-summary-value-" + id);
         if (expiryValue) expiryValue.textContent = expiry ? dateLabel(expiry) : "";

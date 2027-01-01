@@ -8005,3 +8005,19 @@ body:has(.welcome),
     .sp-availability-panel {padding:14px}
     .sp-response-parent-card {padding:11px}
 }
+
+.admin-player-management-page .admin-player-back {
+    position:relative;
+    z-index:1;
+    margin:0 0 14px;
+    padding:7px 10px;
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:8px;
+    background:rgba(255,255,255,.08);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+}
+.admin-player-management-page .admin-player-back:hover {
+    background:rgba(255,255,255,.15);
+}

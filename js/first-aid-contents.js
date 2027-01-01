@@ -143,6 +143,12 @@
 .fa-contents-screen .fa-equipment-footer .secondary-button{min-height:34px!important;padding:7px 11px!important;border-radius:8px!important;font-size:11px!important}
 @media(max-width:480px){.fa-contents-screen .fa-overview-hero{padding:18px!important}.fa-contents-screen .fa-summary{gap:7px!important}.fa-contents-screen .fa-summary-card{padding:12px 9px!important}.fa-contents-screen .fa-summary-card strong{font-size:23px!important}.fa-contents-screen .fa-summary-card span{font-size:8px!important}}
 @media(max-width:380px){.fa-contents-screen .fa-equipment-card-head{align-items:flex-start!important;flex-direction:column!important;gap:8px!important}.fa-contents-screen .fa-equipment-footer{justify-content:flex-start!important}}
+
+/* Final overrides for the collapsible bag-item summary/details layout. */
+.fa-contents-screen details.fa-bag-item{display:block!important;padding:0!important;gap:0!important;overflow:hidden!important}
+.fa-contents-screen details.fa-bag-item>.fa-bag-item-summary{border:0!important;border-bottom:0!important;padding:13px 15px!important}
+.fa-contents-screen details.fa-bag-item[open]>.fa-bag-item-summary{border-bottom:1px solid #e7e7e7!important}
+.fa-contents-screen details.fa-bag-item>.fa-bag-item-details{display:flex!important}
 </style>`;;
 
 

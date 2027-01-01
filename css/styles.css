@@ -8134,3 +8134,119 @@ body:has(.welcome),
         justify-content:space-between;
     }
 }
+
+
+/* Keep every Admin Dashboard page on its charcoal, white and neutral-grey palette */
+.admin-player-management-page .admin-player-action.is-restore {
+    border-color:#d8d8d8;
+    background:#f1f1f1;
+    color:#222;
+}
+.sp-admin-availability-page {
+    max-width:960px;
+    margin:0 auto;
+    padding:clamp(14px,3vw,26px);
+}
+.sp-admin-availability-page .sp-admin-availability-hero {
+    margin:4px 0 14px;
+}
+.sp-admin-availability-page .sp-admin-availability-hero h2 {
+    position:relative;
+    z-index:1;
+    margin:7px 0 5px;
+    color:#fff;
+    font-size:25px;
+}
+.sp-admin-availability-page .sp-admin-availability-hero p {
+    position:relative;
+    z-index:1;
+    margin:0;
+    color:#d0d0d0;
+    font-size:13px;
+    line-height:1.45;
+}
+.sp-admin-availability-page .admin-player-back {
+    position:relative;
+    z-index:1;
+    margin:0 0 14px;
+    padding:7px 10px;
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:8px;
+    background:rgba(255,255,255,.08);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+}
+.sp-admin-availability-page .sp-admin-availability-actions {
+    display:flex;
+    justify-content:flex-end;
+    margin:0 0 14px;
+}
+.sp-admin-availability-page .sp-admin-availability-panel {
+    margin:0 0 16px;
+}
+.sp-admin-availability-page .sp-admin-availability-panel .admin-dashboard-section-topline {
+    align-items:center;
+    margin:0 0 12px;
+}
+.sp-admin-availability-page .sp-admin-availability-panel .admin-dashboard-section-topline h3 {
+    margin:0;
+    color:#222;
+    font-size:16px;
+}
+.sp-admin-availability-page .sp-admin-availability-panel .admin-dashboard-section-topline p {
+    margin:4px 0 0;
+    color:#858585;
+    font-size:11px;
+    line-height:1.45;
+}
+.sp-admin-availability-page .sp-response-summary-head,
+.sp-admin-availability-page .sp-response-summary {
+    grid-template-columns:minmax(110px,1.5fr) repeat(3,minmax(52px,1fr));
+}
+.sp-admin-availability-page .sp-response-summary-head {
+    color:#777;
+}
+.sp-admin-availability-page .sp-response-count,
+.sp-admin-availability-page .sp-count-available,
+.sp-admin-availability-page .sp-count-unavailable,
+.sp-admin-availability-page .sp-count-unsure {
+    border:1px solid #dedede;
+    background:#f1f1f1;
+    color:#333;
+}
+.sp-admin-availability-page .sp-response-parent-list {
+    display:grid;
+    gap:10px;
+}
+.sp-admin-availability-page .sp-response-parent-card {
+    padding:13px 14px;
+    border:1px solid #e8e8e8;
+    border-radius:11px;
+    background:#fff;
+}
+.sp-admin-availability-page .sp-response-parent-head strong {
+    color:#222;
+}
+.sp-admin-availability-page .sp-response-parent-head small,
+.sp-admin-availability-page .sp-response-child-details small {
+    color:#858585;
+}
+.sp-admin-availability-page .sp-response-child {
+    border-top:1px solid #ededed;
+}
+.sp-admin-availability-page .sp-response-child select,
+.sp-admin-availability-page .sp-response-actions .secondary-button {
+    border-color:#d8d8d8;
+    background:#f6f6f6;
+    color:#222;
+}
+@media(max-width:520px) {
+    .sp-admin-availability-page .sp-admin-availability-actions {
+        justify-content:stretch;
+    }
+    .sp-admin-availability-page .sp-admin-availability-actions button {
+        width:100%;
+        justify-content:center;
+    }
+}

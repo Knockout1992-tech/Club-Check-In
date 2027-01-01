@@ -288,24 +288,30 @@
                 </div>
               </article>`;
         }).join("");
-        renderShell(`
-          <div class="card system-admin-home fa-admin fa-contents-screen">${contentsScreenStyles}
-            <button class="back-button" onclick="setFirstAiderPanel('equipment')">← Equipment register</button>
-            <div class="sp-editor-page-heading"><div><h2>${firstAiderEscape(bag.bag_name || "First Aid Bag")}</h2><p>Bag contents, expiry dates and item checks.</p></div></div>
-            <section class="fa-section fa-add-content-panel">
-              <div class="fa-section-heading"><div><h3>Add from master contents</h3><p>Select an item from the shared catalogue to add it to this bag.</p></div></div>
-              <div class="um-create-field">
-                <label class="um-create-field-label" for="fa-add-master-item">Select item</label>
-                <select id="fa-add-master-item" class="um-create-select">${options}</select>
-                ${catalogue().some(i => i.active) ? "" : '<p class="um-create-hint">Add items to the master contents list first.</p>'}
-              </div>
-              <div class="fa-add-content-actions"><button class="primary-button" onclick="addFirstAidBagContent(${Number(bag.id)})">Add to bag</button></div>
-            </section>
-            <section class="fa-section"><div class="fa-section-heading"><div><h3>Bag contents</h3><p>Each item has its own expiry date, condition and check record.</p></div></div>
-              <div class="fa-bag-items">${rows || '<div class="fa-empty">No contents have been added to this bag.</div>'}</div>
-            </section>
-            ${window.renderFirstAiderNavigation("equipment")}
-          </div>`);
+
+        openClubFormModal({
+            id: "firstAidBagContentsModal",
+            kicker: "FIRST-AIDER MANAGEMENT · EQUIPMENT",
+            title: firstAiderEscape(bag.bag_name || "First Aid Bag"),
+            description: "Manage the shared catalogue allocation, expiry dates, item condition and checks for this bag.",
+            body: `
+              <div class="fa-contents-screen fa-bag-contents-modal">
+                ${contentsScreenStyles}
+                <section class="fa-section fa-add-content-panel">
+                  <div class="fa-section-heading"><div><h3>Add from master contents</h3><p>Select an item from the shared catalogue to add it to this bag.</p></div></div>
+                  <div class="um-create-field">
+                    <label class="um-create-field-label" for="fa-add-master-item">Select item</label>
+                    <select id="fa-add-master-item" class="um-create-select">${options}</select>
+                    ${catalogue().some(i => i.active) ? "" : '<p class="um-create-hint">Add items to the master contents list first.</p>'}
+                  </div>
+                  <div class="fa-add-content-actions"><button type="button" class="primary-button" onclick="addFirstAidBagContent(${Number(bag.id)})">Add to bag</button></div>
+                </section>
+                <section class="fa-section">
+                  <div class="fa-section-heading"><div><h3>Bag contents</h3><p>Each item has its own expiry date, condition and check record.</p></div></div>
+                  <div class="fa-bag-items">${rows || '<div class="fa-empty">No contents have been added to this bag.</div>'}</div>
+                </section>
+              </div>`
+        });
     };
 
     window.addFirstAidBagContent = async function (bagId) {

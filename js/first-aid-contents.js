@@ -95,6 +95,9 @@
 .fa-contents-screen .fa-bag-item-summary-value{color:#555!important;font-size:12px!important;font-weight:750!important;white-space:nowrap!important}
 .fa-contents-screen .fa-bag-item-summary .fa-item-alert,.fa-contents-screen .fa-bag-item-summary .fa-item-ok{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:5px 8px!important;border-radius:18px!important;font-size:10px!important;line-height:1.2!important;font-weight:800!important;white-space:nowrap!important;background:#fde8e8!important;color:#a61b1b!important}
 .fa-contents-screen .fa-bag-item-summary .fa-item-ok{background:#e6f4eb!important;color:#176b37!important}
+.fa-contents-screen .fa-bag-item-summary .fa-condition-serviceable{background:#e6f4eb!important;color:#176b37!important;border:1px solid #b7dfc5!important}
+.fa-contents-screen .fa-bag-item-summary .fa-condition-damaged{background:#fff0d9!important;color:#8a4b08!important;border:1px solid #f0d19e!important}
+.fa-contents-screen .fa-bag-item-summary .fa-condition-missing{background:#fde8e8!important;color:#a61b1b!important;border:1px solid #efb5b5!important}
 .fa-contents-screen .fa-bag-item-chevron{width:8px!important;height:8px!important;border-right:2px solid #777!important;border-bottom:2px solid #777!important;transform:rotate(45deg)!important;transition:transform .15s ease!important;margin:0 3px 4px 5px!important}
 .fa-contents-screen .fa-bag-item[open] .fa-bag-item-chevron{transform:rotate(225deg)!important;margin-bottom:0!important}
 .fa-contents-screen .fa-bag-item-details{display:flex!important;flex-direction:column!important;gap:15px!important;padding:15px!important;border-top:1px solid #e7e7e7!important}
@@ -291,14 +294,16 @@
             const summaryLabel = item.expiry_date
                 ? new Date(item.expiry_date + "T00:00:00").toLocaleDateString("en-GB")
                 : conditionLabel;
-            const summaryStatus = expired ? "Expired" : noExpiry ? "Expiry missing" : item.expiry_date ? conditionLabel : "";
+            const expiryAlert = expired ? "Expired" : noExpiry ? "Expiry missing" : "";
+            const conditionClass = item.condition_status === "missing" ? "fa-condition-missing" : item.condition_status === "damaged" ? "fa-condition-damaged" : "fa-condition-serviceable";
             return `
               <details class="fa-bag-item">
                 <summary class="fa-bag-item-summary">
                   <strong>${firstAiderEscape(item.item_name)}</strong>
                   <span class="fa-bag-item-summary-meta">
-                    ${summaryStatus ? '<span class="' + (expired || noExpiry || item.condition_status !== "serviceable" ? "fa-item-alert" : "fa-item-ok") + '">' + firstAiderEscape(summaryStatus) + '</span>' : ""}
-                    <span class="fa-bag-item-summary-value">${firstAiderEscape(summaryLabel)}</span>
+                    <span id="fa-summary-alert-${Number(item.id)}" class="fa-item-alert" ${expiryAlert ? "" : "hidden"}>${firstAiderEscape(expiryAlert)}</span>
+                    <span id="fa-summary-condition-${Number(item.id)}" class="fa-bag-item-summary .fa-condition-serviceable">${firstAiderEscape(conditionLabel)}</span>
+                    <span id="fa-summary-value-${Number(item.id)}" class="fa-bag-item-summary-value">${item.expiry_date ? firstAiderEscape(summaryLabel) : ""}</span>
                     <span class="fa-bag-item-chevron" aria-hidden="true"></span>
                   </span>
                 </summary>
@@ -381,6 +386,22 @@
                 savedItem.check_batch_id = window.firstAidBagCheckBatchId;
             }
         }
+        // Refresh the collapsed summary immediately after a successful save.
+        const conditionLabel = condition === "missing" ? "Missing" : condition === "damaged" ? "Damaged" : "Serviceable";
+        const conditionBadge = document.getElementById("fa-summary-condition-" + id);
+        if (conditionBadge) {
+            conditionBadge.textContent = conditionLabel;
+            conditionBadge.className = "fa-bag-item-summary-condition " + (condition === "missing" ? "fa-condition-missing" : condition === "damaged" ? "fa-condition-damaged" : "fa-condition-serviceable");
+        }
+        const expiryAlert = document.getElementById("fa-summary-alert-" + id);
+        const isExpired = !!expiry && expiry < today();
+        const needsExpiry = !!item.expiry_required && !expiry;
+        if (expiryAlert) {
+            expiryAlert.textContent = isExpired ? "Expired" : needsExpiry ? "Expiry missing" : "";
+            expiryAlert.hidden = !(isExpired || needsExpiry);
+        }
+        const expiryValue = document.getElementById("fa-summary-value-" + id);
+        if (expiryValue) expiryValue.textContent = expiry ? dateLabel(expiry) : "";
         const timestamp = document.getElementById("fa-item-lastchecked-" + id);
         if (timestamp && checked) timestamp.textContent = "Last checked " + new Date().toLocaleString("en-GB", {day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
         const saveButton = document.querySelector('button[onclick="saveFirstAidBagContent(' + Number(id) + ',' + Number(bagId) + ')"]');

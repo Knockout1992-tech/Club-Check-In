@@ -8,6 +8,12 @@
     const contentsScreenStyles = `<style>
 .fa-contents-screen{max-width:960px!important;margin:0 auto!important;padding:clamp(14px,3vw,26px)!important}
 .fa-contents-screen .sp-form-panel{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
+.fa-contents-screen .fa-add-content-panel .um-create-field{margin:0 0 14px!important}
+.fa-contents-screen .fa-add-content-panel .um-create-field-label{display:block!important;margin:0 0 7px!important;color:#555!important;font-size:12px!important;font-weight:750!important}
+.fa-contents-screen .fa-add-content-panel .um-create-select{display:block!important;box-sizing:border-box!important;width:100%!important;min-height:44px!important;padding:10px 12px!important;border:1px solid #c9c9c9!important;border-radius:9px!important;background:#fff!important;color:#222!important;font:14px Arial,Helvetica,sans-serif!important}
+.fa-contents-screen .fa-add-content-actions{display:flex!important;justify-content:flex-start!important;margin-top:4px!important}
+.fa-contents-screen .fa-add-content-actions .primary-button{min-height:42px!important;padding:10px 16px!important;border-radius:9px!important;font-size:13px!important;font-weight:750!important}
+
 .fa-contents-screen .fa-catalogue-list{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box!important}
 .fa-contents-screen .fa-catalogue-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;justify-content:stretch!important;gap:12px!important;flex:1 1 100%!important;align-self:stretch!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important}
 .fa-contents-screen .fa-catalogue-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;justify-content:stretch!important;gap:12px!important;flex:1 1 100%!important;align-self:stretch!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;padding:11px 12px!important;border:1px solid #e5e5e5!important;border-radius:11px!important;background:#fff!important}
@@ -286,12 +292,16 @@
           <div class="card system-admin-home fa-admin fa-contents-screen">${contentsScreenStyles}
             <button class="back-button" onclick="setFirstAiderPanel('equipment')">← Equipment register</button>
             <div class="sp-editor-page-heading"><div><h2>${firstAiderEscape(bag.bag_name || "First Aid Bag")}</h2><p>Bag contents, expiry dates and item checks.</p></div></div>
-            <section class="sp-form-panel"><h3>Add from master contents</h3>
-              <div class="form-group"><label for="fa-add-master-item">Select item</label><select id="fa-add-master-item" class="text-input">${options}</select></div>
-              <button class="primary-button" onclick="addFirstAidBagContent(${Number(bag.id)})">Add to bag</button>
-              ${catalogue().some(i => i.active) ? "" : '<p class="sp-field-hint">Add items to the master contents list first.</p>'}
+            <section class="fa-section fa-add-content-panel">
+              <div class="fa-section-heading"><div><h3>Add from master contents</h3><p>Select an item from the shared catalogue to add it to this bag.</p></div></div>
+              <div class="um-create-field">
+                <label class="um-create-field-label" for="fa-add-master-item">Select item</label>
+                <select id="fa-add-master-item" class="um-create-select">${options}</select>
+                ${catalogue().some(i => i.active) ? "" : '<p class="um-create-hint">Add items to the master contents list first.</p>'}
+              </div>
+              <div class="fa-add-content-actions"><button class="primary-button" onclick="addFirstAidBagContent(${Number(bag.id)})">Add to bag</button></div>
             </section>
-            <section class="sp-form-panel"><h3>Bag contents</h3><p class="sp-field-hint">No quantities or bag-owner stock management. Each selected item has its own expiry and check details.</p>
+            <section class="fa-section"><div class="fa-section-heading"><div><h3>Bag contents</h3><p>Each item has its own expiry date, condition and check record.</p></div></div>
               <div class="fa-bag-items">${rows || '<div class="fa-empty">No contents have been added to this bag.</div>'}</div>
             </section>
             ${window.renderFirstAiderNavigation("equipment")}

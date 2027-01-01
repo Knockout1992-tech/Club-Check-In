@@ -7833,3 +7833,175 @@ body:has(.welcome),
  .notification-centre-modal .notification-centre-list{padding:4px 14px 16px}
  .notification-centre-modal .um-create-footer{padding:10px 14px 14px}
 }
+
+
+/* Modern admin player review and archive pages */
+.admin-player-management-page .admin-player-review-summary {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.admin-player-management-page .admin-player-group {
+    margin-top:22px;
+}
+.admin-player-management-page .admin-player-group .admin-dashboard-section-topline {
+    margin-bottom:10px;
+}
+.admin-player-management-page .admin-player-group .admin-dashboard-section-topline h3 {
+    margin:0;
+}
+.admin-player-management-page .admin-player-group .admin-dashboard-section-topline p {
+    margin:4px 0 0;
+    color:#777;
+    font-size:11px;
+}
+.admin-player-management-page .admin-player-notice {
+    margin:0 0 20px;
+    padding:14px 16px;
+    border:1px solid #e7d6a8;
+    border-radius:13px;
+    background:#fff9e9;
+    color:#493b1d;
+    font-size:12px;
+    line-height:1.5;
+}
+.admin-player-management-page .admin-player-notice strong {
+    display:block;
+    font-size:12px;
+    font-weight:800;
+}
+.admin-player-management-page .admin-player-notice p {
+    margin:5px 0 0;
+}
+.admin-player-management-page .admin-player-empty {
+    padding:22px 16px;
+    border:1px dashed #d8d8d8;
+    border-radius:14px;
+    background:#fafafa;
+    text-align:center;
+}
+.admin-player-management-page .admin-player-empty strong {
+    display:block;
+    font-size:14px;
+}
+.admin-player-management-page .admin-player-empty p {
+    margin:5px 0 0;
+    color:#777;
+    font-size:12px;
+}
+.admin-player-management-page .admin-player-record-row {
+    min-height:72px;
+}
+.admin-player-management-page .admin-player-record-row .admin-dashboard-row-icon svg {
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.7;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+.admin-player-management-page .admin-player-action {
+    min-height:36px;
+    padding:8px 12px;
+    border:1px solid transparent;
+    border-radius:9px;
+    font-size:11px;
+    font-weight:800;
+    line-height:1.1;
+    white-space:nowrap;
+}
+.admin-player-management-page .admin-player-action.is-remove {
+    border-color:#f0caca;
+    background:#fff1f1;
+    color:#a52828;
+}
+.admin-player-management-page .admin-player-action.is-restore {
+    border-color:#cce5d4;
+    background:#edf8f0;
+    color:#176b37;
+}
+.admin-player-management-page .admin-player-row-actions {
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:7px;
+    flex-shrink:0;
+}
+@media(max-width:520px) {
+    .admin-player-management-page .admin-player-review-summary {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:8px;
+    }
+    .admin-player-management-page .admin-player-record-row {
+        align-items:flex-start;
+        flex-wrap:wrap;
+    }
+    .admin-player-management-page .admin-player-record-row .admin-dashboard-row-copy {
+        padding-top:3px;
+    }
+    .admin-player-management-page .admin-player-row-actions {
+        width:100%;
+        padding-left:46px;
+        justify-content:flex-start;
+    }
+    .admin-player-management-page .admin-player-action {
+        flex:1;
+    }
+}
+
+/* Event availability review uses the current Season Planner visual language */
+.sp-availability-hero {
+    margin-top:0;
+    margin-bottom:16px;
+}
+.sp-availability-hero h2 {
+    position:relative;
+    z-index:1;
+    margin:7px 0 6px;
+    color:#fff;
+    font-size:22px;
+}
+.sp-availability-hero p {
+    position:relative;
+    z-index:1;
+    margin:0;
+    color:#d0d0d0;
+    font-size:12px;
+    line-height:1.5;
+}
+.sp-availability-panel {
+    margin:14px 0 18px;
+}
+.sp-availability-panel .sp-section-heading {
+    margin-bottom:12px;
+}
+.sp-availability-panel .sp-section-heading h3 {
+    margin:0;
+}
+.sp-availability-summary {
+    overflow-x:auto;
+}
+.sp-availability-response-count {
+    padding:5px 9px;
+    border-radius:20px;
+    background:#f0f0f0;
+    color:#555;
+    font-size:10px;
+    font-weight:800;
+    white-space:nowrap;
+}
+.sp-response-parent-list {
+    display:grid;
+    gap:10px;
+}
+.sp-response-parent-card {
+    padding:13px 14px;
+    border:1px solid #e8e8e8;
+    border-radius:11px;
+    background:#fff;
+}
+.sp-response-parent-card:first-child {
+    border-top:1px solid #e8e8e8;
+}
+@media(max-width:520px) {
+    .sp-availability-hero h2 {font-size:20px}
+    .sp-availability-panel {padding:14px}
+    .sp-response-parent-card {padding:11px}
+}

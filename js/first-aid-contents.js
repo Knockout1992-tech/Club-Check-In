@@ -302,7 +302,7 @@
                   <strong>${firstAiderEscape(item.item_name)}</strong>
                   <span class="fa-bag-item-summary-meta">
                     <span id="fa-summary-alert-${Number(item.id)}" class="fa-item-alert" ${expiryAlert ? "" : "hidden"}>${firstAiderEscape(expiryAlert)}</span>
-                    <span id="fa-summary-condition-${Number(item.id)}" class="fa-bag-item-summary .fa-condition-serviceable">${firstAiderEscape(conditionLabel)}</span>
+                    <span id="fa-summary-condition-${Number(item.id)}" class="fa-bag-item-summary-condition ${conditionClass}">${firstAiderEscape(conditionLabel)}</span>
                     <span id="fa-summary-value-${Number(item.id)}" class="fa-bag-item-summary-value">${item.expiry_date ? firstAiderEscape(summaryLabel) : ""}</span>
                     <span class="fa-bag-item-chevron" aria-hidden="true"></span>
                   </span>

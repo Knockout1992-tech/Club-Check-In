@@ -8136,11 +8136,11 @@ body:has(.welcome),
 }
 
 
-/* Keep every Admin Dashboard page on its charcoal, white and neutral-grey palette */
+/* Retain the established status colours within the Admin Dashboard layout */
 .admin-player-management-page .admin-player-action.is-restore {
-    border-color:#d8d8d8;
-    background:#f1f1f1;
-    color:#222;
+    border-color:#cce5d4;
+    background:#edf8f0;
+    color:#176b37;
 }
 .sp-admin-availability-page {
     max-width:960px;
@@ -8207,13 +8207,20 @@ body:has(.welcome),
 .sp-admin-availability-page .sp-response-summary-head {
     color:#777;
 }
-.sp-admin-availability-page .sp-response-count,
-.sp-admin-availability-page .sp-count-available,
-.sp-admin-availability-page .sp-count-unavailable,
-.sp-admin-availability-page .sp-count-unsure {
+.sp-admin-availability-page .sp-response-count {
     border:1px solid #dedede;
-    background:#f1f1f1;
-    color:#333;
+}
+.sp-admin-availability-page .sp-count-available {
+    background:#d1e7dd;
+    color:#0f5132;
+}
+.sp-admin-availability-page .sp-count-unavailable {
+    background:#f8d7da;
+    color:#842029;
+}
+.sp-admin-availability-page .sp-count-unsure {
+    background:#fff3cd;
+    color:#664d03;
 }
 .sp-admin-availability-page .sp-response-parent-list {
     display:grid;

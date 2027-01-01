@@ -3079,39 +3079,83 @@ async function showNewSeason() {
         : `<div class="info-box">There are no active first-aider volunteers to review.</div>`;
 
     renderShell(`
-        <div class="card">
-            <button class="back-button" onclick="showSeniorDashboard()">← Back to Dashboard</button>
-            <h2>Start New Season</h2>
-            <div class="subtitle">Review player progression, coach assignments and first-aider cover before starting the new season.</div>
-            <div class="info-box warning-box">
-                <strong>Current season:</strong> ${escapeHTML(preview.current_season)}
-                <br><br><strong>New season:</strong> ${escapeHTML(nextSeason)}
+        <div class="card admin-dashboard fa-admin season-rollover-page">
+            <header class="fa-hero admin-panel-hero">
+                <div>
+                    <button type="button" class="admin-player-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>
+                    <span class="fa-hero-kicker">CLUB MANAGEMENT · PLANNING</span>
+                    <h2>Start New Season</h2>
+                    <p>Review player progression, coach assignments and first-aider cover before starting the new season.</p>
+                </div>
+            </header>
+
+            <div class="fa-summary season-rollover-summary" aria-label="Season transition">
+                <div class="fa-summary-card">
+                    <strong>${escapeHTML(preview.current_season)}</strong>
+                    <span>Current season</span>
+                    <small>Existing club season</small>
+                </div>
+                <div class="fa-summary-card">
+                    <strong>${escapeHTML(nextSeason)}</strong>
+                    <span>New season</span>
+                    <small>Proposed season</small>
+                </div>
             </div>
-            <h3>Player Progression</h3>
-            ${playerProgression || '<div class="info-box">No active players require progression.</div>'}
-            <div class="info-box danger-box">
-                <strong>Player records and history are retained.</strong><br><br>
-                Players move to their configured next age group only where that group is active.
-                Players without an active next group leave the active register; they are not deleted.
-            </div>
-            <h3>Coach Assignments</h3>
-            <div class="subtitle">
-                Each current coach assignment is proposed to move to its configured next active age group.
-                Review each coach individually. Every active Coach must finish with at least one active group.
-            </div>
-            ${coachReview}
-            <h3>First-Aider Cover</h3>
-            <div class="subtitle">
-                Main and additional/shared cover are reviewed separately. Each active first aider must have exactly one main age group.
-                Each assignment moves to its configured next active age group where available. If no active next group exists,
-                the current active group is suggested and flagged for review. Additional/shared cover does not count as main cover.
-            </div>
-            ${firstAiderReview}
-            <div class="info-box">
+
+            <section class="admin-panel-section season-rollover-section">
+                <div class="admin-dashboard-section-topline">
+                    <div>
+                        <h3>Player progression</h3>
+                        <p>Active players and their configured next age group.</p>
+                    </div>
+                </div>
+                <div class="season-rollover-progression">
+                    ${playerProgression || '<div class="season-rollover-empty">No active players require progression.</div>'}
+                </div>
+                <div class="info-box danger-box">
+                    <strong>Player records and history are retained.</strong><br><br>
+                    Players move to their configured next age group only where that group is active.
+                    Players without an active next group leave the active register; they are not deleted.
+                </div>
+            </section>
+
+            <section class="admin-panel-section season-rollover-section">
+                <div class="admin-dashboard-section-topline">
+                    <div>
+                        <h3>Coach assignments</h3>
+                        <p>Review each proposed assignment. Every active Coach must finish with at least one active group.</p>
+                    </div>
+                </div>
+                <div class="season-rollover-records">
+                    ${coachReview}
+                </div>
+            </section>
+
+            <section class="admin-panel-section season-rollover-section">
+                <div class="admin-dashboard-section-topline">
+                    <div>
+                        <h3>First-aider cover</h3>
+                        <p>Main and additional/shared cover are reviewed separately. Each active first aider must have exactly one main age group.</p>
+                    </div>
+                </div>
+                <div class="season-rollover-guidance">
+                    Each assignment moves to its configured next active age group where available. If no active next group exists,
+                    the current active group is suggested and flagged for review. Additional/shared cover does not count as main cover.
+                </div>
+                <div class="season-rollover-records">
+                    ${firstAiderReview}
+                </div>
+            </section>
+
+            <div class="info-box season-rollover-final-note">
                 Coach roles and Admin roles are not changed. First-aider volunteers remain separate from user accounts.
                 All player, coach and first-aider changes are committed together; if validation fails, nothing is changed.
             </div>
-            <button class="blue-button" onclick="confirmNewSeason()">Review and Confirm New Season</button>
+            <div class="season-rollover-footer">
+                <button type="button" class="admin-dashboard-coach season-rollover-confirm" onclick="confirmNewSeason()">
+                    <span>Review and Confirm New Season</span><span aria-hidden="true">›</span>
+                </button>
+            </div>
         </div>
     `);
 }

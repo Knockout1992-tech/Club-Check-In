@@ -7833,3 +7833,427 @@ body:has(.welcome),
  .notification-centre-modal .notification-centre-list{padding:4px 14px 16px}
  .notification-centre-modal .um-create-footer{padding:10px 14px 14px}
 }
+
+
+/* Modern admin player review and archive pages */
+.admin-player-management-page .admin-player-review-summary {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.admin-player-management-page .admin-player-group {
+    margin-top:22px;
+}
+.admin-player-management-page .admin-player-group .admin-dashboard-section-topline {
+    margin-bottom:10px;
+}
+.admin-player-management-page .admin-player-group .admin-dashboard-section-topline h3 {
+    margin:0;
+}
+.admin-player-management-page .admin-player-group .admin-dashboard-section-topline p {
+    margin:4px 0 0;
+    color:#777;
+    font-size:11px;
+}
+.admin-player-management-page .admin-player-notice {
+    margin:0 0 20px;
+    padding:14px 16px;
+    border:1px solid #e7d6a8;
+    border-radius:13px;
+    background:#fff9e9;
+    color:#493b1d;
+    font-size:12px;
+    line-height:1.5;
+}
+.admin-player-management-page .admin-player-notice strong {
+    display:block;
+    font-size:12px;
+    font-weight:800;
+}
+.admin-player-management-page .admin-player-notice p {
+    margin:5px 0 0;
+}
+.admin-player-management-page .admin-player-empty {
+    padding:22px 16px;
+    border:1px dashed #d8d8d8;
+    border-radius:14px;
+    background:#fafafa;
+    text-align:center;
+}
+.admin-player-management-page .admin-player-empty strong {
+    display:block;
+    font-size:14px;
+}
+.admin-player-management-page .admin-player-empty p {
+    margin:5px 0 0;
+    color:#777;
+    font-size:12px;
+}
+.admin-player-management-page .admin-player-record-row {
+    min-height:72px;
+}
+.admin-player-management-page .admin-player-record-row .admin-dashboard-row-icon svg {
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.7;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+.admin-player-management-page .admin-player-action {
+    min-height:36px;
+    padding:8px 12px;
+    border:1px solid transparent;
+    border-radius:9px;
+    font-size:11px;
+    font-weight:800;
+    line-height:1.1;
+    white-space:nowrap;
+}
+.admin-player-management-page .admin-player-action.is-remove {
+    border-color:#f0caca;
+    background:#fff1f1;
+    color:#a52828;
+}
+.admin-player-management-page .admin-player-action.is-restore {
+    border-color:#cce5d4;
+    background:#edf8f0;
+    color:#176b37;
+}
+.admin-player-management-page .admin-player-row-actions {
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:7px;
+    flex-shrink:0;
+}
+@media(max-width:520px) {
+    .admin-player-management-page .admin-player-review-summary {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:8px;
+    }
+    .admin-player-management-page .admin-player-record-row {
+        align-items:flex-start;
+        flex-wrap:wrap;
+    }
+    .admin-player-management-page .admin-player-record-row .admin-dashboard-row-copy {
+        padding-top:3px;
+    }
+    .admin-player-management-page .admin-player-row-actions {
+        width:100%;
+        padding-left:46px;
+        justify-content:flex-start;
+    }
+    .admin-player-management-page .admin-player-action {
+        flex:1;
+    }
+}
+
+/* Event availability review uses the current Season Planner visual language */
+.sp-availability-hero {
+    margin-top:0;
+    margin-bottom:16px;
+}
+.sp-availability-hero h2 {
+    position:relative;
+    z-index:1;
+    margin:7px 0 6px;
+    color:#fff;
+    font-size:22px;
+}
+.sp-availability-hero p {
+    position:relative;
+    z-index:1;
+    margin:0;
+    color:#d0d0d0;
+    font-size:12px;
+    line-height:1.5;
+}
+.sp-availability-panel {
+    margin:14px 0 18px;
+}
+.sp-availability-panel .sp-section-heading {
+    margin-bottom:12px;
+}
+.sp-availability-panel .sp-section-heading h3 {
+    margin:0;
+}
+.sp-availability-summary {
+    overflow-x:auto;
+}
+.sp-availability-response-count {
+    padding:5px 9px;
+    border-radius:20px;
+    background:#f0f0f0;
+    color:#555;
+    font-size:10px;
+    font-weight:800;
+    white-space:nowrap;
+}
+.sp-response-parent-list {
+    display:grid;
+    gap:10px;
+}
+.sp-response-parent-card {
+    padding:13px 14px;
+    border:1px solid #e8e8e8;
+    border-radius:11px;
+    background:#fff;
+}
+.sp-response-parent-card:first-child {
+    border-top:1px solid #e8e8e8;
+}
+@media(max-width:520px) {
+    .sp-availability-hero h2 {font-size:20px}
+    .sp-availability-panel {padding:14px}
+    .sp-response-parent-card {padding:11px}
+}
+
+.admin-player-management-page .admin-player-back {
+    position:relative;
+    z-index:1;
+    margin:0 0 14px;
+    padding:7px 10px;
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:8px;
+    background:rgba(255,255,255,.08);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+}
+.admin-player-management-page .admin-player-back:hover {
+    background:rgba(255,255,255,.15);
+}
+
+
+/* Start New Season: reuse the Admin Dashboard neutral visual system */
+.season-rollover-page .season-rollover-summary {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.season-rollover-page .season-rollover-section {
+    margin:0 0 16px;
+}
+.season-rollover-page .season-rollover-section .admin-dashboard-section-topline {
+    margin:0 0 12px;
+}
+.season-rollover-page .season-rollover-section .admin-dashboard-section-topline h3 {
+    margin:0;
+    color:#222;
+    font-size:16px;
+}
+.season-rollover-page .season-rollover-section .admin-dashboard-section-topline p {
+    margin:4px 0 0;
+    color:#858585;
+    font-size:11px;
+    line-height:1.45;
+}
+.season-rollover-page .season-rollover-progression {
+    overflow:hidden;
+    border:1px solid #e8e8e8;
+    border-radius:12px;
+    background:#fff;
+}
+.season-rollover-page .promotion-row {
+    min-height:42px;
+    align-items:center;
+    gap:12px;
+    padding:11px 13px;
+    border-bottom:1px solid #ededed;
+    color:#222;
+    font-size:12px;
+}
+.season-rollover-page .promotion-row:last-child {
+    border-bottom:0;
+}
+.season-rollover-page .promotion-row strong {
+    flex:0 0 auto;
+    color:#222;
+    font-size:13px;
+}
+.season-rollover-page .season-rollover-empty {
+    padding:18px 14px;
+    color:#777;
+    font-size:12px;
+    text-align:center;
+}
+.season-rollover-page .season-rollover-records {
+    display:grid;
+    gap:10px;
+}
+.season-rollover-page .season-rollover-records .list-row {
+    margin:0;
+    padding:13px;
+    border:1px solid #e8e8e8;
+    border-radius:11px;
+    background:#fff;
+}
+.season-rollover-page .season-rollover-records .list-title {
+    color:#222;
+    font-size:13px;
+}
+.season-rollover-page .season-rollover-records .list-sub {
+    color:#777;
+    font-size:11px;
+    line-height:1.45;
+}
+.season-rollover-page .season-rollover-guidance {
+    margin:0 0 12px;
+    color:#666;
+    font-size:11px;
+    line-height:1.5;
+}
+.season-rollover-page .season-rollover-final-note {
+    margin:0 0 14px;
+    border:1px solid #e1e1e1;
+    border-radius:11px;
+    background:#f5f5f5;
+    color:#555;
+    font-size:11px;
+    line-height:1.5;
+}
+.season-rollover-page .season-rollover-footer {
+    display:flex;
+    justify-content:flex-end;
+}
+.season-rollover-page .season-rollover-confirm {
+    min-height:42px;
+    padding:10px 14px;
+    background:#f1f1f1;
+    border-color:#d8d8d8;
+    color:#222;
+}
+@media(max-width:520px) {
+    .season-rollover-page .season-rollover-summary {
+        gap:8px;
+    }
+    .season-rollover-page .season-rollover-section {
+        padding:13px;
+    }
+    .season-rollover-page .season-rollover-footer {
+        display:block;
+    }
+    .season-rollover-page .season-rollover-confirm {
+        width:100%;
+        justify-content:space-between;
+    }
+}
+
+
+/* Retain the established status colours within the Admin Dashboard layout */
+.admin-player-management-page .admin-player-action.is-restore {
+    border-color:#cce5d4;
+    background:#edf8f0;
+    color:#176b37;
+}
+.sp-admin-availability-page {
+    max-width:960px;
+    margin:0 auto;
+    padding:clamp(14px,3vw,26px);
+}
+.sp-admin-availability-page .sp-admin-availability-hero {
+    margin:4px 0 14px;
+}
+.sp-admin-availability-page .sp-admin-availability-hero h2 {
+    position:relative;
+    z-index:1;
+    margin:7px 0 5px;
+    color:#fff;
+    font-size:25px;
+}
+.sp-admin-availability-page .sp-admin-availability-hero p {
+    position:relative;
+    z-index:1;
+    margin:0;
+    color:#d0d0d0;
+    font-size:13px;
+    line-height:1.45;
+}
+.sp-admin-availability-page .admin-player-back {
+    position:relative;
+    z-index:1;
+    margin:0 0 14px;
+    padding:7px 10px;
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:8px;
+    background:rgba(255,255,255,.08);
+    color:#fff;
+    font-size:11px;
+    font-weight:700;
+}
+.sp-admin-availability-page .sp-admin-availability-actions {
+    display:flex;
+    justify-content:flex-end;
+    margin:0 0 14px;
+}
+.sp-admin-availability-page .sp-admin-availability-panel {
+    margin:0 0 16px;
+}
+.sp-admin-availability-page .sp-admin-availability-panel .admin-dashboard-section-topline {
+    align-items:center;
+    margin:0 0 12px;
+}
+.sp-admin-availability-page .sp-admin-availability-panel .admin-dashboard-section-topline h3 {
+    margin:0;
+    color:#222;
+    font-size:16px;
+}
+.sp-admin-availability-page .sp-admin-availability-panel .admin-dashboard-section-topline p {
+    margin:4px 0 0;
+    color:#858585;
+    font-size:11px;
+    line-height:1.45;
+}
+.sp-admin-availability-page .sp-response-summary-head,
+.sp-admin-availability-page .sp-response-summary {
+    grid-template-columns:minmax(110px,1.5fr) repeat(3,minmax(52px,1fr));
+}
+.sp-admin-availability-page .sp-response-summary-head {
+    color:#777;
+}
+.sp-admin-availability-page .sp-response-count {
+    border:1px solid #dedede;
+}
+.sp-admin-availability-page .sp-count-available {
+    background:#d1e7dd;
+    color:#0f5132;
+}
+.sp-admin-availability-page .sp-count-unavailable {
+    background:#f8d7da;
+    color:#842029;
+}
+.sp-admin-availability-page .sp-count-unsure {
+    background:#fff3cd;
+    color:#664d03;
+}
+.sp-admin-availability-page .sp-response-parent-list {
+    display:grid;
+    gap:10px;
+}
+.sp-admin-availability-page .sp-response-parent-card {
+    padding:13px 14px;
+    border:1px solid #e8e8e8;
+    border-radius:11px;
+    background:#fff;
+}
+.sp-admin-availability-page .sp-response-parent-head strong {
+    color:#222;
+}
+.sp-admin-availability-page .sp-response-parent-head small,
+.sp-admin-availability-page .sp-response-child-details small {
+    color:#858585;
+}
+.sp-admin-availability-page .sp-response-child {
+    border-top:1px solid #ededed;
+}
+.sp-admin-availability-page .sp-response-child select,
+.sp-admin-availability-page .sp-response-actions .secondary-button {
+    border-color:#d8d8d8;
+    background:#f6f6f6;
+    color:#222;
+}
+@media(max-width:520px) {
+    .sp-admin-availability-page .sp-admin-availability-actions {
+        justify-content:stretch;
+    }
+    .sp-admin-availability-page .sp-admin-availability-actions button {
+        width:100%;
+        justify-content:center;
+    }
+}

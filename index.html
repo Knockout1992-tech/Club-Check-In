@@ -2194,198 +2194,79 @@ function showSeniorAgeGroups() {
 // Archive review ===========================
 
 function showArchiveReview() {
-
-    const reviewPlayers =
-        getAllActivePlayers()
-            .filter(
-                player =>
-                    isArchiveReviewDue(
-                        player
-                    )
-            );
+    const reviewPlayers = getAllActivePlayers().filter(player => isArchiveReviewDue(player));
 
     renderShell(`
+        <div class="card admin-dashboard fa-admin admin-player-management-page">
+            <header class="fa-hero admin-panel-hero">
+                <div>
+                    <button type="button" class="admin-player-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>
+                    <span class="fa-hero-kicker">CLUB MANAGEMENT · PLAYERS</span>
+                    <h2>Inactive player review</h2>
+                    <p>Review players who have not attended for 12 weeks or more.</p>
+                </div>
+            </header>
 
-        <div class="card">
-
-            <button
-                class="back-button"
-                onclick="showSeniorDashboard()">
-
-                ← Back to Dashboard
-
-            </button>
-
-            <h2>
-                Inactive Player Review
-            </h2>
-
-            <div class="subtitle">
-
-                Review players who have not attended
-                for 12 weeks or more.
-
+            <div class="fa-summary admin-player-review-summary" aria-label="Inactive player review summary">
+                <div class="fa-summary-card">
+                    <strong>${reviewPlayers.length}</strong>
+                    <span>Players to review</span>
+                    <small>12+ weeks without attendance</small>
+                </div>
+                <div class="fa-summary-card">
+                    <strong>${getActiveAgeGroups().filter(ageGroup => reviewPlayers.some(player => player.ageGroup === ageGroup)).length}</strong>
+                    <span>Age groups</span>
+                    <small>With players requiring review</small>
+                </div>
             </div>
 
-            <div class="
-                info-box
-                warning-box
-            ">
+            <section class="admin-player-notice" role="note">
+                <strong>Review only — no player is archived automatically.</strong>
+                <p>A player is only archived when an Admin decides that they should no longer remain on the active register. Holiday, injury or other known absences can simply be left active.</p>
+            </section>
 
-                <strong>
-                    Review only — no player is archived automatically.
-                </strong>
+            ${reviewPlayers.length === 0 ? `
+                <div class="admin-player-empty">
+                    <strong>No players require an activity review</strong>
+                    <p>There are currently no active players who meet the 12-week review threshold.</p>
+                </div>
+            ` : getActiveAgeGroups().map(ageGroup => {
+                const groupPlayers = reviewPlayers.filter(player => player.ageGroup === ageGroup);
+                if (!groupPlayers.length) return "";
 
-                <br><br>
-
-                A player is only archived when an Admin
-                decides that they should no longer
-                remain on the active register.
-
-                <br><br>
-
-                Holiday, injury or other known absences
-                can simply be left active.
-
-            </div>
-
-            ${
-                reviewPlayers.length === 0
-
-                ? `
-
-                    <div class="empty">
-
-                        No players currently require
-                        an activity review.
-
-                    </div>
-
-                `
-
-                : getActiveAgeGroups().map(
-                    ageGroup => {
-
-                    const groupPlayers =
-                        reviewPlayers.filter(
-                            player =>
-                                player.ageGroup ===
-                                ageGroup
-                        );
-
-                    if (
-                        groupPlayers.length === 0
-                    ) {
-                        return "";
-                    }
-
-                    return `
-
-                        <div class="age-section">
-
-                            <div class="
-                                age-section-title
-                            ">
-
-                                <span>
-                                    ${ageGroup}
-                                </span>
-
-                                <span class="age-section-count">
-                                    ${groupPlayers.length}
-                                </span>
-
+                return `
+                    <section class="admin-dashboard-section admin-player-group">
+                        <div class="admin-dashboard-section-topline">
+                            <div>
+                                <h3>${escapeHTML(ageGroup)}</h3>
+                                <p>${groupPlayers.length} player${groupPlayers.length === 1 ? "" : "s"} requiring review</p>
                             </div>
-
-                            ${
-                                groupPlayers.map(
-                                    player => {
-
-                                    const days =
-                                        getDaysSinceDate(
-                                            player.lastAttendanceDate
-                                        );
-
-                                    const weeks =
-                                        getWeeksSinceDate(
-                                            player.lastAttendanceDate
-                                        );
-
-                                    return `
-
-                                        <div class="player-row">
-
-                                            <div class="player-info">
-
-                                                <div class="player-name">
-
-                                                    ${escapeHTML(
-                                                        player.name
-                                                    )}
-
-                                                </div>
-
-                                                <div class="player-small">
-
-                                                    Last attended:
-                                                    ${
-                                                        getDisplayDate(
-                                                            player.lastAttendanceDate
-                                                        )
-                                                    }
-
-                                                    ·
-                                                    ${weeks}
-                                                    week${
-                                                        weeks === 1
-                                                        ? ""
-                                                        : "s"
-                                                    }
-
-                                                    ago
-
-                                                    ·
-                                                    ${days}
-                                                    days
-
-                                                </div>
-
-                                            </div>
-
-                                            <button
-                                                class="red-button small-button"
-                                                onclick='
-                                                    archivePlayer(
-                                                        ${JSON.stringify(player.id)},
-                                                        "archiveReview"
-                                                    )
-                                                '>
-
-                                                Archive
-
-                                            </button>
-
-                                        </div>
-
-                                    `;
-
-                                }).join("")
-                            }
-
+                            <span class="admin-dashboard-row-count">${groupPlayers.length}</span>
                         </div>
-
-                    `;
-
-                }).join("")
-            }
-
+                        <div class="admin-dashboard-list">
+                            ${groupPlayers.map(player => {
+                                const days = getDaysSinceDate(player.lastAttendanceDate);
+                                const weeks = getWeeksSinceDate(player.lastAttendanceDate);
+                                return `
+                                    <div class="admin-dashboard-row admin-player-record-row">
+                                        <span class="admin-dashboard-row-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20v-1a7.5 7.5 0 0 1 15 0v1"/></svg>
+                                        </span>
+                                        <span class="admin-dashboard-row-copy">
+                                            <strong>${escapeHTML(player.name)}</strong>
+                                            <small>Last attended ${getDisplayDate(player.lastAttendanceDate)} · ${weeks} week${weeks === 1 ? "" : "s"} ago · ${days} days</small>
+                                        </span>
+                                        <button type="button" class="admin-player-action is-remove" onclick='archivePlayer(${JSON.stringify(player.id)}, "archiveReview")'>Archive</button>
+                                    </div>
+                                `;
+                            }).join("")}
+                        </div>
+                    </section>
+                `;
+            }).join("")}
         </div>
-
     `);
-
 }
-
-// Archived player list ===========================
 
 function getAllArchivedPlayers() {
 
@@ -2413,166 +2294,77 @@ function getAllArchivedPlayers() {
 }
 
 function showArchiveList() {
-
-    const archived =
-        getAllArchivedPlayers();
+    const archived = getAllArchivedPlayers();
 
     renderShell(`
+        <div class="card admin-dashboard fa-admin admin-player-management-page">
+            <header class="fa-hero admin-panel-hero">
+                <div>
+                    <button type="button" class="admin-player-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>
+                    <span class="fa-hero-kicker">CLUB MANAGEMENT · PLAYERS</span>
+                    <h2>Archived players</h2>
+                    <p>Archived players remain available for historical records and restoration.</p>
+                </div>
+            </header>
 
-        <div class="card">
-
-            <button
-                class="back-button"
-                onclick="showSeniorDashboard()">
-
-                ← Back to Dashboard
-
-            </button>
-
-            <h2>
-                Archived Players
-            </h2>
-
-            <div class="subtitle">
-
-                Archived players remain available for
-                historical records and restoration.
-
+            <div class="fa-summary admin-player-review-summary" aria-label="Archived player summary">
+                <div class="fa-summary-card">
+                    <strong>${archived.length}</strong>
+                    <span>Archived players</span>
+                    <small>Former club members</small>
+                </div>
+                <div class="fa-summary-card">
+                    <strong>${getActiveAgeGroups().filter(ageGroup => archived.some(player => player.ageGroup === ageGroup)).length}</strong>
+                    <span>Age groups</span>
+                    <small>With archived records</small>
+                </div>
             </div>
 
-            ${
-                archived.length === 0
+            ${archived.length === 0 ? `
+                <div class="admin-player-empty">
+                    <strong>No players are currently archived</strong>
+                    <p>When a player is archived, their record will remain available here.</p>
+                </div>
+            ` : getActiveAgeGroups().map(ageGroup => {
+                const groupPlayers = archived.filter(player => player.ageGroup === ageGroup);
+                if (!groupPlayers.length) return "";
 
-                ? `
-
-                    <div class="empty">
-
-                        No players are currently archived.
-
-                    </div>
-
-                `
-
-                : getActiveAgeGroups().map(
-                    ageGroup => {
-
-                    const groupPlayers =
-                        archived.filter(
-                            player =>
-                                player.ageGroup ===
-                                ageGroup
-                        );
-
-                    if (
-                        groupPlayers.length === 0
-                    ) {
-                        return "";
-                    }
-
-                    return `
-
-                        <div class="age-section">
-
-                            <div class="
-                                age-section-title
-                                archive-age-title
-                            ">
-
-                                <span>
-                                    ${ageGroup}
-                                </span>
-
-                                <span class="age-section-count">
-                                    ${groupPlayers.length}
-                                </span>
-
+                return `
+                    <section class="admin-dashboard-section admin-player-group">
+                        <div class="admin-dashboard-section-topline">
+                            <div>
+                                <h3>${escapeHTML(ageGroup)}</h3>
+                                <p>${groupPlayers.length} archived player${groupPlayers.length === 1 ? "" : "s"}</p>
                             </div>
-
-                            ${
-                                groupPlayers.map(
-                                    player => `
-
-                                    <div class="list-row">
-
-                                        <div class="list-title">
-
-                                            ${escapeHTML(
-                                                player.name
-                                            )}
-
-                                        </div>
-
-                                        <div class="list-sub">
-
-                                            Last attended:
-
-                                            ${
-                                                player.lastAttendanceDate
-                                                ? getDisplayDate(
-                                                    player.lastAttendanceDate
-                                                )
-                                                : "No recorded attendance"
-                                            }
-
-                                        </div>
-
-                                        <br>
-
-                                        <button
-                                            class="green-button small-button"
-                                            onclick='
-                                                showSeniorRestorePlayer(
-                                                    ${JSON.stringify(player.id)}
-                                                )
-                                            '>
-
-                                            Restore
-
-                                        </button>
-
-                                        <button
-                                            class="red-button small-button"
-                                            onclick='
-                                                permanentlyRemovePlayer(
-                                                    ${JSON.stringify(player.id)}
-                                                )
-                                            '>
-
-                                            Permanently Remove
-
-                                        </button>
-
-                                    </div>
-
-                                `
-                                ).join("")
-                            }
-
+                            <span class="admin-dashboard-row-count">${groupPlayers.length}</span>
                         </div>
+                        <div class="admin-dashboard-list">
+                            ${groupPlayers.map(player => `
+                                <div class="admin-dashboard-row admin-player-record-row admin-archived-player-row">
+                                    <span class="admin-dashboard-row-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24"><path d="M3 7h18v4H3zM5 11v9h14v-9M9 15h6"/></svg>
+                                    </span>
+                                    <span class="admin-dashboard-row-copy">
+                                        <strong>${escapeHTML(player.name)}</strong>
+                                        <small>Last attended: ${player.lastAttendanceDate ? getDisplayDate(player.lastAttendanceDate) : "No recorded attendance"}</small>
+                                    </span>
+                                    <span class="admin-player-row-actions">
+                                        <button type="button" class="admin-player-action is-restore" onclick='showSeniorRestorePlayer(${JSON.stringify(player.id)})'>Restore</button>
+                                        <button type="button" class="admin-player-action is-remove" onclick='permanentlyRemovePlayer(${JSON.stringify(player.id)})'>Permanently remove</button>
+                                    </span>
+                                </div>
+                            `).join("")}
+                        </div>
+                    </section>
+                `;
+            }).join("")}
 
-                    `;
-
-                }).join("")
-            }
-
-            <br>
-
-            <div class="info-box">
-
-                Admin can restore archived players
-                and select their current age group.
-
-                <br><br>
-
-                Historical attendance
-                will be retained.
-
-            </div>
-
+            <section class="admin-player-notice" role="note">
+                <strong>Historical records are retained.</strong>
+                <p>Restoring a player lets Admin select their current age group. Historical attendance will be retained.</p>
+            </section>
         </div>
-
     `);
-
 }
 
 function showSeniorRestorePlayer(
@@ -3287,39 +3079,83 @@ async function showNewSeason() {
         : `<div class="info-box">There are no active first-aider volunteers to review.</div>`;
 
     renderShell(`
-        <div class="card">
-            <button class="back-button" onclick="showSeniorDashboard()">← Back to Dashboard</button>
-            <h2>Start New Season</h2>
-            <div class="subtitle">Review player progression, coach assignments and first-aider cover before starting the new season.</div>
-            <div class="info-box warning-box">
-                <strong>Current season:</strong> ${escapeHTML(preview.current_season)}
-                <br><br><strong>New season:</strong> ${escapeHTML(nextSeason)}
+        <div class="card admin-dashboard fa-admin season-rollover-page">
+            <header class="fa-hero admin-panel-hero">
+                <div>
+                    <button type="button" class="admin-player-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>
+                    <span class="fa-hero-kicker">CLUB MANAGEMENT · PLANNING</span>
+                    <h2>Start New Season</h2>
+                    <p>Review player progression, coach assignments and first-aider cover before starting the new season.</p>
+                </div>
+            </header>
+
+            <div class="fa-summary season-rollover-summary" aria-label="Season transition">
+                <div class="fa-summary-card">
+                    <strong>${escapeHTML(preview.current_season)}</strong>
+                    <span>Current season</span>
+                    <small>Existing club season</small>
+                </div>
+                <div class="fa-summary-card">
+                    <strong>${escapeHTML(nextSeason)}</strong>
+                    <span>New season</span>
+                    <small>Proposed season</small>
+                </div>
             </div>
-            <h3>Player Progression</h3>
-            ${playerProgression || '<div class="info-box">No active players require progression.</div>'}
-            <div class="info-box danger-box">
-                <strong>Player records and history are retained.</strong><br><br>
-                Players move to their configured next age group only where that group is active.
-                Players without an active next group leave the active register; they are not deleted.
-            </div>
-            <h3>Coach Assignments</h3>
-            <div class="subtitle">
-                Each current coach assignment is proposed to move to its configured next active age group.
-                Review each coach individually. Every active Coach must finish with at least one active group.
-            </div>
-            ${coachReview}
-            <h3>First-Aider Cover</h3>
-            <div class="subtitle">
-                Main and additional/shared cover are reviewed separately. Each active first aider must have exactly one main age group.
-                Each assignment moves to its configured next active age group where available. If no active next group exists,
-                the current active group is suggested and flagged for review. Additional/shared cover does not count as main cover.
-            </div>
-            ${firstAiderReview}
-            <div class="info-box">
+
+            <section class="admin-panel-section season-rollover-section">
+                <div class="admin-dashboard-section-topline">
+                    <div>
+                        <h3>Player progression</h3>
+                        <p>Active players and their configured next age group.</p>
+                    </div>
+                </div>
+                <div class="season-rollover-progression">
+                    ${playerProgression || '<div class="season-rollover-empty">No active players require progression.</div>'}
+                </div>
+                <div class="info-box danger-box">
+                    <strong>Player records and history are retained.</strong><br><br>
+                    Players move to their configured next age group only where that group is active.
+                    Players without an active next group leave the active register; they are not deleted.
+                </div>
+            </section>
+
+            <section class="admin-panel-section season-rollover-section">
+                <div class="admin-dashboard-section-topline">
+                    <div>
+                        <h3>Coach assignments</h3>
+                        <p>Review each proposed assignment. Every active Coach must finish with at least one active group.</p>
+                    </div>
+                </div>
+                <div class="season-rollover-records">
+                    ${coachReview}
+                </div>
+            </section>
+
+            <section class="admin-panel-section season-rollover-section">
+                <div class="admin-dashboard-section-topline">
+                    <div>
+                        <h3>First-aider cover</h3>
+                        <p>Main and additional/shared cover are reviewed separately. Each active first aider must have exactly one main age group.</p>
+                    </div>
+                </div>
+                <div class="season-rollover-guidance">
+                    Each assignment moves to its configured next active age group where available. If no active next group exists,
+                    the current active group is suggested and flagged for review. Additional/shared cover does not count as main cover.
+                </div>
+                <div class="season-rollover-records">
+                    ${firstAiderReview}
+                </div>
+            </section>
+
+            <div class="info-box season-rollover-final-note">
                 Coach roles and Admin roles are not changed. First-aider volunteers remain separate from user accounts.
                 All player, coach and first-aider changes are committed together; if validation fails, nothing is changed.
             </div>
-            <button class="blue-button" onclick="confirmNewSeason()">Review and Confirm New Season</button>
+            <div class="season-rollover-footer">
+                <button type="button" class="admin-dashboard-coach season-rollover-confirm" onclick="confirmNewSeason()">
+                    <span>Review and Confirm New Season</span><span aria-hidden="true">›</span>
+                </button>
+            </div>
         </div>
     `);
 }

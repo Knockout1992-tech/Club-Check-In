@@ -87,6 +87,18 @@
 
 /* Individual bag contents screen styling is self-contained in this renderer. */
 .fa-contents-screen .fa-bag-items{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;width:100%!important}
+.fa-contents-screen .fa-bag-item{padding:0!important;gap:0!important;overflow:hidden!important}
+.fa-contents-screen .fa-bag-item-summary{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:58px!important;padding:13px 15px!important;cursor:pointer!important;list-style:none!important}
+.fa-contents-screen .fa-bag-item-summary::-webkit-details-marker{display:none!important}
+.fa-contents-screen .fa-bag-item-summary>strong{display:block!important;min-width:0!important;color:#222!important;font-size:15px!important;line-height:1.35!important;font-weight:800!important}
+.fa-contents-screen .fa-bag-item-summary-meta{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;flex:0 0 auto!important;max-width:60%!important}
+.fa-contents-screen .fa-bag-item-summary-value{color:#555!important;font-size:12px!important;font-weight:750!important;white-space:nowrap!important}
+.fa-contents-screen .fa-bag-item-summary .fa-item-alert,.fa-contents-screen .fa-bag-item-summary .fa-item-ok{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:5px 8px!important;border-radius:18px!important;font-size:10px!important;line-height:1.2!important;font-weight:800!important;white-space:nowrap!important;background:#fde8e8!important;color:#a61b1b!important}
+.fa-contents-screen .fa-bag-item-summary .fa-item-ok{background:#e6f4eb!important;color:#176b37!important}
+.fa-contents-screen .fa-bag-item-chevron{width:8px!important;height:8px!important;border-right:2px solid #777!important;border-bottom:2px solid #777!important;transform:rotate(45deg)!important;transition:transform .15s ease!important;margin:0 3px 4px 5px!important}
+.fa-contents-screen .fa-bag-item[open] .fa-bag-item-chevron{transform:rotate(225deg)!important;margin-bottom:0!important}
+.fa-contents-screen .fa-bag-item-details{display:flex!important;flex-direction:column!important;gap:15px!important;padding:15px!important;border-top:1px solid #e7e7e7!important}
+@media(max-width:480px){.fa-contents-screen .fa-bag-item-summary{gap:8px!important;padding:12px!important}.fa-contents-screen .fa-bag-item-summary>strong{font-size:13px!important}.fa-contents-screen .fa-bag-item-summary-meta{gap:5px!important;max-width:58%!important}.fa-contents-screen .fa-bag-item-summary-value{font-size:11px!important}.fa-contents-screen .fa-bag-item-summary .fa-item-alert,.fa-contents-screen .fa-bag-item-summary .fa-item-ok{font-size:9px!important;padding:4px 6px!important}}
 .fa-contents-screen .fa-bag-item{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:15px!important;width:100%!important;min-width:0!important;padding:17px!important;border:1px solid #dedede!important;border-radius:13px!important;background:#fff!important;box-shadow:0 2px 7px rgba(0,0,0,.035)!important}
 .fa-contents-screen .fa-bag-item-head{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;padding:0 0 12px!important;border-bottom:1px solid #e7e7e7!important}
 .fa-contents-screen .fa-bag-item-head strong{display:block!important;min-width:0!important;color:#222!important;font-size:16px!important;line-height:1.35!important;font-weight:800!important}
@@ -131,6 +143,12 @@
 .fa-contents-screen .fa-equipment-footer .secondary-button{min-height:34px!important;padding:7px 11px!important;border-radius:8px!important;font-size:11px!important}
 @media(max-width:480px){.fa-contents-screen .fa-overview-hero{padding:18px!important}.fa-contents-screen .fa-summary{gap:7px!important}.fa-contents-screen .fa-summary-card{padding:12px 9px!important}.fa-contents-screen .fa-summary-card strong{font-size:23px!important}.fa-contents-screen .fa-summary-card span{font-size:8px!important}}
 @media(max-width:380px){.fa-contents-screen .fa-equipment-card-head{align-items:flex-start!important;flex-direction:column!important;gap:8px!important}.fa-contents-screen .fa-equipment-footer{justify-content:flex-start!important}}
+
+/* Final overrides for the collapsible bag-item summary/details layout. */
+.fa-contents-screen details.fa-bag-item{display:block!important;padding:0!important;gap:0!important;overflow:hidden!important}
+.fa-contents-screen details.fa-bag-item>.fa-bag-item-summary{border:0!important;border-bottom:0!important;padding:13px 15px!important}
+.fa-contents-screen details.fa-bag-item[open]>.fa-bag-item-summary{border-bottom:1px solid #e7e7e7!important}
+.fa-contents-screen details.fa-bag-item>.fa-bag-item-details{display:flex!important}
 </style>`;;
 
 
@@ -268,25 +286,39 @@
         const rows = items.map(item => {
             const expired = item.expiry_date && item.expiry_date < today();
             const noExpiry = item.expiry_required && !item.expiry_date;
-            const issue = expired ? "Expired" : noExpiry ? "Expiry missing" : item.condition_status !== "serviceable" ? (item.condition_status === "missing" ? "Missing" : "Damaged") : (!item.checked_at) ? "Not checked" : "";
+            const conditionLabel = item.condition_status === "missing" ? "Missing" : item.condition_status === "damaged" ? "Damaged" : "Serviceable";
+            const issue = expired ? "Expired" : noExpiry ? "Expiry missing" : item.condition_status !== "serviceable" ? conditionLabel : (!item.checked_at) ? "Not checked" : "";
+            const summaryLabel = item.expiry_date
+                ? new Date(item.expiry_date + "T00:00:00").toLocaleDateString("en-GB")
+                : conditionLabel;
+            const summaryStatus = expired ? "Expired" : noExpiry ? "Expiry missing" : item.expiry_date ? conditionLabel : "";
             return `
-              <article class="fa-bag-item">
-                <div class="fa-bag-item-head"><strong>${firstAiderEscape(item.item_name)}</strong><span class="${issue ? "fa-item-alert" : "fa-item-ok"}">${issue ? firstAiderEscape(issue) : "Recorded"}</span></div>
-                <div class="fa-bag-item-fields">
-                  <label>Expiry date ${item.expiry_required ? "<b>*</b>" : "· Optional"}<input type="date" id="fa-expiry-${Number(item.id)}" value="${firstAiderEscape(item.expiry_date || "")}"></label>
-                  <label>Condition<select id="fa-condition-${Number(item.id)}">
-                    <option value="serviceable" ${item.condition_status === "serviceable" ? "selected" : ""}>Serviceable</option>
-                    <option value="damaged" ${item.condition_status === "damaged" ? "selected" : ""}>Damaged</option>
-                    <option value="missing" ${item.condition_status === "missing" ? "selected" : ""}>Missing</option>
-                  </select></label>
-                </div>
-                <div class="fa-bag-item-foot"><span id="fa-item-lastchecked-${Number(item.id)}">${item.checked_at ? "Last checked " + new Date(item.checked_at).toLocaleString("en-GB", {day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}) : "Not yet checked"}</span>
-                  <div><label class="fa-checked-label"><input type="checkbox" id="fa-checked-${Number(item.id)}"> Checked now</label>
-                    <button class="secondary-button small-button" onclick="saveFirstAidBagContent(${Number(item.id)},${Number(bag.id)})">Save</button>
-                    <button class="secondary-button small-button" onclick="removeFirstAidBagContent(${Number(item.id)},${Number(bag.id)})">Remove</button>
+              <details class="fa-bag-item">
+                <summary class="fa-bag-item-summary">
+                  <strong>${firstAiderEscape(item.item_name)}</strong>
+                  <span class="fa-bag-item-summary-meta">
+                    ${summaryStatus ? '<span class="' + (expired || noExpiry || item.condition_status !== "serviceable" ? "fa-item-alert" : "fa-item-ok") + '">' + firstAiderEscape(summaryStatus) + '</span>' : ""}
+                    <span class="fa-bag-item-summary-value">${firstAiderEscape(summaryLabel)}</span>
+                    <span class="fa-bag-item-chevron" aria-hidden="true"></span>
+                  </span>
+                </summary>
+                <div class="fa-bag-item-details">
+                  <div class="fa-bag-item-fields">
+                    <label>Expiry date ${item.expiry_required ? "<b>*</b>" : "· Optional"}<input type="date" id="fa-expiry-${Number(item.id)}" value="${firstAiderEscape(item.expiry_date || "")}"></label>
+                    <label>Condition<select id="fa-condition-${Number(item.id)}">
+                      <option value="serviceable" ${item.condition_status === "serviceable" ? "selected" : ""}>Serviceable</option>
+                      <option value="damaged" ${item.condition_status === "damaged" ? "selected" : ""}>Damaged</option>
+                      <option value="missing" ${item.condition_status === "missing" ? "selected" : ""}>Missing</option>
+                    </select></label>
+                  </div>
+                  <div class="fa-bag-item-foot"><span id="fa-item-lastchecked-${Number(item.id)}">${item.checked_at ? "Last checked " + new Date(item.checked_at).toLocaleString("en-GB", {day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}) : "Not yet checked"}</span>
+                    <div><label class="fa-checked-label"><input type="checkbox" id="fa-checked-${Number(item.id)}"> Checked now</label>
+                      <button type="button" class="secondary-button small-button" onclick="saveFirstAidBagContent(${Number(item.id)},${Number(bag.id)})">Save</button>
+                      <button type="button" class="secondary-button small-button" onclick="removeFirstAidBagContent(${Number(item.id)},${Number(bag.id)})">Remove</button>
+                    </div>
                   </div>
                 </div>
-              </article>`;
+              </details>`;
         }).join("");
 
         openClubFormModal({

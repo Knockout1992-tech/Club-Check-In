@@ -103,7 +103,7 @@ async function showParentGovernance(requestedContext) {
     renderShell(`
       ${parentGovernanceStyles()}
       <div class="card admin-dashboard pg-dashboard">
-        ${entryContext === "admin" ? '<button class="back-button" onclick="returnToAdminDashboard(\'people\')">← Back to People &amp; access</button>' : ""}
+        ${entryContext === "admin" ? '<button class="back-button" onclick="returnToAdminDashboard(\'people\')">← Back to Dashboard</button>' : ""}
         <header class="fa-hero admin-panel-hero pg-hero">
           <div>
             <span class="fa-hero-kicker">${entryContext === "admin" ? "CLUB MANAGEMENT · ACCESS" : "TEAM MANAGEMENT · ACCESS"}</span>

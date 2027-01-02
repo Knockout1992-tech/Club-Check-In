@@ -226,9 +226,9 @@ async function loadCoachSeasonPlanner() {
     }
 }
 
-async function showSeasonPlanner() {
+async function showSeasonPlanner(fromDashboard = false) {
     if (!spSenior()) return;
-    seasonPlannerOpenedFromDashboard = true;
+    seasonPlannerOpenedFromDashboard = fromDashboard === true;
     seasonPlannerReturnSection = ["overview", "players", "people", "planning"].includes(adminDashboardActiveSection)
         ? adminDashboardActiveSection
         : "overview";

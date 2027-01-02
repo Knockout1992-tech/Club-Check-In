@@ -291,7 +291,7 @@ async function showUserManagement() {
     renderShell(`
       ${userManagementStyles()}
       <div class="card admin-dashboard um-dashboard">
-        <button class="back-button" onclick="showSeniorDashboard();setTimeout(()=>showAdminDashboardSection('people'),0)">← Back to People &amp; access</button>
+        <button class="back-button" onclick="returnToAdminDashboard('people')">← Back to People &amp; access</button>
         <header class="fa-hero admin-panel-hero um-hero">
           <div>
             <span class="fa-hero-kicker">CLUB MANAGEMENT · ACCESS</span>
@@ -2663,7 +2663,7 @@ async function showAttendanceInsights(initialPeriod = "this-month") {
 
     renderShell(`
         <div class="card attendance-insights-page">
-            <button class="back-button" onclick="showSeniorDashboard()">← Back to Dashboard</button>
+            <button class="back-button" onclick="returnToAdminDashboard('players')">← Back to Dashboard</button>
             <div class="attendance-insights-heading">
                 <div>
                     <div class="attendance-insights-eyebrow">CLUB PERFORMANCE</div>

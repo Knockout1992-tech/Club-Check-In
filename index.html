@@ -57,7 +57,7 @@
 <script src="js/date-helpers.js"></script>
 <script src="js/players.js?v=attendance-marked-state-1"></script>
 <script src="js/attendance.js?v=attendance-marked-state-1"></script>
-<script src="js/senior.js?v=shared-charcoal-modals-1"></script>
+<script src="js/senior.js?v=admin-back-navigation-1"></script>
 
 <script src="js/retention-admin.js?v=system-admin-push-control-2"></script>
 <script src="js/notification-management.js?v=global-delivery-popup-1"></script>
@@ -66,10 +66,10 @@
 <script src="js/first-aid-contents.js?v=first-aid-contents-4"></script>
 <script src="js/dummy-data-admin.js?v=dummy-data-admin-1"></script>
 <script src="js/personal-data-admin.js?v=personal-data-retention-4"></script>
-<script src="js/season-planner.js?v=admin-pages-dashboard-style-fix-1"></script>
+<script src="js/season-planner.js?v=admin-back-navigation-1"></script>
 <script src="js/seasons.js"></script>
 <script src="js/shell.js?v=dashboard-notification-placement-4"></script>
-<script src="js/navigation.js?v=return-context-2"></script>
+<script src="js/navigation.js?v=admin-back-navigation-1"></script>
 <script src="js/pin.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/club-communications.js?v=club-communications-1"></script>
@@ -79,7 +79,7 @@
 <script src="js/privacy-gdpr-admin.js?v=system-admin-security-workspace-2"></script>
 <script src="js/privacy-incident-admin.js?v=20"></script>
 <script src="js/security-overview-admin.js?v=live-parent-isolation-evidence-2"></script>
-<script src="js/parent-governance.js?v=parent-governance-1"></script>
+<script src="js/parent-governance.js?v=admin-back-navigation-1"></script>
 <script src="js/diagnostics.js?v=season-picker-diagnostics-3"></script>
 <script src="js/connection.js"></script>
 
@@ -1890,6 +1890,10 @@ function getArchiveReviewCount() {
 
 function showSeniorDashboard() {
 
+    // A fresh dashboard render starts on Overview; child-page returns select
+    // their requested tab immediately after this render completes.
+    adminDashboardActiveSection = "overview";
+
     const active = getAllActivePlayers();
     const gms = active.filter(player => player.gms).length;
     const outstanding = Math.max(0, active.length - gms);
@@ -2096,6 +2100,7 @@ function showAdminDashboardSection(section) {
 
     const allowed = ["overview", "players", "people", "planning"];
     const selected = allowed.includes(section) ? section : "overview";
+    adminDashboardActiveSection = selected;
 
     dashboard.querySelectorAll("[data-admin-panel]").forEach(panel => {
         const active = panel.dataset.adminPanel === selected;
@@ -2124,7 +2129,7 @@ function showSeniorAgeGroups() {
 
             <button
                 class="back-button"
-                onclick="showSeniorDashboard()">
+                onclick="returnToAdminDashboard('people')">
 
                 ← Back to Dashboard
 
@@ -2198,7 +2203,7 @@ function showArchiveReview() {
 
     renderShell(`
         <div class="card admin-dashboard fa-admin admin-player-management-page">
-            <button type="button" class="admin-page-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>
+            <button type="button" class="admin-page-back" onclick="returnToAdminDashboard('players')">← Back to Dashboard</button>
             <header class="fa-hero admin-panel-hero">
                 <div>
                     <span class="fa-hero-kicker">CLUB MANAGEMENT · PLAYERS</span>
@@ -2298,7 +2303,7 @@ function showArchiveList() {
 
     renderShell(`
         <div class="card admin-dashboard fa-admin admin-player-management-page">
-            <button type="button" class="admin-page-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>
+            <button type="button" class="admin-page-back" onclick="returnToAdminDashboard('players')">← Back to Dashboard</button>
             <header class="fa-hero admin-panel-hero">
                 <div>
                     <span class="fa-hero-kicker">CLUB MANAGEMENT · PLAYERS</span>
@@ -2533,7 +2538,7 @@ function showPlayerManagement(
 
     renderShell(`
         <div class="card player-management-page">
-            <button class="back-button" onclick="showSeniorDashboard()">
+            <button class="back-button" onclick="returnToAdminDashboard('players')">
                 ← Back to Dashboard
             </button>
 
@@ -3080,7 +3085,7 @@ async function showNewSeason() {
 
     renderShell(`
         <div class="card admin-dashboard fa-admin season-rollover-page">
-            <button type="button" class="admin-page-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>
+            <button type="button" class="admin-page-back" onclick="returnToAdminDashboard('planning')">← Back to Dashboard</button>
             <header class="fa-hero admin-panel-hero">
                 <div>
                     <span class="fa-hero-kicker">CLUB MANAGEMENT · PLANNING</span>

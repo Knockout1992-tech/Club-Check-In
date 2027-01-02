@@ -12,6 +12,7 @@ let seasonPlannerTypeFilter = "all";
 let seasonPlannerCalendarMonth = null;
 let seasonPlannerCalendarSelectedDate = null;
 let seasonPlannerPage = "home";
+let seasonPlannerReturnSection = "overview";
 let seasonPlannerEditingEventId = null;
 let seasonPlannerSelectedEventId = null;
 let seasonPlannerAvailabilityByEvent = new Map();
@@ -140,7 +141,7 @@ async function openDashboardEvent(eventId, role) {
                 if (fixtureId) seasonPlannerAvailabilityByEvent.set(Number(event.id), fixtureId);
             }
             if (fixtureId) {
-                renderShell('<div class="card season-planner-shell">'+(role==="senior"?'<button id="spHeaderBack" class="back-button" onclick="showSeniorDashboard()">← Back to Dashboard</button>':"")+'<h2 id="spPageTitle">Event Availability</h2><div id="spPageDescription" class="subtitle">Loading event responses…</div><div id="seasonPlannerContent">Loading...</div></div>');
+                renderShell('<div class="card season-planner-shell">'+(role==="senior"?'<button id="spHeaderBack" class="back-button" onclick="spSetPage(\'calendar\')">← Back to Dashboard</button>':"")+'<h2 id="spPageTitle">Event Availability</h2><div id="spPageDescription" class="subtitle">Loading event responses…</div><div id="seasonPlannerContent">Loading...</div></div>');
                 seasonPlannerPage = "availability-review";
                 await spReviewAvailability(fixtureId);
                 const back = document.getElementById("spHeaderBack");
@@ -151,7 +152,7 @@ async function openDashboardEvent(eventId, role) {
 
         seasonPlannerSelectedEventId = Number(event.id);
         seasonPlannerPage = "event-detail";
-        renderShell('<div class="card season-planner-shell">'+(role==="senior"?'<button id="spHeaderBack" class="back-button" onclick="showSeniorDashboard()">← Back to Dashboard</button>':"")+'<h2 id="spPageTitle">Event details</h2><div id="spPageDescription" class="subtitle">Event information</div><div id="seasonPlannerContent"></div></div>');
+        renderShell('<div class="card season-planner-shell">'+(role==="senior"?'<button id="spHeaderBack" class="back-button" onclick="spSetPage(\'calendar\')">← Back to Dashboard</button>':"")+'<h2 id="spPageTitle">Event details</h2><div id="spPageDescription" class="subtitle">Event information</div><div id="seasonPlannerContent"></div></div>');
         renderSeasonPlanner();
     } catch (error) {
         console.error("Dashboard event could not be opened:", error);
@@ -225,10 +226,13 @@ async function loadCoachSeasonPlanner() {
 
 async function showSeasonPlanner() {
     if (!spSenior()) return;
+    seasonPlannerReturnSection = ["overview", "players", "people", "planning"].includes(adminDashboardActiveSection)
+        ? adminDashboardActiveSection
+        : "overview";
     seasonPlannerPage = "home";
     renderShell(`
         <div class="card season-planner-shell">
-            <button id="spHeaderBack" class="back-button" onclick="showSeniorDashboard()">← Back</button>
+            <button id="spHeaderBack" class="back-button" onclick="returnToAdminDashboard(seasonPlannerReturnSection)">← Back</button>
             <div id="seasonPlannerContent">Loading...</div>
         </div>`);
     await loadSeasonPlanner();
@@ -695,7 +699,7 @@ function spRenderAvailabilityReview() {
     }).join("") || '<div class="sp-empty">No parent responses have been submitted yet.</div>';
 
     const backButton = currentRole === "coach" ? "" :
-        '<button type="button" class="admin-page-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>';
+        '<button type="button" class="admin-page-back" onclick="spSetPage(\'calendar\')">← Back to Calendar</button>';
     const toolbar = '<div class="sp-review-toolbar">' +
         (currentRole === "coach" ? '<button type="button" class="secondary-button" onclick="spSetPage(\'calendar\')">← Back to calendar</button>' : '') +
         '<button type="button" class="secondary-button" onclick="copyMatchFixtureLink(' + Number(f.id) + ')">Copy Fixture Link</button></div>';
@@ -842,7 +846,7 @@ function renderSeasonPlanner() {
         if(currentRole==="coach") {
             back.onclick=seasonPlannerPage==="calendar" || seasonPlannerPage==="event-detail" || seasonPlannerPage==="availability-review"?showCoachDashboard:()=>spSetPage("calendar");
         } else {
-            back.onclick=seasonPlannerPage==="home" || seasonPlannerPage==="event-detail" || seasonPlannerPage==="availability-review"?showSeniorDashboard:()=>spSetPage(["edit-event","availability-review"].includes(seasonPlannerPage)?"calendar":"home");
+            back.onclick=seasonPlannerPage==="home"?()=>returnToAdminDashboard(seasonPlannerReturnSection):(["event-detail","availability-review"].includes(seasonPlannerPage)?()=>spSetPage("calendar"):()=>spSetPage(["edit-event","new-event"].includes(seasonPlannerPage)?"calendar":"home"));
         }
     }
     root.innerHTML=(pages[seasonPlannerPage]||pages.home)();

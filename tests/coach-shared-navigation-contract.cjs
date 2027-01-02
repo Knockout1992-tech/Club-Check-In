@@ -74,3 +74,39 @@ assert.match(html, /newPIN\.length < 4 \|\| newPIN\.length > 8/, "New PINs must 
 assert.match(html, /current_senior_code: currentSeniorPIN,[\s\S]*?code_type: type,[\s\S]*?new_code: newPIN/, "PIN changes must continue through the existing access-code RPC.");
 assert.match(html, /if \(type !== "coach" && type !== "senior"\) return;/, "Only Coach and Admin PIN types may be changed.");
 console.log("Admin PIN management contract checks passed.");
+
+
+// Admin Dashboard child pages must return to their owning tab, not default Overview.
+const navigation = read("js/navigation.js");
+const senior = read("js/senior.js");
+const coachInvite = read("js/coach-invite.js");
+assert.match(navigation, /function returnToAdminDashboard\(section\)/,
+    "Admin child pages should have one explicit parent-tab return helper.");
+assert.match(navigation, /adminSection: currentRole === "senior" \? adminDashboardActiveSection : null/,
+    "First-Aider Management must retain the Admin tab it was opened from.");
+assert.match(navigation, /returnToAdminDashboard\(destination\.adminSection \|\| "overview"\)/,
+    "Returning from First-Aider Management must restore the original Admin tab.");
+assert.match(html, /adminDashboardActiveSection = selected;/,
+    "Admin Dashboard tab changes must be tracked for child-page returns.");
+assert.match(html, /returnToAdminDashboard\('players'\)/,
+    "Player Management, attendance and player review pages must return to Player Management.");
+assert.match(html, /returnToAdminDashboard\('people'\)/,
+    "Age Groups must return to the People tab.");
+assert.match(html, /returnToAdminDashboard\('planning'\)/,
+    "Start New Season must return to Planning.");
+assert.match(senior, /returnToAdminDashboard\('players'\)/,
+    "Attendance Insights must return to Player Management.");
+assert.match(senior, /returnToAdminDashboard\('people'\)/,
+    "User Management must return to People.");
+assert.ok(pg.includes("returnToAdminDashboard(\\'people\\')"),
+    "Parent Verification must return to People.");
+assert.match(coachInvite, /returnToAdminDashboard\('people'\)/,
+    "Coach Invitation must return to People.");
+assert.match(planner, /seasonPlannerReturnSection = \["overview", "players", "people", "planning"\]/,
+    "Season Planner must remember the Admin tab from which it was opened.");
+assert.match(planner, /seasonPlannerPage==="home"\?\(\)=>returnToAdminDashboard\(seasonPlannerReturnSection\)/,
+    "Season Planner home must return to its original Admin tab.");
+assert.match(planner, /\["event-detail","availability-review"\]\.includes\(seasonPlannerPage\)\?\(\)=>spSetPage\("calendar"\)/,
+    "Event details and availability must return to the Season Calendar.");
+assert.ok(planner.includes("onclick=\"spSetPage(\\'calendar\\')\">← Back to Calendar"),
+    "Admin Event Availability must provide a working Back to Calendar action.");

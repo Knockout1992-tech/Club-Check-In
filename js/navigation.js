@@ -3,6 +3,17 @@
 
 let deferredInstallPrompt = null;
 
+// Keep the active Admin Dashboard tab available while a child page is open.
+let adminDashboardActiveSection = "overview";
+
+function returnToAdminDashboard(section) {
+    const allowed = ["overview", "players", "people", "planning"];
+    const destination = allowed.includes(section) ? section : adminDashboardActiveSection;
+    currentRole = "senior";
+    showSeniorDashboard();
+    setTimeout(() => showAdminDashboardSection(destination), 0);
+}
+
 window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     deferredInstallPrompt = event;
@@ -113,6 +124,7 @@ function openFirstAiderManagement() {
     if (currentRole !== "first_aider") {
         firstAiderReturnContext = {
             role: currentRole,
+            adminSection: currentRole === "senior" ? adminDashboardActiveSection : null,
             ageGroup: currentAgeGroup ?? null,
             selectedAgeGroups: Array.isArray(selectedAgeGroups) ? [...selectedAgeGroups] : []
         };
@@ -149,8 +161,7 @@ function returnToPrimaryRole() {
     }
 
     if (destination?.role === "senior" && currentUserRoles.includes("admin")) {
-        currentRole = "senior";
-        showSeniorDashboard();
+        returnToAdminDashboard(destination.adminSection || "overview");
         return;
     }
 

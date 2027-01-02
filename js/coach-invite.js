@@ -17,7 +17,7 @@ async function showCoachInvitation() {
 
     renderShell(`
         <div class="card coach-invitation-page">
-            <button class="back-button" onclick="showSeniorDashboard()">← Back to Dashboard</button>
+            <button class="back-button" onclick="returnToAdminDashboard('people')">← Back to Dashboard</button>
 
             <h2>Invite a Coach</h2>
             <p class="subtitle">

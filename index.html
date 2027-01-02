@@ -2096,6 +2096,7 @@ function showAdminDashboardSection(section) {
 
     const allowed = ["overview", "players", "people", "planning"];
     const selected = allowed.includes(section) ? section : "overview";
+    adminDashboardActiveSection = selected;
 
     dashboard.querySelectorAll("[data-admin-panel]").forEach(panel => {
         const active = panel.dataset.adminPanel === selected;

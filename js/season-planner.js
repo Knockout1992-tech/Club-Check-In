@@ -182,7 +182,7 @@ function spRenderDashboardEvent(inline=false) {
         actions.push('<button class="secondary-button" onclick="copyMatchFixtureLink('+fixtureIds[0]+')">Copy Fixture Link</button>');
     }
     if(future) actions.push('<button class="secondary-button" onclick="shareSeasonPlannerEventWhatsApp('+Number(event.id)+')">Share via WhatsApp</button>');
-    return (inline||currentRole==="coach"?'':'<div class="sp-event-detail-toolbar"><button class="secondary-button" onclick="spSetPage(\'calendar\')">← Back to programme</button></div>')+'<section class="sp-form-panel sp-calendar-event-detail"><span class="sp-section-kicker">'+(isMatch?location:spEsc(type).toUpperCase())+'</span><h3>'+spEsc(event.title||type)+'</h3><div class="sp-event-meta">'+spEsc(date)+'</div>'+
+    return (inline||currentRole==="coach"?'':'<div class="sp-event-detail-toolbar"><button class="secondary-button" onclick="spSetPage(\'calendar\')">← Back to Calendar</button></div>')+'<section class="sp-form-panel sp-calendar-event-detail"><span class="sp-section-kicker">'+(isMatch?location:spEsc(type).toUpperCase())+'</span><h3>'+spEsc(event.title||type)+'</h3><div class="sp-event-meta">'+spEsc(date)+'</div>'+
         (time?'<p><strong>Time:</strong> '+spEsc(time)+'</p>':'')+
         (groups.length?'<p><strong>Age groups:</strong> '+spEsc(groups.join(" · "))+'</p>':'')+
         (venue?'<p><strong>Venue:</strong> '+spEsc(venue)+' · <a href="'+spEsc(spMapsUrl(venue))+'" target="_blank" rel="noopener">Directions</a></p>':'')+

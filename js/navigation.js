@@ -3,6 +3,17 @@
 
 let deferredInstallPrompt = null;
 
+// Keep the active Admin Dashboard tab available while a child page is open.
+let adminDashboardActiveSection = "overview";
+
+function returnToAdminDashboard(section) {
+    const allowed = ["overview", "players", "people", "planning"];
+    const destination = allowed.includes(section) ? section : adminDashboardActiveSection;
+    currentRole = "senior";
+    showSeniorDashboard();
+    setTimeout(() => showAdminDashboardSection(destination), 0);
+}
+
 window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     deferredInstallPrompt = event;

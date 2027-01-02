@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
-  "verified_at": "2027-01-02T08:30:07.300714+00:00",
+  "verified_at": "2027-01-02T08:35:09.406697+00:00",
   "project": "rhrufc-mini",
   "production_url": "https://rhrufc-mini.pages.dev/club-check-in/",
   "checks": {
     "canonical_to_mirror_manifest": {
-      "passed": false,
-      "detail": "canonical=a3e99acf11e4555732a7482fd6fad8b6ba2820e7; mirror_manifest=bc452165775dfb2694aa94b4b0c6daf683067af4; mirror_commit=432ca72e2a15964bc30de50c41007833a3f71b08"
+      "passed": true,
+      "detail": "canonical=a3e99acf11e4555732a7482fd6fad8b6ba2820e7; mirror_manifest=a3e99acf11e4555732a7482fd6fad8b6ba2820e7; mirror_commit=1d16fec400549c5d61b9958f187f7d432931d3d2"
     },
     "live_pages_manifest": {
       "passed": true,
       "detail": "live=a3e99acf11e4555732a7482fd6fad8b6ba2820e7; canonical=a3e99acf11e4555732a7482fd6fad8b6ba2820e7; app_version=V3.0.8"
     },
     "cloudflare_pages_deployment": {
-      "passed": false,
-      "detail": "deployment=075536b7-6731-4e44-8fc3-c06dfd2b42a8; stage=deploy:success; deployed_mirror=1d16fec400549c5d61b9958f187f7d432931d3d2; mirror_main=432ca72e2a15964bc30de50c41007833a3f71b08"
+      "passed": true,
+      "detail": "deployment=075536b7-6731-4e44-8fc3-c06dfd2b42a8; stage=deploy:success; deployed_mirror=1d16fec400549c5d61b9958f187f7d432931d3d2; mirror_main=1d16fec400549c5d61b9958f187f7d432931d3d2"
     }
   },
   "cloudflare_deployment": {
@@ -30,7 +30,7 @@
     }
   },
   "canonical_commit": "a3e99acf11e4555732a7482fd6fad8b6ba2820e7",
-  "production_mirror_commit": "432ca72e2a15964bc30de50c41007833a3f71b08",
+  "production_mirror_commit": "1d16fec400549c5d61b9958f187f7d432931d3d2",
   "app_version": "V3.0.8",
   "live_manifest": {
     "schema_version": 1,
@@ -38,5 +38,5 @@
     "app_version": "V3.0.8",
     "generated_at": "2027-01-02T08:30:18Z"
   },
-  "status": "attention"
+  "status": "pass"
 }

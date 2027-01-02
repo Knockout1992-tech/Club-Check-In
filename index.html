@@ -57,7 +57,7 @@
 <script src="js/date-helpers.js"></script>
 <script src="js/players.js?v=attendance-marked-state-1"></script>
 <script src="js/attendance.js?v=attendance-marked-state-1"></script>
-<script src="js/senior.js?v=admin-back-navigation-1"></script>
+<script src="js/senior.js?v=dashboard-calendar-return-2"></script>
 
 <script src="js/retention-admin.js?v=system-admin-push-control-2"></script>
 <script src="js/notification-management.js?v=global-delivery-popup-1"></script>
@@ -66,7 +66,7 @@
 <script src="js/first-aid-contents.js?v=first-aid-contents-4"></script>
 <script src="js/dummy-data-admin.js?v=dummy-data-admin-1"></script>
 <script src="js/personal-data-admin.js?v=personal-data-retention-4"></script>
-<script src="js/season-planner.js?v=admin-back-navigation-1"></script>
+<script src="js/season-planner.js?v=dashboard-calendar-return-2"></script>
 <script src="js/seasons.js"></script>
 <script src="js/shell.js?v=dashboard-notification-placement-4"></script>
 <script src="js/navigation.js?v=admin-back-navigation-1"></script>
@@ -79,7 +79,7 @@
 <script src="js/privacy-gdpr-admin.js?v=system-admin-security-workspace-2"></script>
 <script src="js/privacy-incident-admin.js?v=20"></script>
 <script src="js/security-overview-admin.js?v=live-parent-isolation-evidence-2"></script>
-<script src="js/parent-governance.js?v=admin-back-navigation-1"></script>
+<script src="js/parent-governance.js?v=dashboard-calendar-return-2"></script>
 <script src="js/diagnostics.js?v=season-picker-diagnostics-3"></script>
 <script src="js/connection.js"></script>
 
@@ -512,7 +512,7 @@ async function showCoachDashboard() {
                         <span class="coach-app-section-label">PLAN AHEAD</span>
                         <h3>Coming up</h3>
                     </div>
-                    <button class="coach-app-text-link" onclick="showCoachSeasonPlanner()">View calendar</button>
+                    <button class="coach-app-text-link" onclick="showCoachSeasonPlanner(true)">View calendar</button>
                 </div>
                 <div id="coachUpcomingSummary" class="coach-upcoming-summary">
                     <div class="coach-upcoming-loading">Loading upcoming events…</div>
@@ -1938,7 +1938,7 @@ function showSeniorDashboard() {
                         <span class="coach-app-section-label">PLAN AHEAD</span>
                         <h3>Coming up</h3>
                     </div>
-                    <button class="coach-app-text-link" onclick="showSeasonPlanner()">View calendar</button>
+                    <button class="coach-app-text-link" onclick="showSeasonPlanner(true)">View calendar</button>
                 </div>
                 <div id="seniorUpcomingSummary" class="coach-upcoming-summary">
                     <div class="coach-upcoming-loading">Loading upcoming events…</div>
@@ -2129,7 +2129,7 @@ function showSeniorAgeGroups() {
 
             <button
                 class="back-button"
-                onclick="returnToAdminDashboard('people')">
+                onclick="returnToAdminDashboard('players')">
 
                 ← Back to Dashboard
 
@@ -3302,7 +3302,7 @@ function showPINManagement() {
         <div class="card admin-dashboard fa-admin pin-management-page">
             <button type="button" class="coach-app-text-link pin-management-back"
                 onclick="showSeniorDashboard(); showAdminDashboardSection('people')">
-                ← Back to People &amp; access
+                ← Back to Dashboard
             </button>
 
             <header class="fa-hero admin-panel-hero">

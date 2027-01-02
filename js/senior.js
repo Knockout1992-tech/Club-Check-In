@@ -291,7 +291,7 @@ async function showUserManagement() {
     renderShell(`
       ${userManagementStyles()}
       <div class="card admin-dashboard um-dashboard">
-        <button class="back-button" onclick="returnToAdminDashboard('people')">← Back to People &amp; access</button>
+        <button class="back-button" onclick="returnToAdminDashboard('people')">← Back to Dashboard</button>
         <header class="fa-hero admin-panel-hero um-hero">
           <div>
             <span class="fa-hero-kicker">CLUB MANAGEMENT · ACCESS</span>
@@ -2332,7 +2332,7 @@ async function copyMatchFixtureLink(fixtureId, parentToken = null) {
 
 
 let attendanceInsightsRows = [];
-let attendanceInsightsPeriod = "this-month";
+let attendanceInsightsPeriod = "all-time";
 let attendanceInsightsFiltersOpen = false;
 
 function attendanceDateKey(date) {
@@ -2655,7 +2655,7 @@ async function loadAdminPeopleSnapshot() {
     }
 }
 
-async function showAttendanceInsights(initialPeriod = "this-month") {
+async function showAttendanceInsights(initialPeriod = "all-time") {
     if (currentRole !== "senior" || !currentSeniorPIN) {
         await appAlert("Admin access is required to view attendance insights.", "Access denied", "warning");
         return;
@@ -2693,7 +2693,7 @@ async function showAttendanceInsights(initialPeriod = "this-month") {
             host.innerHTML = '<div class="info-box">There is no saved attendance history from November 2026 onwards yet.</div>';
             return;
         }
-        attendanceInsightsPeriod = ["all-time", "this-month"].includes(initialPeriod) ? initialPeriod : "this-month";
+        attendanceInsightsPeriod = ["all-time", "this-month"].includes(initialPeriod) ? initialPeriod : "all-time";
         attendanceInsightsFiltersOpen = false;
         renderAttendanceInsights();
     } catch (error) {

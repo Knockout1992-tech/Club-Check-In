@@ -43,8 +43,9 @@ assert.match(html, /attendanceStarted\s*\? "Register in progress — you can edi
 assert.doesNotMatch(styles, /\.session-history-attendance-line > strong \{ color: #171717; \}/, "Attendance history must retain its existing theme-aware count colours.");
 assert.doesNotMatch(styles, /\.session-history-session\.is-not-started/, "Attendance history must not use the unwanted not-started card styling.");
 assert.match(planner, /inline\|\|currentRole==="coach"\?'':/, "Coach event detail should rely on the Fixtures navigation instead of a back button.");
-assert.match(planner, /currentRole==="coach"\?"":'<button class="secondary-button"/, "Coach availability review should rely on the Fixtures navigation.");
-assert.match(planner, /if\(back && currentRole !== "coach"\)/, "Only Admin should retain the season planner header back button.");
+assert.match(planner, /currentRole\s*===\s*"coach"\s*\?\s*""\s*:\s*'<button class="secondary-button"/, "Coach availability review should rely on the Fixtures navigation.");
+assert.match(planner, /if\(back\)/, "Season Planner should bind the contextual back button when it is rendered.");
+assert.match(planner, /back\.onclick = showCoachDashboard/, "Coach Coming up calendar should return to the Coach dashboard.");
 assert.match(html, /Save Attendance/, "The attendance save action should have a clear label rather than a back label.");
 console.log("Coach shared navigation contract checks passed.");
 

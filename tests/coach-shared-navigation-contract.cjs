@@ -66,7 +66,7 @@ assert.match(styles, /\.page > \.club-communications-admin-nav button\.is-active
 assert.match(html, /function showPINManagement\(\)/, "Admin PIN management should have a dedicated page.");
 assert.match(html, /class="card admin-dashboard fa-admin pin-management-page"/, "PIN management should use the current Club Management dashboard styling.");
 assert.match(html, /showSeniorDashboard\(\); showAdminDashboardSection\('people'\)/, "PIN management should return to the People dashboard section.");
-assert.match(html, /pin-management-back[\\s\\S]*?← Back to Dashboard/, "PIN management should use Back to Dashboard wording.");
+assert.match(html, /pin-management-back[\s\S]*?← Back to Dashboard/, "PIN management should use Back to Dashboard wording.");
 assert.match(html, /function showChangePIN\(type\)[\s\S]*?openClubFormModal\(\{/, "Changing either PIN should use the shared modular popup form.");
 assert.match(html, /id: "changePINModal"/, "The PIN form should use a stable modal identity.");
 assert.match(html, /autocomplete="current-password"/, "The current Admin PIN should use password-manager semantics.");
@@ -91,7 +91,7 @@ assert.match(html, /adminDashboardActiveSection = selected;/,
     "Admin Dashboard tab changes must be tracked for child-page returns.");
 assert.match(html, /returnToAdminDashboard\('players'\)/,
     "Player Management, attendance and player review pages must return to Player Management.");
-assert.match(html, /returnToAdminDashboard\\('players'\\)/,
+assert.match(html, /returnToAdminDashboard\('players'\)/,
     "Age Groups must return to Player Management.");
 assert.match(html, /returnToAdminDashboard\('planning'\)/,
     "Start New Season must return to Planning.");
@@ -113,9 +113,9 @@ assert.ok(planner.includes("onclick=\"spSetPage(\\'calendar\\')\">← Back to Ca
     "Admin Event Availability must provide a working Back to Calendar action.");
 
 assert.match(senior, /let attendanceInsightsPeriod = "all-time";/, "Attendance Insights should default to All time.");
-assert.match(senior, /showAttendanceInsights\\(initialPeriod = "all-time"\\)/, "Attendance Insights should open on All time by default.");
+assert.match(senior, /showAttendanceInsights\(initialPeriod = "all-time"\)/, "Attendance Insights should open on All time by default.");
 assert.ok(senior.includes("← Back to Dashboard"), "User Management should use Back to Dashboard wording.");
 assert.ok(pg.includes("← Back to Dashboard"), "Parent Verification should use Back to Dashboard wording.");
 assert.match(planner, /async function showCoachSeasonPlanner\\(fromDashboard = false\\)/, "Coach calendar should retain whether it was opened from the dashboard.");
 assert.match(planner, /seasonPlannerPage==="calendar" && seasonPlannerOpenedFromDashboard/, "Admin calendar should return directly to its dashboard when opened from Coming up.");
-assert.match(html, /showCoachSeasonPlanner\\(true\\)/, "Coach Coming up calendar should retain dashboard origin.");
+assert.match(html, /showCoachSeasonPlanner\(true\)/, "Coach Coming up calendar should retain dashboard origin.");

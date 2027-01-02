@@ -14,6 +14,7 @@ let seasonPlannerCalendarSelectedDate = null;
 let seasonPlannerPage = "home";
 let seasonPlannerReturnSection = "overview";
 let seasonPlannerOpenedFromDashboard = false;
+let seasonPlannerAvailabilityReturnToDashboard = false;
 let seasonPlannerEditingEventId = null;
 let seasonPlannerSelectedEventId = null;
 let seasonPlannerAvailabilityByEvent = new Map();
@@ -102,6 +103,12 @@ function spCoachOrSenior() {
 
 async function openDashboardEvent(eventId, role) {
     if (!spCoachOrSenior()) return;
+    seasonPlannerAvailabilityReturnToDashboard = role === "senior";
+    if (role === "senior") {
+        seasonPlannerReturnSection = ["overview", "players", "people", "planning"].includes(adminDashboardActiveSection)
+            ? adminDashboardActiveSection
+            : "overview";
+    }
     if ((role === "senior" && currentRole !== "senior") || (role === "coach" && currentRole !== "coach")) return;
 
     try {
@@ -230,6 +237,7 @@ async function loadCoachSeasonPlanner() {
 async function showSeasonPlanner(fromDashboard = false) {
     if (!spSenior()) return;
     seasonPlannerOpenedFromDashboard = fromDashboard === true;
+    seasonPlannerAvailabilityReturnToDashboard = false;
     seasonPlannerReturnSection = ["overview", "players", "people", "planning"].includes(adminDashboardActiveSection)
         ? adminDashboardActiveSection
         : "overview";
@@ -703,7 +711,9 @@ function spRenderAvailabilityReview() {
     }).join("") || '<div class="sp-empty">No parent responses have been submitted yet.</div>';
 
     const backButton = currentRole === "coach" ? "" :
-        '<button type="button" class="admin-page-back" onclick="spSetPage(\'calendar\')">← Back to Calendar</button>';
+        (seasonPlannerAvailabilityReturnToDashboard
+            ? '<button type="button" class="admin-page-back" onclick="returnToAdminDashboard(seasonPlannerReturnSection)">← Back to Dashboard</button>'
+            : '<button type="button" class="admin-page-back" onclick="spSetPage(\'calendar\')">← Back to Calendar</button>');
     const toolbar = '<div class="sp-review-toolbar">' +
         (currentRole === "coach" ? '<button type="button" class="secondary-button" onclick="spSetPage(\'calendar\')">← Back to calendar</button>' : '') +
         '<button type="button" class="secondary-button" onclick="copyMatchFixtureLink(' + Number(f.id) + ')">Copy Fixture Link</button></div>';

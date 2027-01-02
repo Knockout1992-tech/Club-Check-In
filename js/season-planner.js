@@ -695,14 +695,14 @@ function spRenderAvailabilityReview() {
     }).join("") || '<div class="sp-empty">No parent responses have been submitted yet.</div>';
 
     const backButton = currentRole === "coach" ? "" :
-        '<button type="button" class="admin-player-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>';
+        '<button type="button" class="admin-page-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>';
     const toolbar = '<div class="sp-review-toolbar">' +
         (currentRole === "coach" ? '<button type="button" class="secondary-button" onclick="spSetPage(\'calendar\')">← Back to calendar</button>' : '') +
         '<button type="button" class="secondary-button" onclick="copyMatchFixtureLink(' + Number(f.id) + ')">Copy Fixture Link</button></div>';
 
     if (currentRole !== "coach") {
-        return '<header class="fa-hero admin-panel-hero sp-admin-availability-hero"><div>' +
-            backButton +
+        return backButton +
+            '<header class="fa-hero admin-panel-hero sp-admin-availability-hero"><div>' +
             '<span class="fa-hero-kicker">CLUB MANAGEMENT · EVENT AVAILABILITY</span>' +
             '<h2>' + spEsc(f.opposition || "Club event") + '</h2>' +
             '<p>' + spDate(f.fixture_date) + ' · ' + spEsc(matchAdminFixtureType(f.fixture_type, f.status)) +
@@ -711,8 +711,7 @@ function spRenderAvailabilityReview() {
             '<div class="sp-admin-availability-actions"><button type="button" class="admin-dashboard-coach" onclick="copyMatchFixtureLink(' + Number(f.id) + ')">Copy Fixture Link</button></div>' +
             '<section class="admin-panel-section sp-admin-availability-panel"><div class="admin-dashboard-section-topline"><div><h3>Age group availability</h3><p>Response totals for each age group.</p></div></div>' +
             '<div class="sp-availability-summary">' + groups + '</div></section>' +
-            '<section class="admin-panel-section sp-admin-availability-panel"><div class="admin-dashboard-section-topline"><div><h3>Parent responses</h3><p>Review and update individual player availability.</p></div>' +
-            '<span class="admin-dashboard-row-count">' + Number((f.submissions || []).length) + ' submissions</span></div>' +
+            '<section class="admin-panel-section sp-admin-availability-panel"><div class="admin-dashboard-section-topline"><div><h3>Parent responses</h3><p>Review and update individual player availability.</p></div></div>' +
             '<div class="sp-response-parent-list">' + submissions + '</div></section>';
     }
 
@@ -723,8 +722,7 @@ function spRenderAvailabilityReview() {
         ' · ' + Number(f.children_count || 0) + ' player responses from ' + Number(f.response_count || 0) + ' parents</p></section>' +
         '<section class="sp-form-panel sp-availability-panel"><div class="sp-section-heading"><h3>Age group availability</h3></div>' +
         '<div class="sp-availability-summary">' + groups + '</div></section>' +
-        '<section class="sp-form-panel sp-availability-panel"><div class="sp-section-heading"><h3>Parent responses</h3>' +
-        '<span class="sp-availability-response-count">' + Number((f.submissions || []).length) + ' submissions</span></div>' +
+        '<section class="sp-form-panel sp-availability-panel"><div class="sp-section-heading"><h3>Parent responses</h3></div>' +
         '<div class="sp-response-parent-list">' + submissions + '</div></section>';
 }
 async function spDeleteDuplicateAvailability(childId,fixtureId) {

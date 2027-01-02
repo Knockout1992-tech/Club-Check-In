@@ -7,7 +7,7 @@
 
 <title>Club Check-In</title>
 
-<link rel="stylesheet" href="css/styles.css?v=role-push-modal-layer-2">
+<link rel="stylesheet" href="css/styles.css?v=admin-pages-dashboard-style-fix-1">
 <link rel="manifest" href="manifest.json">
 
 <style>
@@ -66,7 +66,7 @@
 <script src="js/first-aid-contents.js?v=first-aid-contents-4"></script>
 <script src="js/dummy-data-admin.js?v=dummy-data-admin-1"></script>
 <script src="js/personal-data-admin.js?v=personal-data-retention-4"></script>
-<script src="js/season-planner.js?v=season-calendar-redesign-1"></script>
+<script src="js/season-planner.js?v=admin-pages-dashboard-style-fix-1"></script>
 <script src="js/seasons.js"></script>
 <script src="js/shell.js?v=dashboard-notification-placement-4"></script>
 <script src="js/navigation.js?v=return-context-2"></script>
@@ -2198,9 +2198,9 @@ function showArchiveReview() {
 
     renderShell(`
         <div class="card admin-dashboard fa-admin admin-player-management-page">
+            <button type="button" class="admin-page-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>
             <header class="fa-hero admin-panel-hero">
                 <div>
-                    <button type="button" class="admin-player-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>
                     <span class="fa-hero-kicker">CLUB MANAGEMENT · PLAYERS</span>
                     <h2>Inactive player review</h2>
                     <p>Review players who have not attended for 12 weeks or more.</p>
@@ -2298,9 +2298,9 @@ function showArchiveList() {
 
     renderShell(`
         <div class="card admin-dashboard fa-admin admin-player-management-page">
+            <button type="button" class="admin-page-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>
             <header class="fa-hero admin-panel-hero">
                 <div>
-                    <button type="button" class="admin-player-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>
                     <span class="fa-hero-kicker">CLUB MANAGEMENT · PLAYERS</span>
                     <h2>Archived players</h2>
                     <p>Archived players remain available for historical records and restoration.</p>
@@ -3080,9 +3080,9 @@ async function showNewSeason() {
 
     renderShell(`
         <div class="card admin-dashboard fa-admin season-rollover-page">
+            <button type="button" class="admin-page-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>
             <header class="fa-hero admin-panel-hero">
                 <div>
-                    <button type="button" class="admin-player-back" onclick="showSeniorDashboard()">← Back to Dashboard</button>
                     <span class="fa-hero-kicker">CLUB MANAGEMENT · PLANNING</span>
                     <h2>Start New Season</h2>
                     <p>Review player progression, coach assignments and first-aider cover before starting the new season.</p>

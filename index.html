@@ -1890,6 +1890,10 @@ function getArchiveReviewCount() {
 
 function showSeniorDashboard() {
 
+    // A fresh dashboard render starts on Overview; child-page returns select
+    // their requested tab immediately after this render completes.
+    adminDashboardActiveSection = "overview";
+
     const active = getAllActivePlayers();
     const gms = active.filter(player => player.gms).length;
     const outstanding = Math.max(0, active.length - gms);

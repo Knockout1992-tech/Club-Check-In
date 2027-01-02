@@ -196,10 +196,13 @@ window.openDashboardEvent = openDashboardEvent;
 async function showCoachSeasonPlanner(fromDashboard = false) {
     if (!spCoachOrSenior()) return;
     seasonPlannerOpenedFromDashboard = fromDashboard === true;
-    if (currentRole === "coach") setCoachNavTab("fixtures");
+    // Coming Up is opened from the Coach Home tab. Keep Home selected so the
+    // persistent navigation itself is the single, direct return to dashboard.
+    // Opening Fixtures from the persistent nav continues to select Fixtures.
+    if (currentRole === "coach" && !seasonPlannerOpenedFromDashboard) setCoachNavTab("fixtures");
     seasonPlannerPage = "calendar";
     seasonPlannerAgeFilter = "all";
-    renderShell('<div class="card season-planner-shell">'+(seasonPlannerOpenedFromDashboard?'<button id="spHeaderBack" class="back-button" type="button">← Back to Dashboard</button>':'')+'<div id="seasonPlannerContent">Loading...</div></div>');
+    renderShell('<div class="card season-planner-shell"><div id="seasonPlannerContent">Loading...</div></div>');
     await loadCoachSeasonPlanner();
 }
 

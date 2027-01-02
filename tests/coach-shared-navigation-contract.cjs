@@ -115,6 +115,9 @@ assert.match(planner, /\["event-detail","availability-review"\]\.includes\(seaso
     "Event details and availability must return to the Season Calendar.");
 assert.ok(planner.includes("onclick=\"spSetPage(\\'calendar\\')\">← Back to Calendar"),
     "Admin Event Availability must provide a working Back to Calendar action.");
+const availabilityOpen = planner.slice(planner.indexOf('if (fixtureId) {'), planner.indexOf('await spReviewAvailability(fixtureId);'));
+assert.doesNotMatch(availabilityOpen, /id="spHeaderBack"/,
+    "Admin Event Availability must not inject a shell-level back button alongside its own Back to Calendar control.");
 
 assert.match(senior, /let attendanceInsightsPeriod = "all-time";/, "Attendance Insights should default to All time.");
 assert.match(senior, /showAttendanceInsights\(initialPeriod = "all-time"\)/, "Attendance Insights should open on All time by default.");

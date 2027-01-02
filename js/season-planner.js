@@ -142,11 +142,9 @@ async function openDashboardEvent(eventId, role) {
                 if (fixtureId) seasonPlannerAvailabilityByEvent.set(Number(event.id), fixtureId);
             }
             if (fixtureId) {
-                renderShell('<div class="card season-planner-shell">'+(role==="senior"?'<button id="spHeaderBack" class="back-button" onclick="spSetPage(\'calendar\')">← Back to Dashboard</button>':"")+'<h2 id="spPageTitle">Event Availability</h2><div id="spPageDescription" class="subtitle">Loading event responses…</div><div id="seasonPlannerContent">Loading...</div></div>');
+                renderShell('<div class="card season-planner-shell"><h2 id="spPageTitle">Event Availability</h2><div id="spPageDescription" class="subtitle">Loading event responses…</div><div id="seasonPlannerContent">Loading...</div></div>');
                 seasonPlannerPage = "availability-review";
                 await spReviewAvailability(fixtureId);
-                const back = document.getElementById("spHeaderBack");
-                if (back && role === "senior") back.onclick = showSeniorDashboard;
                 return;
             }
         }

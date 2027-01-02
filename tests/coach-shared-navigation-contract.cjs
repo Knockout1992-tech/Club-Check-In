@@ -98,7 +98,7 @@ assert.match(senior, /returnToAdminDashboard\('players'\)/,
     "Attendance Insights must return to Player Management.");
 assert.match(senior, /returnToAdminDashboard\('people'\)/,
     "User Management must return to People.");
-assert.match(pg, /returnToAdminDashboard\(\\'people\\'\)/,
+assert.ok(pg.includes("returnToAdminDashboard(\\'people\\')"),
     "Parent Verification must return to People.");
 assert.match(coachInvite, /returnToAdminDashboard\('people'\)/,
     "Coach Invitation must return to People.");
@@ -108,5 +108,5 @@ assert.match(planner, /seasonPlannerPage==="home"\?\(\)=>returnToAdminDashboard\
     "Season Planner home must return to its original Admin tab.");
 assert.match(planner, /\["event-detail","availability-review"\]\.includes\(seasonPlannerPage\)\?\(\)=>spSetPage\("calendar"\)/,
     "Event details and availability must return to the Season Calendar.");
-assert.match(planner, /onclick="spSetPage\\\('calendar'\\\)">← Back to Calendar/,
+assert.ok(planner.includes("onclick=\"spSetPage(\\'calendar\\')\">← Back to Calendar"),
     "Admin Event Availability must provide a working Back to Calendar action.");

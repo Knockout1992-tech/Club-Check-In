@@ -13,6 +13,7 @@ let seasonPlannerCalendarMonth = null;
 let seasonPlannerCalendarSelectedDate = null;
 let seasonPlannerPage = "home";
 let seasonPlannerReturnSection = "overview";
+let seasonPlannerOpenedFromDashboard = false;
 let seasonPlannerEditingEventId = null;
 let seasonPlannerSelectedEventId = null;
 let seasonPlannerAvailabilityByEvent = new Map();
@@ -192,12 +193,13 @@ function spRenderDashboardEvent(inline=false) {
 
 window.openDashboardEvent = openDashboardEvent;
 
-async function showCoachSeasonPlanner() {
+async function showCoachSeasonPlanner(fromDashboard = false) {
     if (!spCoachOrSenior()) return;
+    seasonPlannerOpenedFromDashboard = fromDashboard === true;
     if (currentRole === "coach") setCoachNavTab("fixtures");
     seasonPlannerPage = "calendar";
     seasonPlannerAgeFilter = "all";
-    renderShell('<div class="card season-planner-shell"><div id="seasonPlannerContent">Loading...</div></div>');
+    renderShell('<div class="card season-planner-shell">'+(seasonPlannerOpenedFromDashboard?'<button id="spHeaderBack" class="back-button" type="button">← Back to Dashboard</button>':'')+'<div id="seasonPlannerContent">Loading...</div></div>');
     await loadCoachSeasonPlanner();
 }
 
@@ -226,6 +228,7 @@ async function loadCoachSeasonPlanner() {
 
 async function showSeasonPlanner() {
     if (!spSenior()) return;
+    seasonPlannerOpenedFromDashboard = true;
     seasonPlannerReturnSection = ["overview", "players", "people", "planning"].includes(adminDashboardActiveSection)
         ? adminDashboardActiveSection
         : "overview";
@@ -839,14 +842,21 @@ function renderSeasonPlanner() {
     const back=document.getElementById("spHeaderBack");
     if(title) title.textContent=header[0];
     if(description) description.textContent=header[1];
-    if(back && currentRole !== "coach") {
-        back.textContent=currentRole==="coach"
-            ? (seasonPlannerPage==="calendar"?"← Back to Dashboard":"← Back to Fixtures & Events")
-            : (seasonPlannerPage==="home"?"← Back to Dashboard":(["edit-event","availability-review","new-event"].includes(seasonPlannerPage)?"← Back to Calendar":"← Back to Season Planner"));
+    if(back) {
         if(currentRole==="coach") {
-            back.onclick=seasonPlannerPage==="calendar" || seasonPlannerPage==="event-detail" || seasonPlannerPage==="availability-review"?showCoachDashboard:()=>spSetPage("calendar");
+            back.hidden = !seasonPlannerOpenedFromDashboard;
+            back.textContent = "← Back to Dashboard";
+            back.onclick = showCoachDashboard;
         } else {
-            back.onclick=seasonPlannerPage==="home"?()=>returnToAdminDashboard(seasonPlannerReturnSection):(["event-detail","availability-review"].includes(seasonPlannerPage)?()=>spSetPage("calendar"):()=>spSetPage(["edit-event","new-event"].includes(seasonPlannerPage)?"calendar":"home"));
+            back.hidden = false;
+            back.textContent = seasonPlannerPage==="home" || (seasonPlannerPage==="calendar" && seasonPlannerOpenedFromDashboard)
+                ? "← Back to Dashboard"
+                : (["edit-event","availability-review","new-event"].includes(seasonPlannerPage) ? "← Back to Calendar" : "← Back to Season Planner");
+            back.onclick = seasonPlannerPage==="home" || (seasonPlannerPage==="calendar" && seasonPlannerOpenedFromDashboard)
+                ? () => returnToAdminDashboard(seasonPlannerReturnSection)
+                : (["event-detail","availability-review"].includes(seasonPlannerPage)
+                    ? () => spSetPage("calendar")
+                    : () => spSetPage(["edit-event","new-event"].includes(seasonPlannerPage) ? "calendar" : "home"));
         }
     }
     root.innerHTML=(pages[seasonPlannerPage]||pages.home)();

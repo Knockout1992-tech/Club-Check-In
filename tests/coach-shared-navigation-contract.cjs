@@ -22,7 +22,7 @@ assert.match(html, /setCoachNavTab\("home"\)/, "Coach dashboard should select Ho
 assert.match(html, /setCoachNavTab\("players"\)/, "Coach squad should select Players.");
 assert.match(pg, /setCoachNavTab\("parent-verification"\)/, "Coach parent verification should select its destination.");
 assert.match(html, /setCoachNavTab\("attendance"\)/, "Coach attendance history should select its destination.");
-assert.match(planner, /setCoachNavTab\("fixtures"\)/, "Coach calendar should select Fixtures.");
+assert.match(planner, /currentRole === "coach" && !seasonPlannerOpenedFromDashboard\) setCoachNavTab\("fixtures"\)/, "Opening Fixtures from persistent navigation should select Fixtures, while Coming up should retain Home.");
 assert.match(communications, /setCoachNavTab\("communications"\)/, "Coach communications should select Club Comms.");
 assert.doesNotMatch(html, /aria-label="Coach shortcuts"/, "The old Coach shortcut navigation must be removed.");
 assert.match(styles, /\.page > \.coach-bottom-nav\s*\{[^}]*grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/s, "Coach navigation should use six equal mobile destinations.");
@@ -45,7 +45,10 @@ assert.doesNotMatch(styles, /\.session-history-session\.is-not-started/, "Attend
 assert.match(planner, /inline\|\|currentRole==="coach"\?'':/, "Coach event detail should rely on the Fixtures navigation instead of a back button.");
 assert.match(planner, /currentRole\s*===\s*"coach"\s*\?\s*""\s*:\s*'<button class="secondary-button"/, "Coach availability review should rely on the Fixtures navigation.");
 assert.match(planner, /if\(back\)/, "Season Planner should bind the contextual back button when it is rendered.");
-assert.match(planner, /back\.onclick = showCoachDashboard/, "Coach Coming up calendar should return to the Coach dashboard.");
+assert.match(planner, /if \(currentRole === "coach" && !seasonPlannerOpenedFromDashboard\) setCoachNavTab\("fixtures"\)/, "Coach Coming up should retain the Home navigation tab as its direct dashboard return.");
+assert.doesNotMatch(planner, /seasonPlannerOpenedFromDashboard\?'<button id="spHeaderBack"/, "Coach Coming up calendar must not add a second back button alongside persistent navigation.");
+assert.match(planner, /renderShell\('<div class="card season-planner-shell"><h2 id="spPageTitle">Event details/, "Admin dashboard event details must not render a duplicate shell back button.");
+assert.match(planner, /sp-event-detail-toolbar"><button class="secondary-button" onclick="spSetPage\('calendar'\)">← Back to Calendar/, "Admin dashboard event details should have one Back to Calendar control.");
 assert.match(html, /Save Attendance/, "The attendance save action should have a clear label rather than a back label.");
 console.log("Coach shared navigation contract checks passed.");
 

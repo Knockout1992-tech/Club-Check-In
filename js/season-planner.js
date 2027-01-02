@@ -153,7 +153,7 @@ async function openDashboardEvent(eventId, role) {
 
         seasonPlannerSelectedEventId = Number(event.id);
         seasonPlannerPage = "event-detail";
-        renderShell('<div class="card season-planner-shell">'+(role==="senior"?'<button id="spHeaderBack" class="back-button" onclick="spSetPage(\'calendar\')">← Back to Dashboard</button>':"")+'<h2 id="spPageTitle">Event details</h2><div id="spPageDescription" class="subtitle">Event information</div><div id="seasonPlannerContent"></div></div>');
+        renderShell('<div class="card season-planner-shell"><h2 id="spPageTitle">Event details</h2><div id="spPageDescription" class="subtitle">Event information</div><div id="seasonPlannerContent"></div></div>');
         renderSeasonPlanner();
     } catch (error) {
         console.error("Dashboard event could not be opened:", error);
@@ -182,7 +182,7 @@ function spRenderDashboardEvent(inline=false) {
         actions.push('<button class="secondary-button" onclick="copyMatchFixtureLink('+fixtureIds[0]+')">Copy Fixture Link</button>');
     }
     if(future) actions.push('<button class="secondary-button" onclick="shareSeasonPlannerEventWhatsApp('+Number(event.id)+')">Share via WhatsApp</button>');
-    return (inline||currentRole==="coach"?'':'<div class="sp-event-detail-toolbar"><button class="secondary-button" onclick="spSetPage(\'calendar\')">← Back to programme</button></div>')+'<section class="sp-form-panel sp-calendar-event-detail"><span class="sp-section-kicker">'+(isMatch?location:spEsc(type).toUpperCase())+'</span><h3>'+spEsc(event.title||type)+'</h3><div class="sp-event-meta">'+spEsc(date)+'</div>'+
+    return (inline||currentRole==="coach"?'':'<div class="sp-event-detail-toolbar"><button class="secondary-button" onclick="spSetPage(\'calendar\')">← Back to Calendar</button></div>')+'<section class="sp-form-panel sp-calendar-event-detail"><span class="sp-section-kicker">'+(isMatch?location:spEsc(type).toUpperCase())+'</span><h3>'+spEsc(event.title||type)+'</h3><div class="sp-event-meta">'+spEsc(date)+'</div>'+
         (time?'<p><strong>Time:</strong> '+spEsc(time)+'</p>':'')+
         (groups.length?'<p><strong>Age groups:</strong> '+spEsc(groups.join(" · "))+'</p>':'')+
         (venue?'<p><strong>Venue:</strong> '+spEsc(venue)+' · <a href="'+spEsc(spMapsUrl(venue))+'" target="_blank" rel="noopener">Directions</a></p>':'')+
@@ -196,10 +196,13 @@ window.openDashboardEvent = openDashboardEvent;
 async function showCoachSeasonPlanner(fromDashboard = false) {
     if (!spCoachOrSenior()) return;
     seasonPlannerOpenedFromDashboard = fromDashboard === true;
-    if (currentRole === "coach") setCoachNavTab("fixtures");
+    // Coming Up is opened from the Coach Home tab. Keep Home selected so the
+    // persistent navigation itself is the single, direct return to dashboard.
+    // Opening Fixtures from the persistent nav continues to select Fixtures.
+    if (currentRole === "coach" && !seasonPlannerOpenedFromDashboard) setCoachNavTab("fixtures");
     seasonPlannerPage = "calendar";
     seasonPlannerAgeFilter = "all";
-    renderShell('<div class="card season-planner-shell">'+(seasonPlannerOpenedFromDashboard?'<button id="spHeaderBack" class="back-button" type="button">← Back to Dashboard</button>':'')+'<div id="seasonPlannerContent">Loading...</div></div>');
+    renderShell('<div class="card season-planner-shell"><div id="seasonPlannerContent">Loading...</div></div>');
     await loadCoachSeasonPlanner();
 }
 

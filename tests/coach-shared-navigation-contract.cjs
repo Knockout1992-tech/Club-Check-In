@@ -116,7 +116,8 @@ assert.match(senior, /let attendanceInsightsPeriod = "all-time";/, "Attendance I
 assert.match(senior, /showAttendanceInsights\(initialPeriod = "all-time"\)/, "Attendance Insights should open on All time by default.");
 assert.ok(senior.includes("← Back to Dashboard"), "User Management should use Back to Dashboard wording.");
 assert.ok(pg.includes("← Back to Dashboard"), "Parent Verification should use Back to Dashboard wording.");
-assert.match(planner, /async function showCoachSeasonPlanner\\(fromDashboard = false\\)/, "Coach calendar should retain whether it was opened from the dashboard.");
+assert.match(planner, /async function showCoachSeasonPlanner\(fromDashboard = false\)/, "Coach calendar should retain whether it was opened from the dashboard.");
 assert.match(planner, /async function showSeasonPlanner\\(fromDashboard = false\\)/, "Admin Coming up calendar should retain dashboard origin.");
 assert.match(planner, /seasonPlannerPage==="calendar" && seasonPlannerOpenedFromDashboard/, "Admin calendar should return directly to its dashboard when opened from Coming up.");
 assert.match(html, /showCoachSeasonPlanner\(true\)/, "Coach Coming up calendar should retain dashboard origin.");
+assert.match(html, /showSeasonPlanner\(true\)/, "Admin Coming up calendar should retain dashboard origin.");

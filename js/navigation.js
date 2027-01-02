@@ -124,6 +124,7 @@ function openFirstAiderManagement() {
     if (currentRole !== "first_aider") {
         firstAiderReturnContext = {
             role: currentRole,
+            adminSection: currentRole === "senior" ? adminDashboardActiveSection : null,
             ageGroup: currentAgeGroup ?? null,
             selectedAgeGroups: Array.isArray(selectedAgeGroups) ? [...selectedAgeGroups] : []
         };
@@ -160,8 +161,7 @@ function returnToPrimaryRole() {
     }
 
     if (destination?.role === "senior" && currentUserRoles.includes("admin")) {
-        currentRole = "senior";
-        showSeniorDashboard();
+        returnToAdminDashboard(destination.adminSection || "overview");
         return;
     }
 

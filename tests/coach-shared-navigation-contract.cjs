@@ -113,8 +113,10 @@ assert.match(planner, /seasonPlannerPage==="home"\?\(\)=>returnToAdminDashboard\
     "Season Planner home must return to its original Admin tab.");
 assert.match(planner, /\["event-detail","availability-review"\]\.includes\(seasonPlannerPage\)\?\(\)=>spSetPage\("calendar"\)/,
     "Event details and availability must return to the Season Calendar.");
-assert.ok(planner.includes("onclick=\"spSetPage(\\'calendar\\')\">← Back to Calendar"),
-    "Admin Event Availability must provide a working Back to Calendar action.");
+assert.match(planner, /seasonPlannerAvailabilityReturnToDashboard\s*\?\s*'<button[^\n]+returnToAdminDashboard\(seasonPlannerReturnSection\)[^\n]+Back to Dashboard/,
+    "Admin Coming Up Event Availability must return to the original Admin Dashboard tab.");
+assert.match(planner, /:\s*'<button[^\n]+spSetPage\(\\'calendar\\'\)[^\n]+Back to Calendar/,
+    "Season Planner Event Availability must retain its Back to Calendar route.");
 const availabilityOpen = planner.slice(planner.indexOf('if (fixtureId) {'), planner.indexOf('await spReviewAvailability(fixtureId);'));
 assert.doesNotMatch(availabilityOpen, /id="spHeaderBack"/,
     "Admin Event Availability must not inject a shell-level back button alongside its own Back to Calendar control.");
